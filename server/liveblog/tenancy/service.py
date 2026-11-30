@@ -7,11 +7,45 @@ tenants.
 """
 import flask
 
+from superdesk.errors import SuperdeskApiError
 from superdesk.services import BaseService
 from apps.archive.archive import ArchiveService
 from bson.objectid import ObjectId
 from liveblog.tenancy import get_tenant_id
 from liveblog.tenancy.context import SYSTEM_MODE, get_current_tenant_id
+
+
+def _is_system_request():
+    return get_current_tenant_id() == SYSTEM_MODE or not flask.has_request_context()
+
+
+def _keep_tenant_id(changes, original, replacing=False):
+    """
+    Refuse a write that would move `original` to another tenant.
+
+    Runs from `update()` and `replace()` rather than the `on_update`/`on_replace`
+    hooks: many services override those hooks without calling `super()`, and REST
+    PUT never calls `on_replace` (superdesk does not register it as an Eve hook).
+
+    Sending the stored `tenant_id` back is allowed, since clients often send the
+    whole document, and a replacement without `tenant_id` keeps the stored one.
+    System requests are not restricted.
+    """
+    if _is_system_request():
+        return
+
+    stored = original.get("tenant_id")
+    if "tenant_id" in changes:
+        sent = changes["tenant_id"]
+        if sent != stored and (
+            sent is None or stored is None or str(sent) != str(stored)
+        ):
+            raise SuperdeskApiError.forbiddenError(
+                message="The tenant of a document cannot be changed"
+            )
+
+    if "tenant_id" in original and (replacing or "tenant_id" in changes):
+        changes["tenant_id"] = stored
 
 
 class TenantAwareService(BaseService):
@@ -86,9 +120,7 @@ class TenantAwareService(BaseService):
         Returns:
             bool: True if system operation (no tenant context), False otherwise
         """
-        tenant_id = get_current_tenant_id()
-
-        return tenant_id == SYSTEM_MODE or not flask.has_request_context()
+        return _is_system_request()
 
     def find(self, where=None, **kwargs):
         """
@@ -244,6 +276,14 @@ class TenantAwareService(BaseService):
 
         super().on_create(docs)
 
+    def update(self, id, updates, original):
+        _keep_tenant_id(updates, original)
+        return super().update(id, updates, original)
+
+    def replace(self, id, document, original):
+        _keep_tenant_id(document, original, replacing=True)
+        return super().replace(id, document, original)
+
 
 class TenantAwareArchiveService(ArchiveService):
     """
@@ -359,6 +399,14 @@ class TenantAwareArchiveService(ArchiveService):
                 doc["tenant_id"] = tenant_id
 
         super().on_create(docs)
+
+    def update(self, id, updates, original):
+        _keep_tenant_id(updates, original)
+        return super().update(id, updates, original)
+
+    def replace(self, id, document, original):
+        _keep_tenant_id(document, original, replacing=True)
+        return super().replace(id, document, original)
 
 
 __all__ = ["TenantAwareService", "TenantAwareArchiveService"]

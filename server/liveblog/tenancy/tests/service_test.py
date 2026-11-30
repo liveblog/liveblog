@@ -16,8 +16,11 @@ import flask
 from bson import ObjectId
 from unittest.mock import patch, MagicMock
 
+from superdesk.errors import SuperdeskApiError
+
 from liveblog.tests.tenant_test_case import TenantAwareTestCase
-from liveblog.tenancy.service import TenantAwareService
+from liveblog.tenancy.context import system_context
+from liveblog.tenancy.service import TenantAwareArchiveService, TenantAwareService
 
 
 class TenantAwareServiceTestCase(TenantAwareTestCase):
@@ -194,3 +197,86 @@ class TenantAwareServiceTestCase(TenantAwareTestCase):
             self.service.on_create(docs)
 
         self.assertEqual(context.exception.status_code, 403)
+
+
+class TenantIdWriteGuardTestCase(TenantAwareTestCase):
+    """`update()` and `replace()` never move a document to another tenant."""
+
+    services = (
+        (TenantAwareService, "superdesk.services.BaseService"),
+        (TenantAwareArchiveService, "apps.archive.archive.ArchiveService"),
+    )
+
+    def setUp(self):
+        self.tenant_id = ObjectId()
+        self.other_tenant_id = ObjectId()
+        flask.g.user = {"_id": ObjectId(), "tenant_id": self.tenant_id}
+        self.original = {"_id": "doc", "title": "Doc", "tenant_id": self.tenant_id}
+
+    def _each_service(self, method):
+        for service_class, parent in self.services:
+            with self.subTest(service=service_class.__name__):
+                service = service_class("test_resource", backend=MagicMock())
+                with patch("{}.{}".format(parent, method)) as parent_method:
+                    yield service, parent_method
+
+    def test_update_refuses_another_tenant_id(self):
+        for service, parent_update in self._each_service("update"):
+            for tenant_id in (self.other_tenant_id, str(self.other_tenant_id), None):
+                with self.assertRaises(SuperdeskApiError) as ctx:
+                    service.update("doc", {"tenant_id": tenant_id}, self.original)
+                self.assertEqual(ctx.exception.status_code, 403)
+            parent_update.assert_not_called()
+
+    def test_update_allows_the_stored_tenant_id(self):
+        for service, parent_update in self._each_service("update"):
+            for tenant_id in (self.tenant_id, str(self.tenant_id)):
+                updates = {"title": "New", "tenant_id": tenant_id}
+                service.update("doc", updates, self.original)
+                self.assertEqual(updates["tenant_id"], self.tenant_id)
+                self.assertIsInstance(updates["tenant_id"], ObjectId)
+            self.assertEqual(parent_update.call_count, 2)
+
+    def test_update_without_tenant_id_is_untouched(self):
+        for service, parent_update in self._each_service("update"):
+            updates = {"title": "New"}
+            service.update("doc", updates, self.original)
+            self.assertEqual(updates, {"title": "New"})
+            parent_update.assert_called_once_with("doc", updates, self.original)
+
+    def test_update_is_not_restricted_for_system_requests(self):
+        for service, parent_update in self._each_service("update"):
+            updates = {"tenant_id": self.other_tenant_id}
+            with system_context():
+                service.update("doc", updates, self.original)
+            with patch("flask.has_request_context", return_value=False):
+                service.update("doc", updates, self.original)
+            self.assertEqual(updates["tenant_id"], self.other_tenant_id)
+            self.assertEqual(parent_update.call_count, 2)
+
+    def test_replace_keeps_the_stored_tenant_id(self):
+        for service, parent_replace in self._each_service("replace"):
+            document = {"title": "Replaced"}
+            service.replace("doc", document, self.original)
+            self.assertEqual(document["tenant_id"], self.tenant_id)
+
+            document = {"title": "Replaced", "tenant_id": str(self.tenant_id)}
+            service.replace("doc", document, self.original)
+            self.assertEqual(document["tenant_id"], self.tenant_id)
+            self.assertEqual(parent_replace.call_count, 2)
+
+    def test_replace_refuses_another_tenant_id(self):
+        for service, parent_replace in self._each_service("replace"):
+            document = {"title": "Replaced", "tenant_id": self.other_tenant_id}
+            with self.assertRaises(SuperdeskApiError) as ctx:
+                service.replace("doc", document, self.original)
+            self.assertEqual(ctx.exception.status_code, 403)
+            parent_replace.assert_not_called()
+
+    def test_replace_is_not_restricted_for_system_requests(self):
+        for service, parent_replace in self._each_service("replace"):
+            document = {"title": "Replaced", "tenant_id": self.other_tenant_id}
+            with system_context():
+                service.replace("doc", document, self.original)
+            self.assertEqual(document["tenant_id"], self.other_tenant_id)
+            parent_replace.assert_called_once()
