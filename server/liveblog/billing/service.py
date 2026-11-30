@@ -27,6 +27,13 @@ RECOVERABLE_STATUSES = {"incomplete", "unpaid", "paused"}
 # Terminal statuses — subscription is gone.
 TERMINAL_STATUSES = {"canceled", "incomplete_expired"}
 
+# Tenants billed by a partner, never through Stripe.
+BILLING_PROVIDER_AIRTIME = "airtime"
+
+
+def is_partner_billed(tenant):
+    return bool(tenant) and tenant.get("billing_provider") == BILLING_PROVIDER_AIRTIME
+
 
 def _ensure_object_id(id_value):
     """Ensure an ID is a BSON ObjectId.
@@ -301,6 +308,14 @@ def get_billing_state(tenant):
         return {
             "access_allowed": False,
             "redirect": "pricing",
+            "status": None,
+            "plan_expires_at": None,
+        }
+
+    if is_partner_billed(tenant):
+        return {
+            "access_allowed": True,
+            "redirect": None,
             "status": None,
             "plan_expires_at": None,
         }

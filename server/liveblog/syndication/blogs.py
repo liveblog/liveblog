@@ -5,6 +5,7 @@ from eve.utils import str_to_date
 from flask import Blueprint, abort, g, request
 from flask_cors import CORS
 from liveblog.blogs.schema import blogs_schema
+from liveblog.blogs.utils import hide_station_state
 from liveblog.posts.posts import PostsResource
 from liveblog.tenancy.context import set_system_mode, reset_system_mode
 from superdesk import get_resource_service
@@ -21,6 +22,14 @@ CORS(blogs_blueprint)
 class BlogService(BaseService):
     notification_key = "syndication_blogs"
 
+    def on_fetched(self, docs):
+        super().on_fetched(docs)
+        hide_station_state(docs["_items"])
+
+    def on_fetched_item(self, doc):
+        super().on_fetched_item(doc)
+        hide_station_state([doc])
+
 
 class BlogResource(CustomAuthResource):
     url = "syndication/blogs"
@@ -30,7 +39,7 @@ class BlogResource(CustomAuthResource):
         "search_backend": None,
         "default_sort": [("_updated", -1)],
         "filter": {"syndication_enabled": True},
-        "projection": {"syndication_enabled": 0},
+        "projection": {"syndication_enabled": 0, "airtime": 0},
     }
     schema = blogs_schema
     item_methods = ["GET"]

@@ -1,5 +1,5 @@
 from superdesk.metadata.item import metadata_schema
-from superdesk.resource import Resource
+from superdesk.resource import Resource, not_analyzed
 
 
 blogs_schema = {
@@ -92,4 +92,21 @@ blogs_schema = {
         "mapping": {"type": "object", "enabled": False},
     },
     "json_ld_timezone_offset": {"type": "integer", "default": 0},
+    # Station state of a blog provisioned by Airtime, written only by the
+    # partner API. No default: the unique sparse index on
+    # airtime.station_id would collide on stored nulls.
+    "airtime": {
+        "type": "dict",
+        "readonly": True,
+        "schema": {
+            "station_id": {"type": "string", "mapping": not_analyzed},
+            "account_id": {"type": "string", "mapping": not_analyzed},
+            "status": {
+                "type": "string",
+                "allowed": ["active", "suspended", "cancelled"],
+                "mapping": not_analyzed,
+            },
+            "delete_after": {"type": "datetime", "nullable": True},
+        },
+    },
 }

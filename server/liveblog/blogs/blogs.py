@@ -34,7 +34,7 @@ from settings import (
 )
 
 from .schema import blogs_schema
-from .utils import can_delete_blog
+from .utils import can_delete_blog, is_airtime_blog
 from .tasks import (
     delete_blog_embeds_on_s3,
     publish_blog_embed_on_s3,
@@ -59,6 +59,13 @@ class BlogsResource(Resource):
     privileges = {"POST": "blogs", "PATCH": "blogs", "PUT": "blogs", "DELETE": "blogs"}
 
     schema = blogs_schema
+
+    mongo_indexes = {
+        "airtime_station_id_1": (
+            [("airtime.station_id", 1)],
+            {"unique": True, "sparse": True},
+        ),
+    }
 
 
 def notify_members(blog, blog_url, recipients):
@@ -113,7 +120,9 @@ class BlogService(TenantAwareService):
 
     def on_create(self, docs):
         super().on_create(docs)
-        self._check_max_active(len(docs))
+        counted = [doc for doc in docs if not is_airtime_blog(doc)]
+        if counted:
+            self._check_max_active(len(counted))
         for doc in docs:
             update_dates_for(doc)
             doc["original_creator"] = str(get_user().get("_id"))
@@ -190,7 +199,11 @@ class BlogService(TenantAwareService):
 
     def on_update(self, updates, original):
         blog_status = updates.get("blog_status")
-        if blog_status == "open" and original["blog_status"] == "closed":
+        if (
+            blog_status == "open"
+            and original["blog_status"] == "closed"
+            and not is_airtime_blog(original)
+        ):
             self._check_max_active(1)
 
         updates["versioncreated"] = utcnow()
@@ -221,6 +234,13 @@ class BlogService(TenantAwareService):
         # If missing, set "start_date" to original post "_created" value.
         if not updates.get("start_date") and original["start_date"] is None:
             updates["start_date"] = original["_created"]
+
+    def replace(self, id, document, original):
+        # Readonly validation does not see a field a PUT leaves out, and Eve's
+        # PUT reaches the service here, not through on_replace.
+        if is_airtime_blog(original):
+            document["airtime"] = original["airtime"]
+        return super().replace(id, document, original)
 
     def on_updated(self, updates, original):
         original_id = str(original["_id"])
@@ -281,7 +301,9 @@ class BlogService(TenantAwareService):
         return "{}/#/liveblog/edit/{}".format(app.config["CLIENT_URL"], blog_id)
 
     def _check_max_active(self, increment):
-        active = self.find({"blog_status": "open"})
+        # Airtime owns the entitlement of its station blogs, so they do not
+        # count toward the plan's blog limit.
+        active = self.find({"blog_status": "open", "airtime": {"$exists": False}})
         current_blogs = active.count() + increment
 
         if app.features.is_limit_reached("blogs", current_blogs):

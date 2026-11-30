@@ -111,4 +111,8 @@ tenants_schema = {
             "paused",
         ],
     },
+    # Set only on accounts provisioned by a partner. No default: the unique
+    # sparse index on airtime_account_id would collide on stored nulls.
+    "airtime_account_id": {"type": "string", "readonly": True},
+    "billing_provider": {"type": "string", "allowed": ["airtime"], "readonly": True},
 }

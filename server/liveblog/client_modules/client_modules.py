@@ -38,7 +38,7 @@ from liveblog.items.items import ItemsResource, ItemsService
 from liveblog.polls.polls import PollsResource, PollsService, poll_calculations
 from liveblog.common import check_comment_length
 from liveblog.blogs.blog import Blog
-from liveblog.blogs.utils import blog_comments_override
+from liveblog.blogs.utils import blog_comments_override, hide_station_state
 from liveblog.posts.mixins import AuthorsMixin, BlogPostsMixin
 from liveblog.posts import utils as post_utils
 from liveblog.utils.api import api_error, api_response
@@ -97,7 +97,13 @@ class ClientUsersService(BaseService):
 
 
 class ClientBlogsResource(BlogsResource):
-    datasource = {"source": "blogs", "default_sort": [("_updated", -1)]}
+    # Exclusion projection: also applies to internal client_blogs reads, which
+    # is what the embeds render and publish from.
+    datasource = {
+        "source": "blogs",
+        "default_sort": [("_updated", -1)],
+        "projection": {"airtime": 0},
+    }
     public_methods = []
     public_item_methods = ["GET"]
     item_methods = ["GET"]
@@ -107,7 +113,13 @@ class ClientBlogsResource(BlogsResource):
 
 
 class ClientBlogsService(BaseService):
-    pass
+    def on_fetched(self, docs):
+        super().on_fetched(docs)
+        hide_station_state(docs["_items"])
+
+    def on_fetched_item(self, doc):
+        super().on_fetched_item(doc)
+        hide_station_state([doc])
 
 
 class ClientPostsResource(PostsResource):

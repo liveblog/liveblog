@@ -393,12 +393,15 @@ SUBSCRIPTION_LEVEL_GO = "liveblog-go"
 SUBSCRIPTION_LEVEL_SOLO = "solo"
 SUBSCRIPTION_LEVEL_TEAM = "team"
 SUBSCRIPTION_LEVEL_NETWORK = "network"
+# Accounts provisioned by Airtime; Airtime owns their entitlement and billing.
+SUBSCRIPTION_LEVEL_AIRTIME_ONAIR = "airtime-onair"
 
 SUBSCRIPTION_LEVELS = [
     SUBSCRIPTION_LEVEL_GO,
     SUBSCRIPTION_LEVEL_SOLO,
     SUBSCRIPTION_LEVEL_TEAM,
     SUBSCRIPTION_LEVEL_NETWORK,
+    SUBSCRIPTION_LEVEL_AIRTIME_ONAIR,
 ]
 # Levels available via Stripe (network is self-hosted only)
 STRIPE_BILLABLE_LEVELS = {

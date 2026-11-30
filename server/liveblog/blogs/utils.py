@@ -157,6 +157,20 @@ def can_delete_blog(blog):
     return True
 
 
+def is_airtime_blog(blog):
+    return bool(blog.get("airtime"))
+
+
+def hide_station_state(blogs):
+    """Drop the Airtime station state from blogs answered to outside callers.
+
+    Needed on top of the datasource projection for lists served from
+    Elastic, which does not apply it.
+    """
+    for blog in blogs:
+        blog.pop("airtime", None)
+
+
 def blog_comments_override(blog):
     """Blog-level decision on reader comments, or None to defer to the theme's `canComment`.
 

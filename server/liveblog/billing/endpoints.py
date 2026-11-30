@@ -65,6 +65,9 @@ def _get_tenant_for_request():
     if not tenant:
         return None, api_error("Authentication required", 401)
 
+    if service.is_partner_billed(tenant):
+        return None, _partner_billed_error()
+
     user = flask.g.get("user", {})
     customer_id, error = service.ensure_stripe_customer(
         tenant,
@@ -76,6 +79,10 @@ def _get_tenant_for_request():
     return tenant, None
 
 
+def _partner_billed_error():
+    return api_error("Billing for this account is handled by its provider", 403)
+
+
 def _require_terms_acceptance():
     """Return an error response unless the tenant has a terms acceptance record.
 
@@ -84,6 +91,8 @@ def _require_terms_acceptance():
     reaches Stripe for an account that has not agreed to the terms.
     """
     tenant = get_tenant(required=False)
+    if service.is_partner_billed(tenant):
+        return _partner_billed_error()
     if tenant and not tenant.get("terms_acceptance"):
         return api_error(
             "You must agree to the Terms of Use and the Privacy Policy "
@@ -226,7 +235,9 @@ def billing_status():
     """
     billing_required = app.config.get("STRIPE_BILLING_REQUIRED", False)
 
-    if not billing_required:
+    # Partner-billed tenants answer as if billing were off, so the client
+    # shows no banner and no "Manage subscription" entry.
+    if not billing_required or service.is_partner_billed(get_tenant(required=True)):
         return api_response(
             {
                 "billing_required": False,

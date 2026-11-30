@@ -30,7 +30,13 @@ class TenantsResource(Resource):
 
     schema = tenants_schema
 
-    mongo_indexes = {"owner_user_id_1": ([("owner_user_id", 1)], {})}
+    mongo_indexes = {
+        "owner_user_id_1": ([("owner_user_id", 1)], {}),
+        "airtime_account_id_1": (
+            [("airtime_account_id", 1)],
+            {"unique": True, "sparse": True},
+        ),
+    }
 
     # Only users with specific privileges can manage tenants
     privileges = {

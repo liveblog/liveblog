@@ -195,10 +195,8 @@ class AirtimeApiTestCase(TestCase):
 
     # Routes
 
-    def test_every_operation_reaches_its_stub(self):
+    def test_unbuilt_operations_reach_their_stub(self):
         calls = [
-            ("PUT", STATION_URL, VALID_BODY),
-            ("GET", STATION_URL, None),
             ("DELETE", STATION_URL, None),
             ("POST", STATION_URL + "/suspend", None),
             ("POST", STATION_URL + "/resume", None),
