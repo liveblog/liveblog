@@ -185,3 +185,39 @@ def build_blog_public_url(app, blog_id, theme=None, output_id=None):
         theme_str = f"/theme/{theme}" if theme else ""
 
     return f"{protocol}{server_url}/embed/{blog_id}{output_str}{theme_str}"
+
+
+def _upgrade_to_https(url):
+    return url.replace("http://", "https://", 1)
+
+
+def build_embed_url(blog):
+    public_url = blog.get("public_url")
+    if not public_url:
+        return None
+    return _upgrade_to_https(public_url)
+
+
+def build_embed_code(blog):
+    # Mirrors `vm.embeds` in client/app/scripts/liveblog-edit/controllers/blog-settings.js
+    # (and `getPublicUrl` in liveblog-edit/blog.service.js); keep both in sync so partners
+    # get the same snippet users copy from blog settings. CLIENT_URL is upgraded to https
+    # like the public URL: settings turn a protocol-relative value into `http:`, and the
+    # snippet goes on https pages. A trailing slash is kept, as the client does.
+    embed_url = build_embed_url(blog)
+    if not embed_url:
+        return None
+
+    client_url = _upgrade_to_https(app.config["CLIENT_URL"])
+    script = f'<script src="{client_url}/embed.js" defer></script>'
+    if (blog.get("blog_preferences") or {}).get("embed_height_responsive_default"):
+        iframe = (
+            f'<iframe id="liveblog-iframe" width="100%" scrolling="no" src="{embed_url}" '
+            'data-responsive="yes" frameborder="0" allowfullscreen></iframe>'
+        )
+    else:
+        iframe = (
+            f'<iframe id="liveblog-iframe" width="100%" height="715" src="{embed_url}" '
+            'frameborder="0" allowfullscreen></iframe>'
+        )
+    return f"{script}\n{iframe}"
