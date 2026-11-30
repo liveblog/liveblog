@@ -6,7 +6,7 @@ from flask import Blueprint, abort, g, request
 from flask_cors import CORS
 from liveblog.blogs.schema import blogs_schema
 from liveblog.posts.posts import PostsResource
-from liveblog.tenancy.context import set_system_mode, reset_system_mode
+from liveblog.tenancy.context import set_system_mode, reset_system_mode, system_context
 from superdesk import get_resource_service
 from superdesk.services import BaseService
 
@@ -20,6 +20,16 @@ CORS(blogs_blueprint)
 
 class BlogService(BaseService):
     notification_key = "syndication_blogs"
+
+    def get(self, req, lookup):
+        lookup = lookup or {}
+        # Served from Elasticsearch despite search_backend None: the data layer reads
+        # the backend from the "blogs" source config. tenant_id is a string there.
+        lookup["tenant_id"] = str(_get_consumer_tenant_id())
+        return super().get(req, lookup)
+
+    def find_one(self, req, **lookup):
+        return _consumer_tenant_item(super().find_one(req, **lookup))
 
 
 class BlogResource(CustomAuthResource):
@@ -44,7 +54,11 @@ class BlogPostsService(BaseService):
         if lookup.get("blog_id"):
             lookup["blog"] = lookup["blog_id"]
             del lookup["blog_id"]
+        lookup["tenant_id"] = str(_get_consumer_tenant_id())
         return super().get(req, lookup)
+
+    def find_one(self, req, **lookup):
+        return _consumer_tenant_item(super().find_one(req, **lookup))
 
 
 class BlogPostsResource(CustomAuthResource):
@@ -65,22 +79,35 @@ class BlogPostsResource(CustomAuthResource):
 def _get_consumer_from_auth():
     consumers = get_resource_service("consumers")
     consumer_api_key = request.headers["Authorization"]
-    consumer = consumers.find_one(api_key=consumer_api_key, req=None)
-    return consumer
+    with system_context():
+        return consumers.find_one(api_key=consumer_api_key, req=None)
+
+
+def _get_consumer_tenant_id():
+    return _get_consumer_from_auth().get("tenant_id")
+
+
+def _consumer_tenant_item(item):
+    # Checked on the result because find_one can fall back to Elasticsearch, which
+    # matches on _id alone.
+    if item and str(item.get("tenant_id")) == str(_get_consumer_tenant_id()):
+        return item
+    return None
 
 
 def _create_blogs_syndicate(blog_id, consumer_blog_id, auto_retrieve, start_date):
     # Get the blog to be syndicated - must be enabled for syndication
     blogs_service = get_resource_service("blogs")
     blog = blogs_service.find_one(req=None, checkUser=False, _id=blog_id)
-    if blog is None:
+    consumer = _get_consumer_from_auth()
+    # Another tenant's blog is reported as missing so a consumer key cannot probe it.
+    if blog is None or blog.get("tenant_id") != consumer.get("tenant_id"):
         return api_error(
             'No blog available for syndication with given id "{}".'.format(blog_id), 409
         )
     if not blog.get("syndication_enabled", False):
         return api_error("blog is not enabled for syndication", 409)
 
-    consumer = _get_consumer_from_auth()
     out_service = get_resource_service("syndication_out")
     consumer_id = str(consumer["_id"])
     out_syndication = out_service.get_syndication(
@@ -94,7 +121,9 @@ def _create_blogs_syndicate(blog_id, consumer_blog_id, auto_retrieve, start_date
         # we are forced to set a date in the past, as python-eve is saving by default to datetime.datetime.now().
         start_date = datetime.datetime(2010, 1, 1, 0, 0, 0)
 
+    # The blueprint runs in system mode, so on_create does not stamp a tenant.
     doc = {
+        "tenant_id": blog.get("tenant_id"),
         "blog_id": blog_id,
         "consumer_id": consumer_id,
         "consumer_blog_id": consumer_blog_id,
