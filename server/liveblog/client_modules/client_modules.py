@@ -38,7 +38,11 @@ from liveblog.items.items import ItemsResource, ItemsService
 from liveblog.polls.polls import PollsResource, PollsService, poll_calculations
 from liveblog.common import check_comment_length
 from liveblog.blogs.blog import Blog
-from liveblog.blogs.utils import HideStationStateMixin, blog_comments_override
+from liveblog.blogs.utils import (
+    HideStationStateMixin,
+    blog_comments_override,
+    is_station_unavailable,
+)
 from liveblog.posts.mixins import AuthorsMixin, BlogPostsMixin
 from liveblog.posts import utils as post_utils
 from liveblog.utils.api import api_error, api_response
@@ -113,7 +117,12 @@ class ClientBlogsResource(BlogsResource):
 
 
 class ClientBlogsService(HideStationStateMixin, BaseService):
-    pass
+    def on_fetched_item(self, doc):
+        # Only the REST item read: embeds still read switched-off stations
+        # through `find_one` to publish their unavailable page.
+        if is_station_unavailable(doc):
+            raise SuperdeskApiError.notFoundError()
+        super().on_fetched_item(doc)
 
 
 class ClientPostsResource(PostsResource):
@@ -141,6 +150,8 @@ class ClientPostsService(PostsService, AuthorsMixin):
 
     def _enrich_post(self, post):
         if post.get("post_status") not in self.VISIBLE_STATUSES:
+            return None
+        if is_station_unavailable(post.get("blog")):
             return None
         post_utils.calculate_post_type(post)
         post_utils.attach_syndication(post)
@@ -204,12 +215,18 @@ class ClientItemsResource(ItemsResource):
     schema.update(ItemsResource.schema)
 
 
+def _hide_switched_off(doc):
+    if doc is not None and is_station_unavailable(doc.get("blog")):
+        return None
+    return doc
+
+
 class ClientItemsService(ItemsService):
     PUBLIC_FIELDS = ("text", "commenter", "client_blog")
 
     def find_one(self, req, **lookup):
         with public_tenant_context(self, lookup.get("_id")) as doc:
-            return doc
+            return _hide_switched_off(doc)
 
     def on_create(self, docs):
         blog = _get_comment_blog(docs)
@@ -340,7 +357,8 @@ class ClientPollsResource(PollsResource):
 class ClientPollsService(PollsService):
     def find_one(self, req, **lookup):
         with public_tenant_context(self, lookup.get("_id")) as doc:
-            return doc
+            # Also what `client_poll_vote` reads.
+            return _hide_switched_off(doc)
 
 
 class ClientCommentsResource(PostsResource):
@@ -435,7 +453,7 @@ class ClientBlogPostsService(TenantAwareArchiveService, BlogPostsMixin, AuthorsM
             blog = get_resource_service("client_blogs").find_one(
                 req=None, _id=ObjectId(blog_id)
             )
-            if not blog:
+            if not blog or is_station_unavailable(blog):
                 raise SuperdeskApiError.notFoundError(message="Blog not found")
 
             with tenant_context_from_blog(blog):
@@ -628,6 +646,8 @@ def create_amp_comment():
 @blog_posts_blueprint.route("/api/v2/client_blogs/<blog_id>/posts", methods=["GET"])
 def get_blog_posts(blog_id):
     blog = Blog(blog_id)
+    if not blog._blog or is_station_unavailable(blog._blog):
+        return api_error("Blog not found", 404)
     kwargs = {}
 
     # Get boolean arguments and cast string values to bool.

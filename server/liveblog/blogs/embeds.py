@@ -28,7 +28,11 @@ from liveblog.themes.template.loaders import CompiledThemeTemplateLoader
 from liveblog.blogposting_schema.utils import generate_liveblog_posting_schema
 
 from .app_settings import BLOGLIST_ASSETS, BLOGSLIST_ASSETS_DIR
-from .utils import blog_comments_override, is_relative_to_current_folder
+from .utils import (
+    blog_comments_override,
+    is_relative_to_current_folder,
+    is_station_unavailable,
+)
 from .embeds_utils import generate_theme_styles, google_fonts_url
 from settings import TRIGGER_HOOK_URLS, ACTIVATE_WATERMARK
 from liveblog.tenancy.context import tenant_context_from_blog
@@ -336,9 +340,16 @@ def _embed(blog, blog_id, theme, output, api_host):
     embed_template = "embed_amp.html" if is_amp else "embed.html"
 
     blog_archived = blog["blog_status"] == "closed"
-    if blog_archived and not app.features.is_enabled("archived_blogs_available"):
+    hide_archived = blog_archived and not app.features.is_enabled(
+        "archived_blogs_available"
+    )
+    station_off = is_station_unavailable(blog_id)
+    if hide_archived or station_off:
         scope["template"] = render_template("blog-unavailable.html", **scope)
         scope["assets"]["scripts"] = []
+    if station_off:
+        # The SEO schema lists the posts.
+        scope["schema"] = ""
 
     response_content = render_template(embed_template, **scope)
 
@@ -389,7 +400,7 @@ def _embed(blog, blog_id, theme, output, api_host):
 @embed_blueprint.route("/embed/iframe/<blog_id>")
 def embed_iframe(blog_id):
     blog = get_resource_service("client_blogs").find_one(req=None, _id=blog_id)
-    if not blog:
+    if not blog or is_station_unavailable(blog):
         return "blog not found", 404
 
     with tenant_context_from_blog(blog):
@@ -412,6 +423,8 @@ def embed_overview(blog_id, api_host=None):
     """
 
     blog = get_resource_service("client_blogs").find_one(req=None, _id=blog_id)
+    if not blog or is_station_unavailable(blog):
+        return "blog not found", 404
     themes = get_resource_service("themes").get_local_themes_packages()
     blog["_id"] = str(blog["_id"])
     scope = {"blog": blog, "themes": [t[0] for t in themes]}

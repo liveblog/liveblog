@@ -5,6 +5,7 @@ from superdesk.utc import utcnow
 from superdesk.metadata.item import metadata_schema
 
 from liveblog.common import get_user, update_dates_for
+from liveblog.blogs.utils import StationWritesGuardMixin
 from liveblog.tenancy.service import TenantAwareService
 
 
@@ -61,7 +62,7 @@ class PollsResource(Resource):
     privileges = {"GET": "posts", "POST": "posts", "PATCH": "posts", "DELETE": "posts"}
 
 
-class PollsService(TenantAwareService):
+class PollsService(StationWritesGuardMixin, TenantAwareService):
     """
     Provides service methods for handling the lifecycle events of polls
     including CRUD operations. It extends from the Superdesk BaseService

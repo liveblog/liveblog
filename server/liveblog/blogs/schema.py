@@ -107,6 +107,11 @@ blogs_schema = {
                 "mapping": not_analyzed,
             },
             "delete_after": {"type": "datetime", "nullable": True},
+            # Lifecycle bookkeeping, see `liveblog/partners/airtime`.
+            "pending": {"type": "boolean"},
+            "blog_status_before": {"type": "string", "mapping": not_analyzed},
+            "purge_started_at": {"type": "datetime"},
+            "detached_station_id": {"type": "string", "mapping": not_analyzed},
         },
     },
 }

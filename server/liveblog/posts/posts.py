@@ -26,7 +26,11 @@ from liveblog.polls.polls import poll_calculations
 from liveblog.tenancy.filters import tenant_elastic_filter, combine_elastic_filters
 
 from settings import EDIT_POST_FLAG_TTL
-from ..blogs.utils import check_limit_and_delete_oldest, get_blog_stats
+from ..blogs.utils import (
+    StationWritesGuardMixin,
+    check_limit_and_delete_oldest,
+    get_blog_stats,
+)
 from .tasks import (
     update_post_blog_data,
     update_post_blog_embed,
@@ -253,7 +257,7 @@ class PostPackageService(PackageService):
         )
 
 
-class PostsService(TenantAwareArchiveService):
+class PostsService(StationWritesGuardMixin, TenantAwareArchiveService):
     packageService = PostPackageService()
 
     def find_one(self, req, **lookup):
@@ -378,6 +382,8 @@ class PostsService(TenantAwareArchiveService):
         # to decide whether to call packageService.on_create() which generates the "groups" field.
         # If type is not set before super() call, groups won't be created, causing KeyError later.
         for doc in docs:
+            # Before the order sequence is taken from the blog.
+            self._check_station(doc)
             self.check_post_permission(doc)
             validate_post_refs(doc, get_tenant_id() or doc.get("tenant_id"))
             doc["type"] = "composite"
@@ -450,6 +456,8 @@ class PostsService(TenantAwareArchiveService):
         )
 
     def on_update(self, updates, original):
+        # Before the blog order and the post items are touched.
+        self._check_station(original)
         if updates.get("groups"):
             validate_post_refs(updates, original.get("tenant_id"))
 

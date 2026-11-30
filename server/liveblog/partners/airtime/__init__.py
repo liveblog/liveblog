@@ -9,6 +9,7 @@ from werkzeug.exceptions import default_exceptions
 
 from .endpoints import airtime_blueprint, http_error_response, is_partner_path
 from .login import airtime_login_blueprint, init_resource
+from . import tasks  # noqa: F401 (registers the purge task)
 
 
 def _scope_routing_error_to_prefix(app, code):

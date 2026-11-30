@@ -34,7 +34,13 @@ from settings import (
 )
 
 from .schema import blogs_schema
-from .utils import can_delete_blog, is_airtime_blog
+from .utils import (
+    can_delete_blog,
+    check_station_blog_change,
+    check_station_writable,
+    is_airtime_blog,
+    station_writes_allowed,
+)
 from .tasks import (
     delete_blog_embeds_on_s3,
     publish_blog_embed_on_s3,
@@ -197,9 +203,14 @@ class BlogService(TenantAwareService):
                     raise SuperdeskApiError.forbiddenError(
                         message="you do not have permission to open this blog"
                     )
+        # Editor item reads only (`req` set by Eve): internal reads with
+        # `req=None` must still see a switched-off station blog.
+        if checkUser and req is not None:
+            check_station_writable(doc)
         return doc
 
     def on_update(self, updates, original):
+        check_station_blog_change(original, updates)
         blog_status = updates.get("blog_status")
         if (
             blog_status == "open"
@@ -220,7 +231,10 @@ class BlogService(TenantAwareService):
 
         # If archiving a blog, remove any syndication in records
         if blog_status == "closed":
-            self.stop_blog_syndication(original["_id"])
+            # A partner switching a station off deletes nothing; its
+            # syndication ends only when the purge deletes the blog.
+            if not station_writes_allowed():
+                self.stop_blog_syndication(original["_id"])
             self.make_embed_unavailable_if_needed(original)
 
         # we mark the time to later remove it with celery beat if status is deleted
@@ -241,6 +255,7 @@ class BlogService(TenantAwareService):
         # Readonly validation does not see a field a PUT leaves out, and Eve's
         # PUT reaches the service here, not through on_replace.
         if is_airtime_blog(original):
+            check_station_blog_change(original, document)
             document["airtime"] = original["airtime"]
         return super().replace(id, document, original)
 
@@ -275,6 +290,7 @@ class BlogService(TenantAwareService):
         notify_members(blog, url, recipients)
 
     def on_delete(self, doc):
+        check_station_blog_change(doc)
         # Prevent delete of blog if blog has consumers
         if not can_delete_blog(doc):
             raise SuperdeskApiError.forbiddenError(
@@ -318,7 +334,9 @@ class BlogService(TenantAwareService):
         Triggers the publishing of the blog's embed which will render a 'not available'
         message if the subscription plan is limited and the blog is archived or deleted.
         """
-        if app.config.get("SUPERDESK_TESTING"):
+        # The partner service publishes after each station status change,
+        # whatever the plan's features say.
+        if app.config.get("SUPERDESK_TESTING") or station_writes_allowed():
             return
 
         if not app.features.is_enabled("archived_blogs_available"):
@@ -348,6 +366,7 @@ class BlogService(TenantAwareService):
                         producer_id, producer_blog_id
                     )
                 )
+                continue
 
             if response.status_code != 204:
                 logger.warning(

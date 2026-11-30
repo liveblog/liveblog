@@ -9,6 +9,7 @@
 # at https://www.sourcefabric.org/superdesk/license
 from superdesk.resource import Resource
 from liveblog.blogs.tasks import delete_blog_embeds_on_s3, publish_blog_embed_on_s3
+from liveblog.blogs.utils import StationWritesGuardMixin
 from liveblog.tenancy.service import TenantAwareService
 from superdesk import get_resource_service
 
@@ -59,7 +60,7 @@ class OutputsResource(Resource):
     }
 
 
-class OutputsService(TenantAwareService):
+class OutputsService(StationWritesGuardMixin, TenantAwareService):
     def on_created(self, outputs):
         for output in outputs:
             if output.get("blog"):

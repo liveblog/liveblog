@@ -40,17 +40,6 @@ _DROP = object()
 
 STATION = {"station_id": "station-1"}
 REAL_GET_REDIS_CLIENT = rate_limit.get_redis_client
-REAL_OPERATIONS = {
-    name: getattr(service, name)
-    for name in (
-        "provision_station",
-        "get_station",
-        "cancel_station",
-        "suspend_station",
-        "resume_station",
-        "create_login_link",
-    )
-}
 
 
 class FakeRedis:
@@ -195,20 +184,19 @@ class AirtimeApiTestCase(TestCase):
 
     # Routes
 
-    def test_unbuilt_operations_reach_their_stub(self):
+    def test_lifecycle_routes_reach_their_operation(self):
         calls = [
-            ("DELETE", STATION_URL, None),
-            ("POST", STATION_URL + "/suspend", None),
-            ("POST", STATION_URL + "/resume", None),
+            ("DELETE", STATION_URL, "cancel_station"),
+            ("POST", STATION_URL + "/suspend", "suspend_station"),
+            ("POST", STATION_URL + "/resume", "resume_station"),
         ]
-        with patch.multiple(service, **REAL_OPERATIONS):
-            for method, url, body in calls:
-                with self.subTest(method=method, url=url), self.assertLogs(
-                    "liveblog.partners.airtime.endpoints", "ERROR"
-                ) as logs:
-                    response = self._call(method, url=url, body=body)
-                self._assert_error(response, 500, "server_error")
-                self.assertIs(logs.records[0].exc_info[0], NotImplementedError)
+        for method, url, name in calls:
+            with self.subTest(name=name), patch.object(
+                service, name, return_value=STATION
+            ) as operation:
+                response = self._call(method, url=url)
+            self.assertEqual(response.status_code, 200, response.data)
+            operation.assert_called_once_with("station-1")
 
     def test_provision_passes_station_and_payload_to_the_service(self):
         station = {"station_id": "station-1"}

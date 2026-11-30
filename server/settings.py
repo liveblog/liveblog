@@ -155,6 +155,10 @@ CELERYBEAT_SCHEDULE = {
         "task": "liveblog.blogs.tasks.remove_deleted_blogs",
         "schedule": crontab(hour="*/1"),  # run every hour
     },
+    "airtime:purge_cancelled_stations": {
+        "task": "liveblog.partners.airtime.tasks.purge_cancelled_stations",
+        "schedule": crontab(minute=30),  # hourly
+    },
     "bandwidth:update": {
         "task": "liveblog.bandwidth.tasks.fetch_bandwidth_usage",
         "schedule": crontab(minute=0, hour="*/1"),  # every hours

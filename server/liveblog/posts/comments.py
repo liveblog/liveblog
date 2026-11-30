@@ -1,4 +1,5 @@
 from superdesk.resource import Resource
+from liveblog.blogs.utils import StationWritesGuardMixin
 from liveblog.tenancy.service import TenantAwareService
 
 
@@ -36,9 +37,9 @@ class PostCommentResource(Resource):
     resource_methods = ["GET", "POST"]
 
 
-class PostCommentService(TenantAwareService):
+class PostCommentService(StationWritesGuardMixin, TenantAwareService):
     """
     Simple CRUD service handler for post's comments
     """
 
-    pass
+    station_blog_field = "blog_id"

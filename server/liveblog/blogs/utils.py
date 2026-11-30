@@ -1,10 +1,17 @@
+import contextlib
+import contextvars
 import os
 import logging
+import flask
 import pymongo
+from bson.errors import InvalidId
 from bson.objectid import ObjectId
 from flask import current_app as app
 from superdesk import get_resource_service
+from superdesk.errors import SuperdeskApiError
 from superdesk.notification import push_notification
+
+from liveblog.tenancy.context import SYSTEM_MODE, get_current_tenant_id
 
 from .app_settings import BLOGSLIST_ASSETS_DIR
 from .exceptions import MediaStorageUnsupportedForBlogPublishing
@@ -159,6 +166,117 @@ def can_delete_blog(blog):
 
 def is_airtime_blog(blog):
     return bool(blog.get("airtime"))
+
+
+STATION_ACTIVE = "active"
+
+_station_writes_allowed = contextvars.ContextVar(
+    "station_writes_allowed", default=False
+)
+
+
+@contextlib.contextmanager
+def allow_station_writes():
+    """Let the partner that owns a station change it whatever its status."""
+    token = _station_writes_allowed.set(True)
+    try:
+        yield
+    finally:
+        _station_writes_allowed.reset(token)
+
+
+def station_writes_allowed():
+    return _station_writes_allowed.get()
+
+
+def station_status(blog_or_id):
+    """Station status of a blog, None when it is not a partner station.
+
+    Public reads go through `client_blogs`, which projects the station state
+    out, so a blog without the key is looked up on the collection.
+    """
+    if isinstance(blog_or_id, dict):
+        if "airtime" in blog_or_id:
+            return (blog_or_id.get("airtime") or {}).get("status")
+        blog_or_id = blog_or_id.get("_id")
+    try:
+        blog_id = ObjectId(blog_or_id)
+    except (InvalidId, TypeError):
+        return None
+    doc = app.data.get_mongo_collection("blogs").find_one(
+        {"_id": blog_id}, {"airtime.status": 1}
+    )
+    return ((doc or {}).get("airtime") or {}).get("status")
+
+
+def is_station_unavailable(blog_or_id):
+    status = station_status(blog_or_id)
+    return status is not None and status != STATION_ACTIVE
+
+
+def _station_guard_applies():
+    # Editor and reader requests only: partner calls, system tasks and
+    # anything outside a request (Celery workers, commands) pass.
+    return (
+        not _station_writes_allowed.get()
+        and flask.has_request_context()
+        and get_current_tenant_id() != SYSTEM_MODE
+    )
+
+
+def check_station_writable(blog_or_id):
+    """Refuse changes to a station blog that its partner has switched off."""
+    if _station_guard_applies() and is_station_unavailable(blog_or_id):
+        raise SuperdeskApiError.forbiddenError(
+            message="This blog is switched off by its provider."
+        )
+
+
+def check_station_blog_change(blog, changes=None):
+    """Refuse editor changes to a station blog: any while it is switched off,
+    and deleting it at any time, since the partner owns its lifecycle.
+
+    `changes` is None for a delete.
+    """
+    if not is_airtime_blog(blog) or not _station_guard_applies():
+        return
+    check_station_writable(blog)
+    if changes is None or changes.get("blog_status") == "deleted":
+        raise SuperdeskApiError.forbiddenError(
+            message="This blog is managed by its provider and cannot be deleted."
+        )
+
+
+class StationWritesGuardMixin:
+    """Refuse writes to documents of a switched-off station blog.
+
+    `station_blog_field` names the field holding the blog id.
+    """
+
+    station_blog_field = "blog"
+
+    def _check_station(self, doc):
+        blog_id = doc.get(self.station_blog_field)
+        if blog_id:
+            check_station_writable(blog_id)
+
+    def on_create(self, docs):
+        for doc in docs:
+            self._check_station(doc)
+        super().on_create(docs)
+
+    def on_update(self, updates, original):
+        self._check_station(original)
+        super().on_update(updates, original)
+
+    def replace(self, id, document, original):
+        # A REST PUT reaches `replace` directly, without `on_replace`.
+        self._check_station(original)
+        return super().replace(id, document, original)
+
+    def on_delete(self, doc):
+        self._check_station(doc)
+        super().on_delete(doc)
 
 
 class HideStationStateMixin:

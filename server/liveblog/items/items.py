@@ -21,6 +21,7 @@ from superdesk.resource import Resource
 from apps.archive.archive import ArchiveResource
 
 from liveblog.common import get_user, update_dates_for
+from liveblog.blogs.utils import StationWritesGuardMixin
 from liveblog.tenancy.service import TenantAwareArchiveService
 from liveblog.tenancy.filters import tenant_elastic_filter, combine_elastic_filters
 
@@ -77,7 +78,7 @@ class ItemsResource(ArchiveResource):
     privileges = {"GET": "posts", "POST": "posts", "PATCH": "posts", "DELETE": "posts"}
 
 
-class ItemsService(TenantAwareArchiveService):
+class ItemsService(StationWritesGuardMixin, TenantAwareArchiveService):
     embed_providers = {
         "twitter": [
             re.compile(

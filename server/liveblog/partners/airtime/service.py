@@ -14,6 +14,7 @@ import secrets
 
 import flask
 from flask import current_app as app
+from pymongo import ReturnDocument
 from superdesk import get_resource_service
 from superdesk.errors import SuperdeskApiError
 from superdesk.utc import utcnow
@@ -22,7 +23,12 @@ from werkzeug.exceptions import Conflict
 
 from liveblog.billing.service import BILLING_PROVIDER_AIRTIME
 from liveblog.auth.sessions import create_session, session_response
-from liveblog.blogs.utils import build_embed_code, build_embed_url
+from liveblog.blogs.tasks import publish_blog_embeds_on_s3
+from liveblog.blogs.utils import (
+    allow_station_writes,
+    build_embed_code,
+    build_embed_url,
+)
 from liveblog.tenancy.registration import RegistrationService
 from liveblog.users.reserved import AIRTIME_USERNAME_PREFIX, allow_reserved_usernames
 from settings import SUBSCRIPTION_LEVEL_AIRTIME_ONAIR
@@ -41,6 +47,9 @@ logger = logging.getLogger(__name__)
 STATUS_ACTIVE = "active"
 STATUS_SUSPENDED = "suspended"
 STATUS_CANCELLED = "cancelled"
+
+# How long a cancelled station is kept before the purge deletes it.
+CANCEL_GRACE = datetime.timedelta(days=30)
 
 LOGIN_TOKENS = "airtime_login_tokens"
 LOGIN_LINK_TTL = datetime.timedelta(seconds=60)
@@ -86,16 +95,47 @@ def find_station_blog(station_id):
     return _collection("blogs").find_one({"airtime.station_id": station_id})
 
 
-def get_station(station_id):
+def as_utc(value):
+    """Mongo hands back naive UTC datetimes."""
+    if value is not None and value.tzinfo is None:
+        value = value.replace(tzinfo=datetime.timezone.utc)
+    return value
+
+
+def is_station_gone(blog, now=None):
+    """A cancelled station past `delete_after` (or already being purged) no
+    longer exists for the partner, whether or not the purge has run."""
+    station = blog["airtime"]
+    if station.get("purge_started_at"):
+        return True
+    delete_after = as_utc(station.get("delete_after"))
+    return (
+        station["status"] == STATUS_CANCELLED
+        and delete_after is not None
+        and delete_after <= (now or utcnow())
+    )
+
+
+def _live_station_blog(station_id):
     blog = find_station_blog(station_id)
-    if blog is None:
+    if blog is None or is_station_gone(blog):
         raise PartnerApiError(404, STATION_NOT_FOUND, "Station not found")
-    return serialize_station(blog)
+    return blog
+
+
+def get_station(station_id):
+    return serialize_station(_live_station_blog(station_id))
 
 
 def provision_station(station_id, payload):
     """Return `(station, created)`."""
     blog = find_station_blog(station_id)
+    if blog is not None and is_station_gone(blog):
+        # The contract treats it as deleted from `delete_after` on, so a PUT
+        # gets a new, empty blog. The old one is detached from the station id
+        # and left to the beat purge.
+        _detach_gone_station(blog)
+        blog = None
     if blog is not None:
         return _existing_station(blog, payload), False
 
@@ -119,14 +159,62 @@ def _existing_station(blog, payload):
         raise PartnerApiError(
             409, ACCOUNT_MISMATCH, "Station belongs to another account"
         )
+    if blog["airtime"].get("pending"):
+        blog = _settle(blog["_id"])
     if blog["airtime"]["status"] == STATUS_CANCELLED:
         blog = restore_cancelled_station(blog)
     return serialize_station(blog)
 
 
+def _detach_gone_station(blog):
+    # One conditional write: the sparse unique index on `airtime.station_id`
+    # skips the renamed field, so the station id is free for a new blog. A
+    # blog the purge has claimed is not detached; the caller retries.
+    detached = _collection("blogs").update_one(
+        {
+            "_id": blog["_id"],
+            "airtime.station_id": blog["airtime"]["station_id"],
+            "airtime.status": STATUS_CANCELLED,
+            "airtime.delete_after": {"$lte": utcnow()},
+            "airtime.purge_started_at": {"$exists": False},
+        },
+        {"$rename": {"airtime.station_id": "airtime.detached_station_id"}},
+    )
+    if not detached.matched_count:
+        raise RuntimeError(
+            f"Airtime station {blog['airtime']['station_id']} is being purged"
+        )
+    logger.info(
+        "Airtime station %s detached from blog %s for re-provisioning",
+        blog["airtime"]["station_id"],
+        blog["_id"],
+    )
+
+
 def restore_cancelled_station(blog):
     """Bring a cancelled station back to active with its content; return the blog."""
-    raise NotImplementedError("Restoring a cancelled station is not implemented yet")
+    station_id = blog["airtime"]["station_id"]
+    # The purge claims with the opposite `delete_after` condition and sets
+    # `purge_started_at`; a PUT past `delete_after` renames `station_id`.
+    blog = _transition(
+        blog,
+        STATUS_ACTIVE,
+        extra_filter={
+            "airtime.purge_started_at": {"$exists": False},
+            "$or": [
+                {"airtime.delete_after": None},
+                {"airtime.delete_after": {"$gt": utcnow()}},
+            ],
+        },
+        extra_set={"airtime.delete_after": None},
+    )
+    if blog is None:
+        current = find_station_blog(station_id)
+        if current is None or current["airtime"]["status"] != STATUS_ACTIVE:
+            raise RuntimeError(f"Airtime station {station_id} could not be restored")
+        # Restored by a concurrent call.
+        blog = _settle(current["_id"]) if current["airtime"].get("pending") else current
+    return blog
 
 
 def airtime_username(account_id):
@@ -291,16 +379,140 @@ def _create_station_blog(station_id, payload, user):
     return _collection("blogs").find_one({"_id": blog_id})
 
 
-def cancel_station(station_id):
-    raise NotImplementedError("Cancelling a station is not implemented yet")
+def _station_user(blog):
+    tenant = _collection("tenants").find_one({"_id": blog["tenant_id"]})
+    if tenant is None:
+        raise RuntimeError(
+            f"Tenant of Airtime station {blog['airtime']['station_id']} not found"
+        )
+    return account_owner(tenant, blog["airtime"]["account_id"])
+
+
+def _transition(blog, to_status, extra_filter=None, extra_set=None):
+    """Move the station from the status `blog` shows to `to_status` and
+    settle the blog; None when the station changed in between.
+
+    A compare-and-set of dotted fields on the collection, which also marks
+    the station `pending` until `_settle` has applied the side effects, so
+    a call after a failure finishes them. Leaving `active` records the blog
+    status, which coming back restores (a blog the user had archived stays
+    archived).
+    """
+    station = blog["airtime"]
+    query = {
+        "_id": blog["_id"],
+        "airtime.station_id": station["station_id"],
+        "airtime.status": station["status"],
+        **(extra_filter or {}),
+    }
+    updates = {
+        "airtime.status": to_status,
+        "airtime.pending": True,
+        **(extra_set or {}),
+    }
+    if station["status"] == STATUS_ACTIVE:
+        query["blog_status"] = blog.get("blog_status")
+        updates["airtime.blog_status_before"] = blog.get("blog_status")
+    changed = _collection("blogs").find_one_and_update(
+        query, {"$set": updates}, return_document=ReturnDocument.AFTER
+    )
+    if changed is None:
+        return None
+    return _settle(changed["_id"])
+
+
+def _settle(blog_id, attempts=3):
+    """Apply the side effects of the station's current status and clear
+    `pending`: open or close the blog through the blogs service as the
+    account user (which also reindexes the raw-written station state in
+    Elastic, `EveBackend._change_request` indexes the stored document),
+    queue the embed publish, end the sessions after the last cancel.
+
+    Idempotent. If the status moves while this runs, it starts over for
+    the new status instead of clearing the flag.
+    """
+    for _ in range(attempts):
+        blog = _collection("blogs").find_one({"_id": blog_id})
+        station = blog["airtime"]
+        status = station["status"]
+        if status == STATUS_ACTIVE:
+            blog_status = station.get("blog_status_before") or "open"
+        else:
+            blog_status = "closed"
+        with _acting_as(_station_user(blog)), allow_station_writes():
+            get_resource_service("blogs").patch(blog_id, {"blog_status": blog_status})
+        # Published here rather than by the blogs service, which only does so
+        # on plans without archived blogs.
+        publish_blog_embeds_on_s3.apply_async(
+            args=[str(blog_id)], kwargs={"save": True}, countdown=2
+        )
+        if status == STATUS_CANCELLED:
+            _end_sessions_if_all_cancelled(blog)
+        cleared = _collection("blogs").update_one(
+            {"_id": blog_id, "airtime.status": status},
+            {"$unset": {"airtime.pending": ""}},
+        )
+        if cleared.matched_count:
+            return _collection("blogs").find_one({"_id": blog_id})
+    raise RuntimeError(f"Airtime station blog {blog_id} kept changing while settling")
+
+
+def _change_status(station_id, to_status, allowed_from, extra_set=None, attempts=3):
+    for _ in range(attempts):
+        blog = _live_station_blog(station_id)
+        if blog["airtime"].get("pending"):
+            blog = _settle(blog["_id"])
+        status = blog["airtime"]["status"]
+        if status == to_status:
+            return serialize_station(blog)
+        if status not in allowed_from:
+            raise PartnerApiError(
+                409,
+                STATION_CANCELLED,
+                "Station is cancelled; provision it to restore it",
+            )
+        changed = _transition(blog, to_status, extra_set=extra_set)
+        if changed is not None:
+            return serialize_station(changed)
+    raise RuntimeError(f"Airtime station {station_id} kept changing")
 
 
 def suspend_station(station_id):
-    raise NotImplementedError("Suspending a station is not implemented yet")
+    return _change_status(station_id, STATUS_SUSPENDED, (STATUS_ACTIVE,))
 
 
 def resume_station(station_id):
-    raise NotImplementedError("Resuming a station is not implemented yet")
+    return _change_status(station_id, STATUS_ACTIVE, (STATUS_SUSPENDED,))
+
+
+def cancel_station(station_id):
+    return _change_status(
+        station_id,
+        STATUS_CANCELLED,
+        (STATUS_ACTIVE, STATUS_SUSPENDED),
+        extra_set={"airtime.delete_after": utcnow() + CANCEL_GRACE},
+    )
+
+
+def _end_sessions_if_all_cancelled(blog):
+    # The contract: once every station of an account is cancelled, its user
+    # can no longer log in. Login links already refuse; this ends the
+    # sessions opened before.
+    open_stations = _collection("blogs").count_documents(
+        {
+            "tenant_id": blog["tenant_id"],
+            "airtime.status": {"$in": [STATUS_ACTIVE, STATUS_SUSPENDED]},
+        }
+    )
+    if open_stations:
+        return
+    user_ids = [
+        user["_id"]
+        for user in _collection("users").find(
+            {"tenant_id": blog["tenant_id"]}, {"_id": 1}
+        )
+    ]
+    _collection("auth").delete_many({"user": {"$in": user_ids}})
 
 
 def _hash_login_token(token):
@@ -309,19 +521,14 @@ def _hash_login_token(token):
 
 def create_login_link(station_id):
     """Return the contract's `LoginLink`."""
-    blog = find_station_blog(station_id)
-    if blog is None:
-        raise PartnerApiError(404, STATION_NOT_FOUND, "Station not found")
+    blog = _live_station_blog(station_id)
     status = blog["airtime"]["status"]
     if status == STATUS_SUSPENDED:
         raise PartnerApiError(409, STATION_SUSPENDED, "Station is suspended")
     if status == STATUS_CANCELLED:
         raise PartnerApiError(409, STATION_CANCELLED, "Station is cancelled")
 
-    tenant = _collection("tenants").find_one({"_id": blog["tenant_id"]})
-    if tenant is None:
-        raise RuntimeError(f"Tenant of Airtime station {station_id} not found")
-    user = account_owner(tenant, blog["airtime"]["account_id"])
+    user = _station_user(blog)
 
     token = secrets.token_urlsafe(32)
     expires_at = utcnow() + LOGIN_LINK_TTL
