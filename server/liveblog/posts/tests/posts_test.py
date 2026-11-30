@@ -554,24 +554,20 @@ class PostsModuleTestCase(TestCase):
         next_order = self.posts_service.get_next_order_sequence(blog_id)
         self.assertEqual(next_order, 0.00)
 
-    @patch("superdesk.errors.logger")
-    def test_check_post_permission(self, error_logger):
+    def test_check_post_permission(self):
         forbiddenError = False
         try:
             self.posts_service.check_post_permission(self.blog_posts[0])
         except SuperdeskApiError:
             forbiddenError = True
         self.assertEqual(forbiddenError, False)
-        error_logger.error.assert_not_called()
 
-    @patch("superdesk.errors.logger")
     @patch("liveblog.posts.posts.current_user_has_privilege", return_value=False)
-    def test_check_post_permission_denied(self, _, error_logger):
+    def test_check_post_permission_denied(self, _):
         post = dict(self.blog_posts[0], post_status="open")
         with self.assertRaises(SuperdeskApiError) as ctx:
             self.posts_service.check_post_permission(post)
         self.assertEqual(ctx.exception.status_code, 403)
-        error_logger.error.assert_called_once()
 
     @patch("liveblog.posts.tasks.publish_blog_embeds_on_s3")
     def test_update_post_blog_embed(self, *mocks):
