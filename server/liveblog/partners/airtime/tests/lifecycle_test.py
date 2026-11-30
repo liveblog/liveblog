@@ -83,6 +83,12 @@ class LifecycleTestCase(ProvisioningTestCase):
         flask.g.user = user
         flask.g.pop("tenant_cached", None)
 
+    def _age_mark(self, tenant_id, field="airtime_delete_marked_at"):
+        _db("tenants").update_one(
+            {"_id": tenant_id},
+            {"$set": {field: utcnow() - datetime.timedelta(hours=2)}},
+        )
+
 
 class SuspendResumeTest(LifecycleTestCase):
     def test_suspend_closes_and_resume_reopens(self):
@@ -248,6 +254,12 @@ class CancelRestoreTest(LifecycleTestCase):
 
         self.assertEqual(purge.purge_due_stations(), 1)
         self.assertIsNone(self._blog(blog["_id"]))
+        marked = _db("tenants").find_one({"_id": tenant["_id"]})
+        self.assertIn("airtime_delete_marked_at", marked)
+        self.assertIsNotNone(_db("users").find_one({"_id": user["_id"]}))
+
+        self._age_mark(tenant["_id"])
+        self.assertEqual(purge.purge_due_stations(), 0)
         self.assertIsNone(_db("tenants").find_one({"_id": tenant["_id"]}))
         self.assertIsNone(_db("users").find_one({"_id": user["_id"]}))
 
@@ -574,6 +586,9 @@ class PurgeTest(LifecycleTestCase):
                 {"audit_id": "x", "extra": {"blog": blog_id, "text": "post body"}},
                 {"audit_id": "y", "user": user["_id"], "extra": {}},
                 {"audit_id": "z", "extra": {"tenant_id": tenant_id}},
+                # Core keeps the document's own `_id`, an ObjectId for blogs.
+                {"audit_id": blog_id, "resource": "blogs"},
+                {"audit_id": user["_id"], "resource": "users"},
             ]
         )
 
@@ -623,6 +638,9 @@ class PurgeTest(LifecycleTestCase):
         _db("themes").insert_one({"name": "custom", "tenant_id": tenant["_id"]})
 
         self.assertEqual(tasks.purge_cancelled_stations(), None)
+        self.assertIsNotNone(_db("tenants").find_one({"_id": tenant["_id"]}))
+        self._age_mark(tenant["_id"])
+        tasks.purge_cancelled_stations()
 
         self.embed_delete.assert_called_once()
         self.assertEqual(self.embed_delete.call_args[0][0]["_id"], blog["_id"])
@@ -969,29 +987,6 @@ class AccountRecoveryTest(LifecycleTestCase):
         # After the blog update and the publish.
         self.assertEqual(calls.mock_calls[-1], mock_call.invalidate(str(blog["_id"])))
 
-    def test_station_provisioned_during_the_purge_keeps_the_account(self):
-        _, blog, tenant, user = self._provisioned()
-        self._json(self._cancel(), 200)
-        self._expire(blog)
-        with patch.object(purge, "_new_stations", return_value=1):
-            self.assertEqual(purge.purge_due_stations(), 1)
-
-        self.assertIsNone(self._blog(blog["_id"]))
-        kept = _db("tenants").find_one({"_id": tenant["_id"]})
-        self.assertNotIn("airtime_purge_started_at", kept)
-        self.assertIsNotNone(_db("users").find_one({"_id": user["_id"]}))
-        self.assertEqual(self._json(self._put("station-2"), 201)["status"], "active")
-
-    def test_account_being_purged_answers_retry(self):
-        _, blog, tenant, _ = self._provisioned()
-        _db("tenants").update_one(
-            {"_id": tenant["_id"]}, {"$set": {"airtime_purge_started_at": utcnow()}}
-        )
-        with self.assertLogs("liveblog.partners.airtime.endpoints", "ERROR"):
-            self._json(self._put("station-2"), 500)
-        with self.assertLogs("liveblog.partners.airtime.endpoints", "ERROR"):
-            self._json(self._post("suspend"), 500)
-
     def test_put_recreates_a_missing_account_user(self):
         _, blog, tenant, user = self._provisioned()
         _db("users").delete_one({"_id": user["_id"]})
@@ -1012,3 +1007,154 @@ class AccountRecoveryTest(LifecycleTestCase):
         self._json(self._post("suspend"), 200)
         self._json(self._put("station-2"), 201)
         self.assertEqual(_db("users").count_documents({"tenant_id": tenant["_id"]}), 1)
+
+
+class AccountDeletionTest(LifecycleTestCase):
+    def setUp(self):
+        super().setUp()
+        embed_delete = patch.object(purge, "delete_blog_embeds_on_s3")
+        embed_delete.start()
+        self.addCleanup(embed_delete.stop)
+        _, self.blog, self.tenant, self.user = self._provisioned()
+        self._json(self._cancel(), 200)
+        self._expire(self.blog)
+        self.assertEqual(purge.purge_due_stations(), 1)
+
+    def _tenant(self):
+        return _db("tenants").find_one({"_id": self.tenant["_id"]})
+
+    def _put_retry(self, station_id="station-2"):
+        with self.assertLogs("liveblog.partners.airtime.endpoints", "ERROR"):
+            body = self._json(self._put(station_id), 500)
+        self.assertEqual(body["error"]["code"], "server_error")
+
+    def test_last_station_purge_only_marks_the_account(self):
+        self.assertIsNone(self._blog(self.blog["_id"]))
+        self.assertIn("airtime_delete_marked_at", self._tenant())
+        self.assertIsNotNone(_db("users").find_one({"_id": self.user["_id"]}))
+        # Not before the grace period has passed.
+        self.assertEqual(purge.purge_due_stations(), 0)
+        self.assertIsNotNone(self._tenant())
+
+    def test_put_between_mark_and_claim_keeps_the_account(self):
+        station = self._json(self._put("station-2"), 201)
+        blog = self._blog(ObjectId(station["blog_id"]))
+        self.assertEqual(blog["tenant_id"], self.tenant["_id"])
+        self.assertNotIn("airtime_delete_marked_at", self._tenant())
+
+        self.assertEqual(purge.purge_due_stations(), 0)
+        self.assertIsNotNone(self._tenant())
+        self._json(self._post("login-link", "station-2"), 200)
+        self.assertEqual(
+            self._json(self._post("suspend", "station-2"), 200)["status"], "suspended"
+        )
+
+    def test_claim_finding_a_blog_unmarks_the_account(self):
+        # A PUT that passed keep_account before the mark was set.
+        self._json(self._put("station-2"), 201)
+        self._age_mark(self.tenant["_id"])
+        with self.assertLogs("liveblog.partners.airtime.purge", "WARNING"):
+            purge.purge_due_stations()
+        tenant = self._tenant()
+        self.assertNotIn("airtime_delete_marked_at", tenant)
+        self.assertNotIn("airtime_deleting_at", tenant)
+        self.assertIsNotNone(_db("users").find_one({"_id": self.user["_id"]}))
+        self._json(self._post("login-link", "station-2"), 200)
+
+    def test_put_after_claim_answers_retry_then_gets_a_fresh_account(self):
+        self._age_mark(self.tenant["_id"])
+        claimed = purge._claim_account(self.tenant["_id"], utcnow())
+        self.assertIsNotNone(claimed)
+
+        self._put_retry()
+        self.assertIsNone(service.find_station_blog("station-2"))
+        body = self._json(self._post("suspend"), 404)
+        self.assertEqual(body["error"]["code"], "station_not_found")
+
+        purge._delete_account(self.tenant["_id"], claimed["airtime_delete_marked_at"])
+        self.assertIsNone(self._tenant())
+        self.assertEqual(self._leftovers_of(self.user["_id"]), 0)
+
+        station = self._json(self._put("station-2"), 201)
+        blog = self._blog(ObjectId(station["blog_id"]))
+        self.assertNotEqual(blog["tenant_id"], self.tenant["_id"])
+        user = _db("users").find_one({"tenant_id": blog["tenant_id"]})
+        self.assertEqual(user["email"], self.user["email"])
+        self._json(self._post("login-link", "station-2"), 200)
+
+    def test_put_of_an_existing_station_of_a_claimed_account_creates_no_user(self):
+        _, blog, tenant, user = self._provisioned(
+            "station-9", _body(account_id="9", user={"email": "lb-9@airtime.example"})
+        )
+        _db("users").delete_one({"_id": user["_id"]})
+        _db("tenants").update_one(
+            {"_id": tenant["_id"]},
+            {
+                "$set": {
+                    "airtime_delete_marked_at": utcnow(),
+                    "airtime_deleting_at": utcnow(),
+                }
+            },
+        )
+        with self.assertLogs("liveblog.partners.airtime.endpoints", "ERROR"):
+            self._json(
+                self._put(
+                    "station-9",
+                    _body(account_id="9", user={"email": "lb-9@airtime.example"}),
+                ),
+                500,
+            )
+        self.assertEqual(_db("users").count_documents({"tenant_id": tenant["_id"]}), 0)
+
+    def test_users_left_by_elastic_keep_the_claim(self):
+        self._age_mark(self.tenant["_id"])
+        real_delete = purge._delete
+
+        def skip_users(resource, lookup):
+            if resource != "users":
+                return real_delete(resource, lookup)
+
+        with patch.object(purge, "_delete", skip_users), self.assertLogs(
+            "liveblog.partners.airtime.purge", "ERROR"
+        ):
+            purge.purge_due_stations()
+        self.assertIn("airtime_deleting_at", self._tenant())
+
+    def test_crash_after_claim_is_finished_by_a_later_run(self):
+        self._age_mark(self.tenant["_id"])
+        real_delete = purge._delete
+
+        def crash_after_users(resource, lookup):
+            if resource == "archive":
+                raise RuntimeError("worker died")
+            return real_delete(resource, lookup)
+
+        with patch.object(purge, "_delete", crash_after_users), self.assertLogs(
+            "liveblog.partners.airtime.purge", "ERROR"
+        ):
+            purge.purge_due_stations()
+        self.assertIn("airtime_deleting_at", self._tenant())
+        self.assertIsNone(_db("users").find_one({"_id": self.user["_id"]}))
+        self._put_retry()
+        self.assertEqual(
+            _db("users").count_documents({"tenant_id": self.tenant["_id"]}), 0
+        )
+
+        # A claim that has not timed out belongs to a running deletion.
+        purge.purge_due_stations()
+        self.assertIsNotNone(self._tenant())
+
+        self._age_mark(self.tenant["_id"], "airtime_deleting_at")
+        purge.purge_due_stations()
+        self.assertIsNone(self._tenant())
+        self.assertEqual(self._leftovers_of(self.tenant["_id"]), 0)
+        self._json(self._put("station-2"), 201)
+
+    def _leftovers_of(self, value):
+        db = self.app.data.mongo.pymongo().db
+        return sum(
+            db[name].count_documents(
+                {"$or": [{"tenant_id": value}, {"user": value}, {"_id": value}]}
+            )
+            for name in db.list_collection_names()
+        )

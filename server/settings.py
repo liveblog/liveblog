@@ -446,6 +446,10 @@ AIRTIME_API_TOKENS = [token for token in env("AIRTIME_API_TOKENS", []) if token]
 # Calls per minute allowed for each Airtime API token.
 AIRTIME_API_RATE_LIMIT = int(env("AIRTIME_API_RATE_LIMIT", 60))
 
+# Seconds between the purge of an Airtime account's last station and the
+# deletion of the account; covers a PUT for a new station still in flight.
+AIRTIME_ACCOUNT_DELETE_GRACE = int(env("AIRTIME_ACCOUNT_DELETE_GRACE", 3600))
+
 # Settings to NO_TAKES for PACKAGES in ARCHIVE
 NO_TAKES = True
 

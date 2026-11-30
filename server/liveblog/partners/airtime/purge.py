@@ -1,7 +1,7 @@
 """
 Deletion of cancelled Airtime stations once their `delete_after` has passed:
-the blog with its content and media, and the account when it was its last
-station.
+the blog with its content and media. Purging an account's last station marks
+the account; a later run deletes it (`_delete_marked_accounts`).
 """
 
 import datetime
@@ -58,6 +58,10 @@ def _either_type(blog_id):
     return {"$in": [blog_id, str(blog_id)]}
 
 
+def _ids_either_type(ids):
+    return {"$in": list(ids) + [str(_id) for _id in ids]}
+
+
 def _due_filter(now):
     return {
         "airtime.status": STATUS_CANCELLED,
@@ -87,6 +91,7 @@ def purge_due_stations():
     """Purge every cancelled station past its `delete_after`; return how many."""
     purged = 0
     with system_context():
+        _delete_marked_accounts()
         due = _collection("blogs").find(_due_filter(utcnow()), {"_id": 1})
         for blog_id in [doc["_id"] for doc in due]:
             try:
@@ -117,17 +122,23 @@ def _purge_claimed(blog):
     _stop_incoming_syndication(blog_id)
     _purge_blog_content(blog)
 
-    other_stations = _collection("blogs").count_documents(
+    # Claimed blogs are left out, so two runs purging the account's last two
+    # stations both mark it.
+    other_blogs = _collection("blogs").count_documents(
         {
             "tenant_id": blog["tenant_id"],
-            "airtime": {"$exists": True},
             "_id": {"$ne": blog_id},
-        }
+            "airtime.purge_started_at": {"$exists": False},
+        },
+        limit=1,
     )
-    if other_stations:
-        _delete("blogs", {"_id": blog_id})
-    else:
-        _purge_account(blog["tenant_id"])
+    if not other_blogs:
+        # Before the blog goes: an unmarked tenant without blogs is never deleted.
+        _collection("tenants").update_one(
+            {"_id": blog["tenant_id"]},
+            {"$set": {"airtime_delete_marked_at": utcnow()}},
+        )
+    _delete("blogs", {"_id": blog_id})
 
     app.blog_cache.invalidate(str(blog_id))
     logger.info("Purged Airtime station %s", station_id)
@@ -161,7 +172,7 @@ def _purge_blog_content(blog):
     _collection("audit").delete_many(
         {
             "$or": [
-                {"audit_id": {"$in": [str(blog_id)] + [str(_id) for _id in deleted]}},
+                {"audit_id": _ids_either_type([blog_id] + deleted)},
                 {"extra.blog": _either_type(blog_id)},
                 {"extra.blog_id": _either_type(blog_id)},
             ]
@@ -224,7 +235,6 @@ def _picture_used_elsewhere(picture_id, blog_id):
             {"$or": [{"picture": picture_id}, {"logo": picture_id}], "blog": others},
             limit=1,
         )
-        or _collection("users").count_documents({"avatar": picture_id}, limit=1)
     )
 
 
@@ -269,71 +279,94 @@ def _purge_media(blog, items, outputs):
     return owned
 
 
-def _new_stations(tenant_id):
-    return _collection("blogs").count_documents(
+def _account_delete_grace():
+    return datetime.timedelta(
+        seconds=int(app.config.get("AIRTIME_ACCOUNT_DELETE_GRACE", 3600))
+    )
+
+
+def _claim_account(tenant_id, now):
+    return _collection("tenants").find_one_and_update(
         {
-            "tenant_id": tenant_id,
-            "airtime": {"$exists": True},
-            "airtime.purge_started_at": {"$exists": False},
-        }
+            "_id": tenant_id,
+            "airtime_delete_marked_at": {"$lte": now - _account_delete_grace()},
+            "$or": [
+                {"airtime_deleting_at": {"$exists": False}},
+                {"airtime_deleting_at": {"$lte": now - PURGE_CLAIM_TIMEOUT}},
+            ],
+        },
+        {"$set": {"airtime_deleting_at": now}},
     )
 
 
-def _purge_account(tenant_id):
-    """Delete the account of its last station.
+def _delete_marked_accounts():
+    """Delete the accounts marked by the purge of their last station.
 
-    The tenant is marked first, which makes provisioning and lifecycle calls
-    for the account answer 500 (retry) instead of building on it; then the
-    users go. A station provisioned before the mark (it passed the user
-    lookup) is checked for after that: the users come back and the account
-    stays. Then every tenant-scoped document, the tenant, and its blogs last
-    (the claimed blog is what a retry after a failure starts from).
+    The grace period covers a PUT for a new station that passed
+    `service.keep_account` before the mark was set and has not created its
+    blog yet. A claim is
+    final for PUTs, which answer 500 from then on; a claim that timed out
+    belongs to a run that died and is taken over.
     """
-    _collection("tenants").update_one(
-        {"_id": tenant_id}, {"$set": {"airtime_purge_started_at": utcnow()}}
+    now = utcnow()
+    marked = _collection("tenants").find(
+        {"airtime_delete_marked_at": {"$lte": now - _account_delete_grace()}},
+        {"_id": 1},
     )
-    users = list(_collection("users").find({"tenant_id": tenant_id}))
-    user_ids = [user["_id"] for user in users]
-    if users:
-        _delete("users", {"_id": {"$in": user_ids}})
+    for tenant_id in [doc["_id"] for doc in marked]:
+        try:
+            claimed = _claim_account(tenant_id, now)
+            if claimed is not None:
+                _delete_account(tenant_id, claimed["airtime_delete_marked_at"])
+        except Exception:
+            logger.exception("Deleting Airtime account tenant %s failed", tenant_id)
 
-    if _new_stations(tenant_id):
-        logger.error(
-            "Airtime account tenant %s got a new station during its purge; "
-            "account kept",
+
+def _delete_account(tenant_id, marked_at):
+    if _collection("blogs").count_documents({"tenant_id": tenant_id}, limit=1):
+        logger.warning(
+            "Airtime account tenant %s got a station after it was marked; kept",
             tenant_id,
         )
-        if users:
-            get_resource_service("users").backend.create("users", users)
+        # A mark set again after the claim belongs to a later last-station purge.
         _collection("tenants").update_one(
-            {"_id": tenant_id}, {"$unset": {"airtime_purge_started_at": ""}}
+            {"_id": tenant_id}, {"$unset": {"airtime_deleting_at": ""}}
         )
-        _delete(
-            "blogs",
-            {"tenant_id": tenant_id, "airtime.purge_started_at": {"$exists": True}},
+        _collection("tenants").update_one(
+            {"_id": tenant_id, "airtime_delete_marked_at": marked_at},
+            {"$unset": {"airtime_delete_marked_at": ""}},
         )
         return
 
-    if user_ids:
-        _collection("auth").delete_many({"user": {"$in": user_ids}})
-        _collection(LOGIN_TOKENS).delete_many({"user": {"$in": user_ids}})
-        _collection("activity").delete_many({"user": {"$in": user_ids}})
-    for collection in TENANT_SCOPED_COLLECTIONS:
-        if collection not in ("users", "blogs"):
-            _delete(collection, {"tenant_id": tenant_id})
-    # Custom themes only; bundled themes have no tenant.
-    _collection("themes").delete_many({"tenant_id": tenant_id})
+    logger.info("Deleting Airtime account tenant %s", tenant_id)
+    user_ids = [
+        user["_id"]
+        for user in _collection("users").find({"tenant_id": tenant_id}, {"_id": 1})
+    ]
+    # Keyed by user, without a tenant id: before the users go, so a run
+    # taking over after a crash still finds them.
+    _collection("auth").delete_many({"user": {"$in": user_ids}})
+    _collection(LOGIN_TOKENS).delete_many({"user": {"$in": user_ids}})
+    _collection("activity").delete_many({"user": {"$in": user_ids}})
     # Core audit rows copy whole documents (the tenant, users, posts) in `extra`.
     _collection("audit").delete_many(
         {
             "$or": [
                 {"user": {"$in": user_ids}},
-                {"audit_id": {"$in": [str(_id) for _id in user_ids + [tenant_id]]}},
+                {"audit_id": _ids_either_type(user_ids + [tenant_id])},
                 {"extra.tenant_id": tenant_id},
                 {"extra.user": {"$in": user_ids}},
             ]
         }
     )
-
+    for collection in TENANT_SCOPED_COLLECTIONS:
+        _delete(collection, {"tenant_id": tenant_id})
+    # Custom themes only; bundled themes have no tenant.
+    _collection("themes").delete_many({"tenant_id": tenant_id})
+    # The backend skips documents it fails to remove from Elastic, silently.
+    for collection in ("users", "blogs"):
+        if _collection(collection).count_documents({"tenant_id": tenant_id}, limit=1):
+            raise RuntimeError(f"{collection} of tenant {tenant_id} left behind")
+    # Last: it carries the claim.
     _collection("tenants").delete_one({"_id": tenant_id})
-    _delete("blogs", {"tenant_id": tenant_id})
+    logger.info("Deleted Airtime account tenant %s", tenant_id)

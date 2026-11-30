@@ -140,8 +140,9 @@ def provision_station(station_id, payload):
         return _existing_station(blog, payload), False
 
     tenant = _get_or_create_account(payload)
-    # The payload's user is only used when the account is created (and only
-    # checked there); an existing account keeps its own user.
+    keep_account(tenant["_id"])
+    # The payload's user is only used when the account is created or has lost
+    # its user; an existing account keeps its own.
     user = account_owner(tenant, payload["account_id"], payload)
     try:
         blog = _create_station_blog(station_id, payload, user)
@@ -159,9 +160,9 @@ def _existing_station(blog, payload):
         raise PartnerApiError(
             409, ACCOUNT_MISMATCH, "Station belongs to another account"
         )
+    keep_account(blog["tenant_id"])
     tenant = _collection("tenants").find_one({"_id": blog["tenant_id"]})
-    if tenant is not None:
-        account_owner(tenant, payload["account_id"], payload)
+    account_owner(tenant, payload["account_id"], payload)
     if blog["airtime"].get("pending"):
         blog = _settle(blog["_id"])
     if blog["airtime"]["status"] == STATUS_CANCELLED:
@@ -341,16 +342,30 @@ def _get_or_create_account(payload):
     return _mark_account(tenant, account_id)
 
 
+def keep_account(tenant_id):
+    """Cancel the deletion the purge of the account's last station marked.
+
+    One write against the purge's claim (`purge._claim_account`): a PUT
+    either unmarks the account first or answers 500 (retry) until the
+    deletion has finished, and the retry creates a fresh account.
+    """
+    kept = _collection("tenants").update_one(
+        {"_id": tenant_id, "airtime_deleting_at": {"$exists": False}},
+        {"$unset": {"airtime_delete_marked_at": ""}},
+    )
+    if not kept.matched_count:
+        raise RuntimeError(
+            f"Airtime account tenant {tenant_id} is being deleted or gone"
+        )
+
+
 def account_owner(tenant, account_id, payload=None):
     """The account's user: the tenant owner, else the deterministic username.
 
-    An account without its user (left by a purge that met a concurrent
-    provisioning) gets it back from a PUT's payload; other calls answer 500
+    An account that lost its user gets it back from a PUT's payload (after
+    `keep_account`, so never one being deleted); other calls answer 500
     until then.
     """
-    if tenant.get("airtime_purge_started_at"):
-        # The purge of the account's last station is deleting it; retry.
-        raise RuntimeError(f"Airtime account tenant {tenant['_id']} is being purged")
     users = _collection("users")
     user = users.find_one(
         {"tenant_id": tenant["_id"], "_id": tenant.get("owner_user_id")}
