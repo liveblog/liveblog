@@ -1,19 +1,11 @@
 from superdesk.services import BaseService
 from liveblog.blogs.blogs import BlogsResource
-from liveblog.blogs.utils import hide_station_state
+from liveblog.blogs.utils import HideStationStateMixin
 from superdesk.resource import Resource
 
 
-class BlogService(BaseService):
+class BlogService(HideStationStateMixin, BaseService):
     notification_key = "marketplace_blogs"
-
-    def on_fetched(self, docs):
-        super().on_fetched(docs)
-        hide_station_state(docs["_items"])
-
-    def on_fetched_item(self, doc):
-        super().on_fetched_item(doc)
-        hide_station_state([doc])
 
 
 # Outgoing endpoint used by the central marketplace app

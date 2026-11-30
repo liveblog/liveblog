@@ -161,8 +161,10 @@ class BlogService(TenantAwareService):
             blog_url = self._blog_url(blog["_id"])
             notify_members(blog, blog_url, recipients)
 
-            # trigger hooks if there are any hook configured
-            if TRIGGER_HOOK_URLS:
+            # trigger hooks if there are any hook configured. Station blogs
+            # are skipped: the hook carries the author's email, and nothing is
+            # sent to the address a partner generates for its account.
+            if TRIGGER_HOOK_URLS and not is_airtime_blog(blog):
                 author = get_resource_service("liveblog_users").find_one(
                     req=None, _id=ObjectId(blog["original_creator"])
                 )

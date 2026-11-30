@@ -38,7 +38,7 @@ from liveblog.items.items import ItemsResource, ItemsService
 from liveblog.polls.polls import PollsResource, PollsService, poll_calculations
 from liveblog.common import check_comment_length
 from liveblog.blogs.blog import Blog
-from liveblog.blogs.utils import blog_comments_override, hide_station_state
+from liveblog.blogs.utils import HideStationStateMixin, blog_comments_override
 from liveblog.posts.mixins import AuthorsMixin, BlogPostsMixin
 from liveblog.posts import utils as post_utils
 from liveblog.utils.api import api_error, api_response
@@ -112,14 +112,8 @@ class ClientBlogsResource(BlogsResource):
     schema.update(BlogsResource.schema)
 
 
-class ClientBlogsService(BaseService):
-    def on_fetched(self, docs):
-        super().on_fetched(docs)
-        hide_station_state(docs["_items"])
-
-    def on_fetched_item(self, doc):
-        super().on_fetched_item(doc)
-        hide_station_state([doc])
+class ClientBlogsService(HideStationStateMixin, BaseService):
+    pass
 
 
 class ClientPostsResource(PostsResource):

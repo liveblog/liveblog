@@ -10,26 +10,41 @@ import datetime
 import hashlib
 import logging
 import re
+import secrets
 
 import flask
 from flask import current_app as app
 from superdesk import get_resource_service
 from superdesk.errors import SuperdeskApiError
+from superdesk.utc import utcnow
 from superdesk.utils import get_random_string
 from werkzeug.exceptions import Conflict
 
 from liveblog.billing.service import BILLING_PROVIDER_AIRTIME
+from liveblog.auth.sessions import create_session, session_response
 from liveblog.blogs.utils import build_embed_code, build_embed_url
 from liveblog.tenancy.registration import RegistrationService
+from liveblog.users.reserved import AIRTIME_USERNAME_PREFIX, allow_reserved_usernames
 from settings import SUBSCRIPTION_LEVEL_AIRTIME_ONAIR
 
-from .errors import ACCOUNT_MISMATCH, EMAIL_IN_USE, STATION_NOT_FOUND, PartnerApiError
+from .errors import (
+    ACCOUNT_MISMATCH,
+    EMAIL_IN_USE,
+    STATION_CANCELLED,
+    STATION_NOT_FOUND,
+    STATION_SUSPENDED,
+    PartnerApiError,
+)
 
 logger = logging.getLogger(__name__)
 
 STATUS_ACTIVE = "active"
 STATUS_SUSPENDED = "suspended"
 STATUS_CANCELLED = "cancelled"
+
+LOGIN_TOKENS = "airtime_login_tokens"
+LOGIN_LINK_TTL = datetime.timedelta(seconds=60)
+LOGIN_ROUTE = "/#/airtime-login?token="
 
 _MISSING = object()
 
@@ -85,7 +100,9 @@ def provision_station(station_id, payload):
         return _existing_station(blog, payload), False
 
     tenant = _get_or_create_account(payload)
-    user = _account_user(tenant, payload)
+    # The payload's user is only used when the account is created (and only
+    # checked there); an existing account keeps its own user.
+    user = account_owner(tenant, payload["account_id"])
     try:
         blog = _create_station_blog(station_id, payload, user)
     except Conflict:
@@ -120,7 +137,7 @@ def airtime_username(account_id):
     """
     safe = re.sub(r"[^a-z0-9_.-]+", "_", account_id.lower())[:40]
     digest = hashlib.sha256(account_id.encode("utf-8")).hexdigest()[:10]
-    return f"airtime-{safe}-{digest}"
+    return f"{AIRTIME_USERNAME_PREFIX}{safe}-{digest}"
 
 
 def _email(payload):
@@ -210,12 +227,13 @@ def _get_or_create_account(payload):
         "needs_activation": False,
     }
     try:
-        result = RegistrationService().register_new_user(
-            user_data,
-            tenant_name=payload["account_name"],
-            subscription_level=SUBSCRIPTION_LEVEL_AIRTIME_ONAIR,
-            create_stripe_customer=False,
-        )
+        with allow_reserved_usernames():
+            result = RegistrationService().register_new_user(
+                user_data,
+                tenant_name=payload["account_name"],
+                subscription_level=SUBSCRIPTION_LEVEL_AIRTIME_ONAIR,
+                create_stripe_customer=False,
+            )
     except (SuperdeskApiError, Conflict):
         if _find_user_by_email(email):
             return _account_of_existing_email(account_id)
@@ -228,23 +246,13 @@ def _get_or_create_account(payload):
     return _mark_account(tenant, account_id)
 
 
-def _account_user(tenant, payload):
-    user = _find_user_by_email(_email(payload))
-    if user is not None:
-        if user.get("tenant_id") != tenant["_id"]:
-            raise _email_in_use()
-        return user
-
-    # The payload's user is only used when the account is created; an
-    # existing account keeps its own user.
+def account_owner(tenant, account_id):
+    """The account's user: the tenant owner, else the deterministic username."""
     users = _collection("users")
     user = users.find_one(
         {"tenant_id": tenant["_id"], "_id": tenant.get("owner_user_id")}
     ) or users.find_one(
-        {
-            "tenant_id": tenant["_id"],
-            "username": airtime_username(payload["account_id"]),
-        }
+        {"tenant_id": tenant["_id"], "username": airtime_username(account_id)}
     )
     if user is None:
         raise RuntimeError(f"Airtime account tenant {tenant['_id']} has no user")
@@ -295,6 +303,87 @@ def resume_station(station_id):
     raise NotImplementedError("Resuming a station is not implemented yet")
 
 
+def _hash_login_token(token):
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
 def create_login_link(station_id):
     """Return the contract's `LoginLink`."""
-    raise NotImplementedError("Login links are not implemented yet")
+    blog = find_station_blog(station_id)
+    if blog is None:
+        raise PartnerApiError(404, STATION_NOT_FOUND, "Station not found")
+    status = blog["airtime"]["status"]
+    if status == STATUS_SUSPENDED:
+        raise PartnerApiError(409, STATION_SUSPENDED, "Station is suspended")
+    if status == STATUS_CANCELLED:
+        raise PartnerApiError(409, STATION_CANCELLED, "Station is cancelled")
+
+    tenant = _collection("tenants").find_one({"_id": blog["tenant_id"]})
+    if tenant is None:
+        raise RuntimeError(f"Tenant of Airtime station {station_id} not found")
+    user = account_owner(tenant, blog["airtime"]["account_id"])
+
+    token = secrets.token_urlsafe(32)
+    expires_at = utcnow() + LOGIN_LINK_TTL
+    # Only the hash is stored, so a database read does not yield usable links.
+    _collection(LOGIN_TOKENS).insert_one(
+        {
+            "_id": _hash_login_token(token),
+            "user": user["_id"],
+            "blog": blog["_id"],
+            "station_id": station_id,
+            "expires_at": expires_at,
+        }
+    )
+    return {
+        "url": app.config["CLIENT_URL"].rstrip("/") + LOGIN_ROUTE + token,
+        "expires_at": format_datetime(expires_at),
+    }
+
+
+def _can_log_in(user, blog):
+    return (
+        user.get("is_active", False)
+        and user.get("is_enabled", True)
+        and not user.get("needs_activation", False)
+        and user.get("tenant_id") == blog.get("tenant_id")
+    )
+
+
+def exchange_login_token(token):
+    """Consume a login link token and open a session for its user.
+
+    Return `{session, identity, blog_id}`, or None when the token is unknown,
+    used, expired, or its station or user can no longer log in.
+    """
+    if not isinstance(token, str) or not token:
+        return None
+
+    # Consumed before the checks below, so a refused token is burnt as well.
+    # The TTL index removes expired tokens only every minute or so; the
+    # `expires_at` filter is what enforces the expiry.
+    login = _collection(LOGIN_TOKENS).find_one_and_delete(
+        {"_id": _hash_login_token(token), "expires_at": {"$gt": utcnow()}}
+    )
+    if login is None:
+        return None
+
+    blog = _collection("blogs").find_one({"_id": login["blog"]})
+    if not blog or (blog.get("airtime") or {}).get("status") != STATUS_ACTIVE:
+        logger.info(
+            "Airtime login refused: station %s is not active", login["station_id"]
+        )
+        return None
+    user = _collection("users").find_one({"_id": login["user"]})
+    if not user or not _can_log_in(user, blog):
+        logger.info("Airtime login refused: user %s cannot log in", login["user"])
+        return None
+
+    session = create_session(user)
+    logger.info(
+        "Airtime login: user %s, station %s, session %s",
+        user["_id"],
+        login["station_id"],
+        session["_id"],
+    )
+    return dict(session_response(session, user), blog_id=blog["_id"])

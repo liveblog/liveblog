@@ -469,6 +469,9 @@ class SupportImpersonationTestCase(TestCase):
         self.assertIsNotNone(auth_doc)
         self.assertEqual(auth_doc["user"], self.member_id)
         self.assertEqual(auth_doc["impersonated_by"], self.support_id)
+        # Disabling a user deletes its sessions by username.
+        member = self.app.data.find_one("users", req=None, _id=self.member_id)
+        self.assertEqual(auth_doc["username"], member["username"])
 
     def test_impersonation_token_authenticates_as_target(self):
         response = self.impersonate(self.member_id)

@@ -322,6 +322,23 @@ class RegistrationEndpointTestCase(TestCase):
         self.assertIn("_error", data)
         self.assertIn("already exists", data["_error"].lower())
 
+    def test_reserved_username_prefix_returns_400(self):
+        tenants_before = get_resource_service("tenants").find({}).count()
+        data = dict(self.valid_registration_data, username="Airtime-4711-squat")
+
+        response = self.client.post(
+            "/api/register", data=json.dumps(data), content_type="application/json"
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("reserved", json.loads(response.data)["_error"])
+        self.assertEqual(
+            get_resource_service("tenants").find({}).count(), tenants_before
+        )
+        self.assertIsNone(
+            get_resource_service("users").find_one(req=None, username=data["username"])
+        )
+
     def test_internal_error_returns_500(self):
         """Test internal server error returns 500 when unexpected errors occur."""
         from unittest.mock import patch, MagicMock

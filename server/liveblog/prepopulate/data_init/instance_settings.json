@@ -97,7 +97,6 @@
                 }
             },
             "airtime-onair": {
-                "placeholder": true,
                 "features": {
                     "syndication": true,
                     "marketplace": false,

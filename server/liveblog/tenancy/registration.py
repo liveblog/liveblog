@@ -11,6 +11,7 @@ from superdesk.errors import SuperdeskApiError
 from superdesk.utc import utcnow
 import logging
 
+from liveblog.users.reserved import check_username_not_reserved
 from settings import SUBSCRIPTION_LEVEL_SOLO
 
 logger = logging.getLogger(__name__)
@@ -106,6 +107,9 @@ class RegistrationService:
             "active_privileges",
         ):
             user_data.pop(protected_field, None)
+
+        # Before the tenant is created, so a refusal leaves nothing to roll back
+        check_username_not_reserved(user_data.get("username"))
 
         # Check for duplicate username globally (across all tenants)
         # The 'users' service has no tenant filtering, so this checks all users

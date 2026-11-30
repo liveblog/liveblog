@@ -1,12 +1,14 @@
 """
 Airtime provisioning API: Airtime provisions, suspends, resumes and cancels
-a station's blog and asks for editor login links.
+a station's blog and asks for editor login links, which the client exchanges
+for a session at `login.LOGIN_PATH`.
 """
 
 from flask import request
 from werkzeug.exceptions import default_exceptions
 
 from .endpoints import airtime_blueprint, http_error_response, is_partner_path
+from .login import airtime_login_blueprint, init_resource
 
 
 def _scope_routing_error_to_prefix(app, code):
@@ -30,6 +32,8 @@ def _scope_routing_error_to_prefix(app, code):
 def init_app(app):
     if airtime_blueprint.name in app.blueprints:
         return
+    init_resource(app)
     app.register_blueprint(airtime_blueprint)
+    app.register_blueprint(airtime_login_blueprint)
     for code in (404, 405):
         _scope_routing_error_to_prefix(app, code)

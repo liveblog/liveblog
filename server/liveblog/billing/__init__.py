@@ -34,6 +34,8 @@ BILLING_EXEMPT_PREFIXES = (
     # Partner APIs authenticate with their own bearer tokens, which the gate
     # would otherwise try to resolve as user sessions
     "/api/partners/",
+    # Airtime login links open a session; no session exists yet to gate
+    "/api/airtime_login",
 )
 
 

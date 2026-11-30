@@ -106,6 +106,7 @@ import {getApiUrl} from './liveblog-common/api-url';
 import {getToken} from './liveblog-common/session';
 import 'liveblog-features.service';
 
+import {completeAirtimeLogin, getAirtimeLoginToken} from './liveblog-airtime/airtime-login';
 import {BillingBanner} from './liveblog-billing/BillingBanner';
 import {trackCheckoutReturn} from './liveblog-billing/conversions';
 import {ImpersonationBanner} from './liveblog-impersonation/ImpersonationBanner';
@@ -433,8 +434,14 @@ liveblog.run(['$rootScope', '$timeout', 'notify', 'gettext', 'session', '$http',
 trackCheckoutReturn();
 
 const body = angular.element('body');
+const airtimeLoginToken = getAirtimeLoginToken();
 
 body.ready(() => {
+    if (airtimeLoginToken !== null) {
+        completeAirtimeLogin(airtimeLoginToken);
+        return;
+    }
+
     /**
      * @ngdoc module
      * @name liveblog-client

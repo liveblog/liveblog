@@ -20,6 +20,7 @@ from liveblog import (
     billing,
     blogs,
     core,
+    liveblog_users,
     marketplace,
     partners,
     syndication,
@@ -32,6 +33,7 @@ from liveblog.common import run_once
 from liveblog.instance_settings.features_service import FeaturesService
 from liveblog.partners.airtime import rate_limit, service
 from liveblog.tenancy.registration import RegistrationService
+from liveblog.users.reserved import allow_reserved_usernames
 from settings import SUBSCRIPTION_LEVEL_AIRTIME_ONAIR
 
 from .endpoints_test import FakeRedis
@@ -77,6 +79,7 @@ class ProvisioningTestCase(TestCase):
             core,
             tenants,
             users,
+            liveblog_users,
             auth,
             billing,
             themes,
@@ -302,8 +305,8 @@ class ProvisionStationTest(ProvisioningTestCase):
         body = self._json(self._put(), 409)
         self.assertEqual(body["error"]["code"], "email_in_use")
 
-    def test_email_of_another_tenant_for_an_existing_account(self):
-        self._json(self._put("station-1"), 201)
+    def test_existing_account_ignores_the_payload_email(self):
+        _, _, tenant, user = self._provisioned("station-1")
         get_resource_service("users").post(
             [
                 {
@@ -317,10 +320,53 @@ class ProvisionStationTest(ProvisioningTestCase):
         )
         body = _body(user={"email": "taken@airtime.example"})
 
-        error = self._json(self._put("station-2", body), 409)
+        station = self._json(self._put("station-2", body), 201)
 
-        self.assertEqual(error["error"]["code"], "email_in_use")
-        self.assertIsNone(service.find_station_blog("station-2"))
+        blog = _db("blogs").find_one({"_id": ObjectId(station["blog_id"])})
+        self.assertEqual(blog["tenant_id"], tenant["_id"])
+        self.assertEqual(blog["original_creator"], str(user["_id"]))
+        self.assertEqual(
+            _db("users").find_one({"_id": user["_id"]})["email"], user["email"]
+        )
+
+    def test_provisioning_sends_no_email_and_fires_no_hook(self):
+        with patch(
+            "liveblog.blogs.blogs.TRIGGER_HOOK_URLS", ["https://hook.example"]
+        ), patch("liveblog.blogs.blogs.trigger_hooks") as hooks, patch(
+            "liveblog.blogs.blogs.send_email"
+        ) as blog_email, patch(
+            "superdesk.emails.send_email"
+        ) as core_email:
+            _, _, _, user = self._provisioned()
+            self._json(self._put("station-2"), 201)
+            hooks.assert_not_called()
+
+            # Control: a blog that is not a station fires the hook.
+            regular = get_resource_service("users").post(
+                [
+                    {
+                        "username": "regular",
+                        "email": "regular@example.com",
+                        "password": "securepass123",
+                        "tenant_id": user["tenant_id"],
+                        "needs_activation": False,
+                    }
+                ]
+            )[0]
+            with self.app.test_request_context():
+                flask.g.user = _db("users").find_one({"_id": regular})
+                try:
+                    with patch.object(
+                        get_resource_service("blogs"), "_check_max_active"
+                    ):
+                        get_resource_service("blogs").post([{"title": "Regular"}])
+                finally:
+                    flask.g.pop("user", None)
+                    flask.g.pop("tenant_cached", None)
+            hooks.assert_called_once()
+
+        blog_email.delay.assert_not_called()
+        core_email.delay.assert_not_called()
 
     def test_retry_after_the_blog_failed(self):
         blogs_service = get_resource_service("blogs")
@@ -352,18 +398,20 @@ class ProvisionStationTest(ProvisioningTestCase):
         self.assertEqual(tenant["billing_provider"], "airtime")
 
     def test_username_held_by_another_tenant_is_a_server_error(self):
+        # Only users that predate the reserved prefix can be in this state.
         tenant_id = get_resource_service("tenants").post([{"name": "Solo"}])[0]
-        get_resource_service("users").post(
-            [
-                {
-                    "username": service.airtime_username("4711"),
-                    "email": "solo@example.com",
-                    "password": "securepass123",
-                    "tenant_id": tenant_id,
-                    "needs_activation": False,
-                }
-            ]
-        )
+        with allow_reserved_usernames():
+            get_resource_service("users").post(
+                [
+                    {
+                        "username": service.airtime_username("4711"),
+                        "email": "solo@example.com",
+                        "password": "securepass123",
+                        "tenant_id": tenant_id,
+                        "needs_activation": False,
+                    }
+                ]
+            )
         with self.assertLogs("liveblog.partners.airtime.endpoints", "ERROR"):
             body = self._json(self._put(), 500)
         self.assertEqual(body["error"]["code"], "server_error")
@@ -797,3 +845,61 @@ class PartnerBilledAccountTest(ProvisioningTestCase):
             )
         self.assertEqual(response.status_code, 201, response.data)
         email.assert_called_once()
+
+
+class ReservedUsernameTest(ProvisioningTestCase):
+    def _user(self, username, **fields):
+        return dict(
+            {
+                "username": username,
+                "email": username.lower() + "@example.com",
+                "password": "securepass123",
+                "tenant_id": ObjectId(),
+                "needs_activation": False,
+            },
+            **fields,
+        )
+
+    def test_users_service_refuses_the_prefix(self):
+        for username in (
+            "airtime-x",
+            "Airtime-4711-abc",
+            service.airtime_username("4711"),
+        ):
+            with self.subTest(username=username), self.assertRaises(
+                SuperdeskApiError
+            ) as error:
+                get_resource_service("users").post([self._user(username)])
+            self.assertEqual(error.exception.status_code, 400)
+            self.assertIn("reserved", error.exception.message)
+        self.assertEqual(_db("users").count_documents({}), 0)
+
+    def test_rename_to_the_prefix_is_refused(self):
+        user_id = get_resource_service("users").post([self._user("plain")])[0]
+        with self.assertRaises(SuperdeskApiError):
+            get_resource_service("users").patch(user_id, {"username": "airtime-plain"})
+        get_resource_service("users").patch(user_id, {"first_name": "Still plain"})
+
+    def test_tenant_users_service_refuses_the_prefix(self):
+        _, _, tenant, user = self._provisioned()
+        with self.app.test_request_context():
+            flask.g.user = user
+            try:
+                with self.assertRaises(SuperdeskApiError) as error:
+                    get_resource_service("liveblog_users").post(
+                        [self._user("airtime-invited", tenant_id=tenant["_id"])]
+                    )
+            finally:
+                flask.g.pop("user", None)
+                flask.g.pop("tenant_cached", None)
+        self.assertEqual(error.exception.status_code, 400)
+
+    def test_squatting_is_refused_so_provisioning_still_works(self):
+        with self.assertRaises(SuperdeskApiError):
+            RegistrationService().register_new_user(
+                self._user(service.airtime_username("4711"), tenant_id=None)
+            )
+        self.assertEqual(self._counts(), {"tenants": 0, "users": 0, "blogs": 0})
+
+        _, _, _, user = self._provisioned()
+        self.assertEqual(user["username"], service.airtime_username("4711"))

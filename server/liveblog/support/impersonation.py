@@ -21,7 +21,7 @@ from flask import Blueprint, request
 from flask_cors import CORS
 
 from superdesk import get_resource_service
-from superdesk.utils import get_random_string
+from liveblog.auth.sessions import create_session, session_response
 from liveblog.auth.token_auth import (
     is_support_user,
     get_request_auth_token,
@@ -44,26 +44,6 @@ TENANT_USER_FIELDS = (
     "role",
     "is_active",
     "needs_activation",
-)
-IDENTITY_FIELDS = (
-    "_id",
-    "username",
-    "email",
-    "display_name",
-    "first_name",
-    "last_name",
-    "user_type",
-    "role",
-    "is_active",
-    "is_enabled",
-    "needs_activation",
-    "tenant_id",
-    "byline",
-    "sign_off",
-    "language",
-    "picture_url",
-    "_created",
-    "_updated",
 )
 
 
@@ -322,17 +302,7 @@ def impersonate():
         return api_error("Tenant of the target user not found", 400)
 
     support_user = flask.g.user
-    session_doc = {
-        "user": target["_id"],
-        "token": get_random_string(40),
-        "impersonated_by": support_user["_id"],
-    }
-    auth_service = get_resource_service("auth")
-    # Bypass AuthService.on_create on purpose: it runs credentials
-    # authentication, which does not apply here. on_created still runs so
-    # the session gets session-based preferences like a login session.
-    auth_service.create([session_doc])
-    auth_service.on_created([session_doc])
+    session_doc = create_session(target, impersonated_by=support_user["_id"])
 
     logger.info(
         "Impersonation started: support user %s (%s) impersonating user %s (%s) "
@@ -347,21 +317,10 @@ def impersonate():
     )
 
     return api_response(
-        {
-            "session": {
-                "_id": session_doc["_id"],
-                "token": session_doc["token"],
-                "user": session_doc["user"],
-                "_links": {
-                    "self": {
-                        "href": "auth_db/{}".format(session_doc["_id"]),
-                        "title": "AuthResource",
-                    }
-                },
-            },
-            "identity": _pick(target, IDENTITY_FIELDS),
-            "tenant": {"_id": tenant["_id"], "name": tenant.get("name")},
-        },
+        dict(
+            session_response(session_doc, target),
+            tenant={"_id": tenant["_id"], "name": tenant.get("name")},
+        ),
         200,
     )
 

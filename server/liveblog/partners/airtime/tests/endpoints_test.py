@@ -200,7 +200,6 @@ class AirtimeApiTestCase(TestCase):
             ("DELETE", STATION_URL, None),
             ("POST", STATION_URL + "/suspend", None),
             ("POST", STATION_URL + "/resume", None),
-            ("POST", STATION_URL + "/login-link", None),
         ]
         with patch.multiple(service, **REAL_OPERATIONS):
             for method, url, body in calls:

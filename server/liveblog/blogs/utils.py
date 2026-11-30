@@ -161,14 +161,21 @@ def is_airtime_blog(blog):
     return bool(blog.get("airtime"))
 
 
-def hide_station_state(blogs):
-    """Drop the Airtime station state from blogs answered to outside callers.
+class HideStationStateMixin:
+    """Drop the Airtime station state from blogs a service answers to outside callers.
 
     Needed on top of the datasource projection for lists served from
     Elastic, which does not apply it.
     """
-    for blog in blogs:
-        blog.pop("airtime", None)
+
+    def on_fetched(self, docs):
+        super().on_fetched(docs)
+        for blog in docs["_items"]:
+            blog.pop("airtime", None)
+
+    def on_fetched_item(self, doc):
+        super().on_fetched_item(doc)
+        doc.pop("airtime", None)
 
 
 def blog_comments_override(blog):
