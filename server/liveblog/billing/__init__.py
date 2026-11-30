@@ -31,6 +31,9 @@ BILLING_EXEMPT_PREFIXES = (
     # the tenant's subscription state, e.g. stopping an impersonation of a
     # tenant whose subscription expired
     "/api/support/",
+    # Partner APIs authenticate with their own bearer tokens, which the gate
+    # would otherwise try to resolve as user sessions
+    "/api/partners/",
 )
 
 

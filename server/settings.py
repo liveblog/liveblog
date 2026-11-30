@@ -218,6 +218,7 @@ INSTALLED_APPS = [
     "liveblog.instance_settings",
     "liveblog.bandwidth",
     "liveblog.support",
+    "liveblog.partners",
 ]
 
 RESOURCE_METHODS = ["GET", "POST"]
@@ -430,6 +431,13 @@ GOOGLE_ADS_PURCHASE_LABEL = env("GOOGLE_ADS_PURCHASE_LABEL", "")
 # stored with every acceptance record, so it has to change whenever the
 # published terms change.
 TERMS_VERSION = env("TERMS_VERSION", "2018-03-09")
+
+# Airtime partner API (server to server). Comma separated bearer tokens, more
+# than one while rotating. Empty refuses every call.
+AIRTIME_API_TOKENS = [token for token in env("AIRTIME_API_TOKENS", []) if token]
+
+# Calls per minute allowed for each Airtime API token.
+AIRTIME_API_RATE_LIMIT = int(env("AIRTIME_API_RATE_LIMIT", 60))
 
 # Settings to NO_TAKES for PACKAGES in ARCHIVE
 NO_TAKES = True
