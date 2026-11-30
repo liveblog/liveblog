@@ -5,7 +5,11 @@ from eve.utils import str_to_date
 from flask import Blueprint, abort, g, request
 from flask_cors import CORS
 from liveblog.blogs.schema import blogs_schema
-from liveblog.blogs.utils import HideStationStateMixin, is_station_unavailable
+from liveblog.blogs.utils import (
+    HideStationStateMixin,
+    is_station_off,
+    is_station_off_by_id,
+)
 from liveblog.posts.posts import PostsResource
 from liveblog.tenancy.context import set_system_mode, reset_system_mode
 from superdesk import get_resource_service
@@ -44,7 +48,7 @@ class BlogPostsService(BaseService):
 
     def get(self, req, lookup):
         if lookup.get("blog_id"):
-            if is_station_unavailable(lookup["blog_id"]):
+            if is_station_off_by_id(lookup["blog_id"]):
                 raise SuperdeskApiError.notFoundError(message="Blog not found")
             lookup["blog"] = lookup["blog_id"]
             del lookup["blog_id"]
@@ -77,7 +81,7 @@ def _create_blogs_syndicate(blog_id, consumer_blog_id, auto_retrieve, start_date
     # Get the blog to be syndicated - must be enabled for syndication
     blogs_service = get_resource_service("blogs")
     blog = blogs_service.find_one(req=None, checkUser=False, _id=blog_id)
-    if blog is None or is_station_unavailable(blog):
+    if blog is None or is_station_off(blog):
         return api_error(
             'No blog available for syndication with given id "{}".'.format(blog_id), 409
         )

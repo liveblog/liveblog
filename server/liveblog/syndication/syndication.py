@@ -8,6 +8,7 @@ from flask_cors import CORS
 from superdesk import get_resource_service
 from superdesk.notification import push_notification
 from superdesk.resource import Resource
+from liveblog.blogs.utils import is_station_off_by_id
 from liveblog.tenancy.service import TenantAwareService
 from liveblog.tenancy.context import system_context, tenant_context_from_blog
 from liveblog.utils.api import api_error, api_response
@@ -294,7 +295,9 @@ class SyndicationWebhook(MethodView):
         if not self.blog:
             return api_error("Blog not found", 404)
 
-        if self.blog.get("blog_status") != "open":
+        if self.blog.get("blog_status") != "open" or is_station_off_by_id(
+            self.blog["_id"]
+        ):
             return api_error(
                 "Updates should not be sent for a blog which is not open", 409
             )

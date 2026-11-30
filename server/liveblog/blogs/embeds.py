@@ -31,7 +31,7 @@ from .app_settings import BLOGLIST_ASSETS, BLOGSLIST_ASSETS_DIR
 from .utils import (
     blog_comments_override,
     is_relative_to_current_folder,
-    is_station_unavailable,
+    is_station_off_by_id,
 )
 from .embeds_utils import generate_theme_styles, google_fonts_url
 from settings import TRIGGER_HOOK_URLS, ACTIVATE_WATERMARK
@@ -343,7 +343,7 @@ def _embed(blog, blog_id, theme, output, api_host):
     hide_archived = blog_archived and not app.features.is_enabled(
         "archived_blogs_available"
     )
-    station_off = is_station_unavailable(blog_id)
+    station_off = is_station_off_by_id(blog_id)
     if hide_archived or station_off:
         scope["template"] = render_template("blog-unavailable.html", **scope)
         scope["assets"]["scripts"] = []
@@ -400,7 +400,7 @@ def _embed(blog, blog_id, theme, output, api_host):
 @embed_blueprint.route("/embed/iframe/<blog_id>")
 def embed_iframe(blog_id):
     blog = get_resource_service("client_blogs").find_one(req=None, _id=blog_id)
-    if not blog or is_station_unavailable(blog):
+    if not blog or is_station_off_by_id(blog["_id"]):
         return "blog not found", 404
 
     with tenant_context_from_blog(blog):
@@ -423,7 +423,7 @@ def embed_overview(blog_id, api_host=None):
     """
 
     blog = get_resource_service("client_blogs").find_one(req=None, _id=blog_id)
-    if not blog or is_station_unavailable(blog):
+    if not blog or is_station_off_by_id(blog["_id"]):
         return "blog not found", 404
     themes = get_resource_service("themes").get_local_themes_packages()
     blog["_id"] = str(blog["_id"])

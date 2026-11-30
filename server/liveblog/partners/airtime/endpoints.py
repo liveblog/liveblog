@@ -31,12 +31,9 @@ from .validation import validate_provision_request
 logger = logging.getLogger(__name__)
 
 URL_PREFIX = "/api/partners/airtime/v1"
+ALL_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"]
 
 airtime_blueprint = Blueprint("airtime_partner", __name__, url_prefix=URL_PREFIX)
-
-
-def is_partner_path(path):
-    return path == URL_PREFIX or path.startswith(URL_PREFIX + "/")
 
 
 def _bearer_token():
@@ -77,12 +74,7 @@ airtime_blueprint.before_request(_authenticate)
 
 def http_error_response(error):
     status_code = error.code or 500
-    headers = {}
-    if getattr(error, "valid_methods", None):
-        headers["Allow"] = ", ".join(sorted(error.valid_methods))
-    return error_response(
-        status_code, code_for_status(status_code), error.description, headers
-    )
+    return error_response(status_code, code_for_status(status_code), error.description)
 
 
 def _partner_error(error):
@@ -149,3 +141,12 @@ def resume_station(station_id):
 @airtime_blueprint.route("/stations/<station_id>/login-link", methods=["POST"])
 def create_login_link(station_id):
     return api_response(service.create_login_link(station_id), 200)
+
+
+# Unknown paths and wrong methods under the prefix (Werkzeug matches the more
+# specific routes above first). Without it they fail in routing, before the
+# blueprint is known, and get Eve's error shape.
+@airtime_blueprint.route("/", defaults={"path": ""}, methods=ALL_METHODS)
+@airtime_blueprint.route("/<path:path>", methods=ALL_METHODS)
+def unknown_route(path):
+    raise PartnerApiError(404, INVALID_REQUEST, "Unknown route")

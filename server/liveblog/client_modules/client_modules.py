@@ -41,7 +41,7 @@ from liveblog.blogs.blog import Blog
 from liveblog.blogs.utils import (
     HideStationStateMixin,
     blog_comments_override,
-    is_station_unavailable,
+    is_station_off_by_id,
 )
 from liveblog.posts.mixins import AuthorsMixin, BlogPostsMixin
 from liveblog.posts import utils as post_utils
@@ -120,7 +120,7 @@ class ClientBlogsService(HideStationStateMixin, BaseService):
     def on_fetched_item(self, doc):
         # Only the REST item read: embeds still read switched-off stations
         # through `find_one` to publish their unavailable page.
-        if is_station_unavailable(doc):
+        if is_station_off_by_id(doc["_id"]):
             raise SuperdeskApiError.notFoundError()
         super().on_fetched_item(doc)
 
@@ -151,7 +151,7 @@ class ClientPostsService(PostsService, AuthorsMixin):
     def _enrich_post(self, post):
         if post.get("post_status") not in self.VISIBLE_STATUSES:
             return None
-        if is_station_unavailable(post.get("blog")):
+        if is_station_off_by_id(post.get("blog")):
             return None
         post_utils.calculate_post_type(post)
         post_utils.attach_syndication(post)
@@ -216,7 +216,7 @@ class ClientItemsResource(ItemsResource):
 
 
 def _hide_switched_off(doc):
-    if doc is not None and is_station_unavailable(doc.get("blog")):
+    if doc is not None and is_station_off_by_id(doc.get("blog")):
         return None
     return doc
 
@@ -453,7 +453,7 @@ class ClientBlogPostsService(TenantAwareArchiveService, BlogPostsMixin, AuthorsM
             blog = get_resource_service("client_blogs").find_one(
                 req=None, _id=ObjectId(blog_id)
             )
-            if not blog or is_station_unavailable(blog):
+            if not blog or is_station_off_by_id(blog["_id"]):
                 raise SuperdeskApiError.notFoundError(message="Blog not found")
 
             with tenant_context_from_blog(blog):
@@ -646,7 +646,7 @@ def create_amp_comment():
 @blog_posts_blueprint.route("/api/v2/client_blogs/<blog_id>/posts", methods=["GET"])
 def get_blog_posts(blog_id):
     blog = Blog(blog_id)
-    if not blog._blog or is_station_unavailable(blog._blog):
+    if not blog._blog or is_station_off_by_id(blog._blog["_id"]):
         return api_error("Blog not found", 404)
     kwargs = {}
 

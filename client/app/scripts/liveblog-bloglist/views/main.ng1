@@ -122,7 +122,7 @@
         <!-- GRID VIEW -->
         <ul class="card-list" ng-if="blogsView === 'grid'">
             <li ng-repeat="blog in blogs._items track by blog._id"
-                title="{{ !isUserAllowedToOpenBlog(blog) && isUserManagementEnabled() ? requestAccessMessage: '' }}"
+                title="{{ !isUserAllowedToOpenBlog(blog) ? requestAccessMessage: '' }}"
                 ng-click="isUserAllowedToOpenBlog(blog) ? edit(blog): openAccessRequest(blog)"
                 ng-class="{'can-access': isUserAllowedToOpenBlog(blog)}">
                 <sd-check ng-show="isUserAllowedToSelectblog(blog)" class="bulk-select" ng-model="blog.selected" ng-click="blogSelect($event, blog.selected)"></sd-check>
@@ -213,7 +213,7 @@
                         <li ng-class="{active: creationStep == 'Details'}">
                             <button type="button" translate ng-click="switchTab('Details')">Details</button>
                         </li>
-                        <li ng-class="{active: creationStep == 'Team'}" ng-if="isUserManagementEnabled()">
+                        <li ng-class="{active: creationStep == 'Team'}">
                             <button type="button" translate ng-disabled="!createBlogForm.$valid" ng-click="switchTab('Team')"
                             ng-class="{'default-cursor': !createBlogForm.$valid}">Team</button>
                         </li>
@@ -329,10 +329,7 @@
                     <div ng-if="creationStep === 'Details'">
                         <span class="error">{{newBlogError}}</span>
                         <button class="btn btn-primary btn--primary" type="button" ng-disabled="!createBlogForm.$valid"
-                        translate ng-if="isUserManagementEnabled()" ng-click="switchTab('Team')">Next</button>
-                        <button class="btn btn-primary btn--primary" type="button" ng-disabled="!createBlogForm.$valid"
-                        translate ng-if="!isUserManagementEnabled()" ng-hide="creationInProcess"
-                        ng-click="createBlog()">Create</button>
+                        translate ng-click="switchTab('Team')">Next</button>
                     </div>
                     <div ng-if="creationStep === 'Team'">
                         <button
@@ -370,7 +367,6 @@
               type="submit"
               class="btn btn--primary pull-left"
               translate
-              ng-if="isUserManagementEnabled()"
               ng-disabled="!allowAccessRequest"
               ng-click="requestAccess(accessRequestedTo)">Request Access</button>
         </div>

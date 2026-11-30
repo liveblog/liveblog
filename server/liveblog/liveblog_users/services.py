@@ -2,10 +2,9 @@ from superdesk.notification import push_notification
 from superdesk.users.services import DBUsersService
 from liveblog.instance_settings.features_service import check_user_management_enabled
 from liveblog.tenancy.service import TenantAwareService
-from liveblog.users.reserved import ReservedUsernamesMixin
 
 
-class LiveBlogUsersService(ReservedUsernamesMixin, TenantAwareService, DBUsersService):
+class LiveBlogUsersService(TenantAwareService, DBUsersService):
     """
     Tenant-aware users service for LiveBlog.
 

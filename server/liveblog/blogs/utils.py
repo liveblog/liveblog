@@ -1,5 +1,3 @@
-import contextlib
-import contextvars
 import os
 import logging
 import flask
@@ -11,6 +9,8 @@ from superdesk import get_resource_service
 from superdesk.errors import SuperdeskApiError
 from superdesk.notification import push_notification
 
+from liveblog.billing.service import is_partner_billed
+from liveblog.tenancy import get_tenant
 from liveblog.tenancy.context import SYSTEM_MODE, get_current_tenant_id
 
 from .app_settings import BLOGSLIST_ASSETS_DIR
@@ -170,66 +170,49 @@ def is_airtime_blog(blog):
 
 STATION_ACTIVE = "active"
 
-_station_writes_allowed = contextvars.ContextVar(
-    "station_writes_allowed", default=False
-)
+
+def is_station_off(blog):
+    """For a full `blogs` document. Public reads project `airtime` out, so
+    they use `is_station_off_by_id`."""
+    return is_airtime_blog(blog) and blog["airtime"].get("status") != STATION_ACTIVE
 
 
-@contextlib.contextmanager
-def allow_station_writes():
-    """Let the partner that owns a station change it whatever its status."""
-    token = _station_writes_allowed.set(True)
+def is_station_off_by_id(blog_id):
     try:
-        yield
-    finally:
-        _station_writes_allowed.reset(token)
-
-
-def station_writes_allowed():
-    return _station_writes_allowed.get()
-
-
-def station_status(blog_or_id):
-    """Station status of a blog, None when it is not a partner station.
-
-    Public reads go through `client_blogs`, which projects the station state
-    out, so a blog without the key is looked up on the collection.
-    """
-    if isinstance(blog_or_id, dict):
-        if "airtime" in blog_or_id:
-            return (blog_or_id.get("airtime") or {}).get("status")
-        blog_or_id = blog_or_id.get("_id")
-    try:
-        blog_id = ObjectId(blog_or_id)
+        blog_id = ObjectId(blog_id)
     except (InvalidId, TypeError):
-        return None
+        return False
     doc = app.data.get_mongo_collection("blogs").find_one(
         {"_id": blog_id}, {"airtime.status": 1}
     )
-    return ((doc or {}).get("airtime") or {}).get("status")
-
-
-def is_station_unavailable(blog_or_id):
-    status = station_status(blog_or_id)
-    return status is not None and status != STATION_ACTIVE
+    return bool(doc) and is_station_off(doc)
 
 
 def _station_guard_applies():
-    # Editor and reader requests only: partner calls, system tasks and
-    # anything outside a request (Celery workers, commands) pass.
-    return (
-        not _station_writes_allowed.get()
-        and flask.has_request_context()
-        and get_current_tenant_id() != SYSTEM_MODE
+    # Editor and reader requests only: system tasks and anything outside a
+    # request (Celery workers, commands) pass.
+    return flask.has_request_context() and get_current_tenant_id() != SYSTEM_MODE
+
+
+def _may_hold_stations():
+    # A logged-in user writes in their own tenant, cached per request, and
+    # only partner-billed tenants have station blogs. Reader writes run in the
+    # blog's tenant context and always look the blog up.
+    if get_current_tenant_id() is None and flask.g.get("user"):
+        return is_partner_billed(get_tenant())
+    return True
+
+
+def _switched_off():
+    return SuperdeskApiError.forbiddenError(
+        message="This blog is switched off by its provider."
     )
 
 
-def check_station_writable(blog_or_id):
+def check_station_writable(blog):
     """Refuse changes to a station blog that its partner has switched off."""
-    if _station_guard_applies() and is_station_unavailable(blog_or_id):
-        raise SuperdeskApiError.forbiddenError(
-            message="This blog is switched off by its provider."
-        )
+    if is_station_off(blog) and _station_guard_applies():
+        raise _switched_off()
 
 
 def check_station_blog_change(blog, changes=None):
@@ -257,8 +240,13 @@ class StationWritesGuardMixin:
 
     def _check_station(self, doc):
         blog_id = doc.get(self.station_blog_field)
-        if blog_id:
-            check_station_writable(blog_id)
+        if (
+            blog_id
+            and _station_guard_applies()
+            and _may_hold_stations()
+            and is_station_off_by_id(blog_id)
+        ):
+            raise _switched_off()
 
     def on_create(self, docs):
         for doc in docs:

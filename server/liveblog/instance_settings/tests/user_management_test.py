@@ -1,4 +1,4 @@
-"""The `user_management` plan feature: who may create users and blog members.
+"""The `user_management` plan feature: who may create users.
 
 Runs on the Airtime provisioning test app, which has every resource involved
 (users, blogs, membership requests, the partner API) wired up.
@@ -7,10 +7,7 @@ Runs on the Airtime provisioning test app, which has every resource involved
 import json
 from unittest.mock import MagicMock, patch
 
-import flask
 from bson import ObjectId
-from superdesk import get_resource_service
-from superdesk.errors import SuperdeskApiError
 
 from liveblog.instance_settings.features_service import FeaturesService
 from liveblog.partners.airtime.tests.provisioning_test import (
@@ -66,7 +63,7 @@ class UserManagementTest(ProvisioningTestCase):
             }
         )
         # The plan allows station blogs only; editor blogs make the member
-        # checks reachable over REST.
+        # limit reachable over REST.
         self.app.features._settings[SUBSCRIPTION_LEVEL_AIRTIME_ONAIR]["limits"][
             "blogs"
         ] = 5
@@ -162,35 +159,20 @@ class UserManagementTest(ProvisioningTestCase):
         self._assert_refused(self._create_user(owner))
         self.assertEqual(_db("users").count_documents({"tenant_id": tenant_id}), 2)
 
-    def test_plan_with_the_feature_off_refuses_members(self):
+    def test_airtime_plan_refuses_members_by_its_limit(self):
+        # Through `blog_members: 0`, not through the `user_management` feature.
         _, owner, other = self._tenant(SUBSCRIPTION_LEVEL_AIRTIME_ONAIR)
-        self._assert_refused(self._create_blog(owner, [other]))
+        self._assert_over_member_limit(self._create_blog(owner, [other]))
 
-        # A blog without members, and saves that do not add any, still work.
         blog_id = self._json(self._create_blog(owner), 201)["_id"]
         self._json(self._patch_blog(blog_id, owner, []), 200)
-        self._json(self._patch_blog(blog_id, owner, [owner]), 200)
-        self._assert_refused(self._patch_blog(blog_id, owner, [other]))
-        self._assert_refused(
-            self._post("/api/request_membership", {"blog": blog_id}, other)
-        )
+        self._assert_over_member_limit(self._patch_blog(blog_id, owner, [other]))
         blog = _db("blogs").find_one({"_id": ObjectId(blog_id)})
-        self.assertEqual(blog["members"], [{"user": owner}])
+        self.assertEqual(blog["members"], [])
 
-    def test_internal_update_cannot_add_members_either(self):
-        _, owner, other = self._tenant(SUBSCRIPTION_LEVEL_AIRTIME_ONAIR)
-        blog_id = self._json(self._create_blog(owner), 201)["_id"]
-        blog = _db("blogs").find_one({"_id": ObjectId(blog_id)})
-        with self.app.test_request_context():
-            self._as_user(owner)
-            with self.assertRaisesRegex(SuperdeskApiError, REFUSAL):
-                get_resource_service("blogs").on_update(
-                    {"members": [{"user": other}]}, blog
-                )
-
-    def _as_user(self, user_id):
-        flask.g.user = _db("users").find_one({"_id": user_id})
-        flask.g.pop("tenant_cached", None)
+    def _assert_over_member_limit(self, response):
+        self.assertEqual(response.status_code, 400, response.data)
+        self.assertIn("Maximum of 0 allowed", response.get_data(as_text=True))
 
 
 class AirtimeAccountTest(ProvisioningTestCase):

@@ -11,7 +11,6 @@ from superdesk.errors import SuperdeskApiError
 from superdesk.utc import utcnow
 import logging
 
-from liveblog.users.reserved import check_username_not_reserved
 from settings import SUBSCRIPTION_LEVEL_SOLO
 
 logger = logging.getLogger(__name__)
@@ -49,6 +48,7 @@ class RegistrationService:
         tenant_name=None,
         subscription_level=SUBSCRIPTION_LEVEL_SOLO,
         create_stripe_customer=True,
+        tenant_fields=None,
     ):
         """
         Register new user and create their personal tenant.
@@ -68,6 +68,9 @@ class RegistrationService:
                 user agreed to. When given, the acceptance is recorded on the
                 new tenant. Callers that create accounts without a person
                 agreeing to anything (prepopulate) leave it out.
+            tenant_fields (dict, optional): Extra fields written with the new
+                tenant, so a unique index on one of them decides concurrent
+                registrations before any user exists.
 
         Returns:
             dict: Registration result containing:
@@ -108,9 +111,6 @@ class RegistrationService:
         ):
             user_data.pop(protected_field, None)
 
-        # Before the tenant is created, so a refusal leaves nothing to roll back
-        check_username_not_reserved(user_data.get("username"))
-
         # Check for duplicate username globally (across all tenants)
         # The 'users' service has no tenant filtering, so this checks all users
         existing = users_service.find_one(req=None, username=user_data["username"])
@@ -132,6 +132,7 @@ class RegistrationService:
         }
         if organization_name:
             tenant_data["organization_name"] = organization_name
+        tenant_data.update(tenant_fields or {})
 
         # Written with the tenant itself rather than in a later patch, so an
         # account that agreed to the terms never exists without the record.

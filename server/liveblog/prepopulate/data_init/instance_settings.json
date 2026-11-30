@@ -116,7 +116,7 @@
                 "limits": {
                     "blogs": 0,
                     "themes": 1,
-                    "blog_members": 1,
+                    "blog_members": 0,
                     "custom_themes": 0,
                     "bandwidth_limit": 0
                 }

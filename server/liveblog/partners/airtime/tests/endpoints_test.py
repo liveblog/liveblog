@@ -265,20 +265,20 @@ class AirtimeApiTestCase(TestCase):
     # Error shapes
 
     def test_unknown_route_under_prefix(self):
-        for token in (TOKEN, None):
-            for url in (
-                PREFIX,
-                PREFIX + "/",
-                PREFIX + "/nope",
-                STATION_URL + "/nope",
-                # An empty station_id never matches a route.
-                PREFIX + "/stations/",
-                PREFIX + "/stations//suspend",
-            ):
-                with self.subTest(url=url, token=token):
-                    self._assert_error(
-                        self._call("GET", url=url, token=token), 404, "invalid_request"
-                    )
+        for url in (
+            PREFIX,
+            PREFIX + "/",
+            PREFIX + "/nope",
+            STATION_URL + "/nope",
+            # An empty station_id never matches a route.
+            PREFIX + "/stations/",
+            PREFIX + "/stations//suspend",
+        ):
+            with self.subTest(url=url):
+                self._assert_error(self._call("GET", url=url), 404, "invalid_request")
+                self._assert_error(
+                    self._call("GET", url=url, token=None), 401, "unauthorized"
+                )
 
     def test_routing_errors_outside_the_prefix_keep_their_handler(self):
         for url in ("/api/partners/airtime/v10/stations/x", "/api/no-such-resource"):
@@ -287,12 +287,11 @@ class AirtimeApiTestCase(TestCase):
                 self.assertEqual(response.status_code, 404)
                 self.assertIn("_status", json.loads(response.data))
 
-    def test_wrong_method(self):
-        response = self._call("GET", url=STATION_URL + "/suspend")
-        self._assert_error(response, 405, "invalid_request")
-        self.assertEqual(response.headers.get("Allow"), "OPTIONS, POST")
-
-        self._assert_error(self._call("POST"), 405, "invalid_request")
+    def test_wrong_method_is_an_unknown_route(self):
+        self._assert_error(
+            self._call("GET", url=STATION_URL + "/suspend"), 404, "invalid_request"
+        )
+        self._assert_error(self._call("POST"), 404, "invalid_request")
 
     def test_no_cors_headers(self):
         origin = {"Origin": "https://evil.example"}

@@ -376,7 +376,6 @@
                                     </div>
                                 </div>
                             </form>
-                            <div ng-if="settings.isUserManagementEnabled()" data-testid="team-members-section">
                             <div class="subsettings-header header-top">
                                 <h3 class="inline-block" translate>Team members</h3>
                                 <a ng-click="settings.editTeam()" class="open-modal" data-button="EDIT TEAM" translate>EDIT</a>
@@ -470,7 +469,6 @@
                                     <button type="button" class="btn btn-default" translate ng-click="settings.cancelTeamEdit()">Cancel</button>
                                     <button type="button" class="btn btn--primary" ng-click="settings.doneTeamEdit()" translate>Done</button>
                                 </div>
-                            </div>
                             </div>
                         </div>
                     </div>

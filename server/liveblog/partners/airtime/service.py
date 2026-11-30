@@ -24,13 +24,8 @@ from werkzeug.exceptions import Conflict
 from liveblog.billing.service import BILLING_PROVIDER_AIRTIME
 from liveblog.auth.sessions import create_session, session_response
 from liveblog.blogs.tasks import publish_blog_embeds_on_s3
-from liveblog.blogs.utils import (
-    allow_station_writes,
-    build_embed_code,
-    build_embed_url,
-)
+from liveblog.blogs.utils import build_embed_code, build_embed_url
 from liveblog.tenancy.registration import RegistrationService
-from liveblog.users.reserved import AIRTIME_USERNAME_PREFIX, allow_reserved_usernames
 from settings import SUBSCRIPTION_LEVEL_AIRTIME_ONAIR
 
 from .errors import (
@@ -54,8 +49,6 @@ CANCEL_GRACE = datetime.timedelta(days=30)
 LOGIN_TOKENS = "airtime_login_tokens"
 LOGIN_LINK_TTL = datetime.timedelta(seconds=60)
 LOGIN_ROUTE = "/#/airtime-login?token="
-
-_MISSING = object()
 
 
 def format_datetime(value):
@@ -141,9 +134,7 @@ def provision_station(station_id, payload):
 
     tenant = _get_or_create_account(payload)
     keep_account(tenant["_id"])
-    # The payload's user is only used when the account is created or has lost
-    # its user; an existing account keeps its own.
-    user = account_owner(tenant, payload["account_id"], payload)
+    user = account_owner(tenant)
     try:
         blog = _create_station_blog(station_id, payload, user)
     except Conflict:
@@ -161,13 +152,9 @@ def _existing_station(blog, payload):
             409, ACCOUNT_MISMATCH, "Station belongs to another account"
         )
     keep_account(blog["tenant_id"])
-    tenant = _collection("tenants").find_one({"_id": blog["tenant_id"]})
-    account_owner(tenant, payload["account_id"], payload)
-    if blog["airtime"].get("pending"):
-        blog = _settle(blog["_id"])
     if blog["airtime"]["status"] == STATUS_CANCELLED:
-        blog = restore_cancelled_station(blog)
-    return serialize_station(blog)
+        return serialize_station(restore_cancelled_station(blog))
+    return serialize_station(_apply_status(blog))
 
 
 def _detach_gone_station(blog):
@@ -198,9 +185,8 @@ def _detach_gone_station(blog):
 def restore_cancelled_station(blog):
     """Bring a cancelled station back to active with its content; return the blog."""
     station_id = blog["airtime"]["station_id"]
-    # The purge claims with the opposite `delete_after` condition and sets
-    # `purge_started_at`; a PUT past `delete_after` renames `station_id`.
-    blog = _transition(
+    # Not once the purge has claimed the blog, nor past `delete_after`.
+    restored = _set_status(
         blog,
         STATUS_ACTIVE,
         extra_filter={
@@ -212,24 +198,11 @@ def restore_cancelled_station(blog):
         },
         extra_set={"airtime.delete_after": None},
     )
-    if blog is None:
-        current = find_station_blog(station_id)
-        if current is None or current["airtime"]["status"] != STATUS_ACTIVE:
+    if restored is None:
+        restored = find_station_blog(station_id)
+        if restored is None or restored["airtime"]["status"] != STATUS_ACTIVE:
             raise RuntimeError(f"Airtime station {station_id} could not be restored")
-        # Restored by a concurrent call.
-        blog = _settle(current["_id"]) if current["airtime"].get("pending") else current
-    return blog
-
-
-def airtime_username(account_id):
-    """Deterministic username of an account's user.
-
-    The hash keeps ids apart that only differ in characters replaced or
-    lowercased here.
-    """
-    safe = re.sub(r"[^a-z0-9_.-]+", "_", account_id.lower())[:40]
-    digest = hashlib.sha256(account_id.encode("utf-8")).hexdigest()[:10]
-    return f"{AIRTIME_USERNAME_PREFIX}{safe}-{digest}"
+    return _apply_status(restored)
 
 
 def _email(payload):
@@ -248,44 +221,8 @@ def _email_in_use():
     )
 
 
-def _mark_account(tenant, account_id):
-    get_resource_service("tenants").patch(
-        tenant["_id"],
-        {
-            "airtime_account_id": account_id,
-            "billing_provider": BILLING_PROVIDER_AIRTIME,
-        },
-    )
-    return _collection("tenants").find_one({"_id": tenant["_id"]})
-
-
 def _find_account(account_id):
-    tenant = _collection("tenants").find_one({"airtime_account_id": account_id})
-    if tenant is not None:
-        return tenant
-
-    # register_new_user creates the tenant and its user before the tenant can
-    # be marked with the account id. A failure in between, or a concurrent
-    # call that has not marked it yet, leaves an account that only the
-    # deterministic username points to.
-    user = _collection("users").find_one({"username": airtime_username(account_id)})
-    if not user or not user.get("tenant_id"):
-        return None
-    tenant = _collection("tenants").find_one({"_id": user["tenant_id"]})
-    if tenant is None:
-        return None
-    if tenant.get("airtime_account_id") == account_id:
-        return tenant
-    is_airtime_plan = (
-        tenant.get("subscription_level") == SUBSCRIPTION_LEVEL_AIRTIME_ONAIR
-    )
-    if not is_airtime_plan or tenant.get("airtime_account_id"):
-        raise RuntimeError(
-            f"Username {user['username']} of Airtime account {account_id} "
-            f"belongs to tenant {tenant['_id']}, which is not that account"
-        )
-    logger.warning("Marking unmarked Airtime account tenant %s", tenant["_id"])
-    return _mark_account(tenant, account_id)
+    return _collection("tenants").find_one({"airtime_account_id": account_id})
 
 
 def _account_of_existing_email(account_id):
@@ -299,7 +236,7 @@ def _account_of_existing_email(account_id):
 
 def _account_user_data(payload):
     return {
-        "username": airtime_username(payload["account_id"]),
+        "username": "airtime-" + secrets.token_hex(8),
         "email": _email(payload),
         # Never handed out: these users log in only through login links, and
         # a user without a password makes password login fail with a 500.
@@ -321,16 +258,20 @@ def _get_or_create_account(payload):
     if _find_user_by_email(email):
         return _account_of_existing_email(account_id)
 
-    user_data = _account_user_data(payload)
     try:
-        with allow_reserved_usernames():
-            result = RegistrationService().register_new_user(
-                user_data,
-                tenant_name=payload["account_name"],
-                subscription_level=SUBSCRIPTION_LEVEL_AIRTIME_ONAIR,
-                create_stripe_customer=False,
-            )
+        result = RegistrationService().register_new_user(
+            _account_user_data(payload),
+            tenant_name=payload["account_name"],
+            subscription_level=SUBSCRIPTION_LEVEL_AIRTIME_ONAIR,
+            create_stripe_customer=False,
+            tenant_fields={
+                "airtime_account_id": account_id,
+                "billing_provider": BILLING_PROVIDER_AIRTIME,
+            },
+        )
     except (SuperdeskApiError, Conflict):
+        # A concurrent call took the email or created the account first
+        # (unique `airtime_account_id`).
         if _find_user_by_email(email):
             return _account_of_existing_email(account_id)
         tenant = _find_account(account_id)
@@ -338,8 +279,7 @@ def _get_or_create_account(payload):
             raise
         return tenant
 
-    tenant = _collection("tenants").find_one({"_id": result["tenant_id"]})
-    return _mark_account(tenant, account_id)
+    return _collection("tenants").find_one({"_id": result["tenant_id"]})
 
 
 def keep_account(tenant_id):
@@ -359,54 +299,29 @@ def keep_account(tenant_id):
         )
 
 
-def account_owner(tenant, account_id, payload=None):
-    """The account's user: the tenant owner, else the deterministic username.
-
-    An account that lost its user gets it back from a PUT's payload (after
-    `keep_account`, so never one being deleted); other calls answer 500
-    until then.
-    """
+def account_owner(tenant):
+    """The account's user: the tenant owner, else its first user (the owner
+    is recorded after the user is created)."""
     users = _collection("users")
     user = users.find_one(
         {"tenant_id": tenant["_id"], "_id": tenant.get("owner_user_id")}
-    ) or users.find_one(
-        {"tenant_id": tenant["_id"], "username": airtime_username(account_id)}
-    )
-    if user is None and payload is not None:
-        user = _recreate_account_user(tenant, payload)
+    ) or users.find_one({"tenant_id": tenant["_id"]}, sort=[("_created", 1)])
     if user is None:
         raise RuntimeError(f"Airtime account tenant {tenant['_id']} has no user")
     return user
 
 
-def _recreate_account_user(tenant, payload):
-    user_data = _account_user_data(payload)
-    holder = _find_user_by_email(user_data["email"])
-    if holder is not None and holder.get("tenant_id") != tenant["_id"]:
-        raise _email_in_use()
-    logger.warning("Re-creating the user of Airtime account tenant %s", tenant["_id"])
-    user_data.update(tenant_id=tenant["_id"], user_type="administrator")
-    with allow_reserved_usernames():
-        user_id = get_resource_service("users").post([user_data])[0]
-    get_resource_service("tenants").patch(tenant["_id"], {"owner_user_id": user_id})
-    return _collection("users").find_one({"_id": user_id})
-
-
 @contextlib.contextmanager
 def _acting_as(user):
     """Run as `user`, so blog hooks and tenant-aware tasks see their tenant."""
-    saved = {name: flask.g.get(name, _MISSING) for name in ("user", "tenant_cached")}
     flask.g.user = user
     # get_tenant caches the tenant, even a missing one, per app context.
     flask.g.pop("tenant_cached", None)
     try:
         yield
     finally:
-        for name, value in saved.items():
-            if value is _MISSING:
-                flask.g.pop(name, None)
-            else:
-                setattr(flask.g, name, value)
+        flask.g.pop("user", None)
+        flask.g.pop("tenant_cached", None)
 
 
 def _create_station_blog(station_id, payload, user):
@@ -432,100 +347,66 @@ def _station_user(blog):
         raise RuntimeError(
             f"Tenant of Airtime station {blog['airtime']['station_id']} not found"
         )
-    return account_owner(tenant, blog["airtime"]["account_id"])
+    return account_owner(tenant)
 
 
-def _transition(blog, to_status, extra_filter=None, extra_set=None):
-    """Move the station from the status `blog` shows to `to_status` and
-    settle the blog; None when the station changed in between.
-
-    A compare-and-set of dotted fields on the collection, which also marks
-    the station `pending` until `_settle` has applied the side effects, so
-    a call after a failure finishes them. Leaving `active` records the blog
-    status, which coming back restores (a blog the user had archived stays
-    archived).
-    """
-    station = blog["airtime"]
-    query = {
-        "_id": blog["_id"],
-        "airtime.station_id": station["station_id"],
-        "airtime.status": station["status"],
-        **(extra_filter or {}),
-    }
-    updates = {
-        "airtime.status": to_status,
-        "airtime.pending": True,
-        **(extra_set or {}),
-    }
-    if station["status"] == STATUS_ACTIVE:
-        query["blog_status"] = blog.get("blog_status")
-        updates["airtime.blog_status_before"] = blog.get("blog_status")
-    changed = _collection("blogs").find_one_and_update(
-        query, {"$set": updates}, return_document=ReturnDocument.AFTER
+def _set_status(blog, to_status, extra_filter=None, extra_set=None):
+    """Compare-and-set the station status from the one `blog` shows; the
+    updated blog, or None when the station changed in between."""
+    return _collection("blogs").find_one_and_update(
+        {
+            "_id": blog["_id"],
+            "airtime.station_id": blog["airtime"]["station_id"],
+            "airtime.status": blog["airtime"]["status"],
+            **(extra_filter or {}),
+        },
+        {
+            "$set": {
+                "airtime.status": to_status,
+                "_updated": utcnow(),
+                **(extra_set or {}),
+            }
+        },
+        return_document=ReturnDocument.AFTER,
     )
-    if changed is None:
-        return None
-    return _settle(changed["_id"])
 
 
-def _settle(blog_id, attempts=3):
-    """Apply the side effects of the station's current status and clear
-    `pending`: open or close the blog through the blogs service as the
-    account user (which also reindexes the raw-written station state in
-    Elastic, `EveBackend._change_request` indexes the stored document),
-    queue the embed publish, end the sessions after the last cancel.
-
-    Idempotent. If the status moves while this runs, it starts over for
-    the new status instead of clearing the flag.
-    """
-    for _ in range(attempts):
-        blog = _collection("blogs").find_one({"_id": blog_id})
-        station = blog["airtime"]
-        status = station["status"]
-        if status == STATUS_ACTIVE:
-            blog_status = station.get("blog_status_before") or "open"
-        else:
-            blog_status = "closed"
-        with _acting_as(_station_user(blog)), allow_station_writes():
-            get_resource_service("blogs").patch(blog_id, {"blog_status": blog_status})
-        # Published here rather than by the blogs service, which only does so
-        # on plans without archived blogs.
-        publish_blog_embeds_on_s3.apply_async(
-            args=[str(blog_id)], kwargs={"save": True}, countdown=2
-        )
-        if status == STATUS_CANCELLED:
-            _end_sessions_if_all_cancelled(blog)
-        cleared = _collection("blogs").update_one(
-            {"_id": blog_id, "airtime.status": status},
-            {"$unset": {"airtime.pending": ""}},
-        )
-        if cleared.matched_count:
-            # The patch above invalidated the public post cache too, but a
-            # read that checked the status before the switch may have filled
-            # it since; the post endpoints only check on a cache miss.
-            app.blog_cache.invalidate(str(blog_id))
-            return _collection("blogs").find_one({"_id": blog_id})
-    raise RuntimeError(f"Airtime station blog {blog_id} kept changing while settling")
+def _apply_status(blog):
+    """Apply what follows from the station status: Elastic, the public post
+    cache, the published embed, and the account's sessions after its last
+    cancel. Idempotent, and run on every lifecycle call and PUT, so a call
+    after a failure finishes what the failed one left."""
+    blog_id = blog["_id"]
+    # No hooks. Reindexes the stored document, whose status is written raw.
+    get_resource_service("blogs").system_update(
+        blog_id, {"_updated": blog["_updated"]}, blog
+    )
+    # After the status write: a public read that checked the status before
+    # it may have filled the cache.
+    app.blog_cache.invalidate(str(blog_id))
+    publish_blog_embeds_on_s3.apply_async(
+        args=[str(blog_id)], kwargs={"save": True}, countdown=2
+    )
+    if blog["airtime"]["status"] == STATUS_CANCELLED:
+        _end_sessions_if_all_cancelled(blog)
+    # The status may have moved meanwhile; that call applied its own.
+    return _collection("blogs").find_one({"_id": blog_id})
 
 
-def _change_status(station_id, to_status, allowed_from, extra_set=None, attempts=3):
-    for _ in range(attempts):
-        blog = _live_station_blog(station_id)
-        if blog["airtime"].get("pending"):
-            blog = _settle(blog["_id"])
-        status = blog["airtime"]["status"]
-        if status == to_status:
-            return serialize_station(blog)
+def _change_status(station_id, to_status, allowed_from, extra_set=None):
+    blog = _live_station_blog(station_id)
+    status = blog["airtime"]["status"]
+    if status != to_status:
         if status not in allowed_from:
             raise PartnerApiError(
                 409,
                 STATION_CANCELLED,
                 "Station is cancelled; provision it to restore it",
             )
-        changed = _transition(blog, to_status, extra_set=extra_set)
-        if changed is not None:
-            return serialize_station(changed)
-    raise RuntimeError(f"Airtime station {station_id} kept changing")
+        blog = _set_status(blog, to_status, extra_set=extra_set)
+        if blog is None:
+            raise RuntimeError(f"Airtime station {station_id} changed concurrently")
+    return serialize_station(_apply_status(blog))
 
 
 def suspend_station(station_id):

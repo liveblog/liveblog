@@ -245,9 +245,9 @@ def _purge_media(blog, items, outputs):
     Uploads are standalone `archive` pictures without a blog, which posts
     point to (`meta.media._id`, freetype `picture` fields), as do the blog
     picture and output pictures and logos. Files are taken from those
-    picture documents only. Core's `remove_media_files` is
-    not used: it keeps a file only while a *published* reference exists,
-    and Live Blog never publishes archive items.
+    picture documents only. Core's `remove_media_files` is not used: it
+    keeps a file only while a *published* reference exists, and Live Blog
+    never publishes archive items.
     """
     blog_id = blog["_id"]
     picture_ids = _picture_ids([items, outputs, blog.get("picture")])
@@ -304,9 +304,8 @@ def _delete_marked_accounts():
 
     The grace period covers a PUT for a new station that passed
     `service.keep_account` before the mark was set and has not created its
-    blog yet. A claim is
-    final for PUTs, which answer 500 from then on; a claim that timed out
-    belongs to a run that died and is taken over.
+    blog yet. A claim is final for PUTs, which answer 500 from then on; a
+    claim that timed out belongs to a run that died and is taken over.
     """
     now = utcnow()
     marked = _collection("tenants").find(

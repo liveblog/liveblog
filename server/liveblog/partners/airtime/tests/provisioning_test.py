@@ -33,7 +33,6 @@ from liveblog.common import run_once
 from liveblog.instance_settings.features_service import FeaturesService
 from liveblog.partners.airtime import rate_limit, service
 from liveblog.tenancy.registration import RegistrationService
-from liveblog.users.reserved import allow_reserved_usernames
 from settings import SUBSCRIPTION_LEVEL_AIRTIME_ONAIR
 
 from .endpoints_test import FakeRedis
@@ -55,7 +54,7 @@ BODY = {
 PLANS = {
     SUBSCRIPTION_LEVEL_AIRTIME_ONAIR: {
         "features": {"user_management": False},
-        "limits": {"blogs": 0, "blog_members": 1},
+        "limits": {"blogs": 0, "blog_members": 0},
     },
     "solo": {
         "features": {"user_management": True},
@@ -193,7 +192,7 @@ class ProvisionStationTest(ProvisioningTestCase):
         self.assertNotIn("terms_acceptance", tenant)
 
         self.assertEqual(user["tenant_id"], tenant["_id"])
-        self.assertEqual(user["username"], service.airtime_username("4711"))
+        self.assertRegex(user["username"], r"^airtime-[0-9a-f]{16}$")
         self.assertEqual(user["email"], "lb-4711@airtime.example")
         self.assertEqual((user["first_name"], user["last_name"]), ("Radio", "Example"))
         self.assertEqual(user["user_type"], "administrator")
@@ -222,13 +221,6 @@ class ProvisionStationTest(ProvisioningTestCase):
         # The account user does not stay on the shared app context.
         self.assertNotIn("user", flask.g)
         self.assertNotIn("tenant_cached", flask.g)
-
-    def test_restores_the_previous_request_user(self):
-        flask.g.user = {"_id": "someone"}
-        flask.g.tenant_cached = None
-        self._json(self._put(), 201)
-        self.assertEqual(flask.g.user, {"_id": "someone"})
-        self.assertIsNone(flask.g.tenant_cached)
 
     def test_repeat_returns_current_state_and_creates_nothing(self):
         first = self._json(self._put(), 201)
@@ -388,40 +380,17 @@ class ProvisionStationTest(ProvisioningTestCase):
         blog = _db("blogs").find_one({"_id": ObjectId(station["blog_id"])})
         self.assertEqual(blog["tenant_id"], _db("tenants").find_one()["_id"])
 
-    def test_retry_after_the_account_was_left_unmarked(self):
+    def test_retry_after_the_user_failed(self):
+        users_service = get_resource_service("users")
         with patch.object(
-            service, "_mark_account", side_effect=RuntimeError("mongo went away")
+            users_service, "create", side_effect=RuntimeError("mongo went away")
         ), self.assertLogs("liveblog.partners.airtime.endpoints", "ERROR"):
             self._json(self._put(), 500)
-        tenant = _db("tenants").find_one()
-        self.assertNotIn("airtime_account_id", tenant)
+        # Registration rolled the tenant back.
+        self.assertEqual(self._counts(), {"tenants": 0, "users": 0, "blogs": 0})
 
         self._json(self._put(), 201)
-
         self.assertEqual(self._counts(), {"tenants": 1, "users": 1, "blogs": 1})
-        tenant = _db("tenants").find_one()
-        self.assertEqual(tenant["airtime_account_id"], "4711")
-        self.assertEqual(tenant["billing_provider"], "airtime")
-
-    def test_username_held_by_another_tenant_is_a_server_error(self):
-        # Only users that predate the reserved prefix can be in this state.
-        tenant_id = get_resource_service("tenants").post([{"name": "Solo"}])[0]
-        with allow_reserved_usernames():
-            get_resource_service("users").post(
-                [
-                    {
-                        "username": service.airtime_username("4711"),
-                        "email": "solo@example.com",
-                        "password": "securepass123",
-                        "tenant_id": tenant_id,
-                        "needs_activation": False,
-                    }
-                ]
-            )
-        with self.assertLogs("liveblog.partners.airtime.endpoints", "ERROR"):
-            body = self._json(self._put(), 500)
-        self.assertEqual(body["error"]["code"], "server_error")
-        self.assertNotIn("airtime_account_id", _db("tenants").find_one())
 
     def test_concurrent_creation_of_the_same_station(self):
         self._json(self._put(), 201)
@@ -454,39 +423,30 @@ class ProvisionStationTest(ProvisioningTestCase):
 
         self.assertEqual(self._counts(), {"tenants": 1, "users": 1, "blogs": 2})
 
-    def test_concurrent_registration_of_the_same_account(self):
-        self._json(self._put("station-1"), 201)
-        real_find_email = service._find_user_by_email
+    def test_concurrent_registration_is_decided_by_the_account_index(self):
+        # The other call has created the account's tenant but not its user yet.
+        _db("tenants").insert_one(
+            {
+                "name": "Radio Example Ltd",
+                "subscription_level": SUBSCRIPTION_LEVEL_AIRTIME_ONAIR,
+                "airtime_account_id": "4711",
+                "billing_provider": "airtime",
+            }
+        )
+        real_find_account = service._find_account
         calls = []
 
-        def find_email_late(email):
-            # The other call creates the user right after this lookup, so
-            # registering fails on the taken username.
-            calls.append(email)
-            return None if len(calls) == 1 else real_find_email(email)
-
-        real_find_account = service._find_account
-        account_calls = []
-
         def find_account_late(account_id):
-            account_calls.append(account_id)
-            return None if len(account_calls) == 1 else real_find_account(account_id)
+            calls.append(account_id)
+            return None if len(calls) == 1 else real_find_account(account_id)
 
-        register = RegistrationService.register_new_user
         with patch.object(
             service, "_find_account", side_effect=find_account_late
-        ), patch.object(
-            service, "_find_user_by_email", side_effect=find_email_late
-        ), patch.object(
-            RegistrationService,
-            "register_new_user",
-            autospec=True,
-            side_effect=register,
-        ) as registered:
-            self._json(self._put("station-2"), 201)
+        ), self.assertLogs("liveblog.partners.airtime.endpoints", "ERROR"):
+            body = self._json(self._put(), 500)
 
-        registered.assert_called_once()
-        self.assertEqual(self._counts(), {"tenants": 1, "users": 1, "blogs": 2})
+        self.assertEqual(body["error"]["code"], "server_error")
+        self.assertEqual(self._counts(), {"tenants": 1, "users": 0, "blogs": 0})
 
     def test_ids_that_look_like_other_types_are_kept_as_strings(self):
         station_id = str(ObjectId())
@@ -517,16 +477,6 @@ class GetStationTest(ProvisioningTestCase):
     def test_unknown_station(self):
         body = self._json(self._get("nope"), 404)
         self.assertEqual(body["error"]["code"], "station_not_found")
-
-
-class UsernameTest(TestCase):
-    def test_is_deterministic_safe_and_unique(self):
-        name = service.airtime_username("Radio/Example 1")
-        self.assertEqual(name, service.airtime_username("Radio/Example 1"))
-        self.assertRegex(name, r"^airtime-[a-z0-9_.-]+$")
-        self.assertNotEqual(name, service.airtime_username("radio_example_1"))
-        self.assertNotEqual(name, service.airtime_username("RADIO/EXAMPLE 1"))
-        self.assertLessEqual(len(service.airtime_username("x" * 500)), 60)
 
 
 class UniqueIndexTest(ProvisioningTestCase):
@@ -851,65 +801,3 @@ class PartnerBilledAccountTest(ProvisioningTestCase):
             )
         self.assertEqual(response.status_code, 201, response.data)
         email.assert_called_once()
-
-
-class ReservedUsernameTest(ProvisioningTestCase):
-    def _user(self, username, **fields):
-        return dict(
-            {
-                "username": username,
-                "email": username.lower() + "@example.com",
-                "password": "securepass123",
-                "tenant_id": ObjectId(),
-                "needs_activation": False,
-            },
-            **fields,
-        )
-
-    def test_users_service_refuses_the_prefix(self):
-        for username in (
-            "airtime-x",
-            "Airtime-4711-abc",
-            service.airtime_username("4711"),
-        ):
-            with self.subTest(username=username), self.assertRaises(
-                SuperdeskApiError
-            ) as error:
-                get_resource_service("users").post([self._user(username)])
-            self.assertEqual(error.exception.status_code, 400)
-            self.assertIn("reserved", error.exception.message)
-        self.assertEqual(_db("users").count_documents({}), 0)
-
-    def test_rename_to_the_prefix_is_refused(self):
-        user_id = get_resource_service("users").post([self._user("plain")])[0]
-        with self.assertRaises(SuperdeskApiError):
-            get_resource_service("users").patch(user_id, {"username": "airtime-plain"})
-        get_resource_service("users").patch(user_id, {"first_name": "Still plain"})
-
-    def test_tenant_users_service_refuses_the_prefix(self):
-        _, _, tenant, user = self._provisioned()
-        # The account's plan refuses new users before the prefix check runs.
-        self.app.features._settings[SUBSCRIPTION_LEVEL_AIRTIME_ONAIR]["features"][
-            "user_management"
-        ] = True
-        with self.app.test_request_context():
-            flask.g.user = user
-            try:
-                with self.assertRaises(SuperdeskApiError) as error:
-                    get_resource_service("liveblog_users").post(
-                        [self._user("airtime-invited", tenant_id=tenant["_id"])]
-                    )
-            finally:
-                flask.g.pop("user", None)
-                flask.g.pop("tenant_cached", None)
-        self.assertEqual(error.exception.status_code, 400)
-
-    def test_squatting_is_refused_so_provisioning_still_works(self):
-        with self.assertRaises(SuperdeskApiError):
-            RegistrationService().register_new_user(
-                self._user(service.airtime_username("4711"), tenant_id=None)
-            )
-        self.assertEqual(self._counts(), {"tenants": 0, "users": 0, "blogs": 0})
-
-        _, _, _, user = self._provisioned()
-        self.assertEqual(user["username"], service.airtime_username("4711"))

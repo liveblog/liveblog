@@ -7,9 +7,8 @@ logger = logging.getLogger("liveblog")
 
 USER_MANAGEMENT = "user_management"
 
-# Features that count as enabled when a plan does not list them. Every other
-# missing feature counts as disabled. Keep in sync with FEATURE_DEFAULTS in
-# client/app/scripts/liveblog-features.service.ts.
+# Features that count as enabled when a plan does not list them; any other
+# missing feature is disabled. The client has the same map.
 FEATURE_DEFAULTS = {USER_MANAGEMENT: True}
 
 

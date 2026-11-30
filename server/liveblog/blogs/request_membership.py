@@ -15,7 +15,6 @@ from bson.objectid import ObjectId
 from flask import current_app as app
 from flask import g, render_template
 from liveblog.common import get_user
-from liveblog.instance_settings.features_service import check_user_management_enabled
 from superdesk import get_resource_service
 from superdesk.activity import add_activity
 from superdesk.emails import send_email
@@ -119,7 +118,6 @@ class MembershipService(BaseService):
         return blog
 
     def on_create(self, docs):
-        check_user_management_enabled()
         for doc in docs:
             self._validate_blog_access(doc["blog"])
             doc["original_creator"] = get_user().get("_id")

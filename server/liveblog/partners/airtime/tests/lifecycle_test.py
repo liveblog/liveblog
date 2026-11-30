@@ -1,11 +1,10 @@
 import contextlib
 import datetime
 import json
-from unittest.mock import MagicMock, call as mock_call, patch
+from unittest.mock import patch
 
 import flask
 from bson import ObjectId
-from eve.utils import ParsedRequest
 from superdesk import get_resource_service
 from superdesk.errors import SuperdeskApiError
 from superdesk.utc import utcnow
@@ -91,14 +90,14 @@ class LifecycleTestCase(ProvisioningTestCase):
 
 
 class SuspendResumeTest(LifecycleTestCase):
-    def test_suspend_closes_and_resume_reopens(self):
+    def test_suspend_and_resume_leave_the_blog_status_alone(self):
         _, blog, _, _ = self._provisioned()
         self.publish.reset_mock()
 
         station = self._json(self._post("suspend"), 200)
         self.assertEqual(station["status"], "suspended")
         self.assertIsNone(station["delete_after"])
-        self.assertEqual(self._blog(blog["_id"])["blog_status"], "closed")
+        self.assertEqual(self._blog(blog["_id"])["blog_status"], "open")
         self._published(blog)
         self.assertEqual(self._json(self._get(), 200)["status"], "suspended")
 
@@ -109,15 +108,14 @@ class SuspendResumeTest(LifecycleTestCase):
         self.assertEqual(stored["airtime"]["station_id"], "station-1")
         self._published(blog)
 
-    def test_both_are_idempotent(self):
+    def test_repeats_answer_the_same_and_apply_again(self):
         self._provisioned()
-        self._json(self._post("suspend"), 200)
-        self.publish.reset_mock()
-        self.assertEqual(self._json(self._post("suspend"), 200)["status"], "suspended")
-        self._json(self._post("resume"), 200)
-        self.publish.reset_mock()
-        self.assertEqual(self._json(self._post("resume"), 200)["status"], "active")
-        self.publish.apply_async.assert_not_called()
+        for action in ("suspend", "resume"):
+            with self.subTest(action=action):
+                first = self._json(self._post(action), 200)
+                self.publish.reset_mock()
+                self.assertEqual(self._json(self._post(action), 200), first)
+                self.publish.apply_async.assert_called_once()
 
     def test_cancelled_station_is_refused(self):
         self._provisioned()
@@ -157,7 +155,7 @@ class CancelRestoreTest(LifecycleTestCase):
         self.assertGreaterEqual(delete_after, before + datetime.timedelta(days=30))
         self.assertLess(delete_after, before + datetime.timedelta(days=30, minutes=1))
         stored = self._blog(blog["_id"])
-        self.assertEqual(stored["blog_status"], "closed")
+        self.assertEqual(stored["blog_status"], "open")
         self.assertIsNone(stored.get("delete_not_before"))
         self._published(blog)
 
@@ -427,6 +425,37 @@ class EditorGuardTest(LifecycleTestCase):
         with self.app.test_request_context():
             self._as_user(self.user)
             get_resource_service("outputs").post([{"blog": plain_id, "name": "out"}])
+
+    def test_reader_comments_are_refused_whatever_the_request_left_behind(self):
+        _db("blogs").update_one(
+            {"_id": self.blog["_id"]}, {"$set": {"users_can_comment": "enabled"}}
+        )
+
+        def comment():
+            return self.client.post(
+                "/api/client_items",
+                data=json.dumps(
+                    {
+                        "client_blog": str(self.blog["_id"]),
+                        "text": "Hi",
+                        "commenter": "R",
+                    }
+                ),
+                headers={"Content-Type": "application/json"},
+            )
+
+        self._json(comment(), 201)
+        self._json(self._post("suspend"), 200)
+        # As left on a shared app context by an editor of a regular tenant.
+        other_tenant = {"_id": ObjectId(), "subscription_level": "solo"}
+        flask.g.user = {"_id": ObjectId(), "tenant_id": other_tenant["_id"]}
+        flask.g.tenant_cached = other_tenant
+
+        response = comment()
+
+        self.assertEqual(response.status_code, 403, response.data)
+        self.assertIn(b"switched off by its provider", response.data)
+        self.assertEqual(_db("archive").count_documents({"item_type": "comment"}), 1)
 
 
 class PublicReadsWhileOffTest(LifecycleTestCase):
@@ -731,41 +760,40 @@ class _FailOnce:
 
 
 class ConvergenceTest(LifecycleTestCase):
-    def _station(self):
-        blog = _db("blogs").find_one({"airtime.station_id": "station-1"})
-        return blog, blog["airtime"]
-
-    def _assert_settled(self, status, blog_status):
-        blog, station = self._station()
-        self.assertEqual(station["status"], status)
-        self.assertNotIn("pending", station)
-        self.assertEqual(blog["blog_status"], blog_status)
+    def _status(self):
+        return _db("blogs").find_one({"airtime.station_id": "station-1"})["airtime"][
+            "status"
+        ]
 
     def _transitions(self):
         return [
-            ("suspend", lambda: self._post("suspend"), "suspended", "closed"),
-            ("resume", lambda: self._post("resume"), "active", "open"),
-            ("cancel", self._cancel, "cancelled", "closed"),
-            ("restore", self._put, "active", "open"),
+            ("suspend", lambda: self._post("suspend"), "suspended"),
+            ("resume", lambda: self._post("resume"), "active"),
+            ("cancel", self._cancel, "cancelled"),
+            ("restore", self._put, "active"),
         ]
 
     def _run_failing(self, failure):
         self._provisioned()
-        for name, call, status, blog_status in self._transitions():
+        for name, call, status in self._transitions():
             with self.subTest(transition=name):
                 with failure() as failed, self.assertLogs(
                     "liveblog.partners.airtime.endpoints", "ERROR"
                 ):
                     self._json(call(), 500)
                 self.assertEqual(failed.calls, 1)
-                blog, station = self._station()
-                self.assertEqual(station["status"], status)
-                self.assertTrue(station["pending"])
+                self.assertEqual(self._status(), status)
 
                 self.publish.reset_mock()
                 self.assertEqual(self._json(call(), 200)["status"], status)
-                self._assert_settled(status, blog_status)
                 self.publish.apply_async.assert_called()
+                indexed = self.app.data.elastic.find_one(
+                    "blogs", req=None, _id=self._station_blog_id()
+                )
+                self.assertEqual(indexed["airtime"]["status"], status)
+
+    def _station_blog_id(self):
+        return _db("blogs").find_one({"airtime.station_id": "station-1"})["_id"]
 
     def test_failed_publish_is_finished_by_the_retry(self):
         @contextlib.contextmanager
@@ -779,11 +807,13 @@ class ConvergenceTest(LifecycleTestCase):
 
         self._run_failing(failure)
 
-    def test_failed_blog_update_is_finished_by_the_retry(self):
+    def test_failed_reindex_is_finished_by_the_retry(self):
         @contextlib.contextmanager
         def failure():
-            failing = _FailOnce(BlogService.patch)
-            with patch.object(BlogService, "patch", autospec=True, side_effect=failing):
+            failing = _FailOnce(BlogService.system_update)
+            with patch.object(
+                BlogService, "system_update", autospec=True, side_effect=failing
+            ):
                 yield failing
 
         self._run_failing(failure)
@@ -793,25 +823,28 @@ class ConvergenceTest(LifecycleTestCase):
         self._json(self._post("suspend"), 200)
         indexed = self.app.data.elastic.find_one("blogs", req=None, _id=blog["_id"])
         self.assertEqual(indexed["airtime"]["status"], "suspended")
-        self.assertEqual(indexed["blog_status"], "closed")
+
+    def _during_the_suspend_publish(self, call):
+        nested = []
+
+        def call_first(*args, **kwargs):
+            if not nested:
+                nested.append(None)
+                nested[0] = call("station-1")
+
+        self.publish.apply_async.side_effect = call_first
+        station = self._json(self._post("suspend"), 200)
+        self.publish.apply_async.side_effect = None
+        return nested[0], station
 
     def test_cancel_during_suspend_ends_cancelled(self):
         self._provisioned()
-        nested = []
+        cancelled, station = self._during_the_suspend_publish(service.cancel_station)
 
-        def cancel_first(*args, **kwargs):
-            if not nested:
-                nested.append(None)
-                nested[0] = service.cancel_station("station-1")
-
-        self.publish.apply_async.side_effect = cancel_first
-        station = self._json(self._post("suspend"), 200)
-
-        self.assertEqual(nested[0]["status"], "cancelled")
+        self.assertEqual(cancelled["status"], "cancelled")
         self.assertEqual(station["status"], "cancelled")
-        self.assertEqual(station["delete_after"], nested[0]["delete_after"])
+        self.assertEqual(station["delete_after"], cancelled["delete_after"])
         self.assertIsNotNone(station["delete_after"])
-        self._assert_settled("cancelled", "closed")
         # A late suspend changes nothing.
         self.assertEqual(
             self._json(self._post("suspend"), 409)["error"]["code"], "station_cancelled"
@@ -820,26 +853,31 @@ class ConvergenceTest(LifecycleTestCase):
             self._json(self._get(), 200)["delete_after"], station["delete_after"]
         )
 
-    def test_resume_during_a_stale_suspend_settle_ends_open(self):
+    def test_resume_during_suspend_ends_active(self):
         self._provisioned()
-        real_patch = BlogService.patch
-        nested = []
+        resumed, station = self._during_the_suspend_publish(service.resume_station)
 
-        def resume_first(service_self, blog_id, updates):
-            if not nested and updates.get("blog_status") == "closed":
-                nested.append(None)
-                # Fully settles active/open before the suspend writes closed.
-                nested[0] = service.resume_station("station-1")
-            return real_patch(service_self, blog_id, updates)
+        self.assertEqual(resumed["status"], "active")
+        self.assertEqual(station["status"], "active")
+        self.assertEqual(self._status(), "active")
+
+    def test_concurrent_change_answers_a_retry(self):
+        self._provisioned()
+        real_find = service.find_station_blog
+
+        def find_then_cancel(station_id):
+            blog = real_find(station_id)
+            # Another call cancels between this read and the write.
+            _db("blogs").update_one(
+                {"_id": blog["_id"]}, {"$set": {"airtime.status": "cancelled"}}
+            )
+            return blog
 
         with patch.object(
-            BlogService, "patch", autospec=True, side_effect=resume_first
-        ):
-            station = self._json(self._post("suspend"), 200)
-
-        self.assertEqual(nested[0]["status"], "active")
-        self.assertEqual(station["status"], "active")
-        self._assert_settled("active", "open")
+            service, "find_station_blog", side_effect=find_then_cancel
+        ), self.assertLogs("liveblog.partners.airtime.endpoints", "ERROR"):
+            self._json(self._post("suspend"), 500)
+        self.assertEqual(self._status(), "cancelled")
 
     def _archive_as_user(self, blog, user):
         with self.app.test_request_context():
@@ -851,17 +889,15 @@ class ConvergenceTest(LifecycleTestCase):
         self._archive_as_user(blog, user)
         self._json(self._post("suspend"), 200)
         self._json(self._post("resume"), 200)
-        self._assert_settled("active", "closed")
+        self.assertEqual(self._blog(blog["_id"])["blog_status"], "closed")
 
     def test_archived_blog_stays_archived_on_restore(self):
         _, blog, _, user = self._provisioned()
         self._archive_as_user(blog, user)
         self._json(self._post("suspend"), 200)
-        # Cancelling a suspended station keeps what was recorded on suspend.
         self._json(self._cancel(), 200)
-        self.assertEqual(self._station()[1]["blog_status_before"], "closed")
         self._json(self._put(), 200)
-        self._assert_settled("active", "closed")
+        self.assertEqual(self._blog(blog["_id"])["blog_status"], "closed")
 
 
 class SyndicationAndEditorOpenTest(LifecycleTestCase):
@@ -899,12 +935,18 @@ class SyndicationAndEditorOpenTest(LifecycleTestCase):
     def test_switched_off_blog_refuses_syndicated_posts(self):
         self._user_archives_with_a_dead_producer()
         self._json(self._post("suspend"), 200)
-        response = self.client.post(
-            "/api/syndication/webhook",
-            data=json.dumps({"items": [], "post": {}}),
-            headers={"Authorization": "in-token", "Content-Type": "application/json"},
-        )
-        self.assertEqual(response.status_code, 409, response.data)
+        self.assertEqual(self._blog(self.blog["_id"])["blog_status"], "open")
+        for method in ("post", "put", "delete"):
+            with self.subTest(method=method):
+                response = getattr(self.client, method)(
+                    "/api/syndication/webhook",
+                    data=json.dumps({"items": [], "post": {"_id": "p-1"}}),
+                    headers={
+                        "Authorization": "in-token",
+                        "Content-Type": "application/json",
+                    },
+                )
+                self.assertEqual(response.status_code, 409, response.data)
         # Kept: switching off deletes nothing.
         self.assertEqual(_db("syndication_in").count_documents({}), 1)
 
@@ -922,10 +964,6 @@ class SyndicationAndEditorOpenTest(LifecycleTestCase):
             blogs = get_resource_service("blogs")
             # Internal reads still see it.
             self.assertIsNotNone(blogs.find_one(req=None, _id=self.blog["_id"]))
-            with service.allow_station_writes():
-                self.assertIsNotNone(
-                    blogs.find_one(req=ParsedRequest(), _id=self.blog["_id"])
-                )
 
     def test_consumer_reads_and_subscribe_are_refused(self):
         _db("blogs").update_one(
@@ -978,35 +1016,22 @@ class AccountRecoveryTest(LifecycleTestCase):
         _, blog, _, _ = self._provisioned()
         self.assertEqual(blog["description"], "")
 
-    def test_settle_invalidates_the_post_cache_last(self):
+    def test_post_cache_is_invalidated_after_the_status_write(self):
         _, blog, _, _ = self._provisioned()
-        calls = MagicMock()
-        calls.attach_mock(self.app.blog_cache.invalidate, "invalidate")
-        calls.attach_mock(self.publish.apply_async, "publish")
-        self._json(self._post("suspend"), 200)
-        # After the blog update and the publish.
-        self.assertEqual(calls.mock_calls[-1], mock_call.invalidate(str(blog["_id"])))
-
-    def test_put_recreates_a_missing_account_user(self):
-        _, blog, tenant, user = self._provisioned()
-        _db("users").delete_one({"_id": user["_id"]})
-        with self.assertLogs("liveblog.partners.airtime.endpoints", "ERROR"):
-            self._json(self._post("suspend"), 500)
-
-        # PUT of the existing station, then of a new one.
-        self._json(self._put(), 200)
-        recreated = _db("users").find_one({"tenant_id": tenant["_id"]})
-        self.assertEqual(recreated["username"], user["username"])
-        self.assertEqual(recreated["email"], user["email"])
-        self.assertTrue(recreated["password"].startswith("$2"))
-        self.assertFalse(recreated["needs_activation"])
-        self.assertEqual(
-            _db("tenants").find_one({"_id": tenant["_id"]})["owner_user_id"],
-            recreated["_id"],
+        seen = []
+        self.app.blog_cache.invalidate.side_effect = lambda key: seen.append(
+            self._blog(blog["_id"])["airtime"]["status"]
         )
         self._json(self._post("suspend"), 200)
-        self._json(self._put("station-2"), 201)
-        self.assertEqual(_db("users").count_documents({"tenant_id": tenant["_id"]}), 1)
+        self.assertEqual(seen, ["suspended"])
+
+    def test_account_that_lost_its_user_is_a_server_error(self):
+        _, _, tenant, user = self._provisioned()
+        _db("users").delete_one({"_id": user["_id"]})
+        with self.assertLogs("liveblog.partners.airtime.endpoints", "ERROR"):
+            self._json(self._put("station-2"), 500)
+            self._json(self._post("login-link"), 500)
+        self.assertEqual(_db("users").count_documents({"tenant_id": tenant["_id"]}), 0)
 
 
 class AccountDeletionTest(LifecycleTestCase):

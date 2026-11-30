@@ -2,10 +2,8 @@ import flask
 from flask import current_app as app
 from superdesk.users.services import DBUsersService
 
-from .reserved import ReservedUsernamesMixin
 
-
-class LiveBlogSystemUsersService(ReservedUsernamesMixin, DBUsersService):
+class LiveBlogSystemUsersService(DBUsersService):
     """
     Extends superdesk.users default app to add some additional functionality
     only concerning Live Blog, like hiding users' sensitive information for users
