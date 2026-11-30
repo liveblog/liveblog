@@ -26,6 +26,7 @@ from superdesk.utc import utcnow
 from liveblog.syndication.exceptions import ProducerAPIError
 
 from liveblog.common import get_user, update_dates_for
+from liveblog.instance_settings.features_service import check_user_management_enabled
 from liveblog.tenancy.service import TenantAwareService
 from liveblog.tenancy.filters import tenant_elastic_filter
 from settings import (
@@ -72,6 +73,21 @@ class BlogsResource(Resource):
             {"unique": True, "sparse": True},
         ),
     }
+
+    def pre_request_patch(self, request, lookup):
+        # Eve turns a refusal raised from on_update into a 400, so the member
+        # check also runs here, before the update, to answer 403.
+        updates = request.get_json(silent=True) or {}
+        blog_id = lookup.get("_id")
+        if "members" not in updates or not ObjectId.is_valid(blog_id):
+            return
+        original = get_resource_service("blogs").find_one(
+            req=None, checkUser=False, _id=ObjectId(blog_id)
+        )
+        if original:
+            check_members_added(updates, original)
+
+    pre_request_put = pre_request_patch
 
 
 def notify_members(blog, blog_url, recipients):
@@ -121,6 +137,26 @@ def send_email_to_added_members(blog, recipients, blog_url):
             )
 
 
+def _member_ids(members):
+    return {
+        str(member["user"] if isinstance(member, dict) else member)
+        for member in members or []
+    }
+
+
+def check_members_added(blog, original=None):
+    """Refuse adding members other than the owner when the plan does not
+    allow managing users. Saves that keep or remove members still pass, as
+    the editor's settings save always sends the whole list."""
+    owner = (original or {}).get("original_creator") or blog.get("original_creator")
+    added = _member_ids(blog.get("members")) - _member_ids(
+        (original or {}).get("members")
+    )
+    added.discard(str(owner))
+    if added:
+        check_user_management_enabled()
+
+
 class BlogService(TenantAwareService):
     notification_key = "blog"
 
@@ -132,6 +168,7 @@ class BlogService(TenantAwareService):
         for doc in docs:
             update_dates_for(doc)
             doc["original_creator"] = str(get_user().get("_id"))
+            check_members_added(doc)
 
             # Set the blog_preferences by merging given preferences with global_prefs.
             global_prefs = get_resource_service("global_preferences").get_global_prefs()
@@ -211,6 +248,8 @@ class BlogService(TenantAwareService):
 
     def on_update(self, updates, original):
         check_station_blog_change(original, updates)
+        if "members" in updates:
+            check_members_added(updates, original)
         blog_status = updates.get("blog_status")
         if (
             blog_status == "open"
@@ -257,6 +296,7 @@ class BlogService(TenantAwareService):
         if is_airtime_blog(original):
             check_station_blog_change(original, document)
             document["airtime"] = original["airtime"]
+        check_members_added(document, original)
         return super().replace(id, document, original)
 
     def on_updated(self, updates, original):

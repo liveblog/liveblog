@@ -146,3 +146,8 @@ export async function setStripeCustomer(tenantId: string, customerId: string): P
 export async function clearTermsAcceptance(tenantId: string): Promise<void> {
     await updateTenant(tenantId, { terms_acceptance: null });
 }
+
+/** Moves the tenant to another plan of the instance settings. */
+export async function setSubscriptionLevel(tenantId: string, level: string): Promise<void> {
+    await updateTenant(tenantId, { subscription_level: level });
+}

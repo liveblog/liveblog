@@ -9,6 +9,20 @@ import {renderTagsManager} from './components/tagsManager';
 import {renderSupportTenantsPane, unmountSupportTenantsPane} from './components/SupportTenantsPane';
 import {lbSettingsView} from './directives/lbSettingsView';
 import loginScreenTpl from '../liveblog-registration/login-screen.html';
+import {USER_MANAGEMENT} from 'liveblog-features.service';
+
+// The User management activities come from superdesk-core (apps/users/config.js).
+const USER_MANAGEMENT_ROUTES = ['/users/', '/users/:_id'];
+
+const requireUserManagement = ['$q', '$location', 'featuresService', ($q, $location, featuresService) =>
+    $q.when(featuresService.whenLoaded()).then(() => {
+        if (!featuresService.isEnabled(USER_MANAGEMENT)) {
+            $location.path('/liveblog');
+            return $q.reject('User management is not available on this plan');
+        }
+        return true;
+    }),
+];
 
 const liveblogSettings = angular.module('liveblog.settings', [])
     .config(['superdeskProvider', function(superdesk) {
@@ -77,11 +91,36 @@ const liveblogSettings = angular.module('liveblog.settings', [])
         // injection does not depend on the url-resolver behavior.
         // The 'users:created' websocket push from LiveBlogUsersService.on_created
         // drives the list refresh, see the .run() listener below.
+        // Plans without user management do not list its activities in the
+        // menus. The plan is loaded outside of core's privilege loading, so the
+        // menu waits for it.
+        $provide.decorator('superdesk', ['$delegate', '$q', 'featuresService',
+            function($delegate, $q, featuresService) {
+                const getMenu = $delegate.getMenu;
+
+                $delegate.getMenu = (category) => $q.all([
+                    getMenu(category),
+                    $q.when(featuresService.whenLoaded()),
+                ]).then(([menu]) => (featuresService.isEnabled(USER_MANAGEMENT)
+                    ? menu
+                    : menu.filter((activity) => !USER_MANAGEMENT_ROUTES.includes(activity._id))));
+                return $delegate;
+            }]);
+
         $provide.decorator('usersService', ['$delegate', 'api',
             function($delegate, api) {
                 $delegate.save = (user, data) => api.users.save(user, data);
                 return $delegate;
             }]);
+    }])
+    .run(['$route', function($route) {
+        USER_MANAGEMENT_ROUTES.forEach((path) => {
+            const route = $route.routes[path];
+
+            if (route) {
+                route.resolve = angular.extend({}, route.resolve, {userManagement: requireUserManagement});
+            }
+        });
     }])
     .run(['$rootScope', '$location', function($rootScope, $location) {
         // Refetch the user list with the controller's current criteria so the

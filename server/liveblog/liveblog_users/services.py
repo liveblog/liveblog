@@ -1,5 +1,6 @@
 from superdesk.notification import push_notification
 from superdesk.users.services import DBUsersService
+from liveblog.instance_settings.features_service import check_user_management_enabled
 from liveblog.tenancy.service import TenantAwareService
 from liveblog.users.reserved import ReservedUsernamesMixin
 
@@ -20,6 +21,7 @@ class LiveBlogUsersService(ReservedUsernamesMixin, TenantAwareService, DBUsersSe
     """
 
     def on_create(self, docs):
+        check_user_management_enabled()
         for doc in docs:
             # Support users are provisioned via CLI only, never through REST
             doc.pop("is_support", None)

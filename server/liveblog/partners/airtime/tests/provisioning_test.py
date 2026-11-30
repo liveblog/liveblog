@@ -53,8 +53,14 @@ BODY = {
 }
 
 PLANS = {
-    SUBSCRIPTION_LEVEL_AIRTIME_ONAIR: {"features": {}, "limits": {"blogs": 0}},
-    "solo": {"features": {}, "limits": {"blogs": 1}},
+    SUBSCRIPTION_LEVEL_AIRTIME_ONAIR: {
+        "features": {"user_management": False},
+        "limits": {"blogs": 0, "blog_members": 1},
+    },
+    "solo": {
+        "features": {"user_management": True},
+        "limits": {"blogs": 1, "blog_members": 1},
+    },
 }
 
 
@@ -882,6 +888,10 @@ class ReservedUsernameTest(ProvisioningTestCase):
 
     def test_tenant_users_service_refuses_the_prefix(self):
         _, _, tenant, user = self._provisioned()
+        # The account's plan refuses new users before the prefix check runs.
+        self.app.features._settings[SUBSCRIPTION_LEVEL_AIRTIME_ONAIR]["features"][
+            "user_management"
+        ] = True
         with self.app.test_request_context():
             flask.g.user = user
             try:

@@ -178,7 +178,8 @@
                         "custom_themes": false,
                         "change_blog_theme": false,
                         "freetypes_manager": false,
-                        "archived_blogs_available": false
+                        "archived_blogs_available": false,
+                        "user_management": true
                     },
                     "limits": {
                         "blogs": 1,
@@ -195,7 +196,8 @@
                         "custom_themes": true,
                         "change_blog_theme": true,
                         "freetypes_manager": true,
-                        "archived_blogs_available": true
+                        "archived_blogs_available": true,
+                        "user_management": true
                     },
                     "limits": {
                         "blogs": 3,

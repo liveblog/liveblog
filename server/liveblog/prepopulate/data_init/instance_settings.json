@@ -10,7 +10,8 @@
                     "change_blog_theme": false,
                     "freetypes_manager": false,
                     "archived_blogs_available": false,
-                    "mobile_app": false
+                    "mobile_app": false,
+                    "user_management": true
                 },
                 "limits": {
                     "blogs": 1,
@@ -29,7 +30,8 @@
                     "change_blog_theme": false,
                     "freetypes_manager": false,
                     "archived_blogs_available": false,
-                    "mobile_app": false
+                    "mobile_app": false,
+                    "user_management": true
                 },
                 "limits": {
                     "blogs": 2,
@@ -48,7 +50,8 @@
                     "change_blog_theme": false,
                     "freetypes_manager": false,
                     "archived_blogs_available": false,
-                    "mobile_app": false
+                    "mobile_app": false,
+                    "user_management": true
                 },
                 "limits": {
                     "blogs": 1,
@@ -67,7 +70,8 @@
                     "change_blog_theme": false,
                     "freetypes_manager": false,
                     "archived_blogs_available": false,
-                    "mobile_app": true
+                    "mobile_app": true,
+                    "user_management": true
                 },
                 "limits": {
                     "blogs": 1,
@@ -86,7 +90,8 @@
                     "change_blog_theme": true,
                     "freetypes_manager": true,
                     "archived_blogs_available": true,
-                    "mobile_app": true
+                    "mobile_app": true,
+                    "user_management": true
                 },
                 "limits": {
                     "blogs": 3,
@@ -105,7 +110,8 @@
                     "change_blog_theme": false,
                     "freetypes_manager": false,
                     "archived_blogs_available": false,
-                    "mobile_app": false
+                    "mobile_app": false,
+                    "user_management": false
                 },
                 "limits": {
                     "blogs": 0,

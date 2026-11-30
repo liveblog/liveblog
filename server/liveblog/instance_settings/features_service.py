@@ -1,8 +1,16 @@
 import logging
 import flask
+from superdesk.errors import SuperdeskApiError
 from settings import SUBSCRIPTION_LEVEL, SUBSCRIPTION_LEVEL_NETWORK
 
 logger = logging.getLogger("liveblog")
+
+USER_MANAGEMENT = "user_management"
+
+# Features that count as enabled when a plan does not list them. Every other
+# missing feature counts as disabled. Keep in sync with FEATURE_DEFAULTS in
+# client/app/scripts/liveblog-features.service.ts.
+FEATURE_DEFAULTS = {USER_MANAGEMENT: True}
 
 
 class FeaturesService:
@@ -98,7 +106,7 @@ class FeaturesService:
 
         features = self._get_settings_for("features")
 
-        return features.get(feature_name, False)
+        return features.get(feature_name, FEATURE_DEFAULTS.get(feature_name, False))
 
     def is_limit_reached(self, feature_name, current_usage):
         """
@@ -163,3 +171,11 @@ class FeaturesService:
         subscription_level = self.current_sub_level()
 
         return settings.get(subscription_level, {}).get(settings_key, {})
+
+
+def check_user_management_enabled():
+    """Refuse the request when the current plan does not allow managing users."""
+    if not flask.current_app.features.is_enabled(USER_MANAGEMENT):
+        raise SuperdeskApiError.forbiddenError(
+            message="User management is not available on this plan."
+        )

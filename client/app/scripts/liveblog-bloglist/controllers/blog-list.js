@@ -1,5 +1,6 @@
 import {ACTIVE_STATE, ARCHIVED_STATE, DELETED_STATE} from './constants';
 import _ from 'lodash';
+import {USER_MANAGEMENT} from 'liveblog-features.service';
 
 BlogListController.$inject = [
     '$scope',
@@ -45,6 +46,7 @@ export default function BlogListController(
     $scope.activeState = $scope.states.find((x) => x.name === selectedFilter);
     $scope.creationStep = 'Details';
     $scope.requestAccessMessage = gettext('Click to request access');
+    $scope.isUserManagementEnabled = () => featuresService.isEnabled(USER_MANAGEMENT);
     $scope.blogMembers = [];
     $scope.changeState = function(state) {
         $scope.activeState = state;
@@ -322,7 +324,9 @@ export default function BlogListController(
         $scope.accessRequestedTo = blog;
         $scope.showBlogAccessModal = true;
 
-        if (featuresService.isNetworkSubscription()) {
+        if (!$scope.isUserManagementEnabled()) {
+            $scope.allowAccessRequest = false;
+        } else if (featuresService.isNetworkSubscription()) {
             $scope.allowAccessRequest = true;
         } else {
             $scope.checkAccessRequestLimit(blog);
@@ -410,7 +414,7 @@ export default function BlogListController(
             switch (action) {
             case 'goToTeamTab':
                 // We need at least a valid title from the first tab
-                if ($scope.newBlog.title) {
+                if ($scope.newBlog.title && $scope.isUserManagementEnabled()) {
                     $scope.switchTab('Team');
                 }
                 break;

@@ -2,10 +2,20 @@ import { EventNames } from './liveblog-common/constants';
 import { getToken } from './liveblog-common/session';
 
 interface ISettings {
+    authenticated?: boolean;
     features: { [key: string]: boolean };
     limits: { [key: string]: number };
     isNetworkSubscription: boolean;
 }
+
+export const USER_MANAGEMENT = 'user_management';
+
+// Features that count as enabled when a plan does not list them. Every other
+// missing feature counts as disabled. Keep in sync with FEATURE_DEFAULTS in
+// server/liveblog/instance_settings/features_service.py.
+const FEATURE_DEFAULTS: { [key: string]: boolean } = {
+    [USER_MANAGEMENT]: true,
+};
 
 class FeaturesService {
     private settings: ISettings = null;
@@ -21,6 +31,19 @@ class FeaturesService {
         } catch (error) {
             console.warn('There has been an error fetching instance settings');
         }
+    }
+
+    /**
+     * Resolves once the current user's plan settings are loaded. The load at
+     * startup can run before login and get no plan, so it loads them again
+     * then; callers that gate UI on a feature must wait for this.
+     */
+    whenLoaded = (): Promise<void> => {
+        if (this.settings?.authenticated) {
+            return Promise.resolve();
+        }
+
+        return this.initialize();
     }
 
     clear = () => {
@@ -55,7 +78,7 @@ class FeaturesService {
             return true;
         }
 
-        return settings?.features?.[featureName] ?? false;
+        return settings?.features?.[featureName] ?? FEATURE_DEFAULTS[featureName] ?? false;
     }
 
     /**

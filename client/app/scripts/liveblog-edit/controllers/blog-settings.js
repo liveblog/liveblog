@@ -18,6 +18,7 @@ import {DELETED_STATE} from '../../liveblog-bloglist/controllers/constants';
 
 import outputEmbedCodeTpl from 'scripts/liveblog-edit/views/output-embed-code-modal.ng1';
 import {EventNames} from 'liveblog-common/constants';
+import {USER_MANAGEMENT} from 'liveblog-features.service';
 
 
 BlogSettingsController.$inject = [
@@ -368,6 +369,7 @@ function BlogSettingsController(
             vm.acceptedMembers.push(user);
         },
         hasReachedMembersLimit: () => featuresService.isLimitReached('blog_members', vm.blogMembers.length),
+        isUserManagementEnabled: () => featuresService.isEnabled(USER_MANAGEMENT),
         removeMember: function(user) {
             vm.blogMembers.splice(vm.blogMembers.indexOf(user), 1);
         },
@@ -564,9 +566,18 @@ function BlogSettingsController(
 
     // get details for the users that have requested blog membership
     vm.memberRequests = [];
-    api('blogs/<regex("[a-f0-9]{24}"):blog_id>/request_membership', {_id: vm.blog._id})
-        .query()
+    $q.when(featuresService.whenLoaded())
+        .then(() => {
+            if (!featuresService.isEnabled(USER_MANAGEMENT)) {
+                return null;
+            }
+            return api('blogs/<regex("[a-f0-9]{24}"):blog_id>/request_membership', {_id: vm.blog._id})
+                .query();
+        })
         .then((data) => {
+            if (!data) {
+                return;
+            }
             vm.getUsers(vm.memberRequests, _.map(data._items,
                 (request) => ({
                     user: request.original_creator,
