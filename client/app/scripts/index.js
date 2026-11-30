@@ -436,6 +436,15 @@ trackCheckoutReturn();
 const body = angular.element('body');
 const airtimeLoginToken = getAirtimeLoginToken();
 
+// A login link opened in a tab where the app already runs only changes the hash.
+window.addEventListener('hashchange', () => {
+    const token = getAirtimeLoginToken();
+
+    if (token !== null) {
+        completeAirtimeLogin(token);
+    }
+});
+
 body.ready(() => {
     if (airtimeLoginToken !== null) {
         completeAirtimeLogin(airtimeLoginToken);

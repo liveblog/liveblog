@@ -152,10 +152,21 @@ def _purge_blog_content(blog):
 
     pictures = _purge_media(blog, items, outputs)
     _delete_archive_docs(item_ids + pictures)
+    deleted = item_ids + pictures + [output["_id"] for output in outputs]
 
     for collection, field in BLOG_DEPENDENTS:
         _collection(collection).delete_many({field: _either_type(blog_id)})
     _collection("activity").delete_many({"item": _either_type(blog_id)})
+    # Core audit rows copy the whole document (post text included) in `extra`.
+    _collection("audit").delete_many(
+        {
+            "$or": [
+                {"audit_id": {"$in": [str(blog_id)] + [str(_id) for _id in deleted]}},
+                {"extra.blog": _either_type(blog_id)},
+                {"extra.blog_id": _either_type(blog_id)},
+            ]
+        }
+    )
 
 
 def _delete_archive_docs(ids):
@@ -171,34 +182,33 @@ def _delete_archive_docs(ids):
     _delete("archive", {"_id": {"$in": ids}})
 
 
-class _MediaRefs:
-    """Picture documents and media files a set of documents points to."""
+def _rendition_files(renditions):
+    files = {}
+    for rendition in (renditions or {}).values():
+        media = rendition.get("media") if isinstance(rendition, dict) else None
+        if media:
+            files[str(media)] = media
+    return files
 
-    def __init__(self):
-        self.pictures = set()
-        self.files = {}
 
-    def add_renditions(self, renditions):
-        for rendition in (renditions or {}).values():
-            media = rendition.get("media") if isinstance(rendition, dict) else None
-            if media:
-                self.files[str(media)] = media
+def _picture_ids(value, found=None):
+    """Picture documents that the blog's content points to by id.
 
-    def walk(self, value):
-        if isinstance(value, list):
-            for entry in value:
-                self.walk(entry)
-            return
-        if not isinstance(value, dict):
-            return
+    Only ids: renditions inside content may be someone else's files, such as
+    the avatar of a producer's user that syndicated posts carry.
+    """
+    found = set() if found is None else found
+    if isinstance(value, list):
+        for entry in value:
+            _picture_ids(entry, found)
+    elif isinstance(value, dict):
         for key, entry in value.items():
-            if key.endswith("renditions") and isinstance(entry, dict):
-                self.add_renditions(entry)
-            elif key == "media" and isinstance(entry, dict) and entry.get("_id"):
-                self.pictures.add(str(entry["_id"]))
+            if key == "media" and isinstance(entry, dict) and entry.get("_id"):
+                found.add(str(entry["_id"]))
             elif key in ("picture", "logo") and isinstance(entry, str) and entry:
-                self.pictures.add(entry)
-            self.walk(entry)
+                found.add(entry)
+            _picture_ids(entry, found)
+    return found
 
 
 def _picture_used_elsewhere(picture_id, blog_id):
@@ -214,6 +224,7 @@ def _picture_used_elsewhere(picture_id, blog_id):
             {"$or": [{"picture": picture_id}, {"logo": picture_id}], "blog": others},
             limit=1,
         )
+        or _collection("users").count_documents({"avatar": picture_id}, limit=1)
     )
 
 
@@ -223,33 +234,29 @@ def _purge_media(blog, items, outputs):
 
     Uploads are standalone `archive` pictures without a blog, which posts
     point to (`meta.media._id`, freetype `picture` fields), as do the blog
-    picture and output pictures and logos. Core's `remove_media_files` is
+    picture and output pictures and logos. Files are taken from those
+    picture documents only. Core's `remove_media_files` is
     not used: it keeps a file only while a *published* reference exists,
     and Live Blog never publishes archive items.
     """
     blog_id = blog["_id"]
-    refs = _MediaRefs()
-    refs.walk(items)
-    refs.walk(outputs)
-    refs.walk({key: blog.get(key) for key in ("picture", "picture_renditions")})
+    picture_ids = _picture_ids([items, outputs, blog.get("picture")])
 
-    owned, shared_files = [], set()
+    owned, files = [], {}
     candidates = _collection("archive").find(
-        {"_id": {"$in": list(refs.pictures)}, "blog": {"$exists": False}}
+        {
+            "_id": {"$in": list(picture_ids)},
+            "type": "picture",
+            "blog": {"$exists": False},
+        }
     )
     for picture in candidates:
-        files = _MediaRefs()
-        files.add_renditions(picture.get("renditions"))
-        if _picture_used_elsewhere(picture["_id"], blog_id):
-            shared_files.update(files.files)
-            continue
-        owned.append(picture["_id"])
-        refs.files.update(files.files)
+        if not _picture_used_elsewhere(picture["_id"], blog_id):
+            owned.append(picture["_id"])
+            files.update(_rendition_files(picture.get("renditions")))
 
     item_ids = [str(_id) for _id in owned + [item["_id"] for item in items]]
-    for key, media in refs.files.items():
-        if key in shared_files:
-            continue
+    for key, media in files.items():
         referenced_elsewhere = _collection("media_references").count_documents(
             {"media_id": key, "item_id": {"$nin": item_ids}}, limit=1
         )
@@ -262,48 +269,71 @@ def _purge_media(blog, items, outputs):
     return owned
 
 
-def _purge_account(tenant_id):
-    """Delete the account of its last station: users and their sessions
-    first (so a concurrent provisioning call fails instead of building on
-    it), then every tenant-scoped document, the tenant, and its blogs last
-    (the claimed blog is what a retry after a failure starts from)."""
-    users = [
-        doc["_id"]
-        for doc in _collection("users").find({"tenant_id": tenant_id}, {"_id": 1})
-    ]
-    if users:
-        _collection("auth").delete_many({"user": {"$in": users}})
-        _collection(LOGIN_TOKENS).delete_many({"user": {"$in": users}})
-        _collection("activity").delete_many({"user": {"$in": users}})
-        _delete("users", {"_id": {"$in": users}})
-
-    for collection in TENANT_SCOPED_COLLECTIONS:
-        if collection not in ("users", "blogs"):
-            _delete(collection, {"tenant_id": tenant_id})
-    # Custom themes only; bundled themes have no tenant.
-    _collection("themes").delete_many({"tenant_id": tenant_id})
-
-    new_stations = _collection("blogs").count_documents(
+def _new_stations(tenant_id):
+    return _collection("blogs").count_documents(
         {
             "tenant_id": tenant_id,
             "airtime": {"$exists": True},
             "airtime.purge_started_at": {"$exists": False},
         }
     )
-    if new_stations:
-        # Provisioned while this ran, after the user check passed. The
-        # tenant stays for it, without a user: provisioning and login links
-        # for that account fail until someone looks at it.
+
+
+def _purge_account(tenant_id):
+    """Delete the account of its last station.
+
+    The tenant is marked first, which makes provisioning and lifecycle calls
+    for the account answer 500 (retry) instead of building on it; then the
+    users go. A station provisioned before the mark (it passed the user
+    lookup) is checked for after that: the users come back and the account
+    stays. Then every tenant-scoped document, the tenant, and its blogs last
+    (the claimed blog is what a retry after a failure starts from).
+    """
+    _collection("tenants").update_one(
+        {"_id": tenant_id}, {"$set": {"airtime_purge_started_at": utcnow()}}
+    )
+    users = list(_collection("users").find({"tenant_id": tenant_id}))
+    user_ids = [user["_id"] for user in users]
+    if users:
+        _delete("users", {"_id": {"$in": user_ids}})
+
+    if _new_stations(tenant_id):
         logger.error(
             "Airtime account tenant %s got a new station during its purge; "
-            "tenant kept without users",
+            "account kept",
             tenant_id,
+        )
+        if users:
+            get_resource_service("users").backend.create("users", users)
+        _collection("tenants").update_one(
+            {"_id": tenant_id}, {"$unset": {"airtime_purge_started_at": ""}}
         )
         _delete(
             "blogs",
             {"tenant_id": tenant_id, "airtime.purge_started_at": {"$exists": True}},
         )
         return
+
+    if user_ids:
+        _collection("auth").delete_many({"user": {"$in": user_ids}})
+        _collection(LOGIN_TOKENS).delete_many({"user": {"$in": user_ids}})
+        _collection("activity").delete_many({"user": {"$in": user_ids}})
+    for collection in TENANT_SCOPED_COLLECTIONS:
+        if collection not in ("users", "blogs"):
+            _delete(collection, {"tenant_id": tenant_id})
+    # Custom themes only; bundled themes have no tenant.
+    _collection("themes").delete_many({"tenant_id": tenant_id})
+    # Core audit rows copy whole documents (the tenant, users, posts) in `extra`.
+    _collection("audit").delete_many(
+        {
+            "$or": [
+                {"user": {"$in": user_ids}},
+                {"audit_id": {"$in": [str(_id) for _id in user_ids + [tenant_id]]}},
+                {"extra.tenant_id": tenant_id},
+                {"extra.user": {"$in": user_ids}},
+            ]
+        }
+    )
 
     _collection("tenants").delete_one({"_id": tenant_id})
     _delete("blogs", {"tenant_id": tenant_id})

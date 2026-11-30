@@ -1,7 +1,7 @@
 import contextlib
 import datetime
 import json
-from unittest.mock import patch
+from unittest.mock import MagicMock, call as mock_call, patch
 
 import flask
 from bson import ObjectId
@@ -544,6 +544,16 @@ class PurgeTest(LifecycleTestCase):
                 "meta": {"media": shared},
             },
             {"_id": f"post-{tag}", "blog": blog_id, "tenant_id": tenant_id},
+            # Syndicated in: carries the producer's user and avatar files.
+            {
+                "_id": f"syndicated-{tag}",
+                "blog": blog_id,
+                "tenant_id": tenant_id,
+                "syndicated_creator": {
+                    "avatar": "foreign-avatar-pic",
+                    "avatar_renditions": {"thumbnail": {"media": "foreign-avatar"}},
+                },
+            },
             # Reader comments keep the blog id as a string.
             {"_id": f"comment-{tag}", "blog": str(blog_id), "tenant_id": tenant_id},
         ]
@@ -558,28 +568,39 @@ class PurgeTest(LifecycleTestCase):
             {"$set": {"producer_id": ObjectId(), "producer_blog_id": "remote"}},
         )
         _db("auth").insert_one({"user": user["_id"], "token": f"t-{tag}"})
+        self._raw("audit").insert_many(
+            [
+                {"audit_id": f"post-{tag}", "extra": {"text": "post body"}},
+                {"audit_id": "x", "extra": {"blog": blog_id, "text": "post body"}},
+                {"audit_id": "y", "user": user["_id"], "extra": {}},
+                {"audit_id": "z", "extra": {"tenant_id": tenant_id}},
+            ]
+        )
 
     def _cancel_past_due(self, station_id, blog):
         self._json(self._cancel(station_id), 200)
         self._expire(blog)
 
     def _leftovers(self, value):
+        """Paths, in any collection and at any depth, holding `value`."""
+        wanted = {value, str(value)}
         found = {}
-        for name in self.app.data.mongo.pymongo().db.list_collection_names():
-            for field in (
-                "tenant_id",
-                "blog",
-                "blog_id",
-                "user",
-                "item",
-                "item_id",
-                "_id",
-            ):
-                count = self._raw(name).count_documents(
-                    {field: {"$in": [value, str(value)]}}
-                )
-                if count:
-                    found[f"{name}.{field}"] = count
+
+        def walk(entry, path, name):
+            if isinstance(entry, dict):
+                for key, sub in entry.items():
+                    walk(sub, f"{path}.{key}" if path else key, name)
+            elif isinstance(entry, list):
+                for sub in entry:
+                    walk(sub, path, name)
+            elif entry in wanted:
+                key = f"{name}.{path}"
+                found[key] = found.get(key, 0) + 1
+
+        db = self.app.data.mongo.pymongo().db
+        for name in db.list_collection_names():
+            for doc in db[name].find():
+                walk(doc, "", name)
         return found
 
     def test_last_station_removes_blog_content_media_and_account(self):
@@ -926,3 +947,68 @@ class SyndicationAndEditorOpenTest(LifecycleTestCase):
         )
         self.assertEqual(subscribe.status_code, 409, subscribe.data)
         self.assertEqual(_db("syndication_out").count_documents({}), 0)
+
+
+class AccountRecoveryTest(LifecycleTestCase):
+    def setUp(self):
+        super().setUp()
+        embed_delete = patch.object(purge, "delete_blog_embeds_on_s3")
+        embed_delete.start()
+        self.addCleanup(embed_delete.stop)
+
+    def test_station_blog_has_a_description(self):
+        _, blog, _, _ = self._provisioned()
+        self.assertEqual(blog["description"], "")
+
+    def test_settle_invalidates_the_post_cache_last(self):
+        _, blog, _, _ = self._provisioned()
+        calls = MagicMock()
+        calls.attach_mock(self.app.blog_cache.invalidate, "invalidate")
+        calls.attach_mock(self.publish.apply_async, "publish")
+        self._json(self._post("suspend"), 200)
+        # After the blog update and the publish.
+        self.assertEqual(calls.mock_calls[-1], mock_call.invalidate(str(blog["_id"])))
+
+    def test_station_provisioned_during_the_purge_keeps_the_account(self):
+        _, blog, tenant, user = self._provisioned()
+        self._json(self._cancel(), 200)
+        self._expire(blog)
+        with patch.object(purge, "_new_stations", return_value=1):
+            self.assertEqual(purge.purge_due_stations(), 1)
+
+        self.assertIsNone(self._blog(blog["_id"]))
+        kept = _db("tenants").find_one({"_id": tenant["_id"]})
+        self.assertNotIn("airtime_purge_started_at", kept)
+        self.assertIsNotNone(_db("users").find_one({"_id": user["_id"]}))
+        self.assertEqual(self._json(self._put("station-2"), 201)["status"], "active")
+
+    def test_account_being_purged_answers_retry(self):
+        _, blog, tenant, _ = self._provisioned()
+        _db("tenants").update_one(
+            {"_id": tenant["_id"]}, {"$set": {"airtime_purge_started_at": utcnow()}}
+        )
+        with self.assertLogs("liveblog.partners.airtime.endpoints", "ERROR"):
+            self._json(self._put("station-2"), 500)
+        with self.assertLogs("liveblog.partners.airtime.endpoints", "ERROR"):
+            self._json(self._post("suspend"), 500)
+
+    def test_put_recreates_a_missing_account_user(self):
+        _, blog, tenant, user = self._provisioned()
+        _db("users").delete_one({"_id": user["_id"]})
+        with self.assertLogs("liveblog.partners.airtime.endpoints", "ERROR"):
+            self._json(self._post("suspend"), 500)
+
+        # PUT of the existing station, then of a new one.
+        self._json(self._put(), 200)
+        recreated = _db("users").find_one({"tenant_id": tenant["_id"]})
+        self.assertEqual(recreated["username"], user["username"])
+        self.assertEqual(recreated["email"], user["email"])
+        self.assertTrue(recreated["password"].startswith("$2"))
+        self.assertFalse(recreated["needs_activation"])
+        self.assertEqual(
+            _db("tenants").find_one({"_id": tenant["_id"]})["owner_user_id"],
+            recreated["_id"],
+        )
+        self._json(self._post("suspend"), 200)
+        self._json(self._put("station-2"), 201)
+        self.assertEqual(_db("users").count_documents({"tenant_id": tenant["_id"]}), 1)

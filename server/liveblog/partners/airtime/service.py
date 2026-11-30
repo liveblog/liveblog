@@ -142,7 +142,7 @@ def provision_station(station_id, payload):
     tenant = _get_or_create_account(payload)
     # The payload's user is only used when the account is created (and only
     # checked there); an existing account keeps its own user.
-    user = account_owner(tenant, payload["account_id"])
+    user = account_owner(tenant, payload["account_id"], payload)
     try:
         blog = _create_station_blog(station_id, payload, user)
     except Conflict:
@@ -159,6 +159,9 @@ def _existing_station(blog, payload):
         raise PartnerApiError(
             409, ACCOUNT_MISMATCH, "Station belongs to another account"
         )
+    tenant = _collection("tenants").find_one({"_id": blog["tenant_id"]})
+    if tenant is not None:
+        account_owner(tenant, payload["account_id"], payload)
     if blog["airtime"].get("pending"):
         blog = _settle(blog["_id"])
     if blog["airtime"]["status"] == STATUS_CANCELLED:
@@ -293,6 +296,20 @@ def _account_of_existing_email(account_id):
     return tenant
 
 
+def _account_user_data(payload):
+    return {
+        "username": airtime_username(payload["account_id"]),
+        "email": _email(payload),
+        # Never handed out: these users log in only through login links, and
+        # a user without a password makes password login fail with a 500.
+        "password": get_random_string(40),
+        "first_name": payload["user"]["first_name"],
+        "last_name": payload["user"]["last_name"],
+        "is_active": True,
+        "needs_activation": False,
+    }
+
+
 def _get_or_create_account(payload):
     account_id = payload["account_id"]
     tenant = _find_account(account_id)
@@ -303,17 +320,7 @@ def _get_or_create_account(payload):
     if _find_user_by_email(email):
         return _account_of_existing_email(account_id)
 
-    user_data = {
-        "username": airtime_username(account_id),
-        "email": email,
-        # Never handed out: these users log in only through login links, and
-        # a user without a password makes password login fail with a 500.
-        "password": get_random_string(40),
-        "first_name": payload["user"]["first_name"],
-        "last_name": payload["user"]["last_name"],
-        "is_active": True,
-        "needs_activation": False,
-    }
+    user_data = _account_user_data(payload)
     try:
         with allow_reserved_usernames():
             result = RegistrationService().register_new_user(
@@ -334,17 +341,40 @@ def _get_or_create_account(payload):
     return _mark_account(tenant, account_id)
 
 
-def account_owner(tenant, account_id):
-    """The account's user: the tenant owner, else the deterministic username."""
+def account_owner(tenant, account_id, payload=None):
+    """The account's user: the tenant owner, else the deterministic username.
+
+    An account without its user (left by a purge that met a concurrent
+    provisioning) gets it back from a PUT's payload; other calls answer 500
+    until then.
+    """
+    if tenant.get("airtime_purge_started_at"):
+        # The purge of the account's last station is deleting it; retry.
+        raise RuntimeError(f"Airtime account tenant {tenant['_id']} is being purged")
     users = _collection("users")
     user = users.find_one(
         {"tenant_id": tenant["_id"], "_id": tenant.get("owner_user_id")}
     ) or users.find_one(
         {"tenant_id": tenant["_id"], "username": airtime_username(account_id)}
     )
+    if user is None and payload is not None:
+        user = _recreate_account_user(tenant, payload)
     if user is None:
         raise RuntimeError(f"Airtime account tenant {tenant['_id']} has no user")
     return user
+
+
+def _recreate_account_user(tenant, payload):
+    user_data = _account_user_data(payload)
+    holder = _find_user_by_email(user_data["email"])
+    if holder is not None and holder.get("tenant_id") != tenant["_id"]:
+        raise _email_in_use()
+    logger.warning("Re-creating the user of Airtime account tenant %s", tenant["_id"])
+    user_data.update(tenant_id=tenant["_id"], user_type="administrator")
+    with allow_reserved_usernames():
+        user_id = get_resource_service("users").post([user_data])[0]
+    get_resource_service("tenants").patch(tenant["_id"], {"owner_user_id": user_id})
+    return _collection("users").find_one({"_id": user_id})
 
 
 @contextlib.contextmanager
@@ -367,6 +397,8 @@ def _acting_as(user):
 def _create_station_blog(station_id, payload, user):
     doc = {
         "title": payload["station_name"],
+        # As the editor's create form sends it; the embed's JSON-LD needs it.
+        "description": "",
         "airtime": {
             "station_id": station_id,
             "account_id": payload["account_id"],
@@ -453,6 +485,10 @@ def _settle(blog_id, attempts=3):
             {"$unset": {"airtime.pending": ""}},
         )
         if cleared.matched_count:
+            # The patch above invalidated the public post cache too, but a
+            # read that checked the status before the switch may have filled
+            # it since; the post endpoints only check on a cache miss.
+            app.blog_cache.invalidate(str(blog_id))
             return _collection("blogs").find_one({"_id": blog_id})
     raise RuntimeError(f"Airtime station blog {blog_id} kept changing while settling")
 

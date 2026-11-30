@@ -34,6 +34,13 @@ function BlogResolver(api, $route, $location, notify, gettext, blogService) {
             if (response.status === 404) {
                 notify.error(gettext('Blog was not found, sorry.'), 5000);
                 $location.path('/liveblog');
+            } else if (response.status === 403) {
+                // e.g. a blog switched off by its provider, or no permission
+                notify.error(
+                    (response.data && response.data._message) || gettext('This blog cannot be opened.'),
+                    5000
+                );
+                $location.path('/liveblog');
             }
             return response;
         });
