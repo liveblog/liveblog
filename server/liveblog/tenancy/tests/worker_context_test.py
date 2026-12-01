@@ -18,6 +18,7 @@ import liveblog.posts as posts_app
 import liveblog.tenants as tenants_app
 from liveblog.blogs.tasks import post_auto_output_creation
 from liveblog.posts.tasks import update_post_blog_embed
+from liveblog.tenancy.celery import TENANT_KWARG
 from liveblog.tenancy.context import (
     _tenant_context,
     set_current_tenant_id,
@@ -193,7 +194,7 @@ class WorkerContextTestCase(TestCase):
     def test_auto_output_task_stamps_dispatch_tenant(self, _publish):
         output_data = [{"name": "auto-output", "blog": self.blog_id}]
         post_auto_output_creation.apply(
-            args=[output_data], headers={"tenant_id": str(self.tenant_a)}
+            args=[output_data], kwargs={TENANT_KWARG: str(self.tenant_a)}
         ).get()
         self.assertIsNone(_tenant_context.get())
         output = self.app.data.find_one("outputs", req=None, name="auto-output")
