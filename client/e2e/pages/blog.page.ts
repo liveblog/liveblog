@@ -80,7 +80,11 @@ export class BlogPage extends BasePage {
     // while the blog has no syndications.
     async openIngestPanel(): Promise<void> {
         await this.page.locator('button.navbtn[ng-click="openPanel(\'ingest\')"]').dispatchEvent('click');
-        await this.page.locator('.panel--contribution button[ng-click="openSyndBlogsModal()"]').waitFor();
+        await this.ingestAddButton().waitFor();
+    }
+
+    private ingestAddButton(): Locator {
+        return this.page.locator('.panel--contribution button[ng-click="openSyndBlogsModal()"]');
     }
 
     syndicatedBlogItems(): Locator {
@@ -92,7 +96,7 @@ export class BlogPage extends BasePage {
         blogTitle: string,
         { autoPublish }: { autoPublish: boolean },
     ): Promise<number> {
-        await this.page.locator('.panel--contribution button[ng-click="openSyndBlogsModal()"]').click();
+        await this.ingestAddButton().click();
         await this.page.locator('.select-producer select').selectOption({ label: producerName });
 
         const blogItem = this.page.locator('ul.producers-list li.blog-item', { hasText: blogTitle });

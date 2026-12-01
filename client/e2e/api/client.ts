@@ -75,7 +75,7 @@ export class ApiClient {
         return this.send('patch', path, data, options);
     }
 
-    async delete<T = unknown>(path: string, options: RequestOptions = {}, data?: unknown): Promise<ApiResponse<T>> {
+    async delete<T = unknown>(path: string, data?: unknown, options: RequestOptions = {}): Promise<ApiResponse<T>> {
         return this.send('delete', path, data, options);
     }
 

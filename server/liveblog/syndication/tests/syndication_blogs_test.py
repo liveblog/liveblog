@@ -185,6 +185,16 @@ class SyndicationBlogsBlueprintTest(TenantAwareTestCase):
         response = self._syndicate("delete", blog_id=self.other_blog_id)
         self.assertEqual(response.status_code, 204)
 
+    def test_update_changes_syndication(self):
+        self.assertEqual(self._syndicate("post").status_code, 201)
+
+        response = self._syndicate("patch", auto_retrieve=False)
+
+        self.assertEqual(response.status_code, 200)
+        doc = self.out_collection.find_one()
+        self.assertFalse(doc["auto_retrieve"])
+        self.assertEqual(doc["tenant_id"], self.tenant_id)
+
     def test_delete_removes_syndication(self):
         self.assertEqual(self._syndicate("post").status_code, 201)
 

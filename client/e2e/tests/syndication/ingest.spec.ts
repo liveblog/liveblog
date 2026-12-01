@@ -1,6 +1,6 @@
 import { test, expect } from '../../fixtures';
 import { BlogPage } from '../../pages/blog.page';
-import { createTextPost, postsWithText, seedLoopbackSyndication, uniqueText } from '../../api/syndication';
+import { DELIVERY, createTextPost, postsWithText, seedLoopbackSyndication, uniqueText } from '../../api/syndication';
 
 // Blog index 3 = 'title: end to end One' — has 1 pre-seeded syndication_in entry
 
@@ -37,7 +37,7 @@ test('attaches a producer blog from the ingest panel and receives its new posts'
     // wait for delivery and then reload.
     await expect.poll(
         async () => (await postsWithText(api, syndication.consumerBlogId, text)).length,
-        { timeout: 20_000 },
+        DELIVERY,
     ).toBe(1);
     await authenticatedPage.reload();
     await expect(blog.timelinePosts().filter({ hasText: text })).toHaveCount(1);

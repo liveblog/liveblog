@@ -45,6 +45,9 @@ function expectStatus<T>(response: ApiResponse<T>, status: number, what: string)
     return response.body;
 }
 
+// Delivery runs on the Celery worker, so every check on the consumer side polls.
+export const DELIVERY = { timeout: 20_000 };
+
 export function uniqueText(label: string): string {
     return `${label} ${Math.random().toString(36).slice(2, 10)}`;
 }
@@ -117,8 +120,8 @@ export async function detachProducerBlog(api: ApiClient, syndication: LoopbackSy
     expectStatus(
         await api.delete(
             `/producers/${syndication.producerId}/syndicate/${syndication.producerBlogId}`,
-            { as: 'admin' },
             { consumer_blog_id: syndication.consumerBlogId },
+            { as: 'admin' },
         ),
         204, 'detach producer blog',
     );

@@ -1,5 +1,6 @@
 import { test, expect } from '../../fixtures';
 import {
+    DELIVERY,
     attachProducerBlog,
     blogPosts,
     createTextPost,
@@ -11,9 +12,7 @@ import {
     uniqueText,
 } from '../../api/syndication';
 
-// Delivery runs on the Celery worker, so every check polls. Post texts are
-// unique per test so a task left over from an earlier test can never match.
-const DELIVERY = { timeout: 20_000 };
+// Post texts are unique per test so a task left over from an earlier test can never match.
 
 test.describe('syndication delivery', () => {
     test.skip(({ uiRefresh }) => uiRefresh, 'API only, the UI mode does not apply');
