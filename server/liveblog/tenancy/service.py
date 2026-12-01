@@ -118,14 +118,7 @@ class TenantAwareService(BaseService):
         return lookup
 
     def is_system_request(self):
-        """
-        Determine if the current execution context is a system operation.
-
-        See `is_system_context`.
-
-        Returns:
-            bool: True if system operation (no tenant context), False otherwise
-        """
+        """See `is_system_context`."""
         return is_system_context()
 
     def find(self, where=None, **kwargs):
