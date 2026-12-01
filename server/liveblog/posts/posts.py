@@ -352,9 +352,12 @@ class PostsService(TenantAwareArchiveService):
         PUBLISH = "publish_post"
         CONTRIBUTE = "submit_post"
 
-        not_allowed_ex = SuperdeskApiError.forbiddenError(
-            message="User does not have sufficient permissions."
-        )
+        def not_allowed():
+            # SuperdeskApiError logs an error when it is constructed, so only
+            # build it when the check actually fails.
+            return SuperdeskApiError.forbiddenError(
+                message="User does not have sufficient permissions."
+            )
 
         to_be_checked = (
             dict(status=PostStatus.OPEN, privilege_required=PUBLISH),
@@ -364,13 +367,13 @@ class PostsService(TenantAwareArchiveService):
         for rule in to_be_checked:
             if "post_status" in post and post["post_status"] == rule["status"]:
                 if not current_user_has_privilege(rule["privilege_required"]):
-                    raise not_allowed_ex
+                    raise not_allowed()
 
         # check if user is trying to "schedule" a post (meaning published_date in future)
         if "published_date" in post.keys():
             post_datetime = arrow.get(post["published_date"])
             if post_datetime > utcnow() and not current_user_has_privilege(PUBLISH):
-                raise not_allowed_ex
+                raise not_allowed()
 
     def on_create(self, docs):
         # CRITICAL: Must set doc["type"] = "composite" BEFORE calling super().on_create()
