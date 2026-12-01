@@ -19,6 +19,7 @@ import adsRemoteTpl from 'scripts/liveblog-edit/views/ads-remote.ng1';
 import './../../sir-trevor-blocks';
 import './../unread.posts.service';
 import './../components/inactivity.modal';
+import {describeEditFlag, hasOtherEditors} from '../edit-flag';
 import {
     TAGS,
     ALLOW_PICK_MULTI_TAGS,
@@ -284,8 +285,10 @@ export default function BlogEditController(
     function doOrAskBeforeIfPostFlagged(post) {
         var deferred = $q.defer();
 
-        if (post.edit_flag) {
-            let subMsg = post.edit_flag.users.length > 1 ? 'other users are' : 'another user is';
+        const editFlag = describeEditFlag(post.edit_flag, session.identity._id);
+
+        if (editFlag && editFlag.others.length) {
+            let subMsg = editFlag.others.length > 1 ? 'other users are' : 'another user is';
             let confirmMsg =
                 `Currently ${subMsg} editing this post. Do you still want to proceed?`;
 
@@ -612,7 +615,7 @@ export default function BlogEditController(
                 });
             }
 
-            if (post.edit_flag) {
+            if (hasOtherEditors(post.edit_flag, session.identity._id)) {
                 doOrAskBeforeIfPostFlagged(post).then(() => {
                     openEditPost(post);
                 });

@@ -1,4 +1,4 @@
-import { Page } from '@playwright/test';
+import { Browser, Page } from '@playwright/test';
 import { applyUiMode, test as base } from './ui';
 import { LoginPage } from '../pages/login.page';
 import { ApiClient, Credentials, PERSONAS } from '../api/client';
@@ -7,6 +7,7 @@ type Fixtures = {
     api: ApiClient;
     authenticatedPage: Page;
     contributorPage: Page;
+    editorPage: Page;
     supportPage: Page;
     resetDb: void;
 };
@@ -16,6 +17,21 @@ async function loginAs(page: Page, credentials: Credentials): Promise<void> {
     await page.goto('/');
     await login.login(credentials.username, credentials.password);
     await login.waitForReady();
+}
+
+async function usePersonaPage(
+    browser: Browser,
+    uiRefresh: boolean,
+    baseURL: string | undefined,
+    credentials: Credentials,
+    use: (page: Page) => Promise<void>,
+): Promise<void> {
+    const ctx = await browser.newContext();
+    await applyUiMode(ctx, uiRefresh, baseURL);
+    const page = await ctx.newPage();
+    await loginAs(page, credentials);
+    await use(page);
+    await ctx.close();
 }
 
 export const test = base.extend<Fixtures>({
@@ -42,12 +58,11 @@ export const test = base.extend<Fixtures>({
     },
 
     contributorPage: async ({ browser, uiRefresh, baseURL }, use) => {
-        const ctx = await browser.newContext();
-        await applyUiMode(ctx, uiRefresh, baseURL);
-        const page = await ctx.newPage();
-        await loginAs(page, PERSONAS.contributor);
-        await use(page);
-        await ctx.close();
+        await usePersonaPage(browser, uiRefresh, baseURL, PERSONAS.contributor, use);
+    },
+
+    editorPage: async ({ browser, uiRefresh, baseURL }, use) => {
+        await usePersonaPage(browser, uiRefresh, baseURL, PERSONAS.editor, use);
     },
 });
 

@@ -447,6 +447,8 @@
                     border-radius: $lb-radius-pill !important;
                     text-transform: none;
                     transition: background-color .15s ease;
+                    // vendor rules give these 10px or 4px depending on position
+                    margin-left: 8px !important;
                     &:hover:not(:disabled), &:focus {
                         background-color: darken($lb-pill-bg, 4%) !important;
                     }

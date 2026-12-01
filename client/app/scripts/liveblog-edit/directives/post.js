@@ -1,4 +1,5 @@
 import {EventNames} from 'liveblog-common/constants';
+import {describeEditFlag, hasOtherEditors} from '../edit-flag';
 import postTpl from 'scripts/liveblog-edit/views/post.ng1';
 
 lbPost.$inject = [
@@ -37,6 +38,10 @@ export default function lbPost(notify, gettext, postsService, modal,
         restrict: 'E',
         templateUrl: postTpl,
         link: function(scope, elem, attrs) {
+            scope.$watch('post.edit_flag', (flag) => {
+                scope.editFlag = describeEditFlag(flag, $rootScope.currentUser._id);
+            });
+
             // we set timeout function to remove edit flag after expireAt date
             if (scope.post.edit_flag) {
                 postsService.setFlagTimeout(scope.post, () => {
@@ -79,17 +84,6 @@ export default function lbPost(notify, gettext, postsService, modal,
                     if (instagramService.postHasEmbed(scope.post.groups[1].refs)) {
                         instagramService.processEmbeds();
                     }
-                },
-                userify: function(user) {
-                    if (!user) {
-                        return;
-                    }
-
-                    if (user._id === $rootScope.currentUser._id) {
-                        return 'You';
-                    }
-
-                    return user.display_name;
                 },
                 removePost: function(post) {
                     let postToDelete = angular.copy(post);
@@ -150,7 +144,7 @@ export default function lbPost(notify, gettext, postsService, modal,
                     scope.clearReorder();
                     modal.confirm(msg)
                         .then(() => {
-                            if (!post.edit_flag) {
+                            if (!hasOtherEditors(post.edit_flag, $rootScope.currentUser._id)) {
                                 scope.removePost(post);
                             } else {
                                 notify.error(gettext('Post cannot be deleted. Someone else is editing this post.'));
