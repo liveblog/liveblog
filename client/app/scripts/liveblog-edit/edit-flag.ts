@@ -1,6 +1,6 @@
 interface IFlagUser {
     _id: string;
-    display_name: string;
+    display_name: string; // eslint-disable-line camelcase
 }
 
 interface IEditFlag {
@@ -38,11 +38,11 @@ export const describeEditFlag = (flag: IEditFlag | undefined, currentUserId: str
 
     if (users.length === 1) {
         return others.length ?
-            {state: 'other', variant: 'one', others} :
-            {state: 'mine', variant: 'me', others};
+            { state: 'other', variant: 'one', others: others } :
+            { state: 'mine', variant: 'me', others: others };
     }
 
-    return {state: 'many', variant: getVariant(others.length < users.length, others.length), others};
+    return { state: 'many', variant: getVariant(others.length < users.length, others.length), others: others };
 };
 
 export const hasOtherEditors = (flag: IEditFlag | undefined, currentUserId: string): boolean =>
