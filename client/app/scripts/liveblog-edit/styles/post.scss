@@ -408,7 +408,6 @@
     display: none;
 }
 
-// The refreshed edit flag is the tinted top row of the post card.
 :where(.lb-refresh) .lb-post[class*="flag-"] {
     @include border-radius($lb-radius-card);
 

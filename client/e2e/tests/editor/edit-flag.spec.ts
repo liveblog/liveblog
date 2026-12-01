@@ -4,7 +4,7 @@ import { BlogPage } from '../../pages/blog.page';
 import { EditorPage } from '../../pages/editor.page';
 import { TimelinePage } from '../../pages/timeline.page';
 
-// Blog index 3 ('title: end to end One') has 3 published posts.
+// 'title: end to end One' in the seed data
 const BLOG_INDEX = 3;
 
 test('flags a post you are editing and clears it when you cancel', async ({ authenticatedPage }) => {
@@ -32,12 +32,10 @@ test('shows who else is editing a post, live', async ({ authenticatedPage: admin
     await new BlogPage(editorPage).open(BLOG_INDEX);
     await editorTimeline.posts().first().waitFor();
 
-    // admin starts editing: the editor sees it without reloading
     await adminTimeline.editPost(0);
     await expect(editorTimeline.editFlag(0)).toHaveText('Edwin the admin is working on this post.');
     await expect(editorTimeline.editFlag(0)).toHaveAttribute('data-state', 'other');
 
-    // the editor is warned before joining
     await editorTimeline.editPost(0);
     const warning = editorPage.getByRole('dialog');
     await expect(warning).toContainText('another user is editing this post');
@@ -47,7 +45,6 @@ test('shows who else is editing a post, live', async ({ authenticatedPage: admin
     await expect(editorTimeline.editFlag(0)).toHaveAttribute('data-state', 'many');
     await expect(adminTimeline.editFlag(0)).toHaveText('You and Victor the Editor are working on this post.');
 
-    // admin leaves: only the editor is left on the post
     await new EditorPage(adminPage).cancelEditing();
 
     await expect(adminTimeline.editFlag(0)).toHaveText('Victor the Editor is working on this post.');
@@ -55,8 +52,7 @@ test('shows who else is editing a post, live', async ({ authenticatedPage: admin
     await expect(editorTimeline.editFlag(0)).toHaveAttribute('data-state', 'mine');
 });
 
-// Leaving the page with a post open must ask first. The browser shows its own
-// text, so only the prompt type is checked. The leave goes on once accepted.
+// Browsers show their own leave text, so only the prompt type is checked.
 const leaveThroughPrompt = async (page: Page, leave: () => Promise<unknown>): Promise<void> => {
     const prompt = page.waitForEvent('dialog');
     const leaving = leave();
@@ -67,7 +63,6 @@ const leaveThroughPrompt = async (page: Page, leave: () => Promise<unknown>): Pr
     await leaving;
 };
 
-// Each way of leaving an opened post must clear the flag for everyone else.
 const leaveActions = {
     'goes back to the blog list': async (page: Page) => {
         await page.goto('/#/liveblog');

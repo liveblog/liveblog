@@ -4,56 +4,46 @@ interface IFlagUser {
 }
 
 interface IEditFlag {
+    // a user deleted while editing comes back as null
     users: Array<IFlagUser | null>;
 }
 
-export type EditFlagState = 'mine' | 'other' | 'many';
+type EditFlagState = 'mine' | 'other' | 'many';
+type EditFlagVariant = 'me' | 'one' | 'meAndOne' | 'meAndMore' | 'two' | 'twoAndMore';
 
-// which sentence to show; names beyond the first two collapse into "N more"
-export type EditFlagVariant = 'me' | 'one' | 'meAndOne' | 'meAndMore' | 'two' | 'twoAndMore';
-
-export interface IEditFlagInfo {
+interface IEditFlagInfo {
     state: EditFlagState;
     variant: EditFlagVariant;
-    includesMe: boolean;
-    // other editors, in the order they opened the post
+    // in the order they opened the post
     others: IFlagUser[];
 }
 
+const getUsers = (flag?: IEditFlag): IFlagUser[] => (flag?.users || []).filter(Boolean) as IFlagUser[];
+
+const getVariant = (includesMe: boolean, othersCount: number): EditFlagVariant => {
+    if (includesMe) {
+        return othersCount === 1 ? 'meAndOne' : 'meAndMore';
+    }
+
+    return othersCount === 2 ? 'two' : 'twoAndMore';
+};
+
 export const describeEditFlag = (flag: IEditFlag | undefined, currentUserId: string): IEditFlagInfo | null => {
-    // a user deleted while editing comes back as null
-    const users = (flag?.users || []).filter(Boolean) as IFlagUser[];
+    const users = getUsers(flag);
+    const others = users.filter((user) => user._id !== currentUserId);
 
     if (users.length === 0) {
         return null;
     }
 
-    const others = users.filter((user) => user._id !== currentUserId);
-    const includesMe = others.length < users.length;
-    let state: EditFlagState = 'many';
-    let variant: EditFlagVariant;
-
     if (users.length === 1) {
-        state = includesMe ? 'mine' : 'other';
+        return others.length ?
+            {state: 'other', variant: 'one', others} :
+            {state: 'mine', variant: 'me', others};
     }
 
-    if (includesMe) {
-        if (others.length === 0) {
-            variant = 'me';
-        } else {
-            variant = others.length === 1 ? 'meAndOne' : 'meAndMore';
-        }
-    } else if (others.length === 1) {
-        variant = 'one';
-    } else {
-        variant = others.length === 2 ? 'two' : 'twoAndMore';
-    }
-
-    return {state, variant, includesMe, others};
+    return {state: 'many', variant: getVariant(others.length < users.length, others.length), others};
 };
 
-export const hasOtherEditors = (flag: IEditFlag | undefined, currentUserId: string): boolean => {
-    const info = describeEditFlag(flag, currentUserId);
-
-    return !!info && info.others.length > 0;
-};
+export const hasOtherEditors = (flag: IEditFlag | undefined, currentUserId: string): boolean =>
+    getUsers(flag).some((user) => user._id !== currentUserId);

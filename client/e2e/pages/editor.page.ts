@@ -75,7 +75,7 @@ export class EditorPage {
         await this.page.locator('[ng-click="askAndResetEditor()"]').click();
     }
 
-    // Cancelling an opened post always asks before dropping the editor content.
+    // Cancelling an opened post always asks for confirmation.
     async cancelEditing(): Promise<void> {
         await this.resetEditor();
         await this.page.getByRole('dialog').getByRole('button', { name: 'OK' }).click();

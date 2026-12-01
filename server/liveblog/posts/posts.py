@@ -614,7 +614,7 @@ class PostsService(TenantAwareArchiveService):
 
 
 def merge_flag_users(users, user_id):
-    """Add the user to the flag, keeping join order so all clients list editors the same way."""
+    """Keep join order so every client lists the editors the same way."""
     return list(users) + [user_id] if user_id not in users else list(users)
 
 

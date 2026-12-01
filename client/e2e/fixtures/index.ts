@@ -19,7 +19,6 @@ async function loginAs(page: Page, credentials: Credentials): Promise<void> {
     await login.waitForReady();
 }
 
-// A second user needs its own browser context (cookies, session).
 async function usePersonaPage(
     browser: Browser,
     uiRefresh: boolean,
