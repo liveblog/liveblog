@@ -14,6 +14,23 @@ from liveblog.tenancy import get_tenant_id
 from liveblog.tenancy.context import SYSTEM_MODE, get_current_tenant_id
 
 
+def is_system_context():
+    """
+    True when tenant filtering and stamping are skipped.
+
+    SYSTEM_MODE is unrestricted. A tenant in the execution context (set by
+    TenantAwareTask or tenant_context_from_blog) is honoured even without a
+    request context. With neither, code outside a request (CLI commands, plain
+    Celery tasks) is unrestricted.
+    """
+    tenant_id = get_current_tenant_id()
+    if tenant_id == SYSTEM_MODE:
+        return True
+    if tenant_id is not None:
+        return False
+    return not flask.has_request_context()
+
+
 class TenantAwareService(BaseService):
     """
     Base service class that automatically filters all queries by tenant_id.
@@ -54,16 +71,11 @@ class TenantAwareService(BaseService):
             dict: lookup with tenant_id added (mutates input dict)
 
         Note:
-            During HTTP requests with authenticated users, tenant filtering is ALWAYS required.
-            During system operations (no request context or no user), tenant filtering
-            is skipped to allow system-wide access (management commands, Celery tasks).
+            Filtering is skipped only for system operations, see `is_system_context`.
         """
-        # During system operations (no request context), skip tenant filtering
-        # This allows rebuild_elastic_index and other management commands to work
         if self.is_system_request():
             return lookup
 
-        # In request context (HTTP requests), ALWAYS require tenant filtering
         tenant_id = get_tenant_id(required=True)
 
         if tenant_id:
@@ -79,16 +91,12 @@ class TenantAwareService(BaseService):
         """
         Determine if the current execution context is a system operation.
 
-        System operations have no tenant context and bypass tenant filtering.
-        This includes management commands, Celery tasks, and any code
-        executed outside of an authenticated HTTP request.
+        See `is_system_context`.
 
         Returns:
             bool: True if system operation (no tenant context), False otherwise
         """
-        tenant_id = get_current_tenant_id()
-
-        return tenant_id == SYSTEM_MODE or not flask.has_request_context()
+        return is_system_context()
 
     def find(self, where=None, **kwargs):
         """
@@ -219,17 +227,14 @@ class TenantAwareService(BaseService):
             docs (list): List of documents to be created
 
         Note:
-            During HTTP requests with authenticated users, tenant_id is required
-            and enforced: a client-supplied tenant_id is never trusted.
-            During system operations (no request context or no user), documents
-            are created as-is (useful for migrations, data imports, Celery tasks).
+            Outside system operations (see `is_system_context`) tenant_id is
+            required and enforced: a client-supplied tenant_id is never trusted.
+            System operations create documents as-is.
         """
-        # Skip tenant injection during system operations (no request context)
-        if not flask.has_request_context():
+        if self.is_system_request():
             super().on_create(docs)
             return
 
-        # In request context, require and inject tenant_id
         tenant_id = get_tenant_id(required=True)
 
         if tenant_id:
@@ -271,14 +276,11 @@ class TenantAwareArchiveService(ArchiveService):
         """
         Add tenant filter to lookup dict.
 
-        During HTTP requests with authenticated users, tenant filtering is ALWAYS required.
-        During system operations (no request context or no user), tenant filtering is skipped.
+        Filtering is skipped only for system operations, see `is_system_context`.
         """
-        # During system operations (no request context), skip tenant filtering
-        if not flask.has_request_context():
+        if is_system_context():
             return lookup
 
-        # In request context (HTTP requests), ALWAYS require tenant filtering
         tenant_id = get_tenant_id(required=True)
 
         if tenant_id:
@@ -339,13 +341,10 @@ class TenantAwareArchiveService(ArchiveService):
 
     def on_create(self, docs):
         """Automatically add tenant_id to new documents."""
-
-        # Skip tenant injection during system operations (no request context)
-        if not flask.has_request_context():
+        if is_system_context():
             super().on_create(docs)
             return
 
-        # In request context, require and inject tenant_id
         tenant_id = get_tenant_id(required=True)
 
         if tenant_id:
@@ -361,4 +360,4 @@ class TenantAwareArchiveService(ArchiveService):
         super().on_create(docs)
 
 
-__all__ = ["TenantAwareService", "TenantAwareArchiveService"]
+__all__ = ["TenantAwareService", "TenantAwareArchiveService", "is_system_context"]
