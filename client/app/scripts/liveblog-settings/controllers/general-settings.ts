@@ -7,6 +7,8 @@ import {
     EDITOR_QUOTATION_MARKS_LANGUAGE,
 } from './../../liveblog-common/constants';
 
+// Angular instantiates route controllers with `new`, which arrow functions cannot be.
+// tslint:disable-next-line:only-arrow-functions
 function LiveblogSettingsController($scope, api, $location, notify, gettext, $q) {
     $scope.settingsForm = null;
     $scope.liveblogSettings = {

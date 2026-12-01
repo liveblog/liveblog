@@ -1,3 +1,5 @@
+// Angular instantiates route controllers with `new`, which arrow functions cannot be.
+// tslint:disable-next-line:only-arrow-functions
 function LiveblogInstanceSettingsController(
     $scope,
     api,
