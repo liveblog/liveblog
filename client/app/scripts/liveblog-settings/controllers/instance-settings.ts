@@ -1,10 +1,10 @@
-const LiveblogInstanceSettingsController = (
+function LiveblogInstanceSettingsController(
     $scope,
     api,
     $location,
     notify,
     gettext
-) => {
+) {
     $scope.instanceForm = null;
     $scope.instanceSettings = {
         settings: '{}', // has to be string in order to avoid json parsing error
@@ -49,7 +49,7 @@ const LiveblogInstanceSettingsController = (
     $scope.close = () => {
         $location.path('/liveblog/');
     };
-};
+}
 
 LiveblogInstanceSettingsController.$inject = [
     '$scope',

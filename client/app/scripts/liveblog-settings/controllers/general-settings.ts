@@ -7,7 +7,7 @@ import {
     EDITOR_QUOTATION_MARKS_LANGUAGE,
 } from './../../liveblog-common/constants';
 
-const LiveblogSettingsController = ($scope, api, $location, notify, gettext, $q) => {
+function LiveblogSettingsController($scope, api, $location, notify, gettext, $q) {
     $scope.settingsForm = null;
     $scope.liveblogSettings = {
         language: {},
@@ -100,7 +100,7 @@ const LiveblogSettingsController = ($scope, api, $location, notify, gettext, $q)
         // return to blog list page
         $location.path('/liveblog/');
     };
-};
+}
 
 LiveblogSettingsController.$inject = ['$scope', 'api', '$location', 'notify', 'gettext', '$q'];
 
