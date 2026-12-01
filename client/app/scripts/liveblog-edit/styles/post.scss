@@ -403,3 +403,56 @@
     color: $lb-timestamp !important;
     b { color: $lb-timestamp; font-weight: 600; }
 }
+
+.lb-post .flag-editors__icon {
+    display: none;
+}
+
+// The refreshed edit flag is the tinted top row of the post card.
+:where(.lb-refresh) .lb-post[class*="flag-"] {
+    @include border-radius($lb-radius-card);
+
+    &.flag-yellow, &.flag-red {
+        border-left: 0 !important;
+    }
+
+    .flag-editors {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 20px;
+        border-bottom: 0;
+        border-radius: $lb-radius-card $lb-radius-card 0 0;
+        font-size: 13px;
+        line-height: 18px;
+
+        strong {
+            font-weight: 600;
+        }
+
+        &[data-state="mine"] {
+            background: $lb-subnav-bg;
+            color: $lb-subnav-text;
+        }
+
+        &[data-state="other"] {
+            background: $lb-flag-other-bg;
+            color: $lb-flag-other-text;
+        }
+
+        &[data-state="many"] {
+            background: $lb-flag-many-bg;
+            color: $lb-flag-many-text;
+        }
+    }
+
+    .flag-editors__icon {
+        @include lb-icon-font-mask(url('~images/icons/pencil.svg'), currentColor, 14px);
+        flex: none;
+    }
+
+    .flag-editors + .lb-post__holder {
+        border-top-left-radius: 0;
+        border-top-right-radius: 0;
+    }
+}

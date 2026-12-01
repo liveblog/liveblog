@@ -613,6 +613,11 @@ class PostsService(TenantAwareArchiveService):
         pass
 
 
+def merge_flag_users(users, user_id):
+    """Add the user to the flag, keeping join order so all clients list editors the same way."""
+    return list(users) + [user_id] if user_id not in users else list(users)
+
+
 class PostFlagResource(Resource):
     datasource = {"source": "post_flags"}
     schema = {
@@ -671,8 +676,7 @@ class PostFlagService(BaseService):
             )
 
             if doc_exists:
-                doc["users"] += doc_exists["users"]
-                doc["users"] = list(set(doc["users"]))
+                doc["users"] = merge_flag_users(doc_exists["users"], userId)
                 # super delete to avoid notification :)
                 super().delete(lookup={"_id": doc_exists["_id"]})
 

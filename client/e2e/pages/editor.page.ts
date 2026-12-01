@@ -75,6 +75,12 @@ export class EditorPage {
         await this.page.locator('[ng-click="askAndResetEditor()"]').click();
     }
 
+    // Cancelling an opened post always asks before dropping the editor content.
+    async cancelEditing(): Promise<void> {
+        await this.resetEditor();
+        await this.page.getByRole('dialog').getByRole('button', { name: 'OK' }).click();
+    }
+
     async openScorecardFreetype(): Promise<void> {
         await this.page.locator('[ng-click="toggleTypePostDialog()"]').click();
         await this.page.locator('.freetype-selector').waitFor();
