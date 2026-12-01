@@ -61,6 +61,38 @@ def client_posts_cache_key(req):
     return "lb_ClientBlogPostsService_get_%s" % digest
 
 
+def _hide_tenant_id(value):
+    """Remove `tenant_id` from a response, including the documents nested in it."""
+    if isinstance(value, dict):
+        value.pop("tenant_id", None)
+        for nested in value.values():
+            _hide_tenant_id(nested)
+    elif isinstance(value, list):
+        for nested in value:
+            _hide_tenant_id(nested)
+
+
+class HideTenantIdMixin:
+    """
+    Keep `tenant_id` out of what the public endpoints send back.
+
+    Only the Eve response hooks drop it: documents fetched through the services
+    keep it, because the tenant context of public requests is derived from it.
+    """
+
+    def on_fetched(self, docs):
+        super().on_fetched(docs)
+        _hide_tenant_id(docs)
+
+    def on_fetched_item(self, doc):
+        super().on_fetched_item(doc)
+        _hide_tenant_id(doc)
+
+    def on_created(self, docs):
+        super().on_created(docs)
+        _hide_tenant_id(docs)
+
+
 class ClientUsersResource(Resource):
     datasource = {
         "source": "users",
@@ -100,7 +132,7 @@ class ClientUsersResource(Resource):
     )
 
 
-class ClientUsersService(BaseService):
+class ClientUsersService(HideTenantIdMixin, BaseService):
     def get(self, req, lookup):
         config.IF_MATCH = False
         return super().get(req, lookup)
@@ -116,7 +148,7 @@ class ClientBlogsResource(BlogsResource):
     schema.update(BlogsResource.schema)
 
 
-class ClientBlogsService(BaseService):
+class ClientBlogsService(HideTenantIdMixin, BaseService):
     pass
 
 
@@ -134,7 +166,7 @@ class ClientPostsResource(PostsResource):
     schema.update(PostsResource.schema)
 
 
-class ClientPostsService(PostsService, AuthorsMixin):
+class ClientPostsService(HideTenantIdMixin, PostsService, AuthorsMixin):
     VISIBLE_STATUSES = (PostStatus.OPEN, PostStatus.COMMENT)
 
     def find_one(self, req, **lookup):
@@ -162,7 +194,7 @@ class ClientCollectionsResource(CollectionsResource):
     schema.update(CollectionsResource.schema)
 
 
-class ClientCollectionsService(CollectionsService):
+class ClientCollectionsService(HideTenantIdMixin, CollectionsService):
     pass
 
 
@@ -176,7 +208,7 @@ class ClientOutputsResource(OutputsResource):
     schema.update(OutputsResource.schema)
 
 
-class ClientOutputsService(OutputsService):
+class ClientOutputsService(HideTenantIdMixin, OutputsService):
     pass
 
 
@@ -190,7 +222,7 @@ class ClientAdvertisementsResource(AdvertisementsResource):
     schema.update(AdvertisementsResource.schema)
 
 
-class ClientAdvertisementsService(AdvertisementsService):
+class ClientAdvertisementsService(HideTenantIdMixin, AdvertisementsService):
     pass
 
 
@@ -208,7 +240,7 @@ class ClientItemsResource(ItemsResource):
     schema.update(ItemsResource.schema)
 
 
-class ClientItemsService(ItemsService):
+class ClientItemsService(HideTenantIdMixin, ItemsService):
     PUBLIC_FIELDS = ("text", "commenter", "client_blog")
 
     def find_one(self, req, **lookup):
@@ -341,7 +373,7 @@ class ClientPollsResource(PollsResource):
     schema.update(PollsResource.schema)
 
 
-class ClientPollsService(PollsService):
+class ClientPollsService(HideTenantIdMixin, PollsService):
     def find_one(self, req, **lookup):
         with public_tenant_context(self, lookup.get("_id")) as doc:
             return doc
@@ -364,7 +396,7 @@ class ClientCommentsResource(PostsResource):
     schema.update(PostsResource.schema)
 
 
-class ClientCommentsService(PostsService):
+class ClientCommentsService(HideTenantIdMixin, PostsService):
     PUBLIC_FIELDS = ("client_blog", "groups")
 
     def on_create(self, docs):
@@ -384,7 +416,7 @@ class ClientCommentsService(PostsService):
 
     def on_created(self, docs):
         """Overrides parent to avoid logic that we don't need in the public endpoint"""
-        pass
+        _hide_tenant_id(docs)
 
 
 class ClientBlogPostsResource(BlogPostsResource):
@@ -403,7 +435,9 @@ class ClientBlogPostsResource(BlogPostsResource):
     item_url = item_url
 
 
-class ClientBlogPostsService(TenantAwareArchiveService, BlogPostsMixin, AuthorsMixin):
+class ClientBlogPostsService(
+    HideTenantIdMixin, TenantAwareArchiveService, BlogPostsMixin, AuthorsMixin
+):
     def get(self, req, lookup):
         allowed_params = {
             "start_date",
@@ -478,8 +512,8 @@ class ClientBlogPostsService(TenantAwareArchiveService, BlogPostsMixin, AuthorsM
 
     def on_fetched(self, blog):
         """Parent's class attach editing flag information so, we don't need it
-        for frontend. Let's override the method with empty block"""
-        pass
+        for frontend. Let's override the method without calling it"""
+        _hide_tenant_id(blog)
 
 
 class ClientOutputPostsResource(ClientBlogPostsResource):
@@ -617,6 +651,7 @@ def create_amp_comment():
 
         comment = post_comments.find_one(req=None, _id=post_comment)
 
+    _hide_tenant_id(comment)
     resp = api_response(comment, 201)
     resp.headers["Access-Control-Allow-Credentials"] = "true"
     client_domain = data.get("__amp_source_origin")
