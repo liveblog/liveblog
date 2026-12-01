@@ -28,6 +28,8 @@ export interface RequestOptions {
     // credentials (e.g. a user created within the test). Omit for anonymous.
     as?: PersonaName | Credentials;
     timeout?: number;
+    // Eve rejects PATCH and DELETE on most resources without the current _etag.
+    ifMatch?: string;
 }
 
 /**
@@ -69,8 +71,12 @@ export class ApiClient {
         return this.send('post', path, data, options);
     }
 
-    async delete<T = unknown>(path: string, options: RequestOptions = {}): Promise<ApiResponse<T>> {
-        return this.send('delete', path, undefined, options);
+    async patch<T = unknown>(path: string, data: unknown, options: RequestOptions = {}): Promise<ApiResponse<T>> {
+        return this.send('patch', path, data, options);
+    }
+
+    async delete<T = unknown>(path: string, options: RequestOptions = {}, data?: unknown): Promise<ApiResponse<T>> {
+        return this.send('delete', path, data, options);
     }
 
     async prepopulate(profile = 'test'): Promise<void> {
@@ -85,7 +91,7 @@ export class ApiClient {
     }
 
     private async send<T>(
-        method: 'get' | 'post' | 'delete',
+        method: 'get' | 'post' | 'patch' | 'delete',
         path: string,
         data: unknown,
         options: RequestOptions,
@@ -95,6 +101,10 @@ export class ApiClient {
         if (options.as) {
             const token = await this.login(this.resolveCredentials(options.as));
             headers.Authorization = `Basic ${Buffer.from(`${token}:`).toString('base64')}`;
+        }
+
+        if (options.ifMatch) {
+            headers['If-Match'] = options.ifMatch;
         }
 
         const response = await this.request[method](`${API_BASE}${path}`, {

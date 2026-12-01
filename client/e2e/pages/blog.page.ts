@@ -13,6 +13,11 @@ export class BlogPage extends BasePage {
         await this.page.locator('.column--timeline').waitFor();
     }
 
+    async openById(blogId: string): Promise<void> {
+        await this.page.goto(`/#/liveblog/edit/${blogId}`);
+        await this.page.locator('.column--timeline').waitFor();
+    }
+
     async openEditorPanel(): Promise<void> {
         await this.page.locator('button.navbtn[ng-click="openPanel(\'editor\')"]').dispatchEvent('click');
         await this.page.locator('.st-text-block').waitFor();
@@ -71,13 +76,37 @@ export class BlogPage extends BasePage {
         await this.page.locator('.panel--editor .scorecard-top').waitFor();
     }
 
+    // Waits on the panel header: the syndicated blogs list has no height
+    // while the blog has no syndications.
     async openIngestPanel(): Promise<void> {
         await this.page.locator('button.navbtn[ng-click="openPanel(\'ingest\')"]').dispatchEvent('click');
-        await this.page.locator('.syndicated-blogs-list').waitFor();
+        await this.page.locator('.panel--contribution button[ng-click="openSyndBlogsModal()"]').waitFor();
     }
 
     syndicatedBlogItems(): Locator {
         return this.page.locator('.syndicated-blogs-list .blog-item');
+    }
+
+    // Attaches one producer blog through the ingest panel modal. Selecting
+    // several blogs fires one loopback request per blog in parallel.
+    async attachSyndicatedBlog(
+        producerName: string,
+        blogTitle: string,
+        { autoPublish }: { autoPublish: boolean },
+    ): Promise<number> {
+        await this.page.locator('.panel--contribution button[ng-click="openSyndBlogsModal()"]').click();
+        await this.page.locator('.select-producer select').selectOption({ label: producerName });
+
+        const blogItem = this.page.locator('ul.producers-list li.blog-item', { hasText: blogTitle });
+        await blogItem.click();
+        if (autoPublish) {
+            await blogItem.locator('[sd-switch]').click();
+        }
+
+        const syndicate = this.page.waitForResponse((response) =>
+            response.url().includes('/syndicate/') && response.request().method() === 'POST');
+        await this.page.locator('.modal__footer button[ng-click="attach()"]').click();
+        return (await syndicate).status();
     }
 
     async openCommentsPanel(): Promise<void> {

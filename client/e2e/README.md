@@ -10,8 +10,9 @@ client/e2e/
 ├── fixtures/
 │   └── index.ts              # Auth fixtures (authenticatedPage, contributorPage, resetDb)
 ├── api/
-│   ├── client.ts             # ApiClient: base-prefixed get/post/delete, persona auth, exposed as the `api` fixture
-│   └── seed.ts               # User/tenant seeding helpers built on ApiClient
+│   ├── client.ts             # ApiClient: base-prefixed get/post/patch/delete, persona auth, exposed as the `api` fixture
+│   ├── seed.ts               # User/tenant seeding helpers built on ApiClient
+│   └── syndication.ts        # Loopback syndication helpers (the instance is its own producer and consumer)
 ├── pages/                    # Page objects — one file per feature area
 └── tests/
     ├── auth/
@@ -72,3 +73,4 @@ SUPERDESK_URL=http://localhost:5002/api E2E_BASE_URL=http://localhost:9100 npx p
 - **`.scorecard-top` ambiguity** — renders in both the editor panel and timeline post previews. Always scope to `.panel--editor .scorecard-top`.
 - **AngularJS `reloadOnSearch: false`** — navigating to the same hash path with different query params does not re-run the controller. Navigate away first, then to the target URL with params.
 - **Poll clamping** — hours max 24, minutes max 60, enforced in `onChange`. `fill()` triggers the handler correctly.
+- **Syndication delivery specs**: `tests/syndication/delivery.spec.ts` and the ingest attach spec make the instance syndicate to itself through `SUPERDESK_URL`. They need the Celery worker running and at least 2 gunicorn workers: the consumer side calls the producer API inside its own request, so a single worker deadlocks until the gunicorn timeout.
