@@ -87,8 +87,6 @@ export class BlogPage extends BasePage {
         return this.page.locator('.syndicated-blogs-list .blog-item');
     }
 
-    // Attaches one producer blog through the ingest panel modal. Selecting
-    // several blogs fires one loopback request per blog in parallel.
     async attachSyndicatedBlog(
         producerName: string,
         blogTitle: string,

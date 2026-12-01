@@ -149,9 +149,8 @@ export async function createTextPost(
     return { itemId: item._id, postId: post._id };
 }
 
-// The editor posts a new item and re-saves the post with the new ref instead of
-// patching the item, but both reach consumers the same way: re-saving an open
-// post with post_status open sends an update, and the task reads the items then.
+// The editor adds a new item instead of patching this one. Consumers get the
+// update the same way: from re-saving the open post with post_status open.
 export async function editTextPost(api: ApiClient, post: PublishedPost, text: string): Promise<void> {
     const item = expectStatus(await api.get<Created>(`/items/${post.itemId}`, { as: 'admin' }), 200, 'read item');
     expectStatus(
@@ -181,8 +180,7 @@ export async function deletePost(api: ApiClient, post: PublishedPost): Promise<v
     );
 }
 
-// Every post of the blog (any status) with the texts of its items, read
-// through the authenticated API, which embeds the items in the refs.
+// Every post of the blog, in any status, with the texts of its items.
 export async function blogPosts(api: ApiClient, blogId: string): Promise<BlogPostSummary[]> {
     const response = expectStatus(
         await api.get<BlogPostsResponse>(`/blogs/${blogId}/posts?max_results=200`, { as: 'admin' }),

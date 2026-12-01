@@ -226,8 +226,8 @@ class SyndicationBlogsBlueprintTest(TenantAwareTestCase):
             self.other_blog_id, self._post_id(self.other_blog_id)
         )
 
-        # The item lookup ignores the blog in the URL, so pair the own blog with the
-        # other tenant's post too.
+        # The item lookup ignores the blog in the URL, so also pair the consumer's
+        # own blog with the other tenant's post.
         mixed_path = "/{}/posts/{}".format(
             self.blog_id, self._post_id(self.other_blog_id)
         )

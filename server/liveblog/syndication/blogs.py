@@ -100,7 +100,7 @@ def _create_blogs_syndicate(blog_id, consumer_blog_id, auto_retrieve, start_date
     blogs_service = get_resource_service("blogs")
     blog = blogs_service.find_one(req=None, checkUser=False, _id=blog_id)
     consumer = _get_consumer_from_auth()
-    # Another tenant's blog is reported as missing so a consumer key cannot probe it.
+    # A blog of another tenant gets the same answer as a missing one.
     if blog is None or blog.get("tenant_id") != consumer.get("tenant_id"):
         return api_error(
             'No blog available for syndication with given id "{}".'.format(blog_id), 409
