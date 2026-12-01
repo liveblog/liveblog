@@ -588,6 +588,13 @@ class PostsModuleTestCase(TenantAwareTestCase):
             forbiddenError = True
         self.assertEqual(forbiddenError, False)
 
+    @patch("liveblog.posts.posts.current_user_has_privilege", return_value=False)
+    def test_check_post_permission_denied(self, _):
+        post = dict(self.blog_posts[0], post_status="open")
+        with self.assertRaises(SuperdeskApiError) as ctx:
+            self.posts_service.check_post_permission(post)
+        self.assertEqual(ctx.exception.status_code, 403)
+
     @patch("liveblog.posts.tasks.publish_blog_embeds_on_s3")
     def test_update_post_blog_embed(self, *mocks):
         fake_get_service = mocks[0]
