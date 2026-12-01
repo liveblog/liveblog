@@ -11,11 +11,12 @@
 from app import get_app
 from liveblog.tests.environment import setup_before_scenario
 from superdesk.tests.environment import setup_before_all
-from settings import INSTALLED_APPS, BEHAVE_TESTS_FIXTURES_PATH
+from settings import CORE_APPS, INSTALLED_APPS, BEHAVE_TESTS_FIXTURES_PATH
 
 
 def before_all(context):
     config = {
+        "CORE_APPS": CORE_APPS,
         "INSTALLED_APPS": INSTALLED_APPS,
         "ELASTICSEARCH_FORCE_REFRESH": True,
         "BEHAVE_TESTS_FIXTURES_PATH": BEHAVE_TESTS_FIXTURES_PATH,
@@ -44,6 +45,7 @@ def before_scenario(context, scenario):
         return
 
     config = {
+        "CORE_APPS": CORE_APPS,
         "INSTALLED_APPS": INSTALLED_APPS,
         "ELASTICSEARCH_FORCE_REFRESH": True,
         "BEHAVE_TESTS_FIXTURES_PATH": BEHAVE_TESTS_FIXTURES_PATH,
