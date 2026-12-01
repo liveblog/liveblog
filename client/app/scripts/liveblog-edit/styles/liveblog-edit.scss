@@ -459,6 +459,13 @@
         }
         &--editor .content {
             overflow: none;
+            :where(.lb-refresh) & {
+                // The refreshed actions block (options row, 48px buttons, spacing) is taller than the 88px the
+                // holder reserves above, and taller still when the pills wrap onto two lines. A column lets the
+                // holder take whatever height the actions block leaves.
+                display: flex;
+                flex-direction: column;
+            }
             .option-not-activated {
                 opacity: 0.3;
             }
@@ -468,6 +475,10 @@
                 padding: 20px;
                 overflow: auto;
                 :where(.lb-refresh) & {
+                    position: relative;
+                    bottom: auto;
+                    flex: 1 1 auto;
+                    min-height: 0;
                     padding: 0px 20px 20px 20px;
                 }
                 .ads-media {
@@ -1116,6 +1127,9 @@
                 border-spacing:10px;
                 width: 100%;
                 :where(.lb-refresh) & {
+                    position: static;
+                    flex: none;
+                    height: auto;
                     border-spacing: 20px 14px;
                 }
                 .btn {
