@@ -1,9 +1,11 @@
 import json
 
 from behave import given, then, when
-from superdesk.tests import set_placeholder
+from superdesk.tests import get_prefixed_url, set_placeholder
 from superdesk.tests.steps import (
     apply_placeholders,
+    get_res,
+    if_match,
     post_data,
     when_we_get_url,
 )
@@ -27,6 +29,17 @@ def step_post_anonymously(context, url):
 @when('we get anonymously "{url}"')
 def step_get_anonymously(context, url):
     _anonymous(context, when_we_get_url, url)
+
+
+@when('we put to "{url}" with its etag')
+def step_put_with_etag(context, url):
+    """PUT a document with the If-Match header, without asserting the response."""
+    url = apply_placeholders(context, url)
+    headers = if_match(context, get_res(url, context).get("_etag"))
+    data = apply_placeholders(context, context.text)
+    context.response = context.client.put(
+        get_prefixed_url(context.app, url), data=data, headers=headers
+    )
 
 
 @given('we save the current tenant id as "{name}"')
