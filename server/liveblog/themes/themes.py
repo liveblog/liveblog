@@ -23,15 +23,15 @@ from math import ceil
 from bson.objectid import ObjectId
 from eve.io.mongo import MongoJSONEncoder
 from eve.utils import ParsedRequest
-from flask_cors import cross_origin
-from flask import g, make_response, request, current_app as app
+from flask_cors import CORS
+from flask import g, current_app as app
 
-from apps.auth import SuperdeskTokenAuth
 from superdesk.resource import Resource
 from superdesk.services import BaseService
 from superdesk import get_resource_service
 from superdesk.errors import SuperdeskApiError, SuperdeskError
-from superdesk.flask import Blueprint
+from superdesk.flask import Blueprint, make_response, request
+from liveblog.auth.token_auth import LiveBlogTokenAuth
 from liveblog.mongo_util import encode as mongoencode
 from liveblog.system_themes import system_themes
 from liveblog.utils.api import api_error
@@ -67,6 +67,7 @@ STEPS = {"ampTheme": 2, "seoTheme": 2, "default": 1}
 THEMES_MAX_RESULTS = 50
 
 upload_theme_blueprint = Blueprint("upload_theme", __name__)
+CORS(upload_theme_blueprint)
 download_theme_blueprint = Blueprint("download_theme", __name__)
 themes_assets_blueprint = Blueprint(
     "themes_assets", __name__, static_folder=THEMES_ASSETS_DIR
@@ -84,8 +85,8 @@ async def _upload_theme_blueprint_auth():
     if request.method == "OPTIONS":
         return
 
-    # A valid token whose user no longer exists passes `authorized`, hence the `g.user` check.
-    authorized = await SuperdeskTokenAuth().authorized([], "themes", "GET")
+    # "_blueprint" makes `authorized` check the token only; the privilege is checked below per endpoint.
+    authorized = await LiveBlogTokenAuth().authorized([], "_blueprint", "GET")
     if not authorized or not g.get("user"):
         raise SuperdeskApiError.unauthorizedError()
 
@@ -1030,8 +1031,7 @@ class ThemesService(TenantAwareService, BaseService):
 
 
 @upload_theme_blueprint.route("/theme-redeploy/<theme_name>", methods=["GET"])
-@cross_origin()
-def redeploy_a_theme(theme_name):
+async def redeploy_a_theme(theme_name):
     _validate_theme_name_param(theme_name)
     themes_service = get_resource_service("themes")
     theme = themes_service.find_one(req=None, name=theme_name)
@@ -1051,8 +1051,7 @@ def redeploy_a_theme(theme_name):
 
 
 @upload_theme_blueprint.route("/theme-download/<theme_name>", methods=["GET"])
-@cross_origin()
-def download_a_theme(theme_name):
+async def download_a_theme(theme_name):
     _validate_theme_name_param(theme_name)
     themes = get_resource_service("themes")
     theme = themes.find_one(req=None, name=theme_name)
@@ -1063,7 +1062,7 @@ def download_a_theme(theme_name):
 
     zip_folder = "lb-theme-{}-{}".format(theme_name, theme.get("version", "master"))
 
-    def _response(theme_filepath):
+    async def _response(theme_filepath):
         theme_zip = BytesIO()
         # keep the same nameing convention as we have in github.
         with zipfile.ZipFile(theme_zip, "w") as tz:
@@ -1077,7 +1076,7 @@ def download_a_theme(theme_name):
                     # compile the path in the zip for the file.
                     tz.write(os.path.join(root, file), os.path.join(zip_root, file))
 
-        response = make_response(theme_zip.getvalue(), 200)
+        response = await make_response(theme_zip.getvalue(), 200)
         response.headers["Cache-Control"] = "no-cache"
         response.headers["Content-Type"] = "application/zip"
         response.headers["Content-Disposition"] = "attachment; filename={}.zip".format(
@@ -1091,7 +1090,7 @@ def download_a_theme(theme_name):
         return "Theme .zip download is not available!", 404
     else:
         theme_filepath = themes.get_theme_path(theme_name)
-        return _response(theme_filepath)
+        return await _response(theme_filepath)
 
 
 def register_a_theme(zip_archive):
@@ -1211,9 +1210,9 @@ def register_a_theme(zip_archive):
 
 
 @upload_theme_blueprint.route("/theme-upload", methods=["POST"])
-@cross_origin()
-def upload_a_theme():
-    result, theme_json = register_a_theme(request.files["media"])
+async def upload_a_theme():
+    files = await request.files
+    result, theme_json = register_a_theme(files["media"])
 
     if "error" in result:
         result = json.loads(result)

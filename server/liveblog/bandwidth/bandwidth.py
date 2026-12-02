@@ -129,7 +129,7 @@ class BandwidthService(BaseService):
 
 
 @bandwidth_blueprint.route("/api/bandwidth/current", methods=["GET"])
-def get_instance_bandwidth():
+async def get_instance_bandwidth():
     """
     Returns the bandwidth for the instance
     """
