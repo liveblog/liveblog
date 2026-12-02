@@ -66,15 +66,16 @@ msgstr ""
 msgid "&nbsp;All used tags must be closed."
 msgstr ""
 
+#: app/scripts/liveblog-freetypes/views/list.ng1
+msgid "&nbsp;Do not use the DOCTYPE, BODY and HEAD tags."
+msgstr ""
+
 #: app/scripts/liveblog-edit/views/post.ng1
 msgid "&nbsp;Updated"
 msgstr ""
 
 #: app/scripts/liveblog-freetypes/views/list.ng1
-msgid ""
-"* Must contain at least one variable.<span><span>&nbsp;Do not use the DOCTYPE, BODY and HEAD tags.</span><span translate>&nbsp;All used tags must be closed.</span>\n"
-"                <a href=\"https://sofab.atlassian.net/l/cp/Qo8ShATE\" target=\"_blank\" translate>See the technical documentation for further details</a>\n"
-"                </span>"
+msgid "* Must contain at least one variable."
 msgstr ""
 
 #: app/scripts/liveblog-syndication/views/consumer-edit-form.ng1
@@ -119,10 +120,6 @@ msgstr ""
 
 #: app/scripts/liveblog-edit/views/main.ng1
 msgid "<span class=\"hideMobile\">Save</span> draft"
-msgstr ""
-
-#: app/scripts/liveblog-analytics/views/view-analytics.ng1
-msgid "<span class=\"ng-scope\" ng-click=\"analytics.downloadCSV()\">Download CSV</span>"
 msgstr ""
 
 #: app/scripts/liveblog-themes/views/list.ng1
@@ -253,7 +250,7 @@ msgid "Advanced settings"
 msgstr ""
 
 #: app/scripts/liveblog-advertising/views/advert-modal.ng1
-msgid "Advert Name<span class=\"ft-alert\" ng-if=\"notValidName(advert, adverts)\">{{ notValidName(advert, adverts) }}</span>"
+msgid "Advert Name"
 msgstr ""
 
 #: app/scripts/liveblog-advertising/controllers/advertising.js
@@ -266,6 +263,10 @@ msgstr ""
 
 #: app/scripts/liveblog-edit/views/ads-remote.ng1
 msgid "Advertisement Remote:"
+msgstr ""
+
+#: app/scripts/liveblog-advertising/controllers/advertising.js
+msgid "Advertisements loaded"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/output-modal.ng1
@@ -308,6 +309,7 @@ msgstr ""
 msgid "An error occurred. {{error}}"
 msgstr ""
 
+#: app/scripts/liveblog-analytics/views/view-analytics.ng1
 #: app/scripts/liveblog-edit/views/main.ng1
 msgid "Analytics"
 msgstr ""
@@ -569,6 +571,10 @@ msgstr ""
 msgid "Blog owner:"
 msgstr ""
 
+#: app/scripts/liveblog-analytics/views/view-list.ng1
+msgid "Blog referrer URL"
+msgstr ""
+
 #. Label of the section with the button that deletes the whole blog
 #: app/scripts/liveblog-edit/views/settings.ng1
 msgid "Blog removal"
@@ -737,6 +743,7 @@ msgid "Click to show all items"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-freetypes/views/list.ng1
 #: app/scripts/liveblog-marketplace/views/blog-preview-modal.ng1
 #: app/scripts/liveblog-marketplace/views/marketplace.ng1
 #: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
@@ -749,7 +756,7 @@ msgid "Close Without Saving"
 msgstr ""
 
 #: app/scripts/liveblog-advertising/views/collection-modal.ng1
-msgid "Collection Name<span class=\"ft-alert\" ng-if=\"notValidName(collection, collections)\">{{ notValidName(collection, collections) }}</span>"
+msgid "Collection Name"
 msgstr ""
 
 #: app/scripts/liveblog-advertising/controllers/advertising.js
@@ -870,10 +877,6 @@ msgstr ""
 msgid "Create Free Type"
 msgstr ""
 
-#: app/scripts/liveblog-freetypes/views/list.ng1
-msgid "Create New Free Type"
-msgstr ""
-
 #: app/scripts/liveblog-bloglist/views/main.ng1
 msgid "Create blog"
 msgstr ""
@@ -937,8 +940,10 @@ msgstr ""
 msgid "Default theme saved"
 msgstr ""
 
+#: app/scripts/liveblog-advertising/views/main.ng1
 #: app/scripts/liveblog-bloglist/views/main.ng1
 #: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-freetypes/views/list.ng1
 msgid "Delete"
 msgstr ""
 
@@ -1007,6 +1012,10 @@ msgstr ""
 msgid "Done"
 msgstr ""
 
+#: app/scripts/liveblog-analytics/views/view-analytics.ng1
+msgid "Download CSV"
+msgstr ""
+
 #: app/scripts/liveblog-edit/controllers/blog-edit.js
 msgid "Draft saved"
 msgstr ""
@@ -1028,8 +1037,13 @@ msgstr ""
 #: app/scripts/liveblog-advertising/views/main.ng1
 #: app/scripts/liveblog-edit/views/post.ng1
 #: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-freetypes/views/list.ng1
 #: app/scripts/liveblog-syndication/views/incoming-syndication.ng1
 msgid "Edit"
+msgstr ""
+
+#: app/scripts/liveblog-advertising/views/advert-modal.ng1
+msgid "Edit Advert"
 msgstr ""
 
 #: app/scripts/liveblog-advertising/views/main.ng1
@@ -1108,6 +1122,10 @@ msgstr ""
 msgid "Filter by user"
 msgstr ""
 
+#: app/scripts/liveblog-analytics/views/view-list.ng1
+msgid "Filter referrers"
+msgstr ""
+
 #: app/scripts/liveblog-marketplace/views/marketplace.ng1
 msgid "Filters"
 msgstr ""
@@ -1129,11 +1147,15 @@ msgid "Forthcoming Blogs"
 msgstr ""
 
 #: app/scripts/liveblog-freetypes/views/list.ng1
-msgid "Free Type Template <span class=\"ft-comments\">*</span> <span class=\"ft-alert\" translate ng-if=\"!self.dialogFreetype.template\">required</span>"
+msgid "Free Type Template"
 msgstr ""
 
 #: app/scripts/liveblog-freetypes/views/list.ng1
-msgid "Free Type Title<span class=\"ft-alert\" ng-if=\"!self.dialogFreetype.name\">required</span>"
+msgid "Free Type Title"
+msgstr ""
+
+#: app/scripts/liveblog-freetypes/module.js
+msgid "Free types loaded"
 msgstr ""
 
 #: app/scripts/liveblog-freetypes/module.js
@@ -1193,6 +1215,10 @@ msgstr ""
 
 #: app/scripts/liveblog-edit/views/post.ng1
 msgid "Highlight post"
+msgstr ""
+
+#: app/scripts/liveblog-analytics/views/view-list.ng1
+msgid "Hit count"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/scorecards.ng1
@@ -1778,6 +1804,14 @@ msgstr ""
 msgid "Posts limit"
 msgstr ""
 
+#: app/scripts/liveblog-freetypes/views/list.ng1
+msgid ""
+"Posts of type \"free\" will allow you to create post types combining text, image and embeds. A free type is composed of a `name` and a `template`. A template consists of normal html which supports variable injections and manipulation. Variables are easily defined with the prefix of a dollar sign as in this sample: `$party_name`. Find the complete documentation and sample posts on our Wiki page:\n"
+"            <a href=\"https://sofab.atlassian.net/l/cp/Qo8ShATE\" target=\"_blank\">\n"
+"                Post Types Technical Documentation.\n"
+"            </a>"
+msgstr ""
+
 #: app/scripts/liveblog-marketplace/views/blog-preview-modal.ng1
 msgid "Producer Blog:"
 msgstr ""
@@ -1868,6 +1902,7 @@ msgid "Request sent"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/freetype-text.ng1
+#: app/scripts/liveblog-freetypes/views/list.ng1
 msgid "Required"
 msgstr ""
 
@@ -2056,14 +2091,11 @@ msgstr ""
 msgid "Something went wrong with scorers status. Please try again later"
 msgstr ""
 
-#: app/scripts/liveblog-advertising/controllers/advertising.js
-msgid "Something went wrong, please try again later!"
-msgstr ""
-
 #: app/scripts/liveblog-edit/directives/posts-list.js
 msgid "Something went wrong. Please reload and try again later"
 msgstr ""
 
+#: app/scripts/liveblog-advertising/controllers/advertising.js
 #: app/scripts/liveblog-bloglist/controllers/blog-list.js
 #: app/scripts/liveblog-edit/controllers/blog-edit.js
 #: app/scripts/liveblog-edit/controllers/blog-settings.js
@@ -2297,6 +2329,10 @@ msgstr ""
 msgid "There aren't any scheduled posts."
 msgstr ""
 
+#: app/scripts/liveblog-advertising/controllers/advertising.js
+msgid "There has been a problem while trying to remove the advertisement"
+msgstr ""
+
 #: app/scripts/liveblog-edit/blog.service.js
 msgid "There has been an error while generating the embed for the current blog. Please try with another theme and contact our Support Team and provide this error: \"{{error}}\". The embed generation has fallen back to the Default SEO theme for the current blog."
 msgstr ""
@@ -2347,10 +2383,7 @@ msgid "This field is required."
 msgstr ""
 
 #: app/scripts/liveblog-freetypes/module.js
-msgid ""
-"This free type template is currently used in an active live blog.<br/>\n"
-"                        If you change or alter it, you may not be able to edit this kind of free types anymore.<br/>\n"
-"                        Are you sure you want to rename, change or remove it?"
+msgid "This free type template is currently used in an active live blog.<br/>If you change or alter it, you may not be able to edit this kind of free types anymore.<br/>Are you sure you want to rename, change or remove it?"
 msgstr ""
 
 #: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
@@ -2532,12 +2565,9 @@ msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
 #: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-freetypes/views/list.ng1
 #: app/scripts/liveblog-themes/views/list.ng1
 msgid "Want to upgrade to a plan more suitable to your needs? Email us at <a href=\"{{mailto}}\">upgrade@liveblog.pro</a> and tell us when and how we can best contact you to take your order."
-msgstr ""
-
-#: app/scripts/liveblog-freetypes/views/list.ng1
-msgid "Want to upgrade to a plan more suitable to your needs? Email us at <a href=\"{{self.mailto}}\">upgrade@liveblog.pro</a> and tell us when and how we can best contact you to take your order."
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
@@ -2581,6 +2611,10 @@ msgstr ""
 
 #: app/scripts/liveblog-themes/views/theme-settings-modal.ng1
 msgid "You did not enter a number"
+msgstr ""
+
+#: app/scripts/liveblog-advertising/controllers/advertising.js
+msgid "You do not have enough permissions to remove this advertisement"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/main.ng1
@@ -2718,6 +2752,7 @@ msgstr ""
 msgid "mentioned you"
 msgstr ""
 
+#. Hint after a form field label (e.g. "Name") when it is already used. Not a sentence.
 #: app/scripts/liveblog-advertising/ads-util.service.js
 msgid "must be unique"
 msgstr ""
@@ -2779,8 +2814,8 @@ msgstr ""
 msgid "request access to"
 msgstr ""
 
+#. Hint after a form field label (e.g. "Name") when it is empty. Not a sentence.
 #: app/scripts/liveblog-advertising/ads-util.service.js
-#: app/scripts/liveblog-freetypes/views/list.ng1
 msgid "required"
 msgstr ""
 
@@ -2819,10 +2854,6 @@ msgstr ""
 #: app/scripts/liveblog-registration/login-screen.html
 #: app/template/superdesk-override/apps/users/views/edit-form.html
 msgid "username"
-msgstr ""
-
-#: app/scripts/liveblog-advertising/views/advert-modal.ng1
-msgid "{{ advert._id? 'Edit Advert': 'Add Advert' | translate }}"
 msgstr ""
 
 #: app/scripts/liveblog-registration/login-screen.html
