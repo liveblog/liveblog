@@ -15,22 +15,25 @@ class LiveBlogBaseUsersService(DBUsersService):
     stages or item locks, and the resources those hooks query are not registered.
     """
 
-    def update_stage_visibility_for_user(self, user):
+    async def update_stage_visibility_for_user_async(self, user):
         pass
 
-    def on_deleted(self, doc):
-        add_activity(
+    async def on_deleted_async(self, doc):
+        # Replaces core's hook rather than extending it, since core's unlocks
+        # archive items through resources Live Blog does not register.
+        await add_activity(
             ACTIVITY_UPDATE,
             "disabled user {{user}}",
             self.datasource,
             user=doc.get("display_name", doc.get("username")),
         )
         # A deleted user is only disabled: end their sessions and tell them.
-        get_resource_service("auth").delete_action({"username": doc.get("username")})
+        # Sessions are matched by user id, since not all of them store a username.
+        await get_resource_service("auth").delete_action_async({"user": doc["_id"]})
         preferences = get_resource_service("preferences")
-        if preferences.email_notification_is_enabled(user_id=doc["_id"]):
-            send_user_status_changed_email([doc.get("email")], "disabled")
-        get_resource_service("reset_user_password").remove_all_tokens_for_email(
+        if await preferences.email_notification_is_enabled_async(user_id=doc["_id"]):
+            await send_user_status_changed_email([doc.get("email")], "disabled")
+        await get_resource_service("reset_user_password").remove_all_tokens_for_email(
             doc.get("email")
         )
 
@@ -42,14 +45,14 @@ class LiveBlogSystemUsersService(LiveBlogBaseUsersService):
     that do not have enough permissions to do so.
     """
 
-    def on_fetched(self, document):
-        super().on_fetched(document)
+    async def on_fetched_async(self, document):
+        await super().on_fetched_async(document)
 
         for doc in document["_items"]:
             self.__hide_sensitive_data(doc)
 
-    def on_fetched_item(self, doc):
-        super().on_fetched_item(doc)
+    async def on_fetched_item_async(self, doc):
+        await super().on_fetched_item_async(doc)
         self.__hide_sensitive_data(doc)
 
     def __hide_sensitive_data(self, doc):

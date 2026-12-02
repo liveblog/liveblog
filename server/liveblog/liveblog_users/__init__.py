@@ -1,4 +1,5 @@
 import superdesk
+from liveblog.tenancy.backend import TenantEveBackend
 from .resources import LiveBlogUsersResource
 from .services import LiveBlogUsersService
 
@@ -11,7 +12,7 @@ def init_app(app):
     This is separate from system-level /api/users managed by superdesk-core.
     """
     endpoint_name = "liveblog_users"
-    service = LiveBlogUsersService(endpoint_name, backend=superdesk.get_backend())
+    service = LiveBlogUsersService(endpoint_name, backend=TenantEveBackend())
     LiveBlogUsersResource(endpoint_name, app=app, service=service)
 
     superdesk.privilege(

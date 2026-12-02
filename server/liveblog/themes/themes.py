@@ -79,13 +79,13 @@ UPLOAD_THEME_PRIVILEGES = {
 }
 
 
-def _upload_theme_blueprint_auth():
+async def _upload_theme_blueprint_auth():
     # CORS preflight requests never carry the Authorization header.
     if request.method == "OPTIONS":
         return
 
     # A valid token whose user no longer exists passes `authorized`, hence the `g.user` check.
-    authorized = SuperdeskTokenAuth().authorized([], "themes", "GET")
+    authorized = await SuperdeskTokenAuth().authorized([], "themes", "GET")
     if not authorized or not g.get("user"):
         raise SuperdeskApiError.unauthorizedError()
 

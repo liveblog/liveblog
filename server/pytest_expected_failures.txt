@@ -2,47 +2,6 @@
 liveblog/billing/tests/webhook_test.py::CheckoutCompletedWebhookTest::test_payment_checkout_activates_time_limited_plan
 liveblog/billing/tests/webhook_test.py::CheckoutCompletedWebhookTest::test_session_retrieve_failure_returns_error_so_stripe_retries
 liveblog/billing/tests/webhook_test.py::CheckoutCompletedWebhookTest::test_subscription_checkout_is_ignored
-liveblog/liveblog_users/tests/users_privilege_escalation_test.py::UsersPrivilegeEscalationTestCase::test_on_create_enforces_caller_tenant
-liveblog/liveblog_users/tests/users_privilege_escalation_test.py::UsersPrivilegeEscalationTestCase::test_patch_cannot_change_tenant
-liveblog/liveblog_users/tests/users_privilege_escalation_test.py::UsersPrivilegeEscalationTestCase::test_patch_cannot_set_is_support
-liveblog/liveblog_users/tests/users_privilege_escalation_test.py::UsersPrivilegeEscalationTestCase::test_post_cannot_set_is_support
-liveblog/liveblog_users/tests/users_privilege_escalation_test.py::UsersPrivilegeEscalationTestCase::test_post_with_spoofed_tenant_id_is_rejected
-liveblog/liveblog_users/tests/users_privilege_escalation_test.py::UsersPrivilegeEscalationTestCase::test_users_rest_routes_are_gone_in_real_app
-liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_endpoints_reject_anonymous
-liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_endpoints_reject_non_support
-liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_impersonate_happy_path
-liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_impersonate_rejects_chaining
-liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_impersonate_rejects_disabled_user
-liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_impersonate_rejects_inactive_user
-liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_impersonate_rejects_own_tenant_target
-liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_impersonate_rejects_support_target
-liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_impersonate_rejects_unactivated_user
-liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_impersonate_rejects_user_without_tenant
-liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_impersonate_requires_user_id
-liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_impersonate_unknown_user
-liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_impersonation_token_authenticates_as_target
-liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_is_support_user_helper
-liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_stop_deletes_session_and_is_idempotent
-liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_stop_rejects_regular_session
-liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_stop_without_session_is_idempotent
-liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_tenant_detail_blogs_count_isolation
-liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_tenant_detail_invalid_id
-liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_tenant_detail_null_owner_and_billing
-liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_tenant_detail_rejects_anonymous
-liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_tenant_detail_rejects_non_support
-liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_tenant_detail_rejects_own_tenant
-liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_tenant_detail_success
-liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_tenant_detail_unknown_id
-liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_tenant_users_unknown_tenant
-liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_tenant_users_whitelist_and_is_owner
-liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_tenants_list_excludes_own_tenant
-liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_tenants_list_includes_billing
-liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_tenants_list_with_owner_join
-liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_tenants_search_is_case_insensitive
-liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_tenants_search_matches_member_email
-liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_tenants_search_matches_owner_email
-liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_tenants_search_matches_tenant_name
-liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_tenants_search_no_match
 liveblog/themes/tests/theme_upload_test.py::ThemeUploadTestCase::test_absolute_zip_entry_is_rejected
 liveblog/themes/tests/theme_upload_test.py::ThemeUploadTestCase::test_admin_can_upload_and_download_theme
 liveblog/themes/tests/theme_upload_test.py::ThemeUploadTestCase::test_create_privilege_allows_upload_only
@@ -56,16 +15,6 @@ liveblog/themes/tests/theme_upload_test.py::ThemeUploadTestCase::test_user_witho
 liveblog/themes/tests/theme_upload_test.py::ThemeUploadTestCase::test_zip_entry_outside_theme_directory_is_rejected
 
 # sync context managers: the test enters app_context() or test_request_context() with `with`; Quart's are async (convert the test to async)
-liveblog/auth/tests/token_auth_test.py::LiveBlogTokenAuthTestCase::test_check_auth_with_invalid_token
-liveblog/auth/tests/token_auth_test.py::LiveBlogTokenAuthTestCase::test_check_auth_with_valid_token
-liveblog/auth/tests/token_auth_test.py::LiveBlogTokenAuthTestCase::test_check_auth_works_without_tenant_context
-liveblog/auth/tests/token_auth_test.py::LiveBlogTokenAuthTestCase::test_get_authenticated_user_from_context_returns_existing_user
-liveblog/auth/tests/token_auth_test.py::LiveBlogTokenAuthTestCase::test_get_authenticated_user_from_context_returns_none_without_user
-liveblog/auth/tests/token_auth_test.py::LiveBlogTokenAuthTestCase::test_get_request_auth_token_supports_bearer_header
-liveblog/auth/tests/token_auth_test.py::LiveBlogTokenAuthTestCase::test_get_request_auth_token_supports_superdesk_basic_auth_header
-liveblog/auth/tests/token_auth_test.py::LiveBlogTokenAuthTestCase::test_hydrate_request_context_from_token_populates_flask_g
-liveblog/auth/tests/token_auth_test.py::LiveBlogTokenAuthTestCase::test_hydrate_request_context_from_token_requires_token
-liveblog/auth/tests/token_auth_test.py::LiveBlogTokenAuthTestCase::test_hydrate_request_context_from_token_reuses_existing_context
 liveblog/billing/tests/gate_test.py::BillingGateUnitTest::test_blocks_mutating_request_for_unpaid_tenant
 liveblog/billing/tests/gate_test.py::BillingGateUnitTest::test_exempt_routes_are_not_blocked
 liveblog/billing/tests/service_test.py::StripeSyncTest::test_sync_does_not_call_stripe_when_no_customer
@@ -78,22 +27,6 @@ liveblog/billing/tests/service_test.py::StripeSyncTest::test_sync_updates_triali
 liveblog/instance_settings/tests/features_service_test.py::test_current_sub_level_hydrates_request_context_before_fallback
 
 # test client not awaited: Quart test client calls return coroutines, so the response is never fetched (convert the test to async)
-liveblog/auth/tests/registration_endpoint_test.py::RegistrationEndpointTestCase::test_duplicate_username_returns_400
-liveblog/auth/tests/registration_endpoint_test.py::RegistrationEndpointTestCase::test_empty_json_body_returns_400
-liveblog/auth/tests/registration_endpoint_test.py::RegistrationEndpointTestCase::test_internal_error_returns_500
-liveblog/auth/tests/registration_endpoint_test.py::RegistrationEndpointTestCase::test_invalid_email_format_returns_400
-liveblog/auth/tests/registration_endpoint_test.py::RegistrationEndpointTestCase::test_invalid_username_characters_returns_400
-liveblog/auth/tests/registration_endpoint_test.py::RegistrationEndpointTestCase::test_malformed_json_returns_400
-liveblog/auth/tests/registration_endpoint_test.py::RegistrationEndpointTestCase::test_missing_email_returns_400
-liveblog/auth/tests/registration_endpoint_test.py::RegistrationEndpointTestCase::test_missing_password_returns_400
-liveblog/auth/tests/registration_endpoint_test.py::RegistrationEndpointTestCase::test_missing_username_returns_400
-liveblog/auth/tests/registration_endpoint_test.py::RegistrationEndpointTestCase::test_registration_records_terms_acceptance
-liveblog/auth/tests/registration_endpoint_test.py::RegistrationEndpointTestCase::test_registration_without_terms_acceptance_returns_400
-liveblog/auth/tests/registration_endpoint_test.py::RegistrationEndpointTestCase::test_short_password_returns_400
-liveblog/auth/tests/registration_endpoint_test.py::RegistrationEndpointTestCase::test_short_username_returns_400
-liveblog/auth/tests/registration_endpoint_test.py::RegistrationEndpointTestCase::test_successful_registration_returns_201
-liveblog/auth/tests/registration_endpoint_test.py::RegistrationEndpointTestCase::test_valid_username_with_hyphen_accepted
-liveblog/auth/tests/registration_endpoint_test.py::RegistrationEndpointTestCase::test_valid_username_with_underscore_accepted
 liveblog/bandwidth/tests/bandwidth_service_test.py::test_get_instance_bandwidth
 liveblog/billing/tests/gate_test.py::BillingIntegrationTestCase::test_billing_endpoint_creates_missing_stripe_customer_lazily
 liveblog/billing/tests/gate_test.py::BillingIntegrationTestCase::test_checkout_creates_session_for_tenant_with_terms_acceptance
@@ -132,13 +65,10 @@ liveblog/posts/tests/posts_test.py::PostsModuleTestCase::test_enrich_blog_posts_
 # core find_and_modify: client_poll_vote calls `polls.find_and_modify(query=...)` with a string `_id`; core's BaseService hands the query to the backend as `filter=`, which is not converted to an ObjectId, so nothing matches and the view answers 422 (product code has to pass an ObjectId, Elastic and Mongo PR)
 liveblog/client_modules/client_modules_test.py::ClientModuleTestCase::test_client_poll_vote
 
-# drag-and-drop auth: liveblog/items/items.py checks core's token auth synchronously, and core's `authorized` is async now; the requests are answered 403 `Authentication required` (from `get_tenant_id(required=True)`) instead of 401 or 201 (product code, users and auth PR)
-liveblog/items/tests/items_test.py::ItemsTest::test_d_drag_and_drop
-liveblog/items/tests/items_test.py::ItemsTest::test_drag_and_drop_base64
-liveblog/items/tests/items_test.py::ItemsTest::test_drag_and_drop_requires_login
-
 # sync view response: liveblog/items/items.py calls `make_response(body, status)`, and Quart's `make_response` takes a single argument (product code, views PR)
 liveblog/items/tests/items_test.py::ItemsTest::test_invalid_content
+liveblog/items/tests/items_test.py::ItemsTest::test_d_drag_and_drop
+liveblog/items/tests/items_test.py::ItemsTest::test_drag_and_drop_base64
 
 # Celery core task class, apply_async: liveblog/advertisements/outputs.py calls `publish_blog_embed_on_s3.apply_async` from sync code, and on core's task class `apply_async` is a coroutine that nobody awaits (product code, Celery PR)
 liveblog/blogs/tests/blogs_test.py::BlogsTestCase::test_auto_create_output

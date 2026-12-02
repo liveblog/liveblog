@@ -96,9 +96,9 @@ def get_token():
 
 
 @video_upload_blueprint.route("/api/video_upload/credential", methods=["POST", "GET"])
-def get_refresh_token():
+async def get_refresh_token():
     # as we don't use session from flask, then we save into user registry, at least for now
-    if not app.auth.authorized([], "global_preferences", "POST"):
+    if not await app.auth.authorized([], "global_preferences", "POST"):
         return app.auth.authenticate()
 
     secrets = request.files.get("secretsFile", None)

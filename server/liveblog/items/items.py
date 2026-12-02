@@ -183,12 +183,12 @@ class BlogItemsService(TenantAwareArchiveService):
         return super().get(req, lookup)
 
 
-def _drag_and_drop_auth():
+async def _drag_and_drop_auth():
     # CORS preflight requests never carry the Authorization header.
     if request.method == "OPTIONS":
         return
 
-    if not LiveBlogTokenAuth().authorized([], "archive", "POST"):
+    if not await LiveBlogTokenAuth().authorized([], "archive", "POST"):
         return abort(401, "Authorization failed.")
 
 

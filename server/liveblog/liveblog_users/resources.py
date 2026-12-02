@@ -1,4 +1,5 @@
 from superdesk.users import UsersResource
+from liveblog.users import include_tenant_id
 
 
 class LiveBlogUsersResource(UsersResource):
@@ -27,3 +28,4 @@ class LiveBlogUsersResource(UsersResource):
         if self.datasource is None:
             self.datasource = {}
         self.datasource["source"] = "users"
+        include_tenant_id(self.datasource)

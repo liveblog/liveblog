@@ -1,6 +1,7 @@
 import superdesk
 from apps.auth import AuthResource
 from apps.auth.service import AuthService
+from superdesk.eve_async import AsyncBaseService
 from liveblog.auth.db import AccessAuthService
 from liveblog.auth.token_auth import LiveBlogTokenAuth, is_support_user  # noqa: F401
 from .reset_password import LiveBlogResetPasswordService
@@ -55,7 +56,7 @@ def init_app(app):
     ChangePasswordResource(endpoint_name, app=app, service=service)
 
     endpoint_name = "active_tokens"
-    service = superdesk.Service(endpoint_name, backend=superdesk.get_backend())
+    service = AsyncBaseService(endpoint_name, backend=superdesk.get_backend())
     ActiveTokensResource(endpoint_name, app=app, service=service)
 
 
