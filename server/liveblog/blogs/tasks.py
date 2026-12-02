@@ -1,5 +1,4 @@
 import copy
-import io
 import logging
 import os
 import sys
@@ -102,14 +101,7 @@ def publish_embed(blog_id, theme=None, output=None, api_host=None):
     output_id = output["_id"] if output else None
     file_path = get_blog_path(blog_id, theme, output_id)
 
-    # update the embed file
-    file_id = app.media.put(
-        io.BytesIO(bytes(html, "utf-8")),
-        filename=file_path,
-        content_type="text/html",
-        version=False,
-        check_exists=False,
-    )
+    file_id = app.media.put_to_key(file_path, html.encode("utf-8"), "text/html")
 
     logger.info(
         'Embed file "{}" for blog "{}" uploaded to s3'.format(file_path, blog_id)
@@ -155,15 +147,15 @@ def delete_embed(blog, theme=None, output=None):
                 out = outputs.find_one(req=None, _id=output_id)
                 if out:
                     output_path = get_blog_path(blog_id, out.get("theme"), output_id)
-                    app.media.delete(app.media.media_id(output_path, version=False))
+                    app.media.delete(output_path)
             for theme_name, theme_url in public_urls["theme"].items():
                 theme_path = get_blog_path(blog_id, theme_name)
-                app.media.delete(app.media.media_id(theme_path, version=False))
+                app.media.delete(theme_path)
             file_path = get_blog_path(blog_id)
 
     # Remove existing file.
     if is_s3_storage_enabled():
-        app.media.delete(app.media.media_id(file_path, version=False))
+        app.media.delete(file_path)
 
     if output or theme:
         get_resource_service("blogs").system_update(
@@ -341,12 +333,9 @@ def delete_blog_embeds_on_s3(blog, theme=None, output=None, safe=True):
 
 
 @celery.task(base=SyncTask, soft_time_limit=1800)
-def publish_bloglist_assets(asset_type):
+def publish_bloglist_assets(asset_type, key_prefix):
+    """`key_prefix` is the folder the published blog list page loads its assets from."""
     assets = copy.deepcopy(BLOGLIST_ASSETS)
-    # version_path = os.path.join(BLOGSLIST_DIRECTORY, BLOGSLIST_ASSETS_DIR, assets['version'])
-    # # loads version json from file
-    # version = json.loads(open(version_path, 'rb').read()).get('version', '0.0.0')
-    # Save the file in the media storage if needed
     for name in assets[asset_type]:
         asset_file = os.path.join(BLOGSLIST_DIRECTORY, BLOGSLIST_ASSETS_DIR, name)
         with open(asset_file, "rb") as file:
@@ -358,15 +347,8 @@ def publish_bloglist_assets(asset_type):
                 mime = magic.Magic(mime=True)
                 content_type = mime.from_file(asset_file)
 
-            final_file_name = os.path.join(BLOGSLIST_ASSETS_DIR, name)
-            # Remove existing first.
-            app.media.delete(
-                app.media.media_id(final_file_name, content_type=content_type)
-            )
-            # Upload.
-            app.media.put(
-                file.read(), filename=final_file_name, content_type=content_type
-            )
+            key = os.path.join(key_prefix, BLOGSLIST_ASSETS_DIR, name)
+            app.media.put_to_key(key, file.read(), content_type)
 
 
 @celery.task(base=SyncTask, soft_time_limit=1800)
@@ -377,38 +359,30 @@ def publish_bloglist_embed_on_s3():
 
     if is_s3_storage_enabled():
         assets = copy.deepcopy(BLOGLIST_ASSETS)
+        # A new folder on every publish, so that cached copies of older assets
+        # are never served with a newer page.
+        key_prefix = app.media.media_id()
 
         # Publish version file to get the asset_root.
         version_file = os.path.join(BLOGSLIST_ASSETS_DIR, assets.get("version"))
-
-        # Remove existing first.
-        app.media.delete(
-            app.media.media_id(version_file, content_type="application/json")
-        )
-
-        # Upload to Amazon S3.
         bloglist_path = os.path.join(BLOGSLIST_DIRECTORY, version_file)
         with open(bloglist_path, "rb") as f:
-            file_id = app.media.put(
-                f.read(), filename=version_file, content_type="application/json"
+            file_id = app.media.put_to_key(
+                os.path.join(key_prefix, version_file), f.read(), "application/json"
             )
 
         assets_public_url = superdesk.upload.url_for_media(file_id)
+
+        # Before the page, which loads them as soon as it is public.
+        publish_bloglist_assets("scripts", key_prefix)
+        publish_bloglist_assets("styles", key_prefix)
 
         # Correct assets public url path.
         assets_public_url = assets_public_url.replace(assets["version"], "")
         assets_public_url = assets_public_url.replace("http://", "//")
         html = run_coroutine(render_bloglist_embed(assets_root=assets_public_url))
-        file_path = get_bloglist_path()
-
-        # Remove existing.
-        app.media.delete(app.media.media_id(file_path, version=False))
-        # upload
-        file_id = app.media.put(
-            io.BytesIO(bytes(html, "utf-8")),
-            filename=file_path,
-            content_type="text/html",
-            version=False,
+        file_id = app.media.put_to_key(
+            get_bloglist_path(), html.encode("utf-8"), "text/html"
         )
         public_url = superdesk.upload.url_for_media(file_id)
 
@@ -420,9 +394,6 @@ def publish_bloglist_embed_on_s3():
             )
         else:
             blogslist_service.create([{"key": "bloglist", "value": public_url}])
-
-        publish_bloglist_assets("scripts")
-        publish_bloglist_assets("styles")
 
 
 @celery.task(base=TenantAwareTask)
