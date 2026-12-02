@@ -196,7 +196,9 @@ vm.updateViewModel = function(api_response) {
   if (reqOpts.tags && reqOpts.tags.length && !reqOpts.sort) {
     self.vm = getEmptyVm();
     self.vm._items.push.apply(self.vm._items, api_response._items);
-    view.hideLoadMore(self.isTimelineEnd(api_response));
+    // A poll only returns new posts, so it cannot tell whether pages are left
+    // to load; `renderPosts` relies on "Load more" keeping its state here.
+    if (!isPolling) view.hideLoadMore(self.isTimelineEnd(api_response));
     return api_response;
   }
 
@@ -204,12 +206,14 @@ vm.updateViewModel = function(api_response) {
   if (reqOpts.sort && reqOpts.sort !== settings.postOrder) {
     self.vm = getEmptyVm();
     Object.assign(self.vm, api_response);
-    view.hideLoadMore(self.isTimelineEnd(api_response));
+    // These posts replace the timeline, which still shows the previous order
+    // here, so count them rather than the posts on the page.
+    view.hideLoadMore(api_response._meta.total <= api_response._items.length);
   } else {
     if (!vm.isInitialRenderProcessing)
       self.vm._items = [...self.vm._items, ...api_response._items];
 
-    view.hideLoadMore(self.isTimelineEnd(api_response));
+    if (!isPolling) view.hideLoadMore(self.isTimelineEnd(api_response));
   }
 
   if (reqOpts.sort) {

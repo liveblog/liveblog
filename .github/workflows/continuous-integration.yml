@@ -88,6 +88,11 @@ jobs:
     name: e2e ${{ matrix.ui }} (${{ matrix.shardIndex }}/${{ matrix.shardTotal }})
     runs-on: ubuntu-24.04
 
+    env:
+      # The backend serves the embed over plain http here; the https default
+      # would point the embed's API calls at a port that does not speak TLS.
+      EMBED_PROTOCOL: 'http://'
+
     # Each shard is its own job with its own databases: every test wipes and
     # reseeds them, so the specs cannot share a backend across parallel workers.
     strategy:
