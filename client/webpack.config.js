@@ -126,6 +126,8 @@ module.exports = (env, argv) => {
                 'window.jQuery': 'jquery',
                 moment: 'moment',
             }),
+            // moment's dynamic locale require bundles every locale; keep the ones we have catalogs for
+            new webpack.ContextReplacementPlugin(/moment[\\/]locale$/, /^\.\/(pt-br|es|de|fr|nb|fi|nl|cs)$/),
             new webpack.DefinePlugin({
                 __SUPERDESK_CONFIG__: JSON.stringify(sdConfig),
                 __I18N_PSEUDO__: JSON.stringify(mode !== 'production'),
