@@ -13,11 +13,14 @@ import logging
 
 from bson.objectid import ObjectId
 from flask import current_app as app
-from flask import g, render_template
+from flask import g
 from liveblog.common import get_user
+from liveblog.tenancy.celery import run_coroutine
 from superdesk import get_resource_service
 from superdesk.activity import add_activity
 from superdesk.emails import send_email
+from superdesk.flask import render_template
+from superdesk.preferences import get_user_notification_preferences
 from superdesk.errors import SuperdeskApiError
 from superdesk.notification import push_notification
 from superdesk.resource import Resource
@@ -45,43 +48,39 @@ def notify_the_owner(doc, origin):
 
 def send_email_to_owner(doc, owner, origin):
     blog = get_resource_service("blogs").find_one(req=None, _id=doc.get("blog"))
-    prefs_service = get_resource_service("preferences")
+    user_doc = get_resource_service("liveblog_users").find_one(req=None, _id=owner)
 
-    if prefs_service.email_notification_is_enabled(user_id=owner):
-        user_doc = get_resource_service("liveblog_users").find_one(req=None, _id=owner)
-        if user_doc:
-            recipients = [user_doc["email"]]
-        else:
-            recipients = None
-
-    if recipients:
+    if user_doc and get_user_notification_preferences(user_doc)["email"]:
+        recipients = [user_doc["email"]]
         username = g.user.get("display_name") or g.user.get("username")
         url = "{}/#/liveblog/settings/{}".format(origin, doc["_id"])
-        title = blog["title"]
-        admins = app.config["ADMINS"]
-        app_name = app.config["APPLICATION_NAME"]
-        subject = render_template("owner_email_subject.txt", app_name=app_name)
-        text_body = render_template(
-            "owner_request.txt",
-            app_name=app_name,
-            link=url,
-            name_of_user=username,
-            title=title,
-        )
-        html_body = render_template(
-            "owner_request.html",
-            app_name=app_name,
-            link=url,
-            name_of_user=username,
-            title=title,
-        )
-        send_email.delay(
-            subject=subject,
-            sender=admins[0],
-            recipients=recipients,
-            text_body=text_body,
-            html_body=html_body,
-        )
+        run_coroutine(_send_request_email(blog["title"], url, username, recipients))
+
+
+async def _send_request_email(title, url, username, recipients):
+    app_name = app.config["APPLICATION_NAME"]
+    subject = await render_template("owner_email_subject.txt", app_name=app_name)
+    text_body = await render_template(
+        "owner_request.txt",
+        app_name=app_name,
+        link=url,
+        name_of_user=username,
+        title=title,
+    )
+    html_body = await render_template(
+        "owner_request.html",
+        app_name=app_name,
+        link=url,
+        name_of_user=username,
+        title=title,
+    )
+    await send_email.delay(
+        subject=subject,
+        sender=app.config["ADMINS"][0],
+        recipients=recipients,
+        text_body=text_body,
+        html_body=html_body,
+    )
 
 
 request_schema = {

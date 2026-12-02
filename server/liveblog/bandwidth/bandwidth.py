@@ -2,12 +2,14 @@ import logging
 
 from bson import ObjectId
 from flask_cors import CORS
-from flask import Blueprint, render_template, current_app as app
+from flask import Blueprint, current_app as app
 from superdesk import get_resource_service
 from superdesk.emails import send_email
+from superdesk.flask import render_template
 from superdesk.resource import Resource
 from superdesk.services import BaseService
 from liveblog.utils.api import api_response
+from liveblog.tenancy.celery import run_coroutine
 from settings import LIVEBLOG_ZENDESK_EMAIL
 
 logger = logging.getLogger(__name__)
@@ -91,37 +93,39 @@ class BandwidthService(BaseService):
         if users:
             recipients_email.extend([user["email"] for user in users])
 
-        server_name = app.config["SERVER_NAME"]
-        admins = app.config["ADMINS"]
-        app_name = app.config["APPLICATION_NAME"]
+        run_coroutine(
+            self._send_alert_email(recipients_email, percentage_used, upper_limit_gb)
+        )
 
-        if recipients_email:
-            subject = render_template(
-                "bandwidth_alert_subject.txt",
-                app_name=app_name,
-                server_name=server_name,
-            )
-            text_body = render_template(
-                "bandwidth_alert.txt",
-                app_name=app_name,
-                server_name=server_name,
-                bandwidth_usage=percentage_used,
-                allocated_bandwidth=upper_limit_gb,
-            )
-            html_body = render_template(
-                "bandwidth_alert.html",
-                app_name=app_name,
-                server_name=server_name,
-                bandwidth_usage=percentage_used,
-                allocated_bandwidth=upper_limit_gb,
-            )
-            send_email.delay(
-                subject=subject,
-                sender=admins[0],
-                recipients=recipients_email,
-                text_body=text_body,
-                html_body=html_body,
-            )
+    async def _send_alert_email(self, recipients, percentage_used, upper_limit_gb):
+        server_name = app.config["SERVER_NAME"]
+        app_name = app.config["APPLICATION_NAME"]
+        subject = await render_template(
+            "bandwidth_alert_subject.txt",
+            app_name=app_name,
+            server_name=server_name,
+        )
+        text_body = await render_template(
+            "bandwidth_alert.txt",
+            app_name=app_name,
+            server_name=server_name,
+            bandwidth_usage=percentage_used,
+            allocated_bandwidth=upper_limit_gb,
+        )
+        html_body = await render_template(
+            "bandwidth_alert.html",
+            app_name=app_name,
+            server_name=server_name,
+            bandwidth_usage=percentage_used,
+            allocated_bandwidth=upper_limit_gb,
+        )
+        await send_email.delay(
+            subject=subject,
+            sender=app.config["ADMINS"][0],
+            recipients=recipients,
+            text_body=text_body,
+            html_body=html_body,
+        )
 
 
 @bandwidth_blueprint.route("/api/bandwidth/current", methods=["GET"])

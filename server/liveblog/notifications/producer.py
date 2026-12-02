@@ -51,8 +51,8 @@ class BackgroundNotificationProducer:
         # dispatch_uid only the first producer of a process would be connected.
         worker_process_shutdown.connect(self._flush, weak=False, dispatch_uid=id(self))
 
-    def send(self, message):
-        """Queue the message for publishing and return immediately."""
+    def send(self, message, name=None):
+        """Queue the message and return immediately; `name` (core's event name) is unused."""
         self._start_sender()
         try:
             self._queue.put_nowait((time.monotonic(), message))

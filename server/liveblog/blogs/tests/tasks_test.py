@@ -24,9 +24,7 @@ class TestPublishBlogEmbedsOnS3(TestCase):
         )
 
         mock_outputs_service = MagicMock()
-        mock_outputs_service.find.return_value.limit.return_value.skip.return_value.count.return_value = (
-            0
-        )
+        mock_outputs_service.find.return_value.limit.return_value.skip.return_value = []
 
         mock_blogs_service = MagicMock()
 

@@ -1,4 +1,4 @@
 rest: hypercorn -c file:hypercorn_config.py wsgi:application
 wamp: python3 -u ws.py
 work: celery -A worker worker
-beat: celery -A worker beat --pid=
+beat: celery -A worker beat --pidfile=
