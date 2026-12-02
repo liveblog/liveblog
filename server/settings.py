@@ -14,6 +14,7 @@ import os
 import arrow
 
 from celery.schedules import crontab
+from pymongo import uri_parser
 
 # The Superdesk apps the server depends on, listed explicitly. superdesk-core's
 # default CORE_APPS loads every newsroom app (publishing, ingest, legal archive,
@@ -122,8 +123,20 @@ X_DOMAINS = "*"
 X_MAX_AGE = 24 * 3600
 X_HEADERS = ["Content-Type", "Authorization", "If-Match", "Cache-Control"]
 
+
+def _dbname_for(prefix, default):
+    """
+    `<prefix>_DBNAME`, else the database `<prefix>_URI` names: core's database
+    wipe (tests, e2e reseed) drops the one in `_DBNAME`, not the one in the URI.
+    """
+    name = env(prefix + "_DBNAME")
+    if not name and env(prefix + "_URI"):
+        name = uri_parser.parse_uri(env(prefix + "_URI")).get("database")
+    return name or default
+
+
 MONGO_ENABLE_MULTI_DBS = False
-MONGO_DBNAME = env("MONGO_DBNAME", "liveblog")
+MONGO_DBNAME = _dbname_for("MONGO", "liveblog")
 if env("MONGO_URI"):
     MONGO_URI = env("MONGO_URI")
 elif env("MONGODB_PORT"):
@@ -131,13 +144,16 @@ elif env("MONGODB_PORT"):
         env("MONGODB_PORT").replace("tcp:", "mongodb:"), MONGO_DBNAME
     )
 
-LEGAL_ARCHIVE_DBNAME = env("LEGAL_ARCHIVE_DBNAME", "legal_archive")
+LEGAL_ARCHIVE_DBNAME = _dbname_for("LEGAL_ARCHIVE", "legal_archive")
 if env("LEGAL_ARCHIVE_URI"):
     LEGAL_ARCHIVE_URI = env("LEGAL_ARCHIVE_URI")
 elif env("LEGAL_ARCHIVEDB_PORT"):
     LEGAL_ARCHIVE_URI = "{0}/{1}".format(
         env("LEGAL_ARCHIVEDB_PORT").replace("tcp:", "mongodb:"), LEGAL_ARCHIVE_DBNAME
     )
+
+ARCHIVED_DBNAME = _dbname_for("ARCHIVED", "archived")
+CONTENTAPI_MONGO_DBNAME = _dbname_for("CONTENTAPI_MONGO", "contentapi")
 
 ELASTICSEARCH_URL = env("ELASTICSEARCH_URL", "http://localhost:9200")
 ELASTICSEARCH_INDEX = env("ELASTICSEARCH_INDEX", "liveblog")
