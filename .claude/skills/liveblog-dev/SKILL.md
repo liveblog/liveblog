@@ -120,7 +120,7 @@ running) that `/liveblog-up` will start it.
 ## Known issue: MongoDB fails to restart on macOS
 
 Some Mac setups hit a MongoDB failure that has nothing to do with the scripts
-themselves. `docker logs mongodb` shows:
+themselves. `docker logs mongodb8` shows:
 
 ```
 WiredTiger error (1) ... file:WiredTiger.wt, connection: /data/db/WiredTiger.wt: handle-open: open: Operation not permitted
@@ -140,8 +140,8 @@ affect, and could quietly break their existing local data. If you hit this,
 fix it locally instead, on your own machine only:
 
 1. Edit your local (uncommitted) copy of
-   `docker/docker-compose-dev-services.yml`: change the `mongodb-3.4.23`
-   service's volume from `../data/mongodb:/data/db` to `mongodb_data:/data/db`,
+   `docker/docker-compose-dev-services.yml`: change the `mongodb-8`
+   service's volume from `../data/mongodb8:/data/db` to `mongodb_data:/data/db`,
    and add a top-level `volumes:` section with `mongodb_data:` under it. This
    moves Mongo's storage into a Docker-managed volume instead of the host
    bind mount, which sidesteps the file-sharing issue entirely.

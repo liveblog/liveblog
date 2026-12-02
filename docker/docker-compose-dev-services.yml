@@ -7,18 +7,24 @@ services:
     volumes:
       - ../data/redis:/data
 
-  elasticsearch-1.7.2:
-    container_name: elasticsearch
-    image: liveblog3/elasticsearch:1.7.2
+  # Elasticsearch 8 and MongoDB 8 cannot open the data directories of the 1.7 and
+  # 3.4 containers, so they use their own directories and container names.
+  elasticsearch-8:
+    container_name: elasticsearch8
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.19.4
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: -Xms1g -Xmx1g
     ports:
       - 9200:9200
     volumes:
-      - ../data/elastic:/usr/share/elasticsearch/data
+      - ../data/elastic8:/usr/share/elasticsearch/data
 
-  mongodb-3.4.23:
-    container_name: mongodb
-    image: mongo:3.4.23
+  mongodb-8:
+    container_name: mongodb8
+    image: mongo:8
     ports:
       - 27017:27017
     volumes:
-      - ../data/mongodb:/data/db
+      - ../data/mongodb8:/data/db

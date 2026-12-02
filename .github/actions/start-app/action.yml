@@ -1,9 +1,9 @@
 name: Start app
 description: >-
-  Initialize the app data, start the backend (honcho) and a debugging SMTP server, then build the
-  client and serve it on :9000. Expects setup-server and setup-client to have run, and the
-  Mongo, Redis and Elasticsearch services to be up. Backend processes inherit the environment of
-  the step that uses this action.
+  Initialize the app data and start the backend (honcho), then build the client and serve it on
+  :9000. Expects setup-server and setup-client to have run, and the Mongo, Redis and
+  Elasticsearch services to be up. Backend processes inherit the environment of the step that
+  uses this action.
 
 runs:
   using: composite
@@ -12,9 +12,8 @@ runs:
       working-directory: ./server
       shell: bash
       run: |
-        python app_init_elastic.py
         python manage.py app:initialize_data
-        python manage.py users:create -u admin -p admin -fn Admin -ln Admin -e 'admin@example.com' --admin
+        python manage.py liveblog:create_admin -u admin -p admin -fn Admin -ln Admin -e 'admin@example.com'
         python manage.py register_local_themes
         python manage.py register_bloglist
 
@@ -23,7 +22,6 @@ runs:
       shell: bash
       run: |
         (nohup honcho start &)
-        (nohup python -m smtpd -n -c DebuggingServer localhost:2225 &)
 
     - name: Build client
       working-directory: ./client

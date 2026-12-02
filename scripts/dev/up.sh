@@ -2,7 +2,7 @@
 #
 # Start the local Liveblog dev stack, in three layers:
 #   1. Backing services (Redis, Elasticsearch, MongoDB) in Docker.
-#   2. Backend: honcho running gunicorn (API), the websocket server, and the
+#   2. Backend: honcho running hypercorn (API), the websocket server, and the
 #      Celery worker + beat — natively, in the pyenv virtualenv.
 #   3. Client: the webpack dev server.
 #
@@ -43,7 +43,7 @@ VENV_BIN="$(pyenv root)/versions/$LIVEBLOG_VENV/bin"
 
 # --- Resolve configuration -------------------------------------------------
 #
-# PORT: the API port gunicorn binds. Default 5000 everywhere except macOS,
+# PORT: the API port hypercorn binds. Default 5000 everywhere except macOS,
 # where :5000 is taken by AirPlay Receiver (it answers HTTP and would fool a
 # naive "is the API up?" check), so we default to 5001 there. An explicit
 # PORT in the environment or .env wins.
@@ -88,7 +88,7 @@ reachable() {
 }
 
 # Stricter check for the backend: a healthy server answers with a non-5xx
-# status. A lingering half-dead gunicorn returning 5xx (or a dead socket)
+# status. A lingering half-dead hypercorn returning 5xx (or a dead socket)
 # must NOT count as "already up", or up.sh would skip restarting it and leave
 # the developer with a broken backend it refuses to fix.
 backend_up() {
@@ -141,6 +141,10 @@ esac
 # --- Layer 1: backing services --------------------------------------------
 
 log "ensuring backing services are up (Redis, Elasticsearch, MongoDB)"
+# Elasticsearch 8 runs as uid 1000 and cannot write a data directory that
+# Docker creates as root (on Linux, when it does not exist yet).
+mkdir -p "$REPO_ROOT/data/elastic8"
+chmod a+rwx "$REPO_ROOT/data/elastic8"
 docker compose -f "$COMPOSE_FILE" up -d
 wait_until_reachable "http://localhost:9200" "Elasticsearch" 120 \
     "docker compose -f docker/docker-compose-dev-services.yml logs"
@@ -156,7 +160,7 @@ else
     log "starting backend (honcho: API + websocket + celery) in the background"
     log "  logs: $HONCHO_LOGFILE"
     # Prepend the venv bin to PATH so honcho's child processes (bare
-    # gunicorn / python3 / celery in the Procfile) resolve to the venv.
+    # hypercorn / python3 / celery in the Procfile) resolve to the venv.
     ( cd "$SERVER_DIR" \
         && PATH="$VENV_BIN:$PATH" nohup "$VENV_BIN/honcho" -f ../docker/Procfile-dev start \
             > "$HONCHO_LOGFILE" 2>&1 & echo $! > "$HONCHO_PIDFILE" )

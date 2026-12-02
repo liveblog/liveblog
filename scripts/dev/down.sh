@@ -88,7 +88,7 @@ kill_pidfile() {
 kill_pidfile "$CLIENT_PIDFILE" "client dev server"
 kill_port 9000 "client"
 
-# 2. Backend. Killing honcho signals its children (gunicorn, ws, celery
+# 2. Backend. Killing honcho signals its children (hypercorn, ws, celery
 #    worker + beat); give it a moment to shut Celery down cleanly, then sweep
 #    the API/websocket ports and any straggler celery processes by name.
 kill_pidfile "$HONCHO_PIDFILE" "backend (honcho)"

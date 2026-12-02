@@ -1,4 +1,7 @@
-rest: gunicorn -c gunicorn_config.py wsgi --reload
+# The worker runs tasks in its own process (--pool=solo): the default prefork
+# pool does not start on macOS, where billiard spawns its children and cannot
+# pickle the app settings. server/Procfile keeps prefork for Linux deploys.
+rest: hypercorn -c file:hypercorn_config.py wsgi:application --reload
 wamp: python3 -u ws.py
-work: celery -A worker worker -E --loglevel=info
-beat: celery -A worker beat --pid=
+work: celery -A worker worker -E --loglevel=info --pool=solo
+beat: celery -A worker beat --pidfile=
