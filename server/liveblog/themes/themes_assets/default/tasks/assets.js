@@ -154,7 +154,6 @@ const doBrowserify = (theme, paths, inputPath)  => {
     var b = browserify({
       basedir: inputPath,
       entries: mainFile,
-      fullPaths: true,
       debug: DEBUG
     });
 

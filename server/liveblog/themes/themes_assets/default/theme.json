@@ -18,9 +18,9 @@
     },
     "license": "AGPL-3.0",
     "devStyles": ["dist/default-000bd8bf1b.css"],
-    "devScripts": ["dist/default-1ff9bcbc18.js"],
+    "devScripts": ["dist/default-1462f7eb7e.js"],
     "styles": ["dist/default-000bd8bf1b.css"],
-    "scripts": ["dist/default-1ff9bcbc18.js"],
+    "scripts": ["dist/default-1462f7eb7e.js"],
     "options": [
         {
             "name": "language",
