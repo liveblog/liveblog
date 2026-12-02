@@ -87,6 +87,10 @@ msgstr ""
 msgid "+ Add Option"
 msgstr ""
 
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "/ {{interval}}"
+msgstr ""
+
 #: app/scripts/liveblog-bloglist/views/main.ng1
 msgid "1. Archive an active blog or"
 msgstr ""
@@ -204,6 +208,10 @@ msgstr ""
 msgid "Active blogs"
 msgstr ""
 
+#: app/scripts/index.js
+msgid "Active subscription required. Please subscribe to continue using LiveBlog."
+msgstr ""
+
 #: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
 msgid "Add"
 msgstr ""
@@ -299,6 +307,10 @@ msgstr ""
 
 #: app/scripts/liveblog-settings/views/general.ng1
 msgid "Allows users to apply multiple tags to posts"
+msgstr ""
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Already have an account?"
 msgstr ""
 
 #: app/scripts/liveblog-syndication/directives/producer-edit.js
@@ -670,6 +682,14 @@ msgstr ""
 msgid "Cancel and exit reordering mode"
 msgstr ""
 
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "Cancel anytime"
+msgstr ""
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Cannot reach the server. Please try again later."
+msgstr ""
+
 #: app/scripts/liveblog-marketplace/views/search-panel.ng1
 msgid "Categories"
 msgstr ""
@@ -747,6 +767,7 @@ msgid "Click to show all items"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-common/components/modal/buttons/close.tsx
 #: app/scripts/liveblog-freetypes/views/list.ng1
 #: app/scripts/liveblog-marketplace/views/blog-preview-modal.ng1
 #: app/scripts/liveblog-marketplace/views/marketplace.ng1
@@ -812,6 +833,10 @@ msgstr ""
 #: app/scripts/liveblog-syndication/views/consumer-list.ng1
 #: app/scripts/liveblog-syndication/views/producer-list.ng1
 msgid "Contact"
+msgstr ""
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Contact Support"
 msgstr ""
 
 #: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
@@ -881,6 +906,15 @@ msgstr ""
 msgid "Create Free Type"
 msgstr ""
 
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Create account"
+msgstr ""
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+#: app/scripts/liveblog-registration/login-screen.html
+msgid "Create an account"
+msgstr ""
+
 #: app/scripts/liveblog-bloglist/views/main.ng1
 msgid "Create blog"
 msgstr ""
@@ -915,6 +949,10 @@ msgstr ""
 
 #: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
 msgid "Created: {{date}}"
+msgstr ""
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Creating account..."
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
@@ -1077,6 +1115,7 @@ msgstr ""
 msgid "Editor"
 msgstr ""
 
+#: app/scripts/liveblog-registration/RegisterPage.tsx
 #: i18n/core-strings.txt
 msgid "Email"
 msgstr ""
@@ -1115,6 +1154,15 @@ msgstr ""
 msgid "Ends {{time}}"
 msgstr ""
 
+#. Button label: extend (renew) the subscription plan that has expired. Not "continue".
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Extend"
+msgstr ""
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Extend your plan to continue."
+msgstr ""
+
 #: app/scripts/liveblog-syndication/controllers/base.js
 #: app/scripts/liveblog-syndication/directives/consumer-edit.js
 #: app/scripts/liveblog-syndication/directives/consumer-list.js
@@ -1147,6 +1195,10 @@ msgstr ""
 
 #: i18n/core-strings.txt
 msgid "Find your colleagues"
+msgstr ""
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "First name"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/settings.ng1
@@ -1256,6 +1308,10 @@ msgstr ""
 msgid "Home logo"
 msgstr ""
 
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "I agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>."
+msgstr ""
+
 #: app/scripts/liveblog-edit/views/scorecards.ng1
 msgid "If checked the last scorecard will be loaded when choosing a new one"
 msgstr ""
@@ -1278,7 +1334,7 @@ msgid "Impersonate owner"
 msgstr ""
 
 #: app/scripts/liveblog-impersonation/ImpersonationBanner.tsx
-msgid "Impersonating"
+msgid "Impersonating {{name}}"
 msgstr ""
 
 #: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
@@ -1363,12 +1419,20 @@ msgstr ""
 msgid "Last activity"
 msgstr ""
 
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Last name"
+msgstr ""
+
 #: app/scripts/liveblog-bloglist/views/main.ng1
 msgid "Last posted:"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
 msgid "Last updated:"
+msgstr ""
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "Limited-time offer: ends {{date}}"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/ads-local.ng1
@@ -1385,6 +1449,10 @@ msgstr ""
 
 #: app/index.html
 msgid "Live Blog 4.0.0-rc9"
+msgstr ""
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "LiveBlog is in read-only mode until billing is updated."
 msgstr ""
 
 #: app/scripts/liveblog-settings/module.js
@@ -1694,6 +1762,10 @@ msgstr ""
 msgid "Order"
 msgstr ""
 
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Organization name"
+msgstr ""
+
 #: app/scripts/liveblog-edit/views/output-modal.ng1
 msgid "Output Name"
 msgstr ""
@@ -1743,6 +1815,10 @@ msgstr ""
 msgid "Pageviews"
 msgstr ""
 
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Password"
+msgstr ""
+
 #. user account status in the user list
 #: i18n/core-strings.txt
 msgid "Pending"
@@ -1763,6 +1839,10 @@ msgstr ""
 
 #: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
 msgid "Please add a producer in the syndication menu"
+msgstr ""
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Please contact support to activate your account."
 msgstr ""
 
 #: app/scripts/liveblog-advertising/views/main.ng1
@@ -2065,6 +2145,10 @@ msgstr ""
 msgid "Secure login"
 msgstr ""
 
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "See other <plans>pricing plans</plans>"
+msgstr ""
+
 #: app/scripts/liveblog-freetypes/views/list.ng1
 msgid "See the technical documentation for further details"
 msgstr ""
@@ -2122,6 +2206,10 @@ msgstr ""
 
 #: app/scripts/liveblog-edit/views/settings.ng1
 msgid "Show output channel embed code"
+msgstr ""
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Sign in"
 msgstr ""
 
 #: app/scripts/liveblog-registration/login-screen.html
@@ -2195,6 +2283,10 @@ msgstr ""
 
 #: app/scripts/liveblog-marketplace/views/blogs-list.ng1
 msgid "Start date:"
+msgstr ""
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Start your Liveblog in seconds."
 msgstr ""
 
 #: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
@@ -2544,6 +2636,14 @@ msgstr ""
 msgid "Un-highlight"
 msgstr ""
 
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Unable to extend your plan. Please try again or contact support."
+msgstr ""
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Unable to open billing portal. Please try again."
+msgstr ""
+
 #: app/scripts/liveblog-settings/controllers/general-settings.ts
 msgid "Unlisted"
 msgstr ""
@@ -2559,6 +2659,10 @@ msgstr ""
 
 #: app/scripts/liveblog-edit/views/main.ng1
 msgid "Update"
+msgstr ""
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Update Billing"
 msgstr ""
 
 #: app/scripts/liveblog-edit/controllers/blog-edit.js
@@ -2598,6 +2702,7 @@ msgstr ""
 msgid "User management"
 msgstr ""
 
+#: app/scripts/liveblog-registration/RegisterPage.tsx
 #: i18n/core-strings.txt
 msgid "Username"
 msgstr ""
@@ -2741,8 +2846,20 @@ msgstr ""
 msgid "Your Slack user name without the leading @"
 msgstr ""
 
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Your plan has expired."
+msgstr ""
+
 #: app/scripts/liveblog-registration/login-screen.html
 msgid "Your session has expired."
+msgstr ""
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Your subscription is inactive."
+msgstr ""
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Your subscription needs attention."
 msgstr ""
 
 #: app/scripts/liveblog-freetypes/views/list.ng1
@@ -2782,6 +2899,10 @@ msgstr ""
 
 #: app/template/superdesk-override/apps/users/views/edit-form.html
 msgid "current"
+msgstr ""
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "day"
 msgstr ""
 
 #: app/template/superdesk-override/apps/users/views/edit-form.html
@@ -2829,6 +2950,10 @@ msgstr ""
 msgid "mentioned you"
 msgstr ""
 
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "month"
+msgstr ""
+
 #. Hint after a form field label (e.g. "Name") when it is already used. Not a sentence.
 #: app/scripts/liveblog-advertising/ads-util.service.js
 msgid "must be unique"
@@ -2846,6 +2971,10 @@ msgstr ""
 #. pagination, as in "1-20 of 45"
 #: i18n/core-strings.txt
 msgid "of"
+msgstr ""
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "one-time"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
@@ -2925,8 +3054,12 @@ msgstr ""
 msgid "username"
 msgstr ""
 
-#: app/scripts/liveblog-registration/login-screen.html
-msgid "{{ labels.saml }}"
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "week"
+msgstr ""
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "year"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/main.ng1
@@ -2935,9 +3068,39 @@ msgid_plural "{{$count}} PINNED POSTS"
 msgstr[0] ""
 msgstr[1] ""
 
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "{{$count}} day"
+msgid_plural "{{$count}} days"
+msgstr[0] ""
+msgstr[1] ""
+
 #: app/scripts/liveblog-bloglist/views/main.ng1
 msgid "{{$count}} item selected"
 msgid_plural "{{$count}} items selected"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "{{$count}} month"
+msgid_plural "{{$count}} months"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "{{$count}} week"
+msgid_plural "{{$count}} weeks"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "{{$count}} year"
+msgid_plural "{{$count}} years"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "{{$count}}-day access, extend anytime from your dashboard"
+msgid_plural "{{$count}}-day access, extend anytime from your dashboard"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -2964,5 +3127,13 @@ msgstr ""
 
 #: app/scripts/liveblog-edit/components/polls/poll-component-view.tsx
 msgid "{{percent}}%"
+msgstr ""
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "{{percent}}% OFF"
+msgstr ""
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "{{price}} / {{interval}}"
 msgstr ""
 

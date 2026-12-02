@@ -113,6 +113,7 @@ import {isImpersonating, restoreSupportSession} from './liveblog-impersonation/i
 import {UiRefreshBanner} from './liveblog-ui-refresh/UiRefreshBanner';
 import {i18nRunBlock, i18nParamFilter} from './liveblog-common/i18n/angular';
 import {isUiRefreshEnabled, onUiRefreshChange, setUiRefreshEnabled} from './liveblog-ui-refresh/ui-refresh';
+import {t} from 'liveblog-common/i18n';
 
 const sdBillingBanner = ['notify', 'SESSION_EVENTS', function(notify, SESSION_EVENTS) {
     return {
@@ -259,8 +260,7 @@ liveblog.factory('billingInterceptor', ['$q', '$injector', function($q, $injecto
                 $timeout(() => {
                     notify.messages.length = 0;
                     notify.error(
-                        'Active subscription required. '
-                        + 'Please subscribe to continue using LiveBlog.',
+                        t('Active subscription required. Please subscribe to continue using LiveBlog.'),
                         10000
                     );
                 }, 0);
@@ -289,13 +289,13 @@ liveblog.directive('sdBillingBanner', sdBillingBanner);
 // body-level like sdBillingBanner, outside any privilege-gated UI, so an
 // impersonated non-admin (and even the login modal after session expiry)
 // still sees the banner and can stop impersonating
-liveblog.directive('lbImpersonationBanner', ['gettext', function(gettext) {
+liveblog.directive('lbImpersonationBanner', [function() {
     return {
         restrict: 'E',
         link: function(scope, element) {
             const mountPoint = $(element).get(0);
 
-            ReactDOM.render(React.createElement(ImpersonationBanner, {gettext: gettext}), mountPoint);
+            ReactDOM.render(React.createElement(ImpersonationBanner), mountPoint);
 
             scope.$on('$destroy', () => {
                 ReactDOM.unmountComponentAtNode(mountPoint);
@@ -323,13 +323,13 @@ liveblog.run(['$rootScope', 'SESSION_EVENTS', function($rootScope, SESSION_EVENT
     });
 }]);
 
-liveblog.directive('lbUiRefreshBanner', ['gettext', 'SESSION_EVENTS', function(gettext, SESSION_EVENTS) {
+liveblog.directive('lbUiRefreshBanner', ['SESSION_EVENTS', function(SESSION_EVENTS) {
     return {
         restrict: 'E',
         link: function(scope, element) {
             const mountPoint = $(element).get(0);
             const render = () => {
-                const banner = getToken() ? React.createElement(UiRefreshBanner, {gettext: gettext}) : null;
+                const banner = getToken() ? React.createElement(UiRefreshBanner) : null;
 
                 ReactDOM.render(banner, mountPoint);
             };
@@ -406,8 +406,8 @@ liveblog.directive('sdRegisterLink', ['$http', 'config', function($http, config)
     };
 }]);
 
-liveblog.run(['$rootScope', '$timeout', 'notify', 'gettext', 'session', '$http', 'config',
-    function($rootScope, $timeout, notify, gettext, session, $http, config) {
+liveblog.run(['$rootScope', '$timeout', 'notify', 'session', '$http', 'config',
+    function($rootScope, $timeout, notify, session, $http, config) {
         let alertTimeout;
         let notificationId;
 
@@ -417,7 +417,7 @@ liveblog.run(['$rootScope', '$timeout', 'notify', 'gettext', 'session', '$http',
             if (session && session.sessionId) {
                 alertTimeout = $timeout(() => {
                     notificationId = notify.error(
-                        gettext('Disconnected from Notification Server, attempting to reconnect ...'), 20000);
+                        t('Disconnected from Notification Server, attempting to reconnect ...'), 20000);
                 }, 100);
             }
         });
@@ -428,7 +428,7 @@ liveblog.run(['$rootScope', '$timeout', 'notify', 'gettext', 'session', '$http',
                 $timeout.cancel(alertTimeout);
                 alertTimeout = $timeout(() => {
                     notify.removeById(notificationId);
-                    notify.success(gettext('Connected to Notification Server!'));
+                    notify.success(t('Connected to Notification Server!'));
                 }, 100);
             }
         });
