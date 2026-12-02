@@ -17,10 +17,11 @@ from functools import wraps
 import flask
 from bson import ObjectId
 from bson.errors import InvalidId
-from flask import Blueprint, request
+from flask import Blueprint
 from flask_cors import CORS
 
 from superdesk import get_resource_service
+from superdesk.flask import request
 from superdesk.utils import get_random_string
 from liveblog.auth.token_auth import (
     is_support_user,
@@ -106,11 +107,11 @@ def _hydrate_current_user():
 
 def support_user_required(fn):
     @wraps(fn)
-    def wrapper(*args, **kwargs):
+    async def wrapper(*args, **kwargs):
         user = _hydrate_current_user()
         if not is_support_user(user):
             return api_error("Support permissions required", 403)
-        return fn(*args, **kwargs)
+        return await fn(*args, **kwargs)
 
     return wrapper
 
@@ -137,7 +138,7 @@ def _tenant_ids_with_matching_user(term):
 
 @support_blueprint.route("/api/support/tenants", methods=["GET"])
 @support_user_required
-def get_tenants():
+async def get_tenants():
     """List tenants with their owner joined in, optionally filtered by ?q.
 
     The q term matches tenant name, organization, owner email, and any of a
@@ -195,7 +196,7 @@ def get_tenants():
 
 @support_blueprint.route("/api/support/tenants/<tenant_id>", methods=["GET"])
 @support_user_required
-def get_tenant_detail(tenant_id):
+async def get_tenant_detail(tenant_id):
     """Master-detail payload for a single tenant: owner, billing and counts.
 
     Applies the same own-tenant rule as impersonate: the support user's own
@@ -253,7 +254,7 @@ def get_tenant_detail(tenant_id):
 
 @support_blueprint.route("/api/support/tenants/<tenant_id>/users", methods=["GET"])
 @support_user_required
-def get_tenant_users(tenant_id):
+async def get_tenant_users(tenant_id):
     """List the users belonging to a tenant, whitelisted fields only."""
     try:
         tenant_oid = ObjectId(tenant_id)
@@ -280,13 +281,13 @@ def get_tenant_users(tenant_id):
 
 @support_blueprint.route("/api/support/impersonate", methods=["POST"])
 @support_user_required
-def impersonate():
+async def impersonate():
     """Create a session for the target user, stamped with the support user id."""
     current_session = flask.g.get("auth") or {}
     if current_session.get("impersonated_by"):
         return api_error("Cannot impersonate from an impersonation session", 403)
 
-    payload = request.get_json(silent=True) or {}
+    payload = await request.get_json(silent=True) or {}
     user_id = payload.get("user_id")
     if not user_id:
         return api_error("user_id is required", 400)
@@ -367,7 +368,7 @@ def impersonate():
 
 
 @support_blueprint.route("/api/support/impersonate/stop", methods=["POST"])
-def impersonate_stop():
+async def impersonate_stop():
     """Delete the calling impersonation session. Idempotent when already gone."""
     user = _hydrate_current_user()
     session = flask.g.get("auth") if user else None

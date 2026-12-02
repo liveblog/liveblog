@@ -2,12 +2,17 @@ import datetime
 import logging
 
 from eve.utils import str_to_date
-from flask import Blueprint, abort, g, request
+from flask import Blueprint, abort
 from flask_cors import CORS
 from liveblog.blogs.schema import blogs_schema
 from liveblog.posts.posts import PostsResource
-from liveblog.tenancy.context import set_system_mode, reset_system_mode
+from liveblog.tenancy.context import (
+    reset_current_tenant_id,
+    set_current_tenant_id,
+    system_context,
+)
 from superdesk import get_resource_service
+from superdesk.flask import request
 from superdesk.services import BaseService
 
 from .auth import ConsumerApiKeyAuth, CustomAuthResource
@@ -159,8 +164,8 @@ def _delete_blogs_syndicate(blog_id, consumer_blog_id):
     "/api/syndication/blogs/<string:blog_id>/syndicate",
     methods=["POST", "PATCH", "DELETE"],
 )
-def blogs_syndicate(blog_id):
-    data = request.get_json(silent=True) or {}
+async def blogs_syndicate(blog_id):
+    data = await request.get_json(silent=True) or {}
     start_date = data.get("start_date")
     auto_retrieve = data.get("auto_retrieve", True)
     if start_date:
@@ -173,16 +178,25 @@ def blogs_syndicate(blog_id):
     if not consumer_blog_id:
         return api_error('Missing "consumer_blog_id" in form data.', 422)
 
-    if request.method == "DELETE":
-        return _delete_blogs_syndicate(blog_id, consumer_blog_id)
-    elif request.method == "PATCH":
-        return _update_blogs_syndicate(
-            blog_id, consumer_blog_id, auto_retrieve, start_date
-        )
-    else:
-        return _create_blogs_syndicate(
-            blog_id, consumer_blog_id, auto_retrieve, start_date
-        )
+    with system_context():
+        consumer = _get_consumer_from_auth()
+
+    # The route runs in the tenant that registered the consumer: it finds only
+    # that tenant's blogs and syndications, and stamps new syndications with it.
+    token = set_current_tenant_id(consumer.get("tenant_id"))
+    try:
+        if request.method == "DELETE":
+            return _delete_blogs_syndicate(blog_id, consumer_blog_id)
+        elif request.method == "PATCH":
+            return _update_blogs_syndicate(
+                blog_id, consumer_blog_id, auto_retrieve, start_date
+            )
+        else:
+            return _create_blogs_syndicate(
+                blog_id, consumer_blog_id, auto_retrieve, start_date
+            )
+    finally:
+        reset_current_tenant_id(token)
 
 
 def _blogs_blueprint_auth():
@@ -190,14 +204,6 @@ def _blogs_blueprint_auth():
     authorized = auth.authorized(allowed_roles=[], resource="syndication_blogs")
     if not authorized:
         return abort(401, "Authorization failed.")
-    g._system_mode_token = set_system_mode()
-
-
-def _blogs_blueprint_teardown(exc):
-    token = g.pop("_system_mode_token", None)
-    if token:
-        reset_system_mode(token)
 
 
 blogs_blueprint.before_request(_blogs_blueprint_auth)
-blogs_blueprint.teardown_request(_blogs_blueprint_teardown)

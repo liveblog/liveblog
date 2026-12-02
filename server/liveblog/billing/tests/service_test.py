@@ -5,7 +5,7 @@ import flask
 import uuid
 import stripe as stripe_sdk
 from bson import ObjectId
-from unittest import TestCase
+from unittest import IsolatedAsyncioTestCase, TestCase
 from unittest.mock import patch, MagicMock
 
 from superdesk import get_resource_service
@@ -480,14 +480,14 @@ class SubscriptionLevelTest(TestCase):
         mock_stripe.Product.retrieve.assert_called_once_with("prod_ABC123")
 
 
-class StripeSyncTest(TestCase):
+class StripeSyncTest(IsolatedAsyncioTestCase):
     def setUp(self):
         self.app = flask.Flask(__name__)
         self.app.config["STRIPE_SECRET_KEY"] = "sk_test_123"
 
     @patch("liveblog.billing.service.update_tenant_subscription")
     @patch("liveblog.billing.service.stripe")
-    def test_sync_updates_trialing_subscription(self, mock_stripe, mock_update):
+    async def test_sync_updates_trialing_subscription(self, mock_stripe, mock_update):
         subscription = MagicMock()
         subscription.id = "sub_trial_123"
         subscription.status = "trialing"
@@ -510,7 +510,7 @@ class StripeSyncTest(TestCase):
             "stripe_subscription_status": None,
         }
 
-        with self.app.app_context():
+        async with self.app.app_context():
             synced_tenant = sync_subscription_from_stripe(tenant)
 
         mock_stripe.Subscription.list.assert_called_once_with(
@@ -523,7 +523,7 @@ class StripeSyncTest(TestCase):
 
     @patch("liveblog.billing.service.update_tenant_subscription")
     @patch("liveblog.billing.service.stripe")
-    def test_sync_leaves_tenant_unchanged_when_no_subscription_found(
+    async def test_sync_leaves_tenant_unchanged_when_no_subscription_found(
         self, mock_stripe, mock_update
     ):
         mock_stripe.Subscription.list.return_value = MagicMock(data=[])
@@ -534,7 +534,7 @@ class StripeSyncTest(TestCase):
             "stripe_subscription_status": None,
         }
 
-        with self.app.app_context():
+        async with self.app.app_context():
             synced_tenant = sync_subscription_from_stripe(tenant.copy())
 
         mock_update.assert_not_called()
@@ -543,7 +543,7 @@ class StripeSyncTest(TestCase):
 
     @patch("liveblog.billing.service.update_tenant_subscription")
     @patch("liveblog.billing.service.stripe")
-    def test_sync_updates_past_due_subscription(self, mock_stripe, mock_update):
+    async def test_sync_updates_past_due_subscription(self, mock_stripe, mock_update):
         subscription = MagicMock()
         subscription.id = "sub_due_123"
         subscription.status = "past_due"
@@ -566,7 +566,7 @@ class StripeSyncTest(TestCase):
             "stripe_subscription_status": None,
         }
 
-        with self.app.app_context():
+        async with self.app.app_context():
             synced_tenant = sync_subscription_from_stripe(tenant)
 
         mock_update.assert_called_once_with("tenant_123", subscription)
@@ -574,7 +574,7 @@ class StripeSyncTest(TestCase):
         self.assertEqual(synced_tenant["subscription_level"], "team")
 
     @patch("liveblog.billing.service.stripe")
-    def test_sync_does_not_call_stripe_when_no_customer(self, mock_stripe):
+    async def test_sync_does_not_call_stripe_when_no_customer(self, mock_stripe):
         tenant = {
             "_id": "tenant_123",
             "stripe_customer_id": None,
@@ -582,14 +582,14 @@ class StripeSyncTest(TestCase):
             "stripe_subscription_status": None,
         }
 
-        with self.app.app_context():
+        async with self.app.app_context():
             synced_tenant = sync_subscription_from_stripe(tenant)
 
         mock_stripe.Subscription.list.assert_not_called()
         self.assertEqual(synced_tenant, tenant)
 
     @patch("liveblog.billing.service.stripe")
-    def test_sync_does_not_call_stripe_when_subscription_is_already_active(
+    async def test_sync_does_not_call_stripe_when_subscription_is_already_active(
         self, mock_stripe
     ):
         tenant = {
@@ -599,14 +599,14 @@ class StripeSyncTest(TestCase):
             "stripe_subscription_status": "active",
         }
 
-        with self.app.app_context():
+        async with self.app.app_context():
             synced_tenant = sync_subscription_from_stripe(tenant)
 
         mock_stripe.Subscription.list.assert_not_called()
         self.assertEqual(synced_tenant, tenant)
 
     @patch("liveblog.billing.service.stripe")
-    def test_sync_returns_unchanged_when_secret_key_missing(self, mock_stripe):
+    async def test_sync_returns_unchanged_when_secret_key_missing(self, mock_stripe):
         tenant = {
             "_id": "tenant_123",
             "stripe_customer_id": "cus_123",
@@ -615,7 +615,7 @@ class StripeSyncTest(TestCase):
         }
         self.app.config["STRIPE_SECRET_KEY"] = None
 
-        with self.app.app_context():
+        async with self.app.app_context():
             synced_tenant = sync_subscription_from_stripe(tenant.copy())
 
         mock_stripe.Subscription.list.assert_not_called()
@@ -623,7 +623,7 @@ class StripeSyncTest(TestCase):
 
     @patch("liveblog.billing.service.update_tenant_subscription")
     @patch("liveblog.billing.service.stripe.Subscription.list")
-    def test_sync_returns_unchanged_on_stripe_error(self, mock_list, mock_update):
+    async def test_sync_returns_unchanged_on_stripe_error(self, mock_list, mock_update):
         tenant = {
             "_id": "tenant_123",
             "stripe_customer_id": "cus_123",
@@ -632,7 +632,7 @@ class StripeSyncTest(TestCase):
         }
         mock_list.side_effect = stripe_sdk.error.InvalidRequestError("boom", "customer")
 
-        with self.app.app_context():
+        async with self.app.app_context():
             synced_tenant = sync_subscription_from_stripe(tenant.copy())
 
         mock_update.assert_not_called()
@@ -642,18 +642,21 @@ class StripeSyncTest(TestCase):
 class TenantSubscriptionPersistenceTest(SuperdeskTestCase):
     @run_once
     def setup_test_case(self):
-        self.app.config.update(
+        tenants.init_app(self.app)
+
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
+        self.setup_test_case()
+        config = patch.dict(
+            self.app.config,
             {
                 "LIVEBLOG_DEBUG": True,
                 "DEBUG": False,
                 "STRIPE_SECRET_KEY": "sk_test_123",
-            }
+            },
         )
-        tenants.init_app(self.app)
-
-    def setUp(self):
-        super().setUp()
-        self.setup_test_case()
+        config.start()
+        self.addCleanup(config.stop)
 
     def _create_tenant(self, **updates):
         tenant_doc = {
