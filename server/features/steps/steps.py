@@ -12,8 +12,14 @@
 import superdesk.tests as tests
 from behave import given, when  # @UnresolvedImport
 from flask import json
-from superdesk.tests import set_placeholder
-from superdesk.tests.steps import apply_placeholders, parse, is_user_resource
+from superdesk.tests import get_prefixed_url, set_placeholder
+from superdesk.tests.steps import (
+    apply_placeholders,
+    assert_ok,
+    if_match,
+    is_user_resource,
+    parse,
+)
 from superdesk import get_resource_service
 from liveblog.tests import tenant_request_context
 
@@ -109,6 +115,29 @@ def when_we_switch_user_of_type_user(context):
 
     tests.setup_auth_user(context, user)
     set_placeholder(context, "USERS_ID", str(context.user["_id"]))
+
+
+def patch_test_user(context, updates):
+    url = get_prefixed_url(context.app, "/liveblog_users/%s" % context.user["_id"])
+    response = context.client.get(url, headers=context.headers)
+    assert response.status_code == 200, response.get_data()
+    etag = json.loads(response.get_data())["_etag"]
+    response = context.client.patch(
+        url, data=json.dumps(updates), headers=if_match(context, etag)
+    )
+    assert_ok(response)
+
+
+@given('the test user has "{role_name}" role')
+def given_test_user_has_role(context, role_name):
+    with tenant_request_context(context):
+        role = get_resource_service("roles").find_one(req=None, name=role_name)
+    patch_test_user(context, {"role": str(role["_id"])})
+
+
+@given('the test user has "{user_type}" as user type')
+def given_test_user_has_user_type(context, user_type):
+    patch_test_user(context, {"user_type": user_type})
 
 
 def login_as(context, username, password):

@@ -41,11 +41,11 @@ Feature: Settings operations
         """
         [{"key": "language", "value": "fr"}, {"key": "theme", "value": "theme1"}]
         """
-        Given "users"
+        Given tenant aware "users"
         """
         [{"username": "foo", "email": "foo@bar.com", "is_active": true, "role": "#roles._id#", "password": "barbar"}]
         """
-        When we find for "users" the id as "user_foo" by "where={"username": "foo"}"
+        When we find for "liveblog_users" the id as "user_foo" by "where={"username": "foo"}"
         Given empty "blogs"
         When we post to "blogs"
         """

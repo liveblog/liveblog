@@ -809,8 +809,8 @@ Feature: Post operations
         """
         [{"name": "Editor", "privileges": {"blogs": 1, "publish_post": 1, "users": 1, "posts": 1, "archive": 1, "submit_post": 1}}]
         """
-        Given we have "Editor" role
-        Given we have "user" as type of user
+        Given the test user has "Editor" role
+        Given the test user has "user" as user type
         Given tenant aware "blogs"
         """
         [{"blog_preferences": {"theme": "forest", "language": "fr"}, "title": "test_blog3"}]
@@ -851,8 +851,8 @@ Feature: Post operations
         """
         [{"name": "Editor", "privileges": {"blogs": 1, "publish_post": 1, "users": 1, "posts": 1, "archive": 1, "submit_post": 1}}]
         """
-        Given we have "Editor" role
-        Given we have "user" as type of user
+        Given the test user has "Editor" role
+        Given the test user has "user" as user type
         Given tenant aware "blogs"
         """
         [{"blog_preferences": {"theme": "forest", "language": "fr"}, "title": "test_blog3"}]

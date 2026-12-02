@@ -17,7 +17,7 @@ Feature: Prepopulate
 
         When we setup test user
 
-        When we get "/users"
+        When we get "/liveblog_users"
         Then we get list with 2 items
         """
         {"_items": [{"username":"admin", "first_name":"first name", "last_name":"last name", "user_type": "administrator", "email": "a@a.com"},
@@ -50,7 +50,7 @@ Feature: Prepopulate
     Scenario: Prepopulate and no erase
         Given empty "roles"
 
-        When we post to "/users"
+        When we post to "/liveblog_users"
         """
         {"first_name": "foo", "username": "foo", "password": "barbar", "email": "foo@bar.com", "sign_off": "abc"}
         """
@@ -68,7 +68,7 @@ Feature: Prepopulate
         {"_status": "OK"}
         """
 
-        When we get "/users"
+        When we get "/liveblog_users"
         Then we get list with 3 items
         """
         {"_items": [{"username":"admin", "first_name":"first name", "last_name":"last name", "user_type": "administrator", "email": "a@a.com"},
@@ -93,7 +93,7 @@ Feature: Prepopulate
 
         When we setup test user
 
-        When we get "/users"
+        When we get "/liveblog_users"
         Then we get list with 2 items
         """
         {"_items": [{"username":"admin_other", "first_name":"first name other", "last_name":"last name other", "user_type": "administrator", "email": "a@a_other.com"},
