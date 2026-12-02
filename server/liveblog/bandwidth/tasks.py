@@ -4,6 +4,7 @@ from datetime import timedelta
 
 from flask import current_app as app
 from superdesk.celery_app import celery
+from liveblog.tenancy.celery import SyncTask
 from superdesk import get_resource_service
 from superdesk.utc import utcnow
 from settings import CLOUDFLARE_URL, CLOUDFLARE_AUTH, CLOUDFLARE_ZONE_TAG, SERVER_NAME
@@ -45,7 +46,7 @@ def get_bandwidth_used(response):
     return bandwidth_used
 
 
-@celery.task
+@celery.task(base=SyncTask)
 def fetch_bandwidth_usage():
     """
     Fetch bandwidth usage from Cloudflare API

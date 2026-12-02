@@ -1,3 +1,4 @@
+import json
 import threading
 import time
 import unittest
@@ -10,6 +11,8 @@ from flask import Flask
 from liveblog import notifications
 from liveblog.notifications import producer as producer_module
 from liveblog.notifications.producer import BackgroundNotificationProducer
+from liveblog.tests.base import TestCase
+from superdesk.notification import push_notification
 
 
 class BackgroundNotificationProducerTestCase(unittest.TestCase):
@@ -100,3 +103,17 @@ class InitAppTestCase(unittest.TestCase):
         notifications.init_app(app)
 
         self.assertIsInstance(app.notification_client, BackgroundNotificationProducer)
+
+
+class PushNotificationTestCase(TestCase):
+    def test_push_notification_queues_the_event_on_the_producer(self):
+        producer = BackgroundNotificationProducer("amqp://localhost:1//", "test")
+        published = []
+        with mock.patch.object(
+            self.app, "notification_client", producer
+        ), mock.patch.object(producer, "_publish", side_effect=published.append):
+            push_notification("posts", updated=True)
+            self.assertIsNotNone(producer._queue, "nothing was queued")
+            producer._queue.join()
+
+        self.assertEqual([json.loads(m)["event"] for m in published], ["posts"])

@@ -47,15 +47,6 @@ liveblog/billing/tests/service_test.py::TenantSubscriptionPersistenceTest::test_
 liveblog/billing/tests/service_test.py::TenantSubscriptionPersistenceTest::test_creates_customer_when_tenant_id_is_string
 liveblog/billing/tests/service_test.py::TenantSubscriptionPersistenceTest::test_returns_error_on_stripe_failure
 
-# Celery core task class: a task on core's default class called directly from sync code returns a coroutine nobody awaits, so its body never runs (product code, Celery PR)
-liveblog/blogs/tests/tasks_test.py::TestPublishBlogEmbedsOnS3::test_publish_blog_embed_on_s3
-liveblog/blogs/tests/tasks_test.py::TestPublishBlogEmbedsOnS3::test_publish_blog_embeds_on_s3
-liveblog/tenancy/tests/worker_context_test.py::WorkerContextTestCase::test_embed_task_skips_outputs_of_other_tenants
-liveblog/tenancy/tests/worker_context_test.py::WorkerContextTestCase::test_embed_task_skips_untenanted_outputs
-liveblog/posts/tests/posts_test.py::PostsModuleTestCase::test_update_scheduled_post_blog_data_on_created
-liveblog/posts/tests/posts_test.py::PostsModuleTestCase::test_update_scheduled_post_blog_data_on_updated
-liveblog/tenancy/tests/worker_context_test.py::WorkerContextTestCase::test_scheduled_post_embed_update_carries_the_tenant
-
 # Elasticsearch 8 response shape: the test compares `hits.total` from a raw search with an int; Elasticsearch 8 returns `{"value": n, "relation": "eq"}` (test update, Elastic and Mongo PR)
 liveblog/migration/tests/migrate_tenancy_test.py::MigrateTenancyTestCase::test_elastic_documents_carry_the_tenant
 
@@ -69,6 +60,3 @@ liveblog/client_modules/client_modules_test.py::ClientModuleTestCase::test_clien
 liveblog/items/tests/items_test.py::ItemsTest::test_invalid_content
 liveblog/items/tests/items_test.py::ItemsTest::test_d_drag_and_drop
 liveblog/items/tests/items_test.py::ItemsTest::test_drag_and_drop_base64
-
-# Celery core task class, apply_async: liveblog/advertisements/outputs.py calls `publish_blog_embed_on_s3.apply_async` from sync code, and on core's task class `apply_async` is a coroutine that nobody awaits (product code, Celery PR)
-liveblog/blogs/tests/blogs_test.py::BlogsTestCase::test_auto_create_output

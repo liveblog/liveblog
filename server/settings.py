@@ -151,13 +151,13 @@ if env("REDIS_PORT"):
 BROKER_URL = env("CELERY_BROKER_URL", REDIS_URL)
 CELERY_RESULT_BACKEND = env("CELERY_RESULT_BACKEND", REDIS_URL)
 CELERY_ALWAYS_EAGER = env("CELERY_ALWAYS_EAGER", False) == "True"
-# Only a task without its own serializer would use this, and there is none:
-# SyncTask (liveblog.tenancy.celery) and superdesk-core's task classes set
-# "context-aware/json", which handles ObjectId, also in eager mode. Current
-# superdesk-core does not register "eve/json".
-CELERY_TASK_SERIALIZER = "eve/json"
-CELERY_ACCEPT_CONTENT = ["pickle", "json"]  # it's using pickle when in eager mode
-CELERY_TASK_PROTOCOL = 1
+# Core's serializer sends "application/json", which "json" accepts. Kombu reads an
+# accept entry with "/" as a content type, so "context-aware/json" in
+# CELERY_ACCEPT_CONTENT would reject every message.
+CELERY_TASK_SERIALIZER = "context-aware/json"
+CELERY_ACCEPT_CONTENT = ["json"]
+# The rollout from protocol 1 drains the queues first (LBSD-3002).
+CELERY_TASK_PROTOCOL = 2
 
 CELERY_TASK_IGNORE_RESULT = False
 

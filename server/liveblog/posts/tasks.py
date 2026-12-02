@@ -8,7 +8,7 @@ from superdesk.notification import push_notification
 from celery.exceptions import SoftTimeLimitExceeded
 from liveblog.blogs.tasks import publish_blog_embeds_on_s3
 from liveblog.blogs.utils import is_seo_enabled
-from liveblog.tenancy.celery import TenantAwareTask
+from liveblog.tenancy.celery import SyncTask, TenantAwareTask
 from eve.io.base import DataLayer
 
 logger = logging.getLogger("superdesk")
@@ -89,7 +89,7 @@ def update_post_blog_embed(post):
         logger.warning('update_post_blog_embed for blog "{}" finished.'.format(blog_id))
 
 
-@celery.task
+@celery.task(base=SyncTask)
 def notify_scheduled_post(post, published_date):
     """
     It will send a push notification via websocket connection to let the client know
@@ -116,7 +116,7 @@ def notify_scheduled_post(post, published_date):
         )
 
 
-@celery.task
+@celery.task(base=SyncTask)
 def update_scheduled_post_blog_data(post, action):
     """
     Update blog data last created or updated post based on scheduled post
