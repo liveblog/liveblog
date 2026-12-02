@@ -186,8 +186,7 @@ const browserifyJs = gulp.series(cleanJs, doBrowserify(theme, paths, inputPath))
 const bundlejsTask = gulp.series(gulp.parallel(bundleTemplates, browserifyJs), bundleJs(theme));
 const lessTask = gulp.series(cleanCss, compileLess(theme, inputPath));
 
-// `less` and `bundlejs` both merge their entry into dist/rev-manifest.json, so they
-// must not run at the same time or one entry can be lost.
+// Both merge their entry into dist/rev-manifest.json, so they run in sequence.
 const assets = gulp.series(lessTask, bundlejsTask);
 
 // Inject API response into template for dev/test purposes.
@@ -255,7 +254,7 @@ gulp.task('watch-static', gulp.series('server', (done) => {
   done();
 }));
 
-// Not part of any build: the gulpfile itself only loads once node_modules is installed.
+// Standalone task: builds do not install dependencies.
 gulp.task('install', install);
 
 gulp.task('wire-deps', wireDeps(theme));

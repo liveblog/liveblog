@@ -12,7 +12,6 @@ function isPostsRequest(response: Response, { poll }: { poll: boolean }): boolea
     return url.includes('/api/client_blogs/') && url.includes('/posts?') && url.includes('&page=') !== poll;
 }
 
-/** Public embed of a blog rendered by an SEO theme (`default` and its children). */
 export class EmbedPage {
     readonly posts: Locator;
     readonly loadMore: Locator;
@@ -31,9 +30,6 @@ export class EmbedPage {
         const initialRender = this.page.waitForResponse((res) => isPostsRequest(res, { poll: false }));
         await this.page.goto(`${BACKEND_ROOT}/embed/${blogId}/theme/${theme}`);
 
-        // The embed rewrites `http://` in its API host to EMBED_PROTOCOL, which
-        // defaults to https unless LIVEBLOG_DEBUG is set. On a plain-http stack
-        // every request of the theme then fails and nothing on the page reacts.
         const apiHost = await this.page.evaluate(() => (window as unknown as { LB: { api_host: string } }).LB.api_host);
         if (!apiHost.startsWith(BACKEND_ROOT)) {
             throw new Error(`embed API host is ${apiHost}, expected ${BACKEND_ROOT}/: start the backend with EMBED_PROTOCOL=http://`);
@@ -48,7 +44,6 @@ export class EmbedPage {
         await sorted;
     }
 
-    /** Resolves once a live update poll has returned a post containing `text`. */
     waitForLiveUpdate(text: string, timeout: number): Promise<Response> {
         return this.page.waitForResponse(
             async (res) => isPostsRequest(res, { poll: true }) && (await res.text()).includes(text),

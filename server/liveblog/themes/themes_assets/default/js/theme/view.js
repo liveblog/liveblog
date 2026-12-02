@@ -94,11 +94,9 @@ function renderPosts(api_response) {
     , posts = api_response._items;
 
   const isLiveUpdate = Boolean(api_response.requestOpts.fromDate);
-  // Same test as `getQuery` in viewmodel.js: only 'ascending' queries oldest first.
   const isOldestFirst = window.LB.settings.postOrder === 'ascending';
-  // Oldest first, a new post belongs after every older post. While "Load more"
-  // still has pages to bring, appending would put it above them, so leave it
-  // to the last page instead. Sticky posts are not paged and are always added.
+  // Oldest first with pages still to load: appending now would put the new post
+  // above older ones, so the last page brings it. Sticky posts are not paged.
   const deferNewPosts = isLiveUpdate && isOldestFirst && !isLoadMoreHidden();
 
   for (var i = 0; i < posts.length; i++) {
@@ -379,8 +377,7 @@ function hideLoadMore(hide) {
 }
 
 /**
- * True when there are no more pages to load. The button is only rendered
- * when the first page did not hold every post.
+ * True when there are no more pages to load, or the button was never rendered.
  */
 function isLoadMoreHidden() {
   return !els.loadMore || els.loadMore.classList.contains('mod--hide');

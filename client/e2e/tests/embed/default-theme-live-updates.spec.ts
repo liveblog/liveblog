@@ -15,10 +15,8 @@ const LIVE_UPDATE_TIMEOUT = 25_000;
 const LIVE_UPDATE_TEXT = 'Live update after the sort';
 const NEXT_LIVE_UPDATE_TEXT = 'Next live update';
 
-// The `test` prepopulate profile registers only forest, angular and classic.
-// Over REST the theme is stored under the admin's tenant instead of as a
-// system theme, which is enough for the embed: a bundled theme's templates
-// and assets are read from disk by name.
+// The `test` prepopulate profile does not register `default`. Registered over
+// REST it belongs to the admin's tenant, which is enough for the embed.
 async function registerDefaultTheme(api: ApiClient): Promise<void> {
     // `contributors` is not part of the themes schema.
     const { contributors: _contributors, ...theme } = JSON.parse(readFileSync(DEFAULT_THEME_JSON, 'utf8'));
@@ -52,10 +50,8 @@ async function publishPost(api: ApiClient, blogId: string, text: string): Promis
     return post.body._id;
 }
 
-// Posts are stamped to the whole second, and the embed polls for posts stamped
-// strictly after a watermark: the moment the page loaded, then the newest post
-// it has seen. A post published within the watermark's second is never fetched,
-// so wait for the next second after `since` (taken no earlier than the watermark).
+// The embed polls for posts stamped strictly after the newest one it has seen,
+// and stamps are whole seconds: wait for the next second after `since`.
 async function publishLiveUpdate(api: ApiClient, blogId: string, text: string, since: number): Promise<string> {
     const nextSecond = (Math.floor(since / 1000) + 1) * 1000;
     await expect.poll(() => Date.now(), { intervals: [50], timeout: 2_000 }).toBeGreaterThanOrEqual(nextSecond);
@@ -109,8 +105,7 @@ test.describe('Default theme embed: live updates', () => {
         await embed.open(blogId, 'default');
         const openedAt = Date.now();
 
-        // Every post on the page before the sort, so the sort itself has to
-        // bring "Load more" back for the post it leaves on the second page.
+        // Load every post first, so the sort itself has to bring "Load more" back.
         await embed.loadMore.click();
         await expect(embed.posts).toHaveCount(POSTS_PER_PAGE + 1);
         await embed.sortBy('Oldest first');
