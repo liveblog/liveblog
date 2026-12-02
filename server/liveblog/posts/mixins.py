@@ -202,6 +202,13 @@ class BlogPostsMixin:
             items_map.update(find_ref_items(refs, tenant_id))
         return items_map
 
+    def _link_posts_to_posts_resource(self, response):
+        """Point each listed post's self link at `/posts/<id>`, where the client
+        PATCHes and DELETEs it. Runs from the fetched hook: Eve drops `_links` from
+        the documents `get` returns."""
+        for doc in response["_items"]:
+            build_custom_hateoas(self.custom_hateoas, doc, location="posts")
+
     def _enrich_blog_posts(self, docs):
         """
         Attach related items, resolve poll calculations, and enrich author
@@ -210,8 +217,6 @@ class BlogPostsMixin:
         related_items = self.related_items_map(docs)
 
         for doc in docs:
-            build_custom_hateoas(self.custom_hateoas, doc, location="posts")
-
             for assoc in get_associations(doc):
                 ref_id = assoc.get("residRef", None)
 

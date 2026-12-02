@@ -5,6 +5,7 @@ from eve.utils import str_to_date
 from flask import Blueprint, abort
 from flask_cors import CORS
 from liveblog.blogs.schema import blogs_schema
+from liveblog.common import RequestPathLinksMixin
 from liveblog.posts.posts import PostsResource
 from liveblog.tenancy.context import (
     reset_current_tenant_id,
@@ -42,7 +43,7 @@ class BlogResource(CustomAuthResource):
     resource_methods = ["GET"]
 
 
-class BlogPostsService(BaseService):
+class BlogPostsService(RequestPathLinksMixin, BaseService):
     notification_key = "syndication_blog_posts"
 
     def get(self, req, lookup):

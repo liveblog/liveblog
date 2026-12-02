@@ -128,9 +128,7 @@ jobs:
 
   e2e:
     name: e2e ${{ matrix.ui }} (${{ matrix.shardIndex }}/${{ matrix.shardTotal }})
-    # Off on the async migration branch until the chromium project passes on
-    # this stack: post edits, the contributions panel, user search and the
-    # disabled users list still fail there.
+    # Off on the async migration branch until the chromium project passes on this stack.
     if: false
     runs-on: ubuntu-24.04
 

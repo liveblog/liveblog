@@ -12,6 +12,7 @@ from superdesk.errors import SuperdeskApiError
 from superdesk.flask import request
 from superdesk.resource import Resource
 
+from liveblog.common import RequestPathLinksMixin
 from liveblog.tenancy.service import TenantAwareService
 from liveblog.utils.hooks import build_hook_data, events, trigger_hooks
 from settings import TRIGGER_HOOK_URLS
@@ -53,7 +54,7 @@ class BlogAnalyticsResource(Resource):
     resource_methods = ["GET"]
 
 
-class BlogAnalyticsService(TenantAwareService):
+class BlogAnalyticsService(RequestPathLinksMixin, TenantAwareService):
     notification_key = "blog_analytics"
 
     def get(self, req, lookup):

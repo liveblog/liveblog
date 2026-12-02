@@ -793,6 +793,7 @@ class BlogPostsService(TenantAwareArchiveService, BlogPostsMixin, AuthorsMixin):
 
     def on_fetched(self, blog):
         super().on_fetched(blog)
+        self._link_posts_to_posts_resource(blog)
 
         posts_flags_map = self._flags_for_posts(blog["_items"])
 

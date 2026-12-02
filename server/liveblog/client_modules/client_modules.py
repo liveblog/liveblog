@@ -501,6 +501,11 @@ class ClientBlogPostsService(
         """Parent's class attach editing flag information so, we don't need it
         for frontend. Let's override the method without calling it"""
         _hide_tenant_id(blog)
+        self._link_posts_to_posts_resource(blog)
+        # Eve drops `post_items_type` from the documents `get` returns: it is
+        # not in the resource schema.
+        for post in blog["_items"]:
+            post_utils.calculate_post_type(post)
 
 
 class ClientOutputPostsResource(ClientBlogPostsResource):

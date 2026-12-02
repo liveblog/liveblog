@@ -14,7 +14,7 @@ import logging
 from bson.objectid import ObjectId
 from flask import current_app as app
 from flask import g
-from liveblog.common import get_user
+from liveblog.common import RequestPathLinksMixin, get_user
 from superdesk import get_resource_service
 from superdesk.activity import add_activity
 from superdesk.emails import send_email
@@ -154,7 +154,7 @@ class MemberListResource(Resource):
     resource_methods = ["GET"]
 
 
-class MemberListService(BaseService):
+class MemberListService(RequestPathLinksMixin, BaseService):
     """Lists pending membership requests for a specific blog.
 
     Tenant isolation: validates the blog_id from the URL belongs to the

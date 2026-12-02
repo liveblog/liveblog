@@ -28,10 +28,10 @@ export default function lbUserSelectList(api) {
 
                 const filters = {
                     $or: [
-                        {username: {$regex: scope.search, $options: '-i'}},
-                        {first_name: {$regex: scope.search, $options: '-i'}},
-                        {last_name: {$regex: scope.search, $options: '-i'}},
-                        {email: {$regex: scope.search, $options: '-i'}},
+                        {username: {$regex: scope.search, $options: 'i'}},
+                        {first_name: {$regex: scope.search, $options: 'i'}},
+                        {last_name: {$regex: scope.search, $options: 'i'}},
+                        {email: {$regex: scope.search, $options: 'i'}},
                     ],
                 };
 
