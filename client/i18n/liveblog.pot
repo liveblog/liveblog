@@ -74,6 +74,7 @@ msgstr ""
 msgid "1. Archive an active blog or"
 msgstr ""
 
+#: app/scripts/liveblog-bloglist/views/main.ng1
 #: app/scripts/liveblog-edit/views/settings.ng1
 msgid "1. Unassign a team member from one of your active blogs or"
 msgstr ""
@@ -104,10 +105,6 @@ msgid "<span data-name=\"noOfBlogs\">1 blog</span>"
 msgid_plural "<span data-name='noOfBlogs'>{{::theme.blogs_count}}</span> blogs"
 msgstr[0] ""
 msgstr[1] ""
-
-#: app/scripts/liveblog-bloglist/views/main.ng1
-msgid "<strong>{{ ::accessRequestedTo.title }}</strong>"
-msgstr ""
 
 #: app/scripts/liveblog-edit/views/post.ng1
 msgid "<strong>{{first}}</strong> and <strong>{{second}}</strong> are working on this post."
@@ -140,10 +137,10 @@ msgid "ANSWERS:"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/controllers/blog-list.js
-msgid ""
-"ATTENTION: If you proceed with this action the blog(s) will be removed permanetly.\n"
-"                This cannot be undone later. Do you want to remove the blog(s)?"
-msgstr ""
+msgid "ATTENTION: If you proceed with this action the blog will be removed permanently. This cannot be undone later. Do you want to remove the blog?"
+msgid_plural "ATTENTION: If you proceed with this action the {{$count}} blogs will be removed permanently. This cannot be undone later. Do you want to remove the blogs?"
+msgstr[0] ""
+msgstr[1] ""
 
 #: app/index.html
 msgid "About"
@@ -152,6 +149,10 @@ msgstr ""
 #: app/scripts/liveblog-advertising/views/main.ng1
 #: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
 msgid "Actions"
+msgstr ""
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Activate"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/settings.ng1
@@ -278,6 +279,10 @@ msgstr ""
 msgid "Api url"
 msgstr ""
 
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Archive"
+msgstr ""
+
 #: app/scripts/liveblog-edit/views/settings.ng1
 msgid "Archive Blog"
 msgstr ""
@@ -290,6 +295,12 @@ msgstr ""
 #: app/scripts/liveblog-bloglist/controllers/constants.ts
 msgid "Archived blogs"
 msgstr ""
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+msgid "Are you sure you want to delete the blog?"
+msgid_plural "Are you sure you want to delete the blogs?"
+msgstr[0] ""
+msgstr[1] ""
 
 #: app/scripts/liveblog-edit/directives/post.js
 #: app/scripts/liveblog-syndication/directives/incoming-syndication.js
@@ -469,6 +480,7 @@ msgstr ""
 msgid "Blog Status"
 msgstr ""
 
+#: app/scripts/liveblog-bloglist/views/main.ng1
 #: app/scripts/liveblog-edit/views/settings.ng1
 msgid "Blog description"
 msgstr ""
@@ -483,11 +495,19 @@ msgid "Blog image is big, upload can take some time!"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/directives/plain-image.js
-msgid "Blog image is bigger than MB"
+msgid "Blog image is bigger than {{size}} MB"
+msgstr ""
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+msgid "Blog is active now"
+msgstr ""
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+msgid "Blog moved to archived"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
-msgid "Blog owner"
+msgid "Blog owner:"
 msgstr ""
 
 #. Label of the section with the button that deletes the whole blog
@@ -507,6 +527,7 @@ msgstr ""
 msgid "Blog settings saved"
 msgstr ""
 
+#: app/scripts/liveblog-bloglist/views/main.ng1
 #: app/scripts/liveblog-edit/views/settings.ng1
 msgid "Blog title"
 msgstr ""
@@ -516,15 +537,7 @@ msgid "Blog was not found, sorry."
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/controllers/blog-list.js
-msgid "Blog(s) is actived now"
-msgstr ""
-
-#: app/scripts/liveblog-bloglist/controllers/blog-list.js
-msgid "Blog(s) moved to archived"
-msgstr ""
-
-#: app/scripts/liveblog-bloglist/controllers/blog-list.js
-msgid "Blog(s) will be deleted"
+msgid "Blog will be deleted"
 msgstr ""
 
 #: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
@@ -532,7 +545,7 @@ msgid "Blogs"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
-msgid "Blogs show the time remaininig before deletion. After that time, they will be permanently deleted."
+msgid "Blogs show the time remaining before deletion. After that time, they will be permanently deleted."
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
@@ -652,6 +665,7 @@ msgstr ""
 msgid "Click to show all items"
 msgstr ""
 
+#: app/scripts/liveblog-bloglist/views/main.ng1
 #: app/scripts/liveblog-marketplace/views/blog-preview-modal.ng1
 #: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
 msgid "Close"
@@ -778,24 +792,12 @@ msgstr ""
 msgid "Create"
 msgstr ""
 
-#: app/scripts/liveblog-bloglist/views/main.ng1
-msgid "Create Blog"
-msgstr ""
-
 #: app/scripts/liveblog-freetypes/views/list.ng1
 msgid "Create Free Type"
 msgstr ""
 
-#: app/scripts/liveblog-bloglist/views/main.ng1
-msgid "Create New Blog"
-msgstr ""
-
 #: app/scripts/liveblog-freetypes/views/list.ng1
 msgid "Create New Free Type"
-msgstr ""
-
-#: app/scripts/liveblog-bloglist/views/main.ng1
-msgid "Create a Blog"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
@@ -818,10 +820,17 @@ msgstr ""
 msgid "Create your first live blog to start covering events in real time."
 msgstr ""
 
-#: app/scripts/liveblog-bloglist/views/main.ng1
 #: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
 #: i18n/core-strings.txt
 msgid "Created"
+msgstr ""
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Created {{created}}, updated {{updated}}."
+msgstr ""
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Created:"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
@@ -850,14 +859,20 @@ msgstr ""
 msgid "Default theme saved"
 msgstr ""
 
+#: app/scripts/liveblog-bloglist/views/main.ng1
 #: app/scripts/liveblog-edit/views/settings.ng1
 msgid "Delete"
+msgstr ""
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Delete Permanently"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/controllers/constants.ts
 msgid "Deleted blogs"
 msgstr ""
 
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
 #: app/scripts/liveblog-edit/controllers/blog-settings.js
 msgid "Deleted blogs are removed permanently after {{$count}} day."
 msgid_plural "Deleted blogs are removed permanently after {{$count}} days."
@@ -1191,11 +1206,11 @@ msgid "Last activity"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
-msgid "Last posted"
+msgid "Last posted:"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
-msgid "Last updated"
+msgid "Last updated:"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/ads-local.ng1
@@ -1290,9 +1305,12 @@ msgstr ""
 msgid "Make sure that Authorized Redirect URI in Google Console project is set to {{uri}}"
 msgstr ""
 
-#: app/scripts/liveblog-bloglist/views/main.ng1
 #: app/scripts/liveblog-marketplace/views/marketplace-switch.ng1
 msgid "Market"
+msgstr ""
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Market:"
 msgstr ""
 
 #: app/scripts/liveblog-marketplace/views/blogs-list.ng1
@@ -1402,6 +1420,10 @@ msgstr ""
 msgid "No owner assigned"
 msgstr ""
 
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "No posts yet"
+msgstr ""
+
 #: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
 msgid "No producers have been found"
 msgstr ""
@@ -1423,7 +1445,7 @@ msgid "No tenants found"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
-msgid "No. of Posts"
+msgid "No. of Posts:"
 msgstr ""
 
 #: app/scripts/liveblog-themes/views/list.ng1
@@ -1885,16 +1907,8 @@ msgstr ""
 msgid "Sign-Off"
 msgstr ""
 
-#: app/scripts/liveblog-bloglist/controllers/blog-list.js
-msgid "Something went wrong"
-msgstr ""
-
 #: app/scripts/liveblog-edit/controllers/blog-edit.js
 msgid "Something went wrong with scorers status. Please try again later"
-msgstr ""
-
-#: app/scripts/liveblog-bloglist/controllers/blog-list.js
-msgid "Something went wrong, plase try again later!"
 msgstr ""
 
 #: app/scripts/liveblog-advertising/controllers/advertising.js
@@ -1919,11 +1933,11 @@ msgid "Sorry"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/directives/plain-image.js
-msgid "Sorry, but blog image must be at least x pixels big!"
+msgid "Sorry, but blog image must be at least {{width}}x{{height}} pixels big!"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/directives/plain-image.js
-msgid "Sorry, but blog image must smaller then x pixels!"
+msgid "Sorry, but blog image must be smaller than {{width}}x{{height}} pixels!"
 msgstr ""
 
 #: app/scripts/liveblog-registration/login-screen.html
@@ -2002,7 +2016,6 @@ msgstr ""
 msgid "Syndicated post removed by the producer"
 msgstr ""
 
-#: app/scripts/liveblog-bloglist/views/main.ng1
 #: app/scripts/liveblog-syndication/activities.js
 #: app/scripts/liveblog-syndication/views/syndication-switch.ng1
 msgid "Syndication"
@@ -2010,6 +2023,10 @@ msgstr ""
 
 #: app/scripts/liveblog-edit/views/settings.ng1
 msgid "Syndication engine use it to filter content that is sent to this consumer"
+msgstr ""
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Syndication:"
 msgstr ""
 
 #. Abbreviation of Timeline, shown on a narrow sidebar button
@@ -2055,6 +2072,7 @@ msgstr ""
 msgid "The blog will be deleted"
 msgstr ""
 
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
 #: app/scripts/liveblog-edit/controllers/blog-settings.js
 msgid "The blog will be moved to the <b>Deleted Blogs</b> tab."
 msgid_plural "The blogs will be moved to the <b>Deleted Blogs</b> tab."
@@ -2107,6 +2125,10 @@ msgstr ""
 
 #: app/scripts/liveblog-themes/module.js
 msgid "Theme uploaded and added"
+msgstr ""
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Theme:"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/main.ng1
@@ -2212,7 +2234,7 @@ msgid "To archive a blog, go to blog settings and change the blog status from â€
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
-msgid "To be deleted"
+msgid "To be deleted:"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/main.ng1
@@ -2227,6 +2249,7 @@ msgstr ""
 msgid "To learn how to setup and use ESI, click <a href=\"https://liveblog.pro/en/how-to-use-live-blogs-seo-features/\" target=\"_blank\">here.</a>"
 msgstr ""
 
+#: app/scripts/liveblog-bloglist/views/main.ng1
 #: app/scripts/liveblog-edit/views/settings.ng1
 msgid "To unassign a team member from this blog, simply move your mouse above the below users and click on the X."
 msgstr ""
@@ -2360,6 +2383,10 @@ msgstr ""
 msgid "Want to upgrade to a plan more suitable to your needs? Email us at <a href=\"{{self.mailto}}\">upgrade@liveblog.pro</a> and tell us when and how we can best contact you to take your order."
 msgstr ""
 
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Warning: You have used {{ bandwidthPercentage }}% of your allocated bandwidth. Please contact your admin."
+msgstr ""
+
 #: app/scripts/liveblog-syndication/views/consumer-edit-form.ng1
 msgid "Webhook Url"
 msgstr ""
@@ -2404,6 +2431,7 @@ msgstr ""
 msgid "You have reached the maximum number of active blogs on your Live Blog plan. You can either:"
 msgstr ""
 
+#: app/scripts/liveblog-bloglist/views/main.ng1
 #: app/scripts/liveblog-edit/views/settings.ng1
 msgid "You have reached the maximum number of team members for this blog. You can either:"
 msgstr ""
@@ -2458,6 +2486,10 @@ msgstr ""
 
 #: app/scripts/liveblog-themes/views/list.ng1
 msgid "blogs"
+msgstr ""
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "by {{user}}"
 msgstr ""
 
 #. character counter after a number, as in "12 characters"
@@ -2632,10 +2664,6 @@ msgstr ""
 msgid "unknown user"
 msgstr ""
 
-#: app/scripts/liveblog-bloglist/views/main.ng1
-msgid "updated"
-msgstr ""
-
 #: app/scripts/sir-trevor-blocks/embed-block.js
 msgid "url or embed code"
 msgstr ""
@@ -2645,7 +2673,6 @@ msgstr ""
 msgid "username"
 msgstr ""
 
-#: app/scripts/liveblog-bloglist/views/main.ng1
 #: app/scripts/liveblog-syndication/views/syndication.ng1
 msgid "{{ ::state.text }}"
 msgstr ""
@@ -2669,6 +2696,12 @@ msgstr ""
 #: app/scripts/liveblog-edit/views/main.ng1
 msgid "{{$count}} PINNED POST"
 msgid_plural "{{$count}} PINNED POSTS"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "{{$count}} item selected"
+msgid_plural "{{$count}} items selected"
 msgstr[0] ""
 msgstr[1] ""
 
