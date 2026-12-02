@@ -164,7 +164,7 @@ async def _embed(blog, blog_id, theme, output, api_host):
 
     # Retrieve picture url from relationship.
     if blog.get("picture", None):
-        blog["picture"] = app.data.find_one_raw("archive", blog["picture"])
+        blog["picture"] = app.data.mongo.find_one_raw("archive", _id=blog["picture"])
 
     # Retrieve the wanted theme and add it to blog['theme'] if is not the registered one.
     try:

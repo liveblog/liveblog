@@ -379,7 +379,7 @@ class ThemesTestCase(TenantAwareTestCase):
         blog_title = data.find('"title": "title: end to end Five"')
         self.assertNotEqual(blog_title, -1)
         # blog created date exists in response
-        test_created = data.find('"_created": "2018-03-27T12:04:58+0000"')
+        test_created = data.find('"_created": "2018-03-27T12:04:58+00:00"')
         self.assertNotEqual(test_created, -1)
         # test blog_preferences
         blog_pref = data.find(
@@ -411,7 +411,7 @@ class ThemesTestCase(TenantAwareTestCase):
         blog_title = data.find('"title: end to end Seven"')
         self.assertNotEqual(blog_title, -1)
         # blog created date exists in response
-        test_created = data.find('"_created": "2018-03-30T10:24:33+0000"')
+        test_created = data.find('"_created": "2018-03-30T10:24:33+00:00"')
         self.assertNotEqual(test_created, -1)
         # test blog_preferences
         blog_pref = data.find(

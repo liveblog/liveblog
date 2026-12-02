@@ -109,7 +109,7 @@ def get_comment_blog_id(item):
     """
     blog_id = item.get("blog")
     if not blog_id:
-        stored = app.data.find_one_raw("archive", item["_id"]) or {}
+        stored = app.data.mongo.find_one_raw("archive", _id=item["_id"]) or {}
         blog_id = stored.get("client_blog") or stored.get("blog")
     if not blog_id:
         raise SuperdeskApiError.badRequestError(
