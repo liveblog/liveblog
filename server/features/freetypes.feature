@@ -2,13 +2,13 @@ Feature: Freetypes operations
 
     @auth
     Scenario: List empty freetypes
-        Given empty "freetypes"
+        Given empty tenant aware "freetypes"
         When we get "/freetypes"
         Then we get list with 0 items
 
     @auth
     Scenario: Add freetype
-        Given empty "freetypes"
+        Given empty tenant aware "freetypes"
         When we post to "freetypes"
         """
         [
@@ -26,7 +26,7 @@ Feature: Freetypes operations
 
     @auth
     Scenario: Update freetype
-        Given empty "freetypes"
+        Given empty tenant aware "freetypes"
         When we post to "freetypes"
         """
         [
@@ -48,7 +48,7 @@ Feature: Freetypes operations
 
     @auth
     Scenario: Update freetype empty vars templates
-        Given empty "freetypes"
+        Given empty tenant aware "freetypes"
         When we post to "freetypes"
         """
         [

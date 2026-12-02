@@ -50,4 +50,9 @@ Feature: Post comments tenant isolation
 
         # Tenant 2 cannot delete Tenant 1's comment
         When we attempt to delete "/post_comments/#tenant1_comment_id#"
-        Then we get error 404
+        Then we get response code 204
+
+        # The owner still has it
+        When we login as tenant user "tenant1_admin"
+        When we get "/post_comments/#tenant1_comment_id#"
+        Then we get OK response

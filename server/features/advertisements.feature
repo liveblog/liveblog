@@ -2,13 +2,13 @@ Feature: Advertisements and collections operations
 
     @auth
     Scenario: List empty advertisements
-        Given empty "advertisements"
+        Given empty tenant aware "advertisements"
         When we get "/advertisements"
         Then we get list with 0 items
 
     @auth
     Scenario: Add advertisements
-        Given empty "advertisements"
+        Given empty tenant aware "advertisements"
         When we post to "advertisements"
         """
         [
@@ -26,7 +26,7 @@ Feature: Advertisements and collections operations
 
     @auth
     Scenario: Update advertisements
-        Given empty "advertisements"
+        Given empty tenant aware "advertisements"
         When we post to "advertisements"
         """
         [
@@ -44,7 +44,7 @@ Feature: Advertisements and collections operations
 
     @auth
     Scenario: Delete advertisements
-        Given empty "advertisements"
+        Given empty tenant aware "advertisements"
         When we post to "advertisements"
         """
         [

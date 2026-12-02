@@ -20,6 +20,7 @@ from superdesk.metadata.item import CONTENT_TYPE, GUID_TAG
 from superdesk.metadata.utils import extra_response_fields, generate_guid, item_url
 from superdesk.resource import Resource
 from superdesk.upload import url_for_media
+from superdesk.utils import ListCursor
 
 from liveblog.archive.schema import item_schema
 from liveblog.archive.service import ArchiveContentService
@@ -64,15 +65,27 @@ def _as_object_id(tenant_id):
     return ObjectId(tenant_id) if isinstance(tenant_id, str) else tenant_id
 
 
+def _embedded_ids(req, lookup):
+    """The ids of an `?embedded=` read, which Eve does through `get` with no
+    request and a lookup `{"$or": [{"_id": <id>}, ...]}`; None for any other read."""
+    if req is not None or not lookup or set(lookup) != {"$or"}:
+        return None
+    clauses = lookup["$or"]
+    if not clauses or not all(
+        isinstance(clause, dict) and set(clause) == {"_id"} for clause in clauses
+    ):
+        return None
+    return [clause["_id"] for clause in clauses]
+
+
 class ArchiveService(ArchiveContentService):
     """Stores uploaded media files and the documents describing them.
 
     `find_one` serves the HTTP item routes, data relations (`blogs.picture`,
-    `outputs.logo`) and `?embedded=`: it only finds media documents, of the
-    caller's tenant or without a tenant (uploaded before media were stamped).
-    A document without a tenant is shared by every tenant, so it is read-only.
-    The bulk methods (`find`, `get`, `delete`, `system_update`) stay unrestricted:
-    tasks use them on the whole collection, posts and items included.
+    `outputs.logo`) and `?embedded=` (through `get`, see `_embedded_ids`): it only
+    finds media documents of the caller's tenant or without a tenant (shared, so
+    read-only). Otherwise the bulk methods stay unrestricted: tasks use them on the
+    whole collection.
     """
 
     def on_create(self, docs):
@@ -134,6 +147,13 @@ class ArchiveService(ArchiveContentService):
     def update(self, id, updates, original):
         _keep_tenant_id(updates, original)
         return super().update(id, updates, original)
+
+    def get(self, req, lookup):
+        ids = _embedded_ids(req, lookup)
+        if ids is None:
+            return super().get(req, lookup)
+        docs = (self.find_one(req=None, _id=_id) for _id in ids)
+        return ListCursor([doc for doc in docs if doc])
 
     def find_one(self, req, **lookup):
         lookup["type"] = {"$in": list(MEDIA_TYPES.values())}

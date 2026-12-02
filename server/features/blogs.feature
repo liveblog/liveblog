@@ -347,4 +347,12 @@ Feature: Blog operations
 
         # Tenant 2 cannot delete Tenant 1's blog
         When we attempt to delete "/blogs/#tenant1_blog_id#"
-        Then we get error 404
+        Then we get response code 204
+
+        # The owner still has it
+        When we login as tenant user "tenant1_admin"
+        When we get "/blogs/#tenant1_blog_id#"
+        Then we get existing resource
+        """
+        {"title": "Tenant1 Blog", "blog_status": "open"}
+        """

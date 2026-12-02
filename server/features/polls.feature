@@ -43,4 +43,9 @@ Feature: Polls tenant isolation
 
         # Tenant 2 cannot delete Tenant 1's poll
         When we attempt to delete "/polls/#tenant1_poll_id#"
-        Then we get error 404
+        Then we get response code 204
+
+        # The owner still has it
+        When we login as tenant user "tenant1_admin"
+        When we get "/polls/#tenant1_poll_id#"
+        Then we get OK response

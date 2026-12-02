@@ -2,13 +2,13 @@ Feature: Collections operations
 
     @auth
     Scenario: List empty collections
-        Given empty "collections"
+        Given empty tenant aware "collections"
         When we get "/collections"
         Then we get list with 0 items
 
     @auth
     Scenario: Add collections
-        Given empty "collections"
+        Given empty tenant aware "collections"
         When we post to "collections"
         """
         [
@@ -25,12 +25,12 @@ Feature: Collections operations
 
     @auth
     Scenario: Update collections
-        Given empty "advertisements"
+        Given empty tenant aware "advertisements"
         When we post to "advertisements"
         """
         [{"name": "Advertisements Test #01", "text": "<p>Hello there!</p>"}]
         """
-        Given empty "collections"
+        Given empty tenant aware "collections"
         When we post to "collections"
         """
         [
@@ -47,7 +47,7 @@ Feature: Collections operations
 
     @auth
     Scenario: Delete collections
-        Given empty "collections"
+        Given empty tenant aware "collections"
         When we post to "collections"
         """
         [

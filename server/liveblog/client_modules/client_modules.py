@@ -17,7 +17,6 @@ from superdesk.resource import Resource
 from superdesk.services import BaseService
 from superdesk.errors import SuperdeskApiError
 from superdesk.flask import request
-from superdesk.users.users import UsersResource
 from superdesk.metadata.utils import item_url
 from liveblog.tenancy.context import tenant_context_from_blog
 from liveblog.client_modules.context import public_tenant_context
@@ -95,48 +94,33 @@ class HideTenantIdMixin:
 
 
 class ClientUsersResource(Resource):
-    datasource = {
-        "source": "users",
-        "projection": {
-            "password": 0,
-            "avatar": 0,
-            "renditions": 0,
-            "email": 0,
-            "role": 0,
-            "session_preferences": 0,
-            "user_preferences": 0,
-            "user_type": 0,
-            "is_active": 0,
-            "is_enabled": 0,
-            "last_name": 0,
-            "first_name": 0,
-            "sign_off": 0,
-            "needs_activation": 0,
-            "_created": 0,
-            "_updated": 0,
-            "_etag": 0,
-            "dateline_source": 0,
-            "username": 0,
-        },
-    }
+    """Public author profile of a user. Eve returns only the schema's fields, so
+    the schema is the list of fields this public endpoint sends."""
 
+    datasource = {"source": "users"}
     public_methods = ["GET"]
     public_item_methods = ["GET"]
     item_methods = ["GET"]
     resource_methods = []
-    schema = {}
-    schema.update(UsersResource.schema)
-    schema.update(
-        {
-            "current_url": {"type": "string", "nullable": True},
-        }
-    )
+    schema = {
+        "display_name": {"type": "string"},
+        "byline": {"type": "string"},
+        "picture_url": {"type": "string"},
+        "avatar_renditions": {"type": "dict"},
+        "current_url": {"type": "string", "nullable": True},
+    }
 
 
 class ClientUsersService(HideTenantIdMixin, BaseService):
     def get(self, req, lookup):
         config.IF_MATCH = False
         return super().get(req, lookup)
+
+    def on_fetched_item(self, doc):
+        super().on_fetched_item(doc)
+        # Added by Eve; a public profile does not say when the account changed.
+        for field in ("_created", "_updated", "_etag"):
+            doc.pop(field, None)
 
 
 class ClientBlogsResource(BlogsResource):

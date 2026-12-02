@@ -9,6 +9,7 @@
 # AUTHORS and LICENSE files distributed with this source code, or
 # at https://www.sourcefabric.org/superdesk/license
 
+import json
 import logging
 import datetime
 
@@ -109,8 +110,34 @@ async def _send_invitation_email(title, blog_url, recipients):
         )
 
 
+def _wants_creator_embedded(req):
+    try:
+        embedded = json.loads(getattr(req, "embedded", None) or "{}")
+    except ValueError:
+        return False
+    return isinstance(embedded, dict) and bool(embedded.get("original_creator"))
+
+
+def _creator_as_object_id(blog):
+    """
+    Blogs store `original_creator` as a string, and Eve embeds a referenced
+    document only when its `_id` equals the reference, type included.
+    """
+    creator = blog.get("original_creator")
+    if isinstance(creator, str) and ObjectId.is_valid(creator):
+        blog["original_creator"] = ObjectId(creator)
+
+
 class BlogService(TenantAwareService):
     notification_key = "blog"
+
+    def get(self, req, lookup):
+        blogs = super().get(req, lookup)
+        if _wants_creator_embedded(req):
+            # The Elasticsearch cursor holds its documents in a list.
+            for blog in getattr(blogs, "docs", []):
+                _creator_as_object_id(blog)
+        return blogs
 
     def on_create(self, docs):
         super().on_create(docs)
@@ -187,6 +214,8 @@ class BlogService(TenantAwareService):
                     raise SuperdeskApiError.forbiddenError(
                         message="you do not have permission to open this blog"
                     )
+        if _wants_creator_embedded(req):
+            _creator_as_object_id(doc)
         return doc
 
     def on_update(self, updates, original):

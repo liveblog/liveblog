@@ -149,4 +149,12 @@ Feature: User tenant isolation
 
         When we login as tenant user "tenant2_admin"
         When we attempt to delete "/liveblog_users/#user1_id#"
-        Then we get error 404
+        Then we get response code 204
+
+        # The owner still has it
+        When we login as tenant user "tenant1_admin"
+        When we get "/liveblog_users/#user1_id#"
+        Then we get existing resource
+        """
+        {"username": "tenant1_user", "is_active": true, "is_enabled": true}
+        """

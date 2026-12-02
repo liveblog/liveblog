@@ -123,7 +123,9 @@ class MigrateTenancyTestCase(TestCase):
                 body={"query": {"term": {"tenant_id": str(tenant["_id"])}}},
             )
             self.assertEqual(
-                hits["hits"]["total"], 1 if resource == "blogs" else 2, resource
+                hits["hits"]["total"],
+                {"value": 1 if resource == "blogs" else 2, "relation": "eq"},
+                resource,
             )
 
     def test_dry_run_writes_nothing(self):

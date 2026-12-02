@@ -1,5 +1,0 @@
-# Elasticsearch 8 response shape: the test compares `hits.total` from a raw search with an int; Elasticsearch 8 returns `{"value": n, "relation": "eq"}` (test update, Elastic and Mongo PR)
-liveblog/migration/tests/migrate_tenancy_test.py::MigrateTenancyTestCase::test_elastic_documents_carry_the_tenant
-
-# archive lookups are media-only: the test reads its posts back with `app.data.find_one("archive")`, and Liveblog's `archive` service `find_one` only returns media types, so it gets None (test defect, not async, needs its own fix)
-liveblog/posts/tests/posts_test.py::PostsModuleTestCase::test_enrich_blog_posts_keeps_posts_with_unresolved_refs

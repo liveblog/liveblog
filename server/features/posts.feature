@@ -59,7 +59,7 @@ Feature: Post operations
         """
         Given empty tenant aware "posts"
         Given empty tenant aware "items"
-        When we login as user "foo" with password "bar"
+        When we login as user "foo" with password "barbar"
         """
         {"user_type": "user", "email": "foo.bar@foobar.org"}
         """
@@ -1068,7 +1068,13 @@ Feature: Post operations
 
         # Tenant 2 cannot delete Tenant 1's post
         When we attempt to delete "/posts/#tenant1_post_id#"
-        Then we get error 404
+        Then we get response code 204
+
+        # The owner still has it
+        When we login as tenant user "tenant1_admin"
+        When we get "/posts/#tenant1_post_id#"
+        Then we get OK response
+        When we login as tenant user "tenant2_admin"
 
         # Tenant 2 cannot access Tenant 1's blog posts via blog endpoint
         When we get "/blogs/#tenant1_blog_id#/posts"
