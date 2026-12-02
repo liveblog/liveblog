@@ -37,17 +37,8 @@ CORE_APPS = [
     "superdesk.vocabularies",
     "superdesk.commands",
     "superdesk.media",
-    # Posts and items subclass ArchiveService and PackageService, whose create
-    # and update hooks look up the apps marked "needed by apps.archive". Those
-    # have to stay registered for as long as that inheritance exists, even
-    # though Liveblog has no desks, stages, content types or broadcasts.
-    "apps.archive",
-    "apps.stages",  # needed by apps.archive
-    "apps.desks",  # needed by apps.archive
     "apps.preferences",
     "apps.privilege",
-    "apps.content_types",  # needed by apps.archive
-    "apps.archive_broadcast",  # needed by apps.archive
     # superdesk.users and apps.auth.db are replaced by liveblog.users and
     # liveblog.auth, which subclass them.
     "liveblog.auth",
@@ -213,6 +204,7 @@ INSTALLED_APPS = [
     "liveblog.users",
     "liveblog.liveblog_users",
     "liveblog.prepopulate",
+    "liveblog.archive",
     "liveblog.blogs",
     "liveblog.posts",
     "liveblog.items",

@@ -17,16 +17,12 @@ import werkzeug.exceptions
 from eve.utils import date_to_str
 from bson.objectid import ObjectId
 from flask import current_app as app
-from eve.versioning import insert_versioning_documents
 
 from superdesk.utc import utcnow
-from apps.archive.common import ITEM_OPERATION
 from superdesk import get_resource_service
-from superdesk.metadata.item import ITEM_STATE, CONTENT_STATE
 from superdesk.resource import Resource
 from superdesk.services import BaseService
-from superdesk.tests import clean_dbs, use_snapshot
-from apps.search_providers import allowed_search_providers, register_search_provider
+from superdesk.tests import clean_es, drop_mongo, use_snapshot
 
 from settings import SUBSCRIPTION_LEVEL_NETWORK
 
@@ -131,53 +127,6 @@ def prepopulate_data(file_name, default_user=get_default_user(), tenant_id=None)
                 if id_name:
                     placeholders[id_name] = str(ids[0])
 
-            if app.config["VERSION"] in data:
-                number_of_versions_to_insert = data[app.config["VERSION"]]
-                doc_versions = []
-
-                if data[ITEM_STATE] not in [
-                    CONTENT_STATE.PUBLISHED,
-                    CONTENT_STATE.CORRECTED,
-                    CONTENT_STATE.KILLED,
-                ]:
-                    while number_of_versions_to_insert != 0:
-                        doc_versions.append(data.copy())
-                        number_of_versions_to_insert -= 1
-                else:
-                    if data[ITEM_STATE] in [
-                        CONTENT_STATE.KILLED,
-                        CONTENT_STATE.CORRECTED,
-                    ]:
-                        latest_version = data.copy()
-                        doc_versions.append(latest_version)
-
-                        published_version = data.copy()
-                        published_version[ITEM_STATE] = CONTENT_STATE.PUBLISHED
-                        published_version[ITEM_OPERATION] = "publish"
-                        published_version[app.config["VERSION"]] = (
-                            number_of_versions_to_insert - 1
-                        )
-                        doc_versions.append(published_version)
-
-                        number_of_versions_to_insert -= 2
-                    elif data[ITEM_STATE] == CONTENT_STATE.PUBLISHED:
-                        published_version = data.copy()
-                        doc_versions.append(published_version)
-                        number_of_versions_to_insert -= 1
-
-                    while number_of_versions_to_insert != 0:
-                        doc = data.copy()
-                        doc[ITEM_STATE] = CONTENT_STATE.PROGRESS
-                        doc.pop(ITEM_OPERATION, "")
-                        doc[app.config["VERSION"]] = number_of_versions_to_insert
-                        doc_versions.append(doc)
-
-                        number_of_versions_to_insert -= 1
-
-                insert_versioning_documents(
-                    resource, doc_versions if doc_versions else data
-                )
-
 
 prepopulate_schema = {
     "profile": {"type": "string", "required": False, "default": "app_prepopulate_data"},
@@ -197,7 +146,11 @@ class PrepopulateService(BaseService):
     def _create(self, docs):
         for doc in docs:
             if doc.get("remove_first"):
-                clean_dbs(superdesk.app, force=True)
+                # Mongo first. A Celery task still writing a document of the previous
+                # data then fails on Mongo; with Elastic wiped first, its write could
+                # recreate the index while it is rebuilt and the reset would fail.
+                drop_mongo(superdesk.app)
+                clean_es(superdesk.app, force=True)
 
             default_user = get_default_user()
             tenant_id = _register_default_user(default_user)
@@ -207,10 +160,6 @@ class PrepopulateService(BaseService):
 
     def create(self, docs, **kwargs):
         use_snapshot(superdesk.app, "prepopulate")(self._create)(docs)
-        if app.config.get("SUPERDESK_TESTING"):
-            for provider in ["paimg", "aapmm"]:
-                if provider not in allowed_search_providers:
-                    register_search_provider(provider, provider)
         return ["OK"]
 
 

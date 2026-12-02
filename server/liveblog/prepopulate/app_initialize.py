@@ -44,10 +44,7 @@ __entities__ = OrderedDict(
         ("bandwidth", ("bandwidth.json", [], False)),
         ("roles", ("roles.json", ["name"], True)),
         ("users", ("users.json", [], False)),
-        ("stages", ("stages.json", ["desk"], False)),
-        ("desks", ("desks.json", ["incoming_stage"], False)),
         ("vocabularies", ("vocabularies.json", "", True)),
-        ("content_types", ("content_types.json", "", True)),
         (
             "activity",
             (
@@ -85,33 +82,6 @@ __entities__ = OrderedDict(
                         ("state", pymongo.ASCENDING),
                     ],
                     [("unique_name", pymongo.ASCENDING)],
-                ],
-                False,
-            ),
-        ),
-        (
-            "archive_versions",
-            (
-                None,
-                [
-                    [
-                        ("_id_document", pymongo.ASCENDING),
-                        ("_current_version", pymongo.ASCENDING),
-                    ]
-                ],
-                False,
-            ),
-        ),
-        (
-            "ingest",
-            (
-                None,
-                [
-                    [
-                        ("expiry", pymongo.ASCENDING),
-                        ("ingest_provider", pymongo.ASCENDING),
-                    ],
-                    [("guid", pymongo.ASCENDING)],
                 ],
                 False,
             ),

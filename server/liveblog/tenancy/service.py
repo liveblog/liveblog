@@ -9,8 +9,8 @@ import flask
 
 from superdesk.errors import SuperdeskApiError
 from superdesk.services import BaseService
-from apps.archive.archive import ArchiveService
 from bson.objectid import ObjectId
+from liveblog.archive.service import ArchiveContentService
 from liveblog.tenancy import get_tenant_id
 from liveblog.tenancy.context import SYSTEM_MODE, get_current_tenant_id
 
@@ -281,14 +281,13 @@ class TenantAwareService(BaseService):
         return super().replace(id, document, original)
 
 
-class TenantAwareArchiveService(ArchiveService):
+class TenantAwareArchiveService(ArchiveContentService):
     """
-    Tenant-aware version of ArchiveService for posts/items.
+    Tenant-aware service for posts/items.
 
-    Posts and items are stored in the 'archive' collection and inherit
-    from ArchiveService (which provides additional archive-specific
-    functionality like versioning). This class extends ArchiveService
-    with tenant filtering.
+    Posts and items are stored in the 'archive' collection. This class adds
+    tenant filtering and stamping to ArchiveContentService, which stamps
+    their guid, dates and creators.
 
     Usage:
         class PostsService(TenantAwareArchiveService):
@@ -298,9 +297,7 @@ class TenantAwareArchiveService(ArchiveService):
             pass
 
     Note:
-        The implementation is nearly identical to TenantAwareService, but
-        inherits from ArchiveService instead of BaseService to preserve
-        archive-specific functionality.
+        The tenant handling is the same as in TenantAwareService.
     """
 
     def _add_tenant_filter(self, lookup):

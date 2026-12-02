@@ -6,7 +6,6 @@ import flask
 from bson import ObjectId
 from unittest.mock import patch
 
-from apps.archive.archive import ArchiveService
 from superdesk import get_resource_service
 from superdesk.tests import TestCase
 
@@ -16,6 +15,7 @@ import liveblog.client_modules as client_modules_app
 import liveblog.items as items_app
 import liveblog.posts as posts_app
 import liveblog.tenants as tenants_app
+from liveblog.archive.service import ArchiveContentService
 from liveblog.blogs.tasks import post_auto_output_creation
 from liveblog.posts.tasks import update_post_blog_embed
 from liveblog.tenancy.context import (
@@ -95,7 +95,7 @@ class WorkerContextTestCase(TestCase):
         return sorted(d["headline"] for d in self.posts.find(lookup))
 
     def stamp_archive_docs(self, docs):
-        with patch.object(ArchiveService, "on_create"):
+        with patch.object(ArchiveContentService, "on_create"):
             TenantAwareArchiveService.on_create(self.posts, docs)
         return docs
 

@@ -166,9 +166,7 @@ def _embed(blog, blog_id, theme, output, api_host):
 
     # Retrieve picture url from relationship.
     if blog.get("picture", None):
-        blog["picture"] = get_resource_service("archive").find_one(
-            req=None, _id=blog["picture"]
-        )
+        blog["picture"] = app.data.find_one_raw("archive", blog["picture"])
 
     # Retrieve the wanted theme and add it to blog['theme'] if is not the registered one.
     try:
