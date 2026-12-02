@@ -11,15 +11,17 @@ from bson.json_util import dumps
 from eve.utils import ParsedRequest
 from requests.exceptions import RequestException
 from werkzeug.datastructures import FileStorage
-from flask import Blueprint, request, make_response
+from flask import Blueprint, abort, request, make_response
 
 from superdesk.utc import utcnow
 from superdesk import get_resource_service
 from superdesk.notification import push_notification
 from superdesk.filemeta import set_filemeta
+from superdesk.metadata.utils import extra_response_fields, item_url
 from superdesk.resource import Resource
-from apps.archive.archive import ArchiveResource
 
+from liveblog.archive.schema import item_schema
+from liveblog.auth.token_auth import LiveBlogTokenAuth
 from liveblog.common import get_user, update_dates_for
 from liveblog.tenancy.service import TenantAwareArchiveService
 from liveblog.tenancy.filters import tenant_elastic_filter, combine_elastic_filters
@@ -30,7 +32,7 @@ drag_and_drop_blueprint = Blueprint("drag_and_drop", __name__)
 CORS(drag_and_drop_blueprint)
 
 
-class ItemsResource(ArchiveResource):
+class ItemsResource(Resource):
     def _elastic_filter_by_type():
         return {"term": {"particular_type": "item"}}
 
@@ -42,38 +44,13 @@ class ItemsResource(ArchiveResource):
         "default_sort": [("_updated", -1)],
     }
     versioning = False
-
+    extra_response_fields = extra_response_fields
+    item_url = item_url
+    etag_ignore_fields = ["highlights", "broadcast"]
+    resource_methods = ["GET", "POST"]
     item_methods = ["GET", "PATCH", "PUT", "DELETE"]
 
-    schema = ArchiveResource.schema
-    schema.update(schema)
-    schema.update(
-        {
-            "tenant_id": Resource.rel("tenants", type="objectid"),
-            "text": {"type": "string"},
-            "blog": Resource.rel("blogs", True),
-            "particular_type": {
-                "type": "string",
-                "allowed": ["post", "item"],
-                "default": "item",
-            },
-            "group_type": {
-                "type": "string",
-                "allowed": ["freetype", "default"],
-                "default": "default",
-            },
-            "item_type": {"type": "string"},
-            "meta": {
-                "type": "dict",
-                "mapping": {"type": "object", "enabled": False},
-                "default": {},
-            },
-            "deleted": {"type": "string"},
-            "syndicated_creator": {"type": "dict"},
-            "commenter": {"type": "string", "minlength": 1, "maxlength": 30},
-            "freetype_template": {"type": "string"},
-        }
-    )
+    schema = item_schema()
     privileges = {"GET": "posts", "POST": "posts", "PATCH": "posts", "DELETE": "posts"}
 
 
@@ -126,6 +103,12 @@ class ItemsService(TenantAwareArchiveService):
         docs = super().get(req, lookup)
         return docs
 
+    def find_one(self, req, **lookup):
+        # The datasource restricts `particular_type` on Elastic only. Lookups by id
+        # read Mongo, where posts and uploaded media of the tenant would match too.
+        lookup["particular_type"] = "item"
+        return super().find_one(req, **lookup)
+
     def on_create(self, docs):
         super().on_create(docs)
 
@@ -159,9 +142,14 @@ class ItemsService(TenantAwareArchiveService):
         push_notification("items", deleted=1)
 
 
-class BlogItemsResource(ArchiveResource):
+class BlogItemsResource(Resource):
     url = 'blogs/<regex("[a-f0-9]{24}"):blog_id>/items'
     schema = ItemsResource.schema
+    extra_response_fields = extra_response_fields
+    item_url = item_url
+    etag_ignore_fields = ["highlights", "broadcast"]
+    versioning = True
+    item_methods = ["GET", "PATCH", "PUT"]
 
     def _elastic_filter_by_type():
         return {"term": {"particular_type": "item"}}
@@ -193,6 +181,18 @@ class BlogItemsService(TenantAwareArchiveService):
             lookup["blog"] = blog_id
             del lookup["blog_id"]
         return super().get(req, lookup)
+
+
+def _drag_and_drop_auth():
+    # CORS preflight requests never carry the Authorization header.
+    if request.method == "OPTIONS":
+        return
+
+    if not LiveBlogTokenAuth().authorized([], "archive", "POST"):
+        return abort(401, "Authorization failed.")
+
+
+drag_and_drop_blueprint.before_request(_drag_and_drop_auth)
 
 
 @drag_and_drop_blueprint.route("/api/archive/draganddrop/", methods=["POST"])
