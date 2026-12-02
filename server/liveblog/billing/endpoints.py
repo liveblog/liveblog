@@ -11,8 +11,9 @@ import stripe
 
 from urllib.parse import urlsplit, urlunsplit
 
-from flask import Blueprint, abort, request, current_app as app
+from flask import Blueprint, abort, current_app as app
 from flask_cors import CORS
+from superdesk.flask import request
 
 from liveblog.auth.token_auth import (
     get_authenticated_user_from_context,
@@ -103,7 +104,7 @@ def _require_stripe():
 
 
 @billing_blueprint.route("/api/billing/plan-info", methods=["GET"])
-def plan_info():
+async def plan_info():
     """Public endpoint returning product and price info for a given price_id.
 
     Used by the registration page to display a plan summary panel.
@@ -175,7 +176,7 @@ def plan_info():
 
 
 @billing_blueprint.route("/api/billing/config", methods=["GET"])
-def billing_config():
+async def billing_config():
     """Public endpoint returning global billing configuration.
 
     No tenant data exposed — safe for unauthenticated callers.
@@ -219,7 +220,7 @@ def _checkout_success_url(return_url):
 
 
 @billing_blueprint.route("/api/billing/status", methods=["GET"])
-def billing_status():
+async def billing_status():
     """Authenticated endpoint returning tenant billing state.
 
     Used by the dashboard to gate access based on subscription status.
@@ -269,7 +270,7 @@ def billing_status():
 
 
 @billing_blueprint.route("/api/billing/checkout", methods=["POST"])
-def create_checkout_session():
+async def create_checkout_session():
     """Create a Stripe Checkout session for subscribing to or purchasing a plan.
 
     Uses mode="payment" for time-limited plans (Go) and mode="subscription"
@@ -282,7 +283,7 @@ def create_checkout_session():
     if error:
         return error
 
-    data = request.get_json(silent=True) or {}
+    data = await request.get_json(silent=True) or {}
     price_id = data.get("price_id")
     return_url = data.get("return_url", request.host_url)
 
@@ -341,7 +342,7 @@ def create_checkout_session():
 
 
 @billing_blueprint.route("/api/billing/portal", methods=["POST"])
-def create_portal_session():
+async def create_portal_session():
     """Create a Stripe Customer Portal session.
 
     Request body (optional):
@@ -351,7 +352,7 @@ def create_portal_session():
     if error:
         return error
 
-    data = request.get_json(silent=True) or {}
+    data = await request.get_json(silent=True) or {}
     return_url = data.get("return_url", request.host_url)
 
     tenant, error = _get_tenant_for_request()
@@ -371,7 +372,7 @@ def create_portal_session():
 
 
 @billing_blueprint.route("/api/billing/customer-session", methods=["POST"])
-def create_customer_session():
+async def create_customer_session():
     """Create a Stripe Customer Session for embedded components."""
     stripe_key, error = _require_stripe()
     if error:
@@ -414,6 +415,6 @@ def create_customer_session():
 
 
 @billing_blueprint.route("/api/billing/webhook", methods=["POST"])
-def stripe_webhook():
+async def stripe_webhook():
     """Receive Stripe webhook events."""
-    return handle_webhook()
+    return await handle_webhook()

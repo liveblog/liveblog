@@ -3,10 +3,11 @@ from bson import ObjectId
 from urllib.parse import urljoin
 from superdesk.resource import Resource
 from liveblog.tenancy.service import TenantAwareService
-from flask import Blueprint, request
+from flask import Blueprint
 from flask_cors import CORS
 from eve.utils import str_to_date
 from superdesk import get_resource_service
+from superdesk.flask import request
 from liveblog.utils.api import api_response, api_error
 from .exceptions import APIConnectionError, ProducerAPIError
 from .utils import trailing_slash, send_api_request, blueprint_superdesk_token_auth
@@ -204,7 +205,7 @@ def _response_status(code):
 
 
 @producers_blueprint.route("/api/producers/<producer_id>/blogs", methods=["GET"])
-def producer_blogs(producer_id):
+async def producer_blogs(producer_id):
     producers = get_resource_service("producers")
     try:
         response = producers.get_blogs(producer_id, json_loads=False)
@@ -224,7 +225,7 @@ def producer_blogs(producer_id):
 @producers_blueprint.route(
     "/api/producers/<producer_id>/blogs/<blog_id>", methods=["GET"]
 )
-def producer_blog(producer_id, blog_id):
+async def producer_blog(producer_id, blog_id):
     producers = get_resource_service("producers")
     try:
         response = producers.get_blog(producer_id, blog_id, json_loads=False)
@@ -245,7 +246,7 @@ def producer_blog(producer_id, blog_id):
 @producers_blueprint.route(
     "/api/producers/<producer_id>/blogs/<blog_id>/posts", methods=["GET"]
 )
-def producer_blog_posts(producer_id, blog_id):
+async def producer_blog_posts(producer_id, blog_id):
     producers = get_resource_service("producers")
     try:
         response = producers.get_blog_posts(producer_id, blog_id, json_loads=False)
@@ -387,8 +388,8 @@ def _delete_producer_blogs_syndicate(producer_id, blog_id, consumer_blog_id):
     "/api/producers/<producer_id>/syndicate/<blog_id>",
     methods=["POST", "PATCH", "DELETE"],
 )
-def producer_blogs_syndicate(producer_id, blog_id):
-    data = request.get_json(silent=True) or {}
+async def producer_blogs_syndicate(producer_id, blog_id):
+    data = await request.get_json(silent=True) or {}
     consumer_blog_id = data.get("consumer_blog_id")
     auto_publish = data.get("auto_publish")
     auto_retrieve = data.get("auto_retrieve", True)
@@ -423,7 +424,7 @@ def producer_blogs_syndicate(producer_id, blog_id):
 @producers_blueprint.route(
     "/api/producers/<producer_id>/check_connection", methods=["GET"]
 )
-def producer_check_connection(producer_id):
+async def producer_check_connection(producer_id):
     producers = get_resource_service("producers")
     producer = producers.find_one(_id=producer_id, req=None)
     if not producer:
