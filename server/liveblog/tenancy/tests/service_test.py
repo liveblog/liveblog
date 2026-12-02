@@ -204,7 +204,7 @@ class TenantIdWriteGuardTestCase(TenantAwareTestCase):
 
     services = (
         (TenantAwareService, "superdesk.services.BaseService"),
-        (TenantAwareArchiveService, "apps.archive.archive.ArchiveService"),
+        (TenantAwareArchiveService, "liveblog.archive.service.ArchiveContentService"),
     )
 
     def setUp(self):

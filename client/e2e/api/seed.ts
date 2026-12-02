@@ -7,6 +7,7 @@ export interface SeedUser {
     first_name: string;
     last_name: string;
     user_type?: 'user' | 'administrator';
+    role?: string;
     is_support?: boolean;
     is_active?: boolean;
     needs_activation?: boolean;
@@ -116,3 +117,43 @@ export async function registerTenantOwner(api: ApiClient, owner: SeedUser): Prom
         tenantName: response.body.tenant_name,
     };
 }
+
+export interface ApiUser {
+    _id: string;
+    username: string;
+    first_name: string;
+    last_name: string;
+    email: string;
+    role?: string;
+    is_enabled: boolean;
+    is_active: boolean;
+    sign_off?: string;
+    picture_url?: string;
+}
+
+export async function getUserByUsername(api: ApiClient, username: string): Promise<ApiUser | undefined> {
+    const where = encodeURIComponent(JSON.stringify({ username }));
+    const response = await api.get<{ _items: ApiUser[] }>(`/liveblog_users?where=${where}`, { as: 'admin' });
+
+    return response.body._items[0];
+}
+
+export async function getRoleId(api: ApiClient, name: string): Promise<string> {
+    const response = await api.get<{ _items: Array<{ _id: string; name: string }> }>('/roles', { as: 'admin' });
+    const role = response.body._items.find((entry) => entry.name === name);
+
+    if (!role) {
+        throw new Error(`role ${name} not found: ${JSON.stringify(response.body)}`);
+    }
+
+    return role._id;
+}
+
+export const NEW_USER: SeedUser = {
+    username: 'newsroom_nina',
+    password: 'newsroomnina1',
+    email: 'nina@newsroom.test',
+    first_name: 'Nina',
+    last_name: 'the newcomer',
+    user_type: 'user',
+};

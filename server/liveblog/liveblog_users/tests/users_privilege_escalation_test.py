@@ -42,9 +42,6 @@ class UsersPrivilegeEscalationTestCase(TestCase):
     def setUp(self):
         super().setUp()
         self.setup_test_case()
-        # The billing gate tests leave STRIPE_BILLING_REQUIRED enabled on the
-        # shared test app; billing enforcement is not under test here
-        self.app.config["STRIPE_BILLING_REQUIRED"] = False
         self.client = self.app.test_client()
 
         self.tenant_a_id = ObjectId()

@@ -10,13 +10,17 @@ from bson.objectid import ObjectId
 from eve.utils import config
 from eve.utils import ParsedRequest, date_to_str
 from superdesk.notification import push_notification
-from superdesk.resource import Resource, build_custom_hateoas, not_analyzed
-from apps.archive.archive import ArchiveResource
-from apps.packages import PackageService
+from superdesk.metadata.utils import extra_response_fields, item_url
+from superdesk.resource import Resource, build_custom_hateoas
 from superdesk.services import BaseService
+from liveblog.archive.schema import archive_schema
+from liveblog.archive.groups import (
+    check_for_duplicates,
+    check_root_group,
+    create_root_group,
+)
 from liveblog.tenancy import get_tenant_id
 from liveblog.tenancy.service import TenantAwareArchiveService
-from superdesk.metadata.packages import LINKED_IN_PACKAGES
 from superdesk.utc import utcnow
 from superdesk.users.services import current_user_has_privilege
 from superdesk.errors import SuperdeskApiError
@@ -54,14 +58,6 @@ class PostStatus(str, Enum):
     DRAFT = "draft"
     SUBMITTED = "submitted"
     COMMENT = "comment"
-
-
-# monkey patch so we can update superdesk core resources in Elastic
-# TODO: figure out if there is a better way to achieve this
-# We need the tags to be not_analyzed to be able to filter by array
-schema_patch = {"tags": {"type": "list", "default": [], "mapping": not_analyzed}}
-
-ArchiveResource.schema.update(schema_patch)
 
 
 def get_publisher():
@@ -105,7 +101,7 @@ def private_draft_filter():
     return {"bool": private_filter}
 
 
-class PostsResource(ArchiveResource):
+class PostsResource(Resource):
     datasource = {
         "source": "archive",
         "search_backend": "elastic",
@@ -116,12 +112,13 @@ class PostsResource(ArchiveResource):
         "default_sort": DEFAULT_POSTS_ORDER,
     }
     versioning = False
-
+    extra_response_fields = extra_response_fields
+    item_url = item_url
+    etag_ignore_fields = ["highlights", "broadcast"]
+    resource_methods = ["GET", "POST"]
     item_methods = ["GET", "PATCH", "DELETE"]
 
-    schema = {}
-    schema.update(ArchiveResource.schema)
-    schema.update(
+    schema = archive_schema(
         {
             "tenant_id": Resource.rel("tenants", type="objectid"),
             "blog": Resource.rel("blogs", True),
@@ -231,13 +228,38 @@ class PostsResource(ArchiveResource):
             request.environ["HTTP_IF_MATCH"] = etag_in_mongo
 
 
-class PostPackageService(PackageService):
-    """Package service whose refs only resolve through the allowed tenant-aware services.
+class PostPackageService:
+    """Group handling for posts: root group, structure checks and ref enrichment.
 
-    Superdesk resolves, and writes `linked_in_packages` back to, whatever resource a
-    ref's `location` names. Posts validate their refs on create and update, so this
-    mainly guards refs stored before that validation existed.
+    Refs only resolve through the allowed tenant-aware services, see
+    `get_ref_service_name`; a ref's `location` is client input.
     """
+
+    def on_create(self, docs):
+        for doc in docs:
+            create_root_group(doc)
+            check_root_group(doc["groups"])
+            for group in doc["groups"]:
+                refs = group.get("refs", [])
+                check_for_duplicates(doc["_id"], refs)
+                for ref in refs:
+                    self.add_ref_item_data(ref)
+
+    def on_update(self, updates, original):
+        if updates.get("groups"):
+            check_root_group(updates["groups"])
+        refs = list(get_associations(updates))
+        check_for_duplicates(original["_id"], refs)
+        for ref in refs:
+            self.add_ref_item_data(ref)
+
+    def add_ref_item_data(self, ref):
+        """Copy the `guid` and `type` of the item a ref points at into the ref."""
+        if ref.get("idRef"):
+            return
+        item, item_id, _ = self.get_associated_item(ref)
+        ref["guid"] = item.get("guid", item_id)
+        ref["type"] = item.get("type")
 
     def get_associated_item(self, assoc, throw_if_not_found=True):
         service_name = get_ref_service_name(assoc)
@@ -248,15 +270,27 @@ class PostPackageService(PackageService):
                 )
             return None, assoc.get("residRef"), None
 
-        return super().get_associated_item(
-            dict(assoc, location=service_name), throw_if_not_found
-        )
+        item_id = assoc.get("residRef")
+        if not item_id:
+            raise SuperdeskApiError.badRequestError(
+                message="Package contains empty ResidRef!"
+            )
+
+        item = get_resource_service(service_name).find_one(req=None, _id=item_id)
+        if not item and throw_if_not_found:
+            raise SuperdeskApiError.notFoundError(
+                message="Invalid item reference: {}".format(item_id)
+            )
+        return item, item_id, service_name
 
 
 class PostsService(TenantAwareArchiveService):
     packageService = PostPackageService()
 
     def find_one(self, req, **lookup):
+        # The datasource restricts `particular_type` on Elastic only. Lookups by id
+        # read Mongo, where items and uploaded media of the tenant would match too.
+        lookup["particular_type"] = "post"
         doc = super().find_one(req, **lookup)
         if not doc:
             return doc
@@ -376,10 +410,6 @@ class PostsService(TenantAwareArchiveService):
                 raise not_allowed()
 
     def on_create(self, docs):
-        # CRITICAL: Must set doc["type"] = "composite" BEFORE calling super().on_create()
-        # The parent ArchiveService.on_create() checks doc[ITEM_TYPE] == CONTENT_TYPE.COMPOSITE
-        # to decide whether to call packageService.on_create() which generates the "groups" field.
-        # If type is not set before super() call, groups won't be created, causing KeyError later.
         for doc in docs:
             self.check_post_permission(doc)
             validate_post_refs(doc, get_tenant_id() or doc.get("tenant_id"))
@@ -395,6 +425,8 @@ class PostsService(TenantAwareArchiveService):
                 doc["publisher"] = get_publisher()
 
         super().on_create(docs)
+        # The duplicate check needs the `_id` that super() assigns.
+        self.packageService.on_create(docs)
 
     def on_created(self, docs):
         super().on_created(docs)
@@ -530,6 +562,7 @@ class PostsService(TenantAwareArchiveService):
         ):
             updates["unpublished_date"] = utcnow()
 
+        self.packageService.on_update(updates, original)
         super().on_update(updates, original)
 
     def on_updated(self, updates, original):
@@ -582,14 +615,6 @@ class PostsService(TenantAwareArchiveService):
 
             push_notification("posts", updated=True, posts=posts)
 
-    def get_item_update_data(self, item, links, delete=True):
-        doc = {LINKED_IN_PACKAGES: links}
-        if not item.get("cid"):
-            doc["blog"] = item.get("blog")
-        if delete:
-            doc["deleted"] = True
-        return doc
-
     def on_deleted(self, doc):
         super().on_deleted(doc)
         # Invalidate cache for updated blog
@@ -606,11 +631,10 @@ class PostsService(TenantAwareArchiveService):
         # Send notifications
         push_notification("posts", deleted=True)
 
-    def validate_embargo(self, item):
-        """
-        Overridden method to skip embargo validation.
-        """
-        pass
+
+def merge_flag_users(users, user_id):
+    """Keep join order so every client lists the editors the same way."""
+    return list(users) + [user_id] if user_id not in users else list(users)
 
 
 class PostFlagResource(Resource):
@@ -671,8 +695,7 @@ class PostFlagService(BaseService):
             )
 
             if doc_exists:
-                doc["users"] += doc_exists["users"]
-                doc["users"] = list(set(doc["users"]))
+                doc["users"] = merge_flag_users(doc_exists["users"], userId)
                 # super delete to avoid notification :)
                 super().delete(lookup={"_id": doc_exists["_id"]})
 
