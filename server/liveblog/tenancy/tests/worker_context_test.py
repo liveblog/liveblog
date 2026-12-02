@@ -212,6 +212,7 @@ class WorkerContextTestCase(TestCase):
             [
                 {
                     "headline": "scheduled",
+                    "particular_type": "post",
                     "blog": self.blog_id,
                     "tenant_id": self.tenant_a,
                     "published_date": utcnow(),
