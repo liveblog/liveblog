@@ -12,6 +12,9 @@
     "tslint": "tslint -c tslint.json 'app/**/*.{ts,tsx}'",
     "lint": "npm run eslint && npm run tslint",
     "typecheck": "tsc --noEmit -p tsconfig.json",
+    "i18n:extract": "node scripts/i18n/extract.js",
+    "i18n:compile": "node scripts/i18n/compile.js",
+    "i18n:check": "node scripts/i18n/extract.js --check && node scripts/i18n/compile.js --check",
     "e2e": "cd e2e && npm test",
     "e2e:ui": "cd e2e && npm run test:ui",
     "e2e:debug": "cd e2e && npm run test:debug"
@@ -31,6 +34,7 @@
     "@types/react-select": "3.0.9",
     "@typescript-eslint/eslint-plugin": "^3.8.0",
     "@typescript-eslint/parser": "^3.8.0",
+    "angular-gettext-tools": "2.3.18",
     "bootstrap": "^4.5.0",
     "classnames": "2.2.5",
     "copy-webpack-plugin": "^10.2.4",

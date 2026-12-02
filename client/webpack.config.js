@@ -250,6 +250,10 @@ module.exports = (env, argv) => {
                     type: 'asset/resource',
                 },
                 {
+                    test: /\.pot?$/,
+                    loader: path.resolve(__dirname, 'loaders/po-loader.js'),
+                },
+                {
                     test: /\.ng1$/,
                     use: [
                         'ngtemplate-loader',
