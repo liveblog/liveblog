@@ -1,8 +1,20 @@
-import superdesk
 from superdesk import get_resource_service
+from superdesk.commands import cli
 
 
-class PublishBlogsCommand(superdesk.Command):
+@cli.command("publish_blogs")
+def publish_blogs_command():
+    """Republish the open blogs on s3 with the right theme."""
+    PublishBlogsCommand().run()
+
+
+@cli.command("register_bloglist")
+def register_bloglist_command():
+    """Publish the blog list to s3."""
+    PublishBloglistCommand().run()
+
+
+class PublishBlogsCommand:
     """
     Republish blogs on s3 with the right theme
     """
@@ -34,7 +46,7 @@ class PublishBlogsCommand(superdesk.Command):
             i += 1
 
 
-class PublishBloglistCommand(superdesk.Command):
+class PublishBloglistCommand:
     def run(self):
         blogslist_service = get_resource_service("blogslist")
         blogslist_service.publish()

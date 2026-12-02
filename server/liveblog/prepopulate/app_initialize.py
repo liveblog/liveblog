@@ -1,13 +1,16 @@
 import os
 import json
-import superdesk
+import click
 import pymongo
+import elasticsearch
 import logging
 
 from pathlib import Path
 from eve.utils import config
 
 from superdesk import get_resource_service
+from superdesk.commands import cli
+from superdesk.core import get_current_app
 from flask import current_app as app
 from re import findall
 from collections import OrderedDict
@@ -42,7 +45,8 @@ __entities__ = OrderedDict(
         # implemented later with an update of the mongo version
         ("instance_settings", ("instance_settings.json", [], False)),
         ("bandwidth", ("bandwidth.json", [], False)),
-        ("roles", ("roles.json", ["name"], True)),
+        # The unique `name_1` index comes from core's roles resource.
+        ("roles", ("roles.json", [], True)),
         ("users", ("users.json", [], False)),
         ("vocabularies", ("vocabularies.json", "", True)),
         (
@@ -165,23 +169,33 @@ def drop_stale_indexes():
                     coll.drop_index(name)
 
 
-class AppInitializeWithDataCommand(superdesk.Command):
+@cli.command("app:initialize_data")
+@click.option("--entity-name", "-n", "entity_name", multiple=True)
+@click.option("--full-path", "-p", "path")
+@click.option("--sample-data", "sample_data", is_flag=True)
+@click.option("--force", "-f", "force", is_flag=True)
+@click.option("--init-index-only", "-i", "init_index_only", is_flag=True)
+async def app_initialize_data_command(entity_name, **kwargs):
     """Initialize application with predefined data for various entities.
 
+    Creates the Elasticsearch indexes and mappings and the Mongo indexes first.
     Entities supported: the keys of `__entities__`.
     If no --entity-name parameter is supplied, all the entities are inserted.
     Entities flagged with `do_patch` are updated with the predefined data if it already exists,
     no action is taken for the other entities.
     """
+    app = get_current_app()
+    try:
+        await app.data.init_elastic(app)
+    except elasticsearch.exceptions.TransportError as err:
+        logger.error(err)
+        logger.warning(
+            "Can't update the mapping, please run app:flush_elastic_index command."
+        )
+    return AppInitializeWithDataCommand().run(entity_name=list(entity_name), **kwargs)
 
-    option_list = [
-        superdesk.Option("--entity-name", "-n", action="append"),
-        superdesk.Option("--full-path", "-p", dest="path"),
-        superdesk.Option("--sample-data", action="store_true"),
-        superdesk.Option("--force", "-f", action="store_true"),
-        superdesk.Option("--init-index-only", "-i", action="store_true"),
-    ]
 
+class AppInitializeWithDataCommand:
     def run(
         self,
         entity_name=None,
@@ -275,12 +289,12 @@ class AppInitializeWithDataCommand(superdesk.Command):
                     if item
                 ]
                 existing_data = []
-                existing = service.get_from_mongo(None, {})
+                existing = list(service.get_from_mongo(None, {}))
                 update_data = True
-                if not do_patch and existing.count() > 0:
+                if not do_patch and existing:
                     logger.info(" - data already exists none will be loaded")
                     update_data = False
-                elif do_patch and existing.count() > 0:
+                elif do_patch and existing:
                     logger.info(" - data already exists it will be updated")
 
                 if update_data:
@@ -354,6 +368,3 @@ def fillEnvironmentVariables(item):
         text = text.replace("#ENV_%s#" % name, variables[name])
 
     return json.loads(text)
-
-
-superdesk.command("app:initialize_data", AppInitializeWithDataCommand())
