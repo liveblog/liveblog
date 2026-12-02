@@ -1,13 +1,16 @@
+import asyncio
 import os
+from copy import deepcopy
+from unittest.mock import MagicMock
 
 from superdesk import tests, get_resource_service
 from superdesk.tests import setup_auth_user
-from superdesk.vocabularies.commands import VocabulariesPopulateCommand
+from liveblog.instance_settings.features_service import FeaturesService
 from liveblog.tests import setup_auth_consumer, test_consumer
 from .test_settings import DATE_FORMAT
 
 
-def setup_auth_user_with_tenant(context):
+async def setup_auth_user_with_tenant(context):
     """
     Set up authenticated user with tenant assignment for tests.
 
@@ -16,17 +19,14 @@ def setup_auth_user_with_tenant(context):
     """
     # Use a fresh copy so tenant assignment in one scenario doesn't leak
     # back into the shared superdesk.tests.test_user fixture.
-    setup_auth_user(context, tests.test_user.copy())
+    await setup_auth_user(context, tests.test_user.copy())
 
-    # Create a default tenant for tests
-    with context.app.app_context():
+    async with context.app.app_context():
         tenants_service = get_resource_service("tenants")
 
-        # Check if default tenant already exists
         existing_tenant = tenants_service.find_one(req=None, name="Test Tenant")
 
         if not existing_tenant:
-            # Create default tenant
             tenant_id = tenants_service.post(
                 [
                     {
@@ -38,66 +38,76 @@ def setup_auth_user_with_tenant(context):
         else:
             tenant_id = existing_tenant["_id"]
 
-        # Update test_user with tenant_id
         if hasattr(context, "user") and context.user:
             users_service = get_resource_service("users")
             user_id = context.user.get("_id")
 
             if user_id:
-                # Get the user document
                 user_doc = users_service.find_one(req=None, _id=user_id)
                 if user_doc:
-                    # Update user with tenant_id
                     users_service.patch(user_id, {"tenant_id": tenant_id})
-                    # Update context.user as well
                     context.user["tenant_id"] = tenant_id
 
 
-def setup_before_scenario(context, scenario, config, app_factory):
-    if scenario.status != "skipped" and "notesting" in scenario.tags:
-        config["SUPERDESK_TESTING"] = False
+def _features_service_mock(app):
+    db_service = MagicMock()
+    db_service.get_existing_config = MagicMock()
+    return FeaturesService(app, db_service)
 
-    # TODO: Temp fix for DATE_FORMAT. This will be removed when superdesk will allow to specify custom test settings.
+
+async def setup_before_feature(context, config, app_factory):
+    """
+    Core's `before_feature_async` without `auto_add_apps`, which adds newsroom
+    apps Liveblog does not install.
+    """
+    config = deepcopy(config)
+    # Superdesk's test config has no way to set a custom DATE_FORMAT.
     config["DATE_FORMAT"] = DATE_FORMAT
+    os.environ["BEHAVE_TESTING"] = "1"
+    await tests.setup(context, config, app_factory=app_factory, auto_add_apps=False)
+    context._config_backup = deepcopy(context.app.config)
 
-    tests.setup(context, config, app_factory, bool(config))
+
+async def setup_before_scenario(context, scenario):
+    app = context.app
+    app.config.update(deepcopy(context._config_backup))
+    app.config["SUPERDESK_TESTING"] = "notesting" not in scenario.tags
+
+    async with app.app_context():
+        await tests.clean_dbs(app, init_indexes=False)
+        # clean_dbs drops the databases, and with them the unique indexes some
+        # scenarios rely on.
+        app.init_indexes()
+
+    # The app lives for the whole feature: drop what earlier scenarios left in
+    # its caches and in the features service (cached settings, mocked methods).
+    app.cache.clear()
+    if hasattr(app, "features"):
+        app.features = FeaturesService(app, app.features.db_service)
+    else:
+        app.features = _features_service_mock(app)
 
     context.headers = [("Content-Type", "application/json"), ("Origin", "localhost")]
 
-    if "amazons3" in scenario.tags and not context.app.config.get(
-        "AMAZON_CONTAINER_NAME", None
-    ):
+    if "dbauth" in scenario.tags and app.config.get("LDAP_SERVER"):
         scenario.mark_skipped()
 
-    if "alchemy" in scenario.tags and not context.app.config.get("KEYWORDS_KEY_API"):
+    if "amazons3" in scenario.tags and not app.config.get("AMAZON_CONTAINER_NAME"):
         scenario.mark_skipped()
 
-    if "clean_snapshots" in scenario.tags:
-        tests.use_snapshot.cache.clear()
+    if scenario.status == "skipped":
+        return
 
-    if scenario.status != "skipped" and "auth" in scenario.tags:
-        setup_auth_user_with_tenant(context)
+    if "auth" in scenario.tags:
+        await setup_auth_user_with_tenant(context)
 
-    if scenario.status != "skipped" and "consumer_auth" in scenario.tags:
-        setup_auth_consumer(context, test_consumer)
+    if "consumer_auth" in scenario.tags:
+        await setup_auth_consumer(context, test_consumer)
 
-    if scenario.status != "skipped" and "vocabulary" in scenario.tags:
-        with context.app.app_context():
-            cmd = VocabulariesPopulateCommand()
-            filename = os.path.join(
-                os.path.abspath(os.path.dirname("features/steps/fixtures/")),
-                "vocabularies.json",
-            )
-            cmd.run(filename)
-
-    if scenario.status != "skipped" and "content_type" in scenario.tags:
-        with context.app.app_context():
-            cmd = VocabulariesPopulateCommand()
-            filename = os.path.join(
-                os.path.abspath(os.path.dirname("features/steps/fixtures/")),
-                "content_types.json",
-            )
-            cmd.run(filename)
-
-    if scenario.status != "skipped" and "notification" in scenario.tags:
+    if "notification" in scenario.tags:
         tests.setup_notification(context)
+
+
+def run_until_complete(coro):
+    """Run a coroutine on the event loop that behave's async steps use too."""
+    return asyncio.get_event_loop().run_until_complete(coro)

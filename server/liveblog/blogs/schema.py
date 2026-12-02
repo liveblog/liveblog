@@ -49,7 +49,7 @@ blogs_schema = {
         ],
         "default": "",
     },
-    "start_date": {"type": "datetime", "default": None},
+    "start_date": {"type": "datetime", "default": None, "nullable": True},
     "end_date": {
         "type": "datetime",
         "default": None,

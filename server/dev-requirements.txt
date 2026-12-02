@@ -7,6 +7,7 @@ httmock
 wooper
 pytest>=9.1,<10
 black~=22.0
-# superdesk.tests imports aiomoto; same pins as superdesk-core's dev-requirements
+# superdesk.tests imports aiomoto and its behave steps import aioresponses; same pins as superdesk-core's dev-requirements
 moto[sqs]==5.1.21
 aiomoto[sqs]==0.5.3
+aioresponses==0.7.8

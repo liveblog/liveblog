@@ -1,13 +1,15 @@
 import os
 
 from behave import given, when, then
+from behave.api.async_step import async_run_until_complete
 from flask import json
 from superdesk.tests import set_placeholder, get_prefixed_url
 from superdesk.tests.steps import apply_placeholders
 
 
 @given("instance settings are initialized")
-def step_initialize_instance_settings(context):
+@async_run_until_complete
+async def step_initialize_instance_settings(context):
     """Load the real default instance settings fixture into the test database."""
     from superdesk import get_resource_service
 
@@ -26,7 +28,7 @@ def step_initialize_instance_settings(context):
     with open(settings_path) as settings_file:
         settings_data = json.load(settings_file)
 
-    with context.app.app_context():
+    async with context.app.app_context():
         service = get_resource_service("instance_settings")
         original_initialize_data = getattr(context.app, "is_initialize_data", False)
 
@@ -41,7 +43,8 @@ def step_initialize_instance_settings(context):
 
 
 @given('current tenant subscription level is "{subscription_level}"')
-def step_set_current_tenant_subscription_level(context, subscription_level):
+@async_run_until_complete
+async def step_set_current_tenant_subscription_level(context, subscription_level):
     """Update the current tenant document with the requested subscription level."""
     from bson import ObjectId
     from superdesk import get_resource_service
@@ -54,7 +57,7 @@ def step_set_current_tenant_subscription_level(context, subscription_level):
     if isinstance(tenant_id, str):
         tenant_id = ObjectId(tenant_id)
 
-    with context.app.app_context():
+    async with context.app.app_context():
         get_resource_service("tenants").patch(
             tenant_id, {"subscription_level": subscription_level}
         )
@@ -63,24 +66,26 @@ def step_set_current_tenant_subscription_level(context, subscription_level):
 
 
 @when('we save "{key}" from last response "{field}"')
-def step_save_from_response(context, key, field):
+@async_run_until_complete
+async def step_save_from_response(context, key, field):
     """Save a field from the last response for later use."""
     assert context.response, "No response available"
-    data = json.loads(context.response.get_data())
+    data = json.loads(await context.response.get_data())
     value = data.get(field)
     assert value, f"Field '{field}' not found in response"
     set_placeholder(context, key, str(value))
 
 
 @then('response has key "{key}"')
-def step_check_key_in_response(context, key):
+@async_run_until_complete
+async def step_check_key_in_response(context, key):
     """Check that a key exists in JSON response."""
-    data = json.loads(context.response.get_data())
+    data = json.loads(await context.response.get_data())
     assert key in data, f"Key '{key}' not found in response: {data}"
 
 
-def _get_response_field(context, field_path):
-    data = json.loads(context.response.get_data())
+async def _get_response_field(context, field_path):
+    data = json.loads(await context.response.get_data())
     value = data
 
     for part in field_path.split("."):
@@ -95,20 +100,23 @@ def _get_response_field(context, field_path):
 
 
 @then('response field "{field_path}" is true')
-def step_response_field_is_true(context, field_path):
-    value, data = _get_response_field(context, field_path)
+@async_run_until_complete
+async def step_response_field_is_true(context, field_path):
+    value, data = await _get_response_field(context, field_path)
     assert value is True, f"Expected '{field_path}' to be true, got {value}: {data}"
 
 
 @then('response field "{field_path}" is false')
-def step_response_field_is_false(context, field_path):
-    value, data = _get_response_field(context, field_path)
+@async_run_until_complete
+async def step_response_field_is_false(context, field_path):
+    value, data = await _get_response_field(context, field_path)
     assert value is False, f"Expected '{field_path}' to be false, got {value}: {data}"
 
 
 @then('response field "{field_path}" is {expected:d}')
-def step_response_field_is_int(context, field_path, expected):
-    value, data = _get_response_field(context, field_path)
+@async_run_until_complete
+async def step_response_field_is_int(context, field_path, expected):
+    value, data = await _get_response_field(context, field_path)
     assert isinstance(value, int) and not isinstance(
         value, bool
     ), f"Expected '{field_path}' to be an integer, got {value}: {data}"
@@ -118,7 +126,8 @@ def step_response_field_is_int(context, field_path, expected):
 
 
 @when('we attempt to patch "{url}"')
-def step_attempt_patch_cross_tenant(context, url):
+@async_run_until_complete
+async def step_attempt_patch_cross_tenant(context, url):
     """
     Attempt to PATCH a resource without pre-fetching it.
 
@@ -137,11 +146,12 @@ def step_attempt_patch_cross_tenant(context, url):
         headers.append(("If-Match", context.placeholders["IF_MATCH_VALUE"]))
 
     full_url = get_prefixed_url(context.app, url)
-    context.response = context.client.patch(full_url, data=data, headers=headers)
+    context.response = await context.client.patch(full_url, data=data, headers=headers)
 
 
 @when('we attempt to delete "{url}"')
-def step_attempt_delete_cross_tenant(context, url):
+@async_run_until_complete
+async def step_attempt_delete_cross_tenant(context, url):
     """
     Attempt to DELETE a resource without pre-fetching it.
 
@@ -159,4 +169,4 @@ def step_attempt_delete_cross_tenant(context, url):
         headers.append(("If-Match", context.placeholders["IF_MATCH_VALUE"]))
 
     full_url = get_prefixed_url(context.app, url)
-    context.response = context.client.delete(full_url, headers=headers)
+    context.response = await context.client.delete(full_url, headers=headers)
