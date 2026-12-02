@@ -50,21 +50,47 @@ async function publishPost(api: ApiClient, blogId: string, text: string): Promis
     return post.body._id;
 }
 
-// The embed polls for posts stamped strictly after the newest one it has seen,
-// and stamps are whole seconds: wait for the next second after `since`.
-async function publishLiveUpdate(api: ApiClient, blogId: string, text: string, since: number): Promise<string> {
+// Posts are stamped to the whole second.
+async function nextSecondAfter(since: number): Promise<void> {
     const nextSecond = (Math.floor(since / 1000) + 1) * 1000;
     await expect.poll(() => Date.now(), { intervals: [50], timeout: 2_000 }).toBeGreaterThanOrEqual(nextSecond);
+}
+
+// The embed polls for posts stamped strictly after the newest one it has seen.
+async function publishLiveUpdate(api: ApiClient, blogId: string, text: string, since: number): Promise<string> {
+    await nextSecondAfter(since);
     return publishPost(api, blogId, text);
 }
 
-async function createBlogWithPosts(api: ApiClient, count: number): Promise<string> {
+// Post ids come back oldest first. `distinctSeconds` gives every post its own
+// second, for tests that compare the seeded posts by date.
+async function createBlogWithPosts(
+    api: ApiClient,
+    count: number,
+    { distinctSeconds = false } = {},
+): Promise<{ blogId: string; postIds: string[] }> {
     await registerDefaultTheme(api);
     const blogId = await createBlog(api);
+    const postIds: string[] = [];
     for (let i = 1; i <= count; i++) {
-        await publishPost(api, blogId, `Seeded post ${i}`);
+        if (distinctSeconds && i > 1) {
+            await nextSecondAfter(Date.now());
+        }
+        postIds.push(await publishPost(api, blogId, `Seeded post ${i}`));
     }
-    return blogId;
+    return { blogId, postIds };
+}
+
+// What reordering in the editor does: `order` becomes one more than the top post's.
+async function movePostToTop(api: ApiClient, postId: string, topPostId: string): Promise<void> {
+    const top = await api.get<{ order: number }>(`/posts/${topPostId}`, { as: 'admin' });
+    const post = await api.get<{ _etag: string }>(`/posts/${postId}`, { as: 'admin' });
+    const response = await api.patch(
+        `/posts/${postId}`,
+        { order: top.body.order + 1 },
+        { as: 'admin', ifMatch: post.body._etag },
+    );
+    expect(response.ok, JSON.stringify(response.body)).toBe(true);
 }
 
 test.describe('Default theme embed: live updates', () => {
@@ -72,7 +98,7 @@ test.describe('Default theme embed: live updates', () => {
     test.slow();
 
     test('adds a new post at the bottom when sorted oldest first', async ({ page, api }) => {
-        const blogId = await createBlogWithPosts(api, 3);
+        const { blogId } = await createBlogWithPosts(api, 3);
         const embed = new EmbedPage(page);
         await embed.open(blogId, 'default');
         const openedAt = Date.now();
@@ -86,7 +112,7 @@ test.describe('Default theme embed: live updates', () => {
     });
 
     test('adds a new post at the top when sorted newest first', async ({ page, api }) => {
-        const blogId = await createBlogWithPosts(api, 3);
+        const { blogId } = await createBlogWithPosts(api, 3);
         const embed = new EmbedPage(page);
         await embed.open(blogId, 'default');
         const openedAt = Date.now();
@@ -99,8 +125,40 @@ test.describe('Default theme embed: live updates', () => {
         await expect(embed.posts.first(), 'the new post is the first one').toHaveAttribute('data-post-id', newPostId);
     });
 
+    test('adds a new post at the top in editorial order', async ({ page, api }) => {
+        const { blogId, postIds } = await createBlogWithPosts(api, 3, { distinctSeconds: true });
+        const [oldest, , newest] = postIds;
+        // Editorial follows the editor's manual order, which newest first ignores.
+        await movePostToTop(api, oldest, newest);
+        const embed = new EmbedPage(page);
+        // Editorial is the theme's default order.
+        await embed.open(blogId, 'default');
+        const openedAt = Date.now();
+        await expect(embed.posts.first(), 'the reordered post is the first one').toHaveAttribute('data-post-id', oldest);
+
+        const newPostId = await publishLiveUpdate(api, blogId, LIVE_UPDATE_TEXT, openedAt);
+        const publishedAt = Date.now();
+
+        await expect(embed.post(LIVE_UPDATE_TEXT)).toBeVisible({ timeout: LIVE_UPDATE_TIMEOUT });
+        await expect(embed.posts.first(), 'the new post is the first one').toHaveAttribute('data-post-id', newPostId);
+        await expect(embed.posts.nth(1)).toHaveAttribute('data-post-id', oldest);
+
+        await embed.sortBy('Newest first');
+        await expect(embed.posts.nth(1)).toHaveAttribute('data-post-id', newest);
+        await expect(embed.posts.last()).toHaveAttribute('data-post-id', oldest);
+        await embed.sortBy('Editorial');
+        await expect(embed.posts).toHaveCount(4);
+        await expect(embed.posts.first()).toHaveAttribute('data-post-id', newPostId);
+        await expect(embed.posts.nth(1)).toHaveAttribute('data-post-id', oldest);
+
+        const nextPostId = await publishLiveUpdate(api, blogId, NEXT_LIVE_UPDATE_TEXT, publishedAt);
+
+        await expect(embed.post(NEXT_LIVE_UPDATE_TEXT)).toBeVisible({ timeout: LIVE_UPDATE_TIMEOUT });
+        await expect(embed.posts.first(), 'the next post is the first one').toHaveAttribute('data-post-id', nextPostId);
+    });
+
     test('leaves a new post to "Load more" when sorted oldest first with pages left', async ({ page, api }) => {
-        const blogId = await createBlogWithPosts(api, POSTS_PER_PAGE + 1);
+        const { blogId } = await createBlogWithPosts(api, POSTS_PER_PAGE + 1);
         const embed = new EmbedPage(page);
         await embed.open(blogId, 'default');
         const openedAt = Date.now();
