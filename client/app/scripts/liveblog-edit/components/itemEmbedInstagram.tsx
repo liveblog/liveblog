@@ -2,6 +2,7 @@
 import React, { CSSProperties, useEffect, useState } from 'react';
 import { PlaceholderEmbed } from 'react-social-media-embed';
 import { IItemMeta } from './itemEmbedInfo';
+import { t } from '../../liveblog-common/i18n';
 
 interface IProps extends IItemMeta {
     captioned?: boolean;
@@ -29,7 +30,7 @@ const loadInstagramLib = (callback: () => void) => {
 const RenderPlaceHolder = ({ url }: {url: string}) => {
     return (
         <PlaceholderEmbed
-            linkText="View post on Instagram"
+            linkText={t('View post on {{provider}}', { provider: 'Instagram' })}
             url={url}
             // @ts-ignore:next-line
             style={{ maxWidth: 550, height: 600 }}

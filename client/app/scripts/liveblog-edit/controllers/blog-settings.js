@@ -18,6 +18,7 @@ import {DELETED_STATE} from '../../liveblog-bloglist/controllers/constants';
 
 import outputEmbedCodeTpl from 'scripts/liveblog-edit/views/output-embed-code-modal.ng1';
 import {EventNames} from 'liveblog-common/constants';
+import {t, tn} from 'liveblog-common/i18n';
 
 
 BlogSettingsController.$inject = [
@@ -27,7 +28,6 @@ BlogSettingsController.$inject = [
     'blogService',
     '$location',
     'notify',
-    'gettext',
     'modal',
     '$q',
     'datetimeHelper',
@@ -48,7 +48,6 @@ function BlogSettingsController(
     blogService,
     $location,
     notify,
-    gettext,
     modal,
     $q,
     datetimeHelper,
@@ -78,8 +77,7 @@ function BlogSettingsController(
 
         if (vm.newBlog.posts_limit !== 0 && count > 0) {
             modal
-                .confirm(gettext(`You will lose the oldest posts beyond
-                    set limit. Are you sure to continue?`))
+                .confirm(t('You will lose the oldest posts beyond set limit. Are you sure to continue?'))
                 .then(deferred.resolve, deferred.reject);
         } else {
             deferred.resolve();
@@ -100,9 +98,9 @@ function BlogSettingsController(
                         postsService.savePost(post.blog, post, [], deleted)
                             .then((message) => {
                                 $rootScope.$broadcast(EventNames.RemoveTimelinePost, {post: post});
-                                notify.info(gettext('Wait! Deleting old posts'));
+                                notify.info(t('Wait! Deleting old posts'));
                             }, () => {
-                                notify.error(gettext('Something went wrong'));
+                                notify.error(t('Something went wrong. Please try again later'));
                             });
                     });
                 });
@@ -145,17 +143,12 @@ function BlogSettingsController(
             'Others',
         ],
         availablePostlimit: [
-            {text: 'No restriction', value: 0},
+            {text: gettext('No restriction'), value: 0},
             {text: 100, value: 100},
             {text: 500, value: 500},
             {text: 1000, value: 1000},
             {text: 2000, value: 2000},
             {text: 3000, value: 3000},
-        ],
-        canCommentOptions: [
-            {text: 'Unset', value: 'unset'},
-            {text: 'Enabled', value: 'enabled'},
-            {text: 'Disabled', value: 'disabled'},
         ],
         timezoneOptions: [
             {text: 'GMT−12', value: -12},
@@ -240,11 +233,11 @@ function BlogSettingsController(
                 .then((data) => {
                     vm.outputs = data._items;
                     if (!silent) {
-                        notify.info('Output channels loaded');
+                        notify.info(t('Output channels loaded'));
                     }
                     vm.outputsLoading = false;
                 }, (data) => {
-                    notify.error(gettext('There was an error getting the output channels'));
+                    notify.error(t('There was an error getting the output channels'));
                     vm.outputsLoading = false;
                 });
         },
@@ -275,13 +268,13 @@ function BlogSettingsController(
             vm.outputModalActive = true;
         },
         removeOutput: function(output, $index) {
-            modal.confirm(gettext('Are you sure you want to remove this output channel?'))
+            modal.confirm(t('Are you sure you want to remove this output channel?'))
                 .then(() => {
                     api('outputs').save(output, {deleted: true})
                         .then((data) => {
                             vm.outputs.splice($index, 1);
                         }, (data) => {
-                            notify.error(gettext('Can\'t remove output'));
+                            notify.error(t('Can\'t remove output'));
                         });
                 });
         },
@@ -330,7 +323,7 @@ function BlogSettingsController(
             });
         },
         removeImage: function() {
-            modal.confirm(gettext('Are you sure you want to remove the blog image?')).then(() => {
+            modal.confirm(t('Are you sure you want to remove the blog image?')).then(() => {
                 deregisterPreventer();
                 vm.newBlog.picture_url = null;
                 vm.forms.dirty = true;
@@ -376,7 +369,7 @@ function BlogSettingsController(
             const deferred = $q.defer();
             const members = _.map(vm.members, (member) => ({user: member._id}));
 
-            notify.info(gettext('saving blog settings'));
+            notify.info(t('Saving blog settings'));
 
             // Set start_date to _created if date and time are empty
             const startDate = mergeDateAndTime(vm.start_date, vm.start_time, vm.blog._created);
@@ -423,13 +416,13 @@ function BlogSettingsController(
                                     api('request_membership')
                                         .remove(item)
                                         .then(null, () => {
-                                            notify.error(gettext('Something went wrong'));
+                                            notify.error(t('Something went wrong. Please try again later'));
                                             deferred.reject();
                                         });
                                 });
                         });
                     }
-                    notify.info(gettext('blog settings saved'));
+                    notify.info(t('Blog settings saved'));
                     vm.setFormsPristine();
                     deferred.resolve();
                 });
@@ -440,9 +433,19 @@ function BlogSettingsController(
             return deferred.promise;
         },
         askRemoveBlog: function() {
-            modal.confirm(`The blog will be in <b>Deleted Blogs</b> tab during ${config.daysRemoveDeletedBlogs}
-                day(s), after that period will be removed permanently.<br /><br />
-                Are you sure you want to delete this blog?`)
+            const moved = tn(
+                'The blog will be moved to the <b>Deleted Blogs</b> tab.',
+                'The blogs will be moved to the <b>Deleted Blogs</b> tab.',
+                1
+            );
+            const retention = tn(
+                'Deleted blogs are removed permanently after {{$count}} day.',
+                'Deleted blogs are removed permanently after {{$count}} days.',
+                config.daysRemoveDeletedBlogs
+            );
+            const question = t('Are you sure you want to delete this blog?');
+
+            modal.confirm(`${moved} ${retention}<br /><br />${question}`)
                 .then(() => {
                     vm.removeBlog();
                 });
@@ -467,10 +470,10 @@ function BlogSettingsController(
 
             blogService.update(blog, newBlog)
                 .then((resp) => {
-                    notify.info(gettext('The blog will be deleted'));
+                    notify.info(t('The blog will be deleted'));
                     $location.path('/liveblog');
                 }, () => {
-                    notify.error(gettext('Something went wrong'));
+                    notify.error(t('Something went wrong. Please try again later'));
                     $location.path('/liveblog/edit/' + blog._id);
                 });
         },
@@ -607,7 +610,7 @@ function BlogSettingsController(
         if (dirty) {
             event.preventDefault();
             modal
-                .confirm(gettext('You have unsaved settings. Are you sure you want to leave the page?'))
+                .confirm(t('You have unsaved settings. Are you sure you want to leave the page?'))
                 .then(() => {
                     deregisterPreventer();
                     $location.url($location.url(next).hash());
