@@ -53,7 +53,7 @@ class LiveblogValidator(SuperdeskValidator):
             webhook = httpsurl.get("webhook")
             chech_auth_enabled = app.config.get("SYNDICATION_VALIDATE_AUTH", False)
 
-            original = self._original_document or {}
+            original = self.persisted_document or {}
             document = original.copy()
             updates = self.document or {}
             document.update(updates)

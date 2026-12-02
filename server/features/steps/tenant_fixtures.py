@@ -16,6 +16,7 @@ Usage:
 import json
 
 from behave import given, when
+from behave.api.async_step import async_run_until_complete
 from bson.objectid import ObjectId
 
 
@@ -125,7 +126,8 @@ def step_create_tenant(context, tenant_name):
 
 
 @given('a user "{username}" for current tenant')
-def step_create_user_for_current_tenant(context, username):
+@async_run_until_complete
+async def step_create_user_for_current_tenant(context, username):
     """
     Create a user for the current tenant.
 
@@ -142,7 +144,6 @@ def step_create_user_for_current_tenant(context, username):
     tenant_id = context.current_tenant["_id"]
     user_data = create_user_fixture(context, username, tenant_id)
 
-    # Use users service to create user (handles password hashing in on_create hook)
     from bson import ObjectId
     from superdesk import get_resource_service
 
@@ -152,7 +153,7 @@ def step_create_user_for_current_tenant(context, username):
         "email": user_data["email"],
         "password": user_data[
             "password"
-        ],  # Plaintext - will be hashed by DBUsersService.on_create
+        ],  # Plaintext - will be hashed by DBUsersService.on_create_async
         "is_active": True,
         "needs_activation": False,  # Skip activation email for tests
         "user_type": user_data["user_type"],
@@ -161,15 +162,16 @@ def step_create_user_for_current_tenant(context, username):
         "last_name": user_data.get("last_name", "Test"),
     }
 
-    with context.app.app_context():
+    async with context.app.app_context():
         users_service = get_resource_service("users")
-        created_ids = users_service.post([user_doc])
+        created_ids = await users_service.post_async([user_doc])
         # Update the stored user_data with the actual generated _id
         user_data["_id"] = str(created_ids[0])
 
 
 @given('a user "{username}" for tenant "{tenant_name}"')
-def step_create_user_for_tenant(context, username, tenant_name):
+@async_run_until_complete
+async def step_create_user_for_tenant(context, username, tenant_name):
     """
     Create a user for a specific tenant by name.
 
@@ -183,7 +185,6 @@ def step_create_user_for_tenant(context, username, tenant_name):
     tenant_id = context.tenants[tenant_name]["_id"]
     user_data = create_user_fixture(context, username, tenant_id)
 
-    # Use users service to create user (handles password hashing in on_create hook)
     from bson import ObjectId
     from superdesk import get_resource_service
 
@@ -193,7 +194,7 @@ def step_create_user_for_tenant(context, username, tenant_name):
         "email": user_data["email"],
         "password": user_data[
             "password"
-        ],  # Plaintext - will be hashed by DBUsersService.on_create
+        ],  # Plaintext - will be hashed by DBUsersService.on_create_async
         "is_active": True,
         "needs_activation": False,  # Skip activation email for tests
         "user_type": user_data["user_type"],
@@ -202,9 +203,9 @@ def step_create_user_for_tenant(context, username, tenant_name):
         "last_name": user_data.get("last_name", "Test"),
     }
 
-    with context.app.app_context():
+    async with context.app.app_context():
         users_service = get_resource_service("users")
-        created_ids = users_service.post([user_doc])
+        created_ids = await users_service.post_async([user_doc])
         # Update the stored user_data with the actual generated _id
         user_data["_id"] = str(created_ids[0])
 
@@ -278,7 +279,8 @@ def step_login_as_tenant_user(context, username):
 
 
 @given('a user "{username}" in same tenant as test_user')
-def step_create_user_same_tenant(context, username):
+@async_run_until_complete
+async def step_create_user_same_tenant(context, username):
     """
     Create a user in the same tenant as the test_user.
 
@@ -307,14 +309,13 @@ def step_create_user_same_tenant(context, username):
 
     user_data = create_user_fixture(context, username, str(tenant_id))
 
-    # Use users service to create user (handles password hashing in on_create hook)
     user_doc = {
         # Don't pass _id - let service generate it
         "username": user_data["username"],
         "email": user_data["email"],
         "password": user_data[
             "password"
-        ],  # Plaintext - will be hashed by DBUsersService.on_create
+        ],  # Plaintext - will be hashed by DBUsersService.on_create_async
         "is_active": True,
         "needs_activation": False,  # Skip activation email for tests
         "user_type": user_data["user_type"],
@@ -323,9 +324,9 @@ def step_create_user_same_tenant(context, username):
         "last_name": user_data.get("last_name", "Test"),
     }
 
-    with context.app.app_context():
+    async with context.app.app_context():
         users_service = get_resource_service("users")
-        created_ids = users_service.post([user_doc])
+        created_ids = await users_service.post_async([user_doc])
         # Update the stored user_data with the actual generated _id
         user_data["_id"] = str(created_ids[0])
 
@@ -355,7 +356,8 @@ def step_create_user_same_tenant_with_role(context, username, role_id):
 
 
 @given("system themes")
-def step_load_system_themes(context):
+@async_run_until_complete
+async def step_load_system_themes(context):
     """
     Load system themes (angular, classic, default, amp, simple) as fixtures.
 
@@ -376,7 +378,7 @@ def step_load_system_themes(context):
     ]
 
     with system_context():
-        with context.app.app_context():
+        async with context.app.app_context():
             themes_service = get_resource_service("themes")
             themes_service.post(themes_list)
 

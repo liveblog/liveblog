@@ -1,4 +1,5 @@
 from behave import given, when, then
+from behave.api.async_step import async_run_until_complete
 from bson import ObjectId
 from flask import json
 
@@ -7,10 +8,10 @@ from superdesk.tests import get_prefixed_url
 from superdesk.tests.steps import apply_placeholders
 
 
-def _get_current_tenant(context):
+async def _get_current_tenant(context):
     tenant_id = getattr(context, "user", {}).get("tenant_id")
     assert tenant_id, "No authenticated tenant found in context"
-    with context.app.app_context():
+    async with context.app.app_context():
         if isinstance(tenant_id, str) and ObjectId.is_valid(tenant_id):
             tenant_id = ObjectId(tenant_id)
         tenant = get_resource_service("tenants").find_one(req=None, _id=tenant_id)
@@ -30,9 +31,10 @@ def step_billing_is_not_configured(context):
 
 
 @given("current tenant has no subscription")
-def step_current_tenant_has_no_subscription(context):
-    tenant = _get_current_tenant(context)
-    with context.app.app_context():
+@async_run_until_complete
+async def step_current_tenant_has_no_subscription(context):
+    tenant = await _get_current_tenant(context)
+    async with context.app.app_context():
         get_resource_service("tenants").patch(
             tenant["_id"],
             {
@@ -44,9 +46,10 @@ def step_current_tenant_has_no_subscription(context):
 
 
 @given("current tenant has an active subscription")
-def step_current_tenant_has_active_subscription(context):
-    tenant = _get_current_tenant(context)
-    with context.app.app_context():
+@async_run_until_complete
+async def step_current_tenant_has_active_subscription(context):
+    tenant = await _get_current_tenant(context)
+    async with context.app.app_context():
         get_resource_service("tenants").patch(
             tenant["_id"],
             {
@@ -58,8 +61,9 @@ def step_current_tenant_has_active_subscription(context):
 
 
 @then('response has billing error "{error_code}"')
-def step_response_has_billing_error(context, error_code):
-    data = json.loads(context.response.get_data())
+@async_run_until_complete
+async def step_response_has_billing_error(context, error_code):
+    data = json.loads(await context.response.get_data())
     issues = data.get("_issues", {})
     assert (
         issues.get("billing_error") == error_code
@@ -67,10 +71,11 @@ def step_response_has_billing_error(context, error_code):
 
 
 @when('we post raw to "{url}"')
-def step_post_raw_to_url(context, url):
+@async_run_until_complete
+async def step_post_raw_to_url(context, url):
     data = apply_placeholders(context, context.text)
     url = apply_placeholders(context, url)
-    context.response = context.client.post(
+    context.response = await context.client.post(
         get_prefixed_url(context.app, url),
         data=data,
         headers=context.headers,
