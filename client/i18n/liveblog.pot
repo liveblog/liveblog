@@ -4,7 +4,13 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Project-Id-Version: \n"
 
+#: app/scripts/liveblog-marketplace/views/marketplace-switch.ng1
+msgctxt "blog"
+msgid "Private"
+msgstr ""
+
 #: app/scripts/liveblog-edit/views/main.ng1
+#: app/scripts/liveblog-marketplace/views/blog-preview-modal.ng1
 msgctxt "button"
 msgid "Preview"
 msgstr ""
@@ -92,6 +98,10 @@ msgstr ""
 #: app/scripts/liveblog-bloglist/views/main.ng1
 #: app/scripts/liveblog-edit/views/settings.ng1
 msgid "2. Subscribe to a bigger plan."
+msgstr ""
+
+#: app/scripts/liveblog-marketplace/views/blog-preview-modal.ng1
+msgid "<b>Note:</b> Before embedding this Live Blog on your website or publishing it elsewhere, please make sure that you first have a legal agreement with the respective blog owner. You can contact the news organisation responsible for this blog via email. When you click on the marketer's name on the left side of the menu, you will find the necessary email address."
 msgstr ""
 
 #: app/index.html
@@ -638,8 +648,11 @@ msgid "Categories"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/settings.ng1
-#: app/scripts/liveblog-marketplace/views/blogs-list.ng1
 msgid "Category"
+msgstr ""
+
+#: app/scripts/liveblog-marketplace/views/blogs-list.ng1
+msgid "Category:"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/settings.ng1
@@ -708,6 +721,7 @@ msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
 #: app/scripts/liveblog-marketplace/views/blog-preview-modal.ng1
+#: app/scripts/liveblog-marketplace/views/marketplace.ng1
 #: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
 msgid "Close"
 msgstr ""
@@ -879,6 +893,10 @@ msgstr ""
 msgid "Creating new blog"
 msgstr ""
 
+#: app/scripts/liveblog-marketplace/views/marketplace.ng1
+msgid "Current Blogs"
+msgstr ""
+
 #: app/scripts/liveblog-edit/controllers/blog-edit.js
 msgid "Currently another user is editing this post. Do you still want to proceed?"
 msgid_plural "Currently other users are editing this post. Do you still want to proceed?"
@@ -1015,15 +1033,22 @@ msgstr ""
 msgid "Email"
 msgstr ""
 
+#: app/scripts/liveblog-marketplace/views/marketplace.ng1
+msgid "Email:"
+msgstr ""
+
 #: app/scripts/liveblog-edit/views/output-embed-code-modal.ng1
 #: app/scripts/liveblog-edit/views/output-modal.ng1
 #: app/scripts/liveblog-edit/views/settings.ng1
-#: app/scripts/liveblog-marketplace/views/blog-preview-modal.ng1
 msgid "Embed code"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/output-embed-code-modal.ng1
 msgid "Embed code for <strong>{{name}}</strong> output channel"
+msgstr ""
+
+#: app/scripts/liveblog-marketplace/views/blog-preview-modal.ng1
+msgid "Embed code:"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/settings.ng1
@@ -1078,6 +1103,10 @@ msgstr ""
 
 #: app/scripts/liveblog-registration/login-screen.html
 msgid "Forgot password?"
+msgstr ""
+
+#: app/scripts/liveblog-marketplace/views/marketplace.ng1
+msgid "Forthcoming Blogs"
 msgstr ""
 
 #: app/scripts/liveblog-freetypes/views/list.ng1
@@ -1247,6 +1276,10 @@ msgstr ""
 msgid "Job Title"
 msgstr ""
 
+#: app/scripts/liveblog-marketplace/views/marketplace-switch.ng1
+msgid "Keep private"
+msgstr ""
+
 #: app/scripts/liveblog-edit/components/inactivity.modal.tsx
 msgid "Keep working on it"
 msgstr ""
@@ -1372,8 +1405,12 @@ msgstr ""
 msgid "Market:"
 msgstr ""
 
+#: app/scripts/liveblog-marketplace/views/marketplace-switch.ng1
+msgid "Marketed"
+msgstr ""
+
 #: app/scripts/liveblog-marketplace/views/blogs-list.ng1
-msgid "Marketer"
+msgid "Marketer:"
 msgstr ""
 
 #: app/scripts/liveblog-marketplace/views/search-panel.ng1
@@ -1723,11 +1760,7 @@ msgid "Posts limit"
 msgstr ""
 
 #: app/scripts/liveblog-marketplace/views/blog-preview-modal.ng1
-msgid "Preview"
-msgstr ""
-
-#: app/scripts/liveblog-marketplace/views/marketplace-switch.ng1
-msgid "Private"
+msgid "Producer Blog:"
 msgstr ""
 
 #: app/scripts/liveblog-syndication/directives/producer-edit.js
@@ -1764,6 +1797,10 @@ msgstr ""
 
 #: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
 msgid "RESET POLL"
+msgstr ""
+
+#: app/scripts/liveblog-marketplace/views/marketplace.ng1
+msgid "Ready to be a Live Blog market member? <a target=\"_blank\" href=\"https://docs.google.com/a/sourcefabric.org/forms/d/1qI_odolTm9ik8ka0UbFxCKCtWJMMOMVgvWi6DUN3J7c/edit\">Register here</a> and become part of unique marketplace for live content. <a target=\"_blank\" href=\"https://wiki.sourcefabric.org/x/hYBzAw\">Learn more</a> about how to manage and promote your live coverage."
 msgstr ""
 
 #: app/scripts/liveblog-syndication/views/consumer-list-item.ng1
@@ -2055,7 +2092,7 @@ msgid "Sources"
 msgstr ""
 
 #: app/scripts/liveblog-marketplace/views/blogs-list.ng1
-msgid "Start date"
+msgid "Start date:"
 msgstr ""
 
 #: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
@@ -2138,6 +2175,10 @@ msgstr ""
 
 #: app/scripts/liveblog-edit/views/settings.ng1
 msgid "Team members"
+msgstr ""
+
+#: app/scripts/liveblog-marketplace/views/marketplace.ng1
+msgid "Tel:"
 msgstr ""
 
 #: app/scripts/liveblog-freetypes/module.js
