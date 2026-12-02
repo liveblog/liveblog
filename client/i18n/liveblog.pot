@@ -90,6 +90,10 @@ msgstr ""
 msgid "1. Archive an active blog or"
 msgstr ""
 
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "1. Remove an existing theme or"
+msgstr ""
+
 #: app/scripts/liveblog-bloglist/views/main.ng1
 #: app/scripts/liveblog-edit/views/settings.ng1
 msgid "1. Unassign a team member from one of your active blogs or"
@@ -97,6 +101,7 @@ msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
 #: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-themes/views/list.ng1
 msgid "2. Subscribe to a bigger plan."
 msgstr ""
 
@@ -121,8 +126,8 @@ msgid "<span class=\"ng-scope\" ng-click=\"analytics.downloadCSV()\">Download CS
 msgstr ""
 
 #: app/scripts/liveblog-themes/views/list.ng1
-msgid "<span data-name=\"noOfBlogs\">1 blog</span>"
-msgid_plural "<span data-name='noOfBlogs'>{{::theme.blogs_count}}</span> blogs"
+msgid "<span data-name=\"noOfBlogs\">{{$count}}</span> blog"
+msgid_plural "<span data-name='noOfBlogs'>{{$count}}</span> blogs"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -243,6 +248,10 @@ msgstr ""
 msgid "Administrator"
 msgstr ""
 
+#: app/scripts/liveblog-themes/views/theme-settings-modal.ng1
+msgid "Advanced settings"
+msgstr ""
+
 #: app/scripts/liveblog-advertising/views/advert-modal.ng1
 msgid "Advert Name<span class=\"ft-alert\" ng-if=\"notValidName(advert, adverts)\">{{ notValidName(advert, adverts) }}</span>"
 msgstr ""
@@ -293,6 +302,10 @@ msgstr ""
 
 #: app/scripts/liveblog-syndication/directives/ingest-panel.js
 msgid "An error has occurred. Please verify your API key."
+msgstr ""
+
+#: app/scripts/liveblog-themes/module.js
+msgid "An error occurred. {{error}}"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/main.ng1
@@ -408,13 +421,16 @@ msgstr ""
 msgid "Attach/Detach"
 msgstr ""
 
-#: app/scripts/liveblog-themes/views/list.ng1
 #: app/template/superdesk-override/apps/users/views/edit-form.html
 msgid "Author"
 msgstr ""
 
 #: app/template/superdesk-override/apps/users/views/edit-form.html
 msgid "Author info"
+msgstr ""
+
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "Author:"
 msgstr ""
 
 #: i18n/core-strings.txt
@@ -483,6 +499,7 @@ msgstr ""
 #: app/scripts/liveblog-bloglist/views/main.ng1
 #: app/scripts/liveblog-edit/views/output-modal.ng1
 #: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-themes/views/list.ng1
 msgid "Be aware that the Liveblog 3 AMP theme does not yet support all Live Blog features and post types."
 msgstr ""
 
@@ -723,6 +740,7 @@ msgstr ""
 #: app/scripts/liveblog-marketplace/views/blog-preview-modal.ng1
 #: app/scripts/liveblog-marketplace/views/marketplace.ng1
 #: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
+#: app/scripts/liveblog-themes/views/list.ng1
 msgid "Close"
 msgstr ""
 
@@ -805,14 +823,14 @@ msgstr ""
 msgid "Copy to clipboard"
 msgstr ""
 
-#: app/scripts/liveblog-themes/views/list.ng1
-msgid "Copyright"
-msgstr ""
-
 #: app/index.html
 msgid ""
 "Copyright (c) 2014 - 2026 Sourcefabric z.u. and <a href=\"https://github.com/liveblog/liveblog/graphs/contributors\" target=\"_blank\">contributors</a>.<br>\n"
 "                    Live Blog is released under the <a href=\"https://github.com/liveblog/liveblog/blob/master/LICENSE\" target=\"_blank\">open source license AGPLv3</a>."
+msgstr ""
+
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "Copyright:"
 msgstr ""
 
 #: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
@@ -985,6 +1003,7 @@ msgstr ""
 
 #: app/scripts/liveblog-analytics/views/view-analytics.ng1
 #: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-themes/views/theme-settings-modal.ng1
 msgid "Done"
 msgstr ""
 
@@ -1545,7 +1564,7 @@ msgid "No. of Posts:"
 msgstr ""
 
 #: app/scripts/liveblog-themes/views/list.ng1
-msgid "No. of blogs using theme"
+msgid "No. of blogs using theme:"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/settings.ng1
@@ -1852,6 +1871,10 @@ msgstr ""
 msgid "Required"
 msgstr ""
 
+#: app/scripts/liveblog-themes/components/stylesTab/reset-styles-portal.tsx
+msgid "Reset Styles"
+msgstr ""
+
 #: app/scripts/liveblog-edit/views/settings.ng1
 msgid "Responsive"
 msgstr ""
@@ -1881,6 +1904,7 @@ msgstr ""
 #: app/scripts/liveblog-settings/views/instance-settings.ng1
 #: app/scripts/liveblog-syndication/views/consumer-edit-form.ng1
 #: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
+#: app/scripts/liveblog-themes/views/theme-settings-modal.ng1
 #: app/template/superdesk-override/apps/users/views/edit-form.html
 msgid "Save"
 msgstr ""
@@ -2050,6 +2074,7 @@ msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
 #: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-themes/views/list.ng1
 msgid "Sorry"
 msgstr ""
 
@@ -2088,7 +2113,7 @@ msgid "Sourcefabric's <a href=\"https://www.sourcefabric.org/en/liveblog/\" targ
 msgstr ""
 
 #: app/scripts/liveblog-themes/views/list.ng1
-msgid "Sources"
+msgid "Sources:"
 msgstr ""
 
 #: app/scripts/liveblog-marketplace/views/blogs-list.ng1
@@ -2236,7 +2261,7 @@ msgid "Theme"
 msgstr ""
 
 #: app/scripts/liveblog-themes/module.js
-msgid "Theme \"\" removed."
+msgid "Theme \"{{name}}\" removed."
 msgstr ""
 
 #: app/scripts/liveblog-themes/module.js
@@ -2376,6 +2401,10 @@ msgstr ""
 msgid "To learn how to setup and use ESI, click <a href=\"https://liveblog.pro/en/how-to-use-live-blogs-seo-features/\" target=\"_blank\">here.</a>"
 msgstr ""
 
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "To remove a theme from your Live Blog instance, click on the burger menu on the top left and open the Theme Manager. You can now delete a theme by clicking on the “Remove” button."
+msgstr ""
+
 #: app/scripts/liveblog-bloglist/views/main.ng1
 #: app/scripts/liveblog-edit/views/settings.ng1
 msgid "To unassign a team member from this blog, simply move your mouse above the below users and click on the X."
@@ -2485,7 +2514,7 @@ msgid "Users Profile"
 msgstr ""
 
 #: app/scripts/liveblog-themes/views/list.ng1
-msgid "Version"
+msgid "Version:"
 msgstr ""
 
 #: app/scripts/liveblog-edit/components/itemEmbedFacebook.tsx
@@ -2503,6 +2532,7 @@ msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
 #: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-themes/views/list.ng1
 msgid "Want to upgrade to a plan more suitable to your needs? Email us at <a href=\"{{mailto}}\">upgrade@liveblog.pro</a> and tell us when and how we can best contact you to take your order."
 msgstr ""
 
@@ -2549,6 +2579,10 @@ msgstr ""
 msgid "You are working on this post."
 msgstr ""
 
+#: app/scripts/liveblog-themes/views/theme-settings-modal.ng1
+msgid "You did not enter a number"
+msgstr ""
+
 #: app/scripts/liveblog-edit/views/main.ng1
 msgid "You don't have any draft yet."
 msgstr ""
@@ -2566,8 +2600,16 @@ msgstr ""
 msgid "You have reached the maximum number of team members for this blog. You can either:"
 msgstr ""
 
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "You have reached the maximum number of themes on your Live Blog plan. You can either:"
+msgstr ""
+
 #: app/scripts/liveblog-edit/controllers/blog-settings.js
 msgid "You have unsaved settings. Are you sure you want to leave the page?"
+msgstr ""
+
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "You want to customize a Live Blog theme? All you need is someone in your team with frontend development skills, a download of the <a href=\"https://github.com/liveblog/generator-liveblog-theme\" target=\"_blank\">theme generator</a> and with a good read of our <a href=\"https://sofab.atlassian.net/wiki/spaces/LIVEBLOG/pages/9667641534/Live+Blog+themes\" target=\"_blank\">documentation in the Wiki</a> - you can easily introduce a theme extension matching the exact needs of your organisation."
 msgstr ""
 
 #: app/scripts/liveblog-edit/controllers/blog-edit.js
@@ -2608,10 +2650,6 @@ msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
 msgid "blog list embed"
-msgstr ""
-
-#: app/scripts/liveblog-themes/views/list.ng1
-msgid "blogs"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
@@ -2762,6 +2800,10 @@ msgstr ""
 msgid "switch to list view"
 msgstr ""
 
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "unavailable"
+msgstr ""
+
 #: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
 msgid "unknown"
 msgstr ""
@@ -2779,20 +2821,12 @@ msgstr ""
 msgid "username"
 msgstr ""
 
-#: app/scripts/liveblog-themes/views/theme-settings-modal.ng1
-msgid "{{ ::tab }}"
-msgstr ""
-
 #: app/scripts/liveblog-advertising/views/advert-modal.ng1
 msgid "{{ advert._id? 'Edit Advert': 'Add Advert' | translate }}"
 msgstr ""
 
 #: app/scripts/liveblog-registration/login-screen.html
 msgid "{{ labels.saml }}"
-msgstr ""
-
-#: app/scripts/liveblog-themes/views/theme-settings-modal.ng1
-msgid "{{ option.label }}"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/main.ng1
