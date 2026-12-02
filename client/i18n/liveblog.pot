@@ -114,8 +114,24 @@ msgstr ""
 msgid "<b>Note:</b> Before embedding this Live Blog on your website or publishing it elsewhere, please make sure that you first have a legal agreement with the respective blog owner. You can contact the news organisation responsible for this blog via email. When you click on the marketer's name on the left side of the menu, you will find the necessary email address."
 msgstr ""
 
-#: app/index.html
-msgid "<button translate>About</button>"
+#. Keep the HTML tags and the {{ }} expressions unchanged, translate only the words around them.
+#: app/template/core/menu/notifications/views/notifications.html
+msgid "<b>{{:: notification.user_name }}</b> added you as a member of <i><a ng-href=\"#/liveblog/edit/{{ notification.item }}?panel=editor\" title=\"{{:: notification.data.item_slugline }}\">{{:: notification.data.item_slugline }}</a></i>"
+msgstr ""
+
+#. Keep the HTML tags and the {{ }} expressions unchanged, translate only the words around them.
+#: app/template/core/menu/notifications/views/notifications.html
+msgid "<b>{{:: notification.user_name }}</b> commented on <i><a ng-href=\"#/authoring/{{ notification.item }}?_id={{ notification.item }}&amp;comments={{ notification.data.comment_id }}\" title=\"{{ notification.item_slugline }}\">{{ :: notification.item_slugline }}</a></i>:"
+msgstr ""
+
+#. Keep the HTML tags and the {{ }} expressions unchanged, translate only the words around them.
+#: app/template/core/menu/notifications/views/notifications.html
+msgid "<b>{{:: notification.user_name }}</b> mentioned you in <i><a title=\"{{ notification.item_slugline }}\" ng-click=\"openArticle(notification)\">{{ :: notification.item_slugline }}</a></i>:"
+msgstr ""
+
+#. Keep the HTML tags and the {{ }} expressions unchanged, translate only the words around them.
+#: app/template/core/menu/notifications/views/notifications.html
+msgid "<b>{{:: notification.user_name }}</b> requested access to <i><a ng-href=\"#/liveblog/settings/{{ notification.item }}?tab=team\" title=\"{{:: notification.data.item_slugline }}\">{{:: notification.data.item_slugline }}</a></i>"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/main.ng1
@@ -183,6 +199,10 @@ msgstr[1] ""
 
 #: app/index.html
 msgid "About"
+msgstr ""
+
+#: app/template/core/menu/views/menu.html
+msgid "About Live Blog"
 msgstr ""
 
 #: app/scripts/liveblog-advertising/views/main.ng1
@@ -529,6 +549,10 @@ msgstr ""
 msgid "Be aware that the Liveblog 3 AMP theme does not yet support all Live Blog features and post types."
 msgstr ""
 
+#: app/template/core/menu/views/menu.html
+msgid "Beta"
+msgstr ""
+
 #: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
 msgid "Billing status"
 msgstr ""
@@ -724,6 +748,10 @@ msgstr ""
 msgid "Change order"
 msgstr ""
 
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Change password"
+msgstr ""
+
 #: app/scripts/liveblog-syndication/views/consumer-list-item.ng1
 #: app/scripts/liveblog-syndication/views/producer-list-item.ng1
 msgid "Check API status"
@@ -816,6 +844,10 @@ msgstr ""
 msgid "Confirm"
 msgstr ""
 
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Confirm new password"
+msgstr ""
+
 #: app/scripts/index.js
 msgid "Connected to Notification Server!"
 msgstr ""
@@ -843,6 +875,7 @@ msgstr ""
 msgid "Contact"
 msgstr ""
 
+#: app/index.html
 #: app/scripts/liveblog-billing/BillingBanner.tsx
 msgid "Contact Support"
 msgstr ""
@@ -975,6 +1008,10 @@ msgstr ""
 msgid "Current Blogs"
 msgstr ""
 
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Current password"
+msgstr ""
+
 #: app/scripts/liveblog-edit/controllers/blog-edit.js
 msgid "Currently another user is editing this post. Do you still want to proceed?"
 msgid_plural "Currently other users are editing this post. Do you still want to proceed?"
@@ -983,6 +1020,10 @@ msgstr[1] ""
 
 #: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
 msgid "DAYS:"
+msgstr ""
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Deactivate user"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/main.ng1
@@ -1072,7 +1113,7 @@ msgid "Disconnected from Notification Server, attempting to reconnect ..."
 msgstr ""
 
 #: app/template/superdesk-override/apps/users/views/edit-form.html
-msgid "Do you want to reset the password for user {{ user.full_name}} ?"
+msgid "Do you want to reset the password for user {{name}}?"
 msgstr ""
 
 #: app/scripts/liveblog-analytics/views/view-analytics.ng1
@@ -1201,6 +1242,10 @@ msgstr ""
 msgid "Feedback"
 msgstr ""
 
+#: app/template/core/menu/views/menu.html
+msgid "Feedback/Suggestions"
+msgstr ""
+
 #: app/scripts/liveblog-marketplace/views/search-panel.ng1
 msgid "Filter Marketers"
 msgstr ""
@@ -1304,8 +1349,12 @@ msgstr ""
 msgid "Halftime results"
 msgstr ""
 
-#: app/template/superdesk-override/apps/users/views/edit-form.html
-msgid "Help us translate Superdesk"
+#: app/index.html
+msgid "Help"
+msgstr ""
+
+#: app/index.html
+msgid "Helpdesk"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/main.ng1
@@ -1481,10 +1530,6 @@ msgstr ""
 msgid "Live"
 msgstr ""
 
-#: app/index.html
-msgid "Live Blog 4.0.0-rc9"
-msgstr ""
-
 #: app/scripts/liveblog-billing/BillingBanner.tsx
 msgid "LiveBlog is in read-only mode until billing is updated."
 msgstr ""
@@ -1631,6 +1676,10 @@ msgstr ""
 msgid "New Theme"
 msgstr ""
 
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "New password"
+msgstr ""
+
 #: app/scripts/liveblog-bloglist/views/main.ng1
 msgid "Next"
 msgstr ""
@@ -1713,6 +1762,10 @@ msgstr ""
 
 #: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
 msgid "No tenants found"
+msgstr ""
+
+#: app/template/superdesk-override/apps/desks/views/user-select.html
+msgid "No users found"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
@@ -1970,6 +2023,10 @@ msgid ""
 "            </a>"
 msgstr ""
 
+#: app/template/core/menu/views/menu.html
+msgid "Powered by Superdesk technology"
+msgstr ""
+
 #: app/scripts/liveblog-settings/controllers/general-settings.ts
 msgid "Private"
 msgstr ""
@@ -2035,7 +2092,7 @@ msgid "Refresh api key"
 msgstr ""
 
 #: app/index.html
-msgid "Released on October 28, 2026"
+msgid "Released on {{date}}"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/scorecards.ng1
@@ -2082,6 +2139,10 @@ msgstr ""
 
 #: app/scripts/liveblog-themes/components/stylesTab/reset-styles-portal.tsx
 msgid "Reset Styles"
+msgstr ""
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Reset password"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/settings.ng1
@@ -2190,6 +2251,10 @@ msgstr ""
 msgid "Search"
 msgstr ""
 
+#: app/template/superdesk-override/apps/desks/views/user-select.html
+msgid "Searching..."
+msgstr ""
+
 #: app/scripts/liveblog-registration/login-screen.html
 msgid "Secure login"
 msgstr ""
@@ -2273,6 +2338,10 @@ msgstr ""
 msgid "Sign-Off"
 msgstr ""
 
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Slack Username"
+msgstr ""
+
 #: app/scripts/liveblog-edit/controllers/blog-edit.js
 msgid "Something went wrong with scorers status. Please try again later"
 msgstr ""
@@ -2308,6 +2377,10 @@ msgstr ""
 msgid "Sorry, but can't reach the server now.<br>Please try again later."
 msgstr ""
 
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Sorry, but this is not the current password."
+msgstr ""
+
 #: app/scripts/liveblog-registration/login-screen.html
 msgid "Sorry, but your account has been suspended."
 msgstr ""
@@ -2320,10 +2393,6 @@ msgstr ""
 msgid ""
 "Sorry, you are not allowed to access this blog.<br>\n"
 "                Ask the blog owner to add you to the team."
-msgstr ""
-
-#: app/index.html
-msgid "Sourcefabric Live Blog"
 msgstr ""
 
 #: app/index.html
@@ -2471,6 +2540,10 @@ msgid "The blog will be moved to the <b>Deleted Blogs</b> tab."
 msgid_plural "The blogs will be moved to the <b>Deleted Blogs</b> tab."
 msgstr[0] ""
 msgstr[1] ""
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "The confirmation does not match the new password yet."
+msgstr ""
 
 #: app/scripts/liveblog-edit/components/inactivity.modal.tsx
 msgid "The current post has been inactive in the editor for some time so the warning message of being edited by you has been removed. Please be careful about saving the post as the work from other users in this post could get overwritten."
@@ -2761,6 +2834,10 @@ msgstr ""
 msgid "Used as mainEntityOfPage url for LiveBlogPosting schema. More info <a href=\"https://schema.org/LiveBlogPosting\" target=\"_blank\">here</a>."
 msgstr ""
 
+#: app/index.html
+msgid "User Manual"
+msgstr ""
+
 #: i18n/core-strings.txt
 msgid "User management"
 msgstr ""
@@ -2948,10 +3025,6 @@ msgstr ""
 msgid "active"
 msgstr ""
 
-#: app/template/core/menu/notifications/views/notifications.html
-msgid "added you as a member to"
-msgstr ""
-
 #: app/scripts/liveblog-bloglist/views/main.ng1
 msgid "blog list embed"
 msgstr ""
@@ -2969,18 +3042,6 @@ msgstr ""
 msgid "close"
 msgstr ""
 
-#: app/template/core/menu/notifications/views/notifications.html
-msgid "commented on"
-msgstr ""
-
-#: app/template/superdesk-override/apps/users/views/edit-form.html
-msgid "confirm"
-msgstr ""
-
-#: app/template/superdesk-override/apps/users/views/edit-form.html
-msgid "current"
-msgstr ""
-
 #: app/scripts/liveblog-registration/PlanInfoPanel.tsx
 msgid "day"
 msgstr ""
@@ -2992,6 +3053,10 @@ msgstr ""
 #: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
 #: app/template/superdesk-override/apps/users/views/edit-form.html
 msgid "email"
+msgstr ""
+
+#: app/template/core/menu/views/menu.html
+msgid "feature preview"
 msgstr ""
 
 #: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
@@ -3026,10 +3091,6 @@ msgstr ""
 msgid "member since"
 msgstr ""
 
-#: app/template/core/menu/notifications/views/notifications.html
-msgid "mentioned you"
-msgstr ""
-
 #: app/scripts/liveblog-registration/PlanInfoPanel.tsx
 msgid "month"
 msgstr ""
@@ -3042,10 +3103,6 @@ msgstr ""
 #: app/scripts/liveblog-syndication/views/consumer-edit-form.ng1
 #: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
 msgid "name"
-msgstr ""
-
-#: app/template/superdesk-override/apps/users/views/edit-form.html
-msgid "new"
 msgstr ""
 
 #. pagination, as in "1-20 of 45"
@@ -3085,15 +3142,11 @@ msgid "please provide a valid email address"
 msgstr ""
 
 #: app/template/superdesk-override/apps/users/views/edit-form.html
-msgid "please use only letters (a-z), numbers (0-9), dashes (&mdash;), underscores (_), apostrophes (') and periods (.)"
+msgid "please use only letters (a-z), numbers (0-9), hyphens (-), underscores (_), apostrophes (') and periods (.)"
 msgstr ""
 
 #: app/scripts/sir-trevor-blocks/index.js
 msgid "quote"
-msgstr ""
-
-#: app/template/core/menu/notifications/views/notifications.html
-msgid "request access to"
 msgstr ""
 
 #. Hint after a form field label (e.g. "Name") when it is empty. Not a sentence.
@@ -3107,6 +3160,10 @@ msgstr ""
 
 #: app/template/superdesk-override/apps/users/views/edit-form.html
 msgid "sorry, this username is already taken."
+msgstr ""
+
+#: app/template/core/menu/views/menu.html
+msgid "stable"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
@@ -3183,10 +3240,6 @@ msgid "{{$count}}-day access, extend anytime from your dashboard"
 msgid_plural "{{$count}}-day access, extend anytime from your dashboard"
 msgstr[0] ""
 msgstr[1] ""
-
-#: app/template/superdesk-override/apps/users/views/edit-form.html
-msgid "{{error.email}}"
-msgstr ""
 
 #: app/scripts/liveblog-syndication/directives/producer-list.js
 msgid "{{name}} is not reachable"
