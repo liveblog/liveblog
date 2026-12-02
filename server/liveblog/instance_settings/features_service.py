@@ -1,5 +1,7 @@
 import logging
-import flask
+
+# Not flask's: under quart_flask_patch, its has_request_context and has_app_context are always False.
+from quart import has_request_context
 from settings import SUBSCRIPTION_LEVEL, SUBSCRIPTION_LEVEL_NETWORK
 
 logger = logging.getLogger("liveblog")
@@ -62,7 +64,7 @@ class FeaturesService:
 
         tenant = get_tenant(required=False)
 
-        if not tenant and flask.has_request_context():
+        if not tenant and has_request_context():
             from liveblog.auth.token_auth import (
                 get_authenticated_user_from_context,
                 get_request_auth_token,

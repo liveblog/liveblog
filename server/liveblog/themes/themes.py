@@ -31,6 +31,7 @@ from superdesk.resource import Resource
 from superdesk.services import BaseService
 from superdesk import get_resource_service
 from superdesk.errors import SuperdeskApiError, SuperdeskError
+from superdesk.flask import Blueprint
 from liveblog.mongo_util import encode as mongoencode
 from liveblog.system_themes import system_themes
 from liveblog.utils.api import api_error
@@ -65,9 +66,9 @@ STEPS = {"ampTheme": 2, "seoTheme": 2, "default": 1}
 
 THEMES_MAX_RESULTS = 50
 
-upload_theme_blueprint = superdesk.Blueprint("upload_theme", __name__)
-download_theme_blueprint = superdesk.Blueprint("download_theme", __name__)
-themes_assets_blueprint = superdesk.Blueprint(
+upload_theme_blueprint = Blueprint("upload_theme", __name__)
+download_theme_blueprint = Blueprint("download_theme", __name__)
+themes_assets_blueprint = Blueprint(
     "themes_assets", __name__, static_folder=THEMES_ASSETS_DIR
 )
 

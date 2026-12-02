@@ -8,7 +8,7 @@ search/query layer.
 import flask
 from bson import ObjectId
 
-from superdesk.tests import TestCase
+from liveblog.tests.base import TestCase
 from liveblog.tenancy.filters import tenant_elastic_filter, combine_elastic_filters
 
 

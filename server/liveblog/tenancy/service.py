@@ -5,7 +5,8 @@ This module provides base service classes that automatically filter all
 database queries by tenant_id, ensuring complete data isolation between
 tenants.
 """
-import flask
+# Not flask's: under quart_flask_patch, its has_request_context and has_app_context are always False.
+from quart import has_request_context
 
 from superdesk.errors import SuperdeskApiError
 from superdesk.services import BaseService
@@ -29,7 +30,7 @@ def is_system_context():
         return True
     if tenant_id is not None:
         return False
-    return not flask.has_request_context()
+    return not has_request_context()
 
 
 def _keep_tenant_id(changes, original, replacing=False):

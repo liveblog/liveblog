@@ -13,7 +13,7 @@ import superdesk
 from bson import ObjectId
 from apps.auth.service import AuthService
 
-from superdesk.tests import TestCase
+from liveblog.tests.base import TestCase
 from superdesk.utc import utcnow
 
 from liveblog import tenants
@@ -22,7 +22,7 @@ from liveblog.auth import is_support_user, LiveBlogAuthResource
 from liveblog.auth.token_auth import LiveBlogTokenAuth
 from liveblog.tenancy import get_tenant_id
 from liveblog.blogs.blogs import BlogsResource, BlogService
-from liveblog.support.impersonation import support_blueprint, TENANT_USER_FIELDS
+from liveblog.support.impersonation import TENANT_USER_FIELDS
 
 SUPPORT_TOKEN = "support-token"
 ADMIN_TOKEN = "admin-token"
@@ -41,7 +41,6 @@ class SupportImpersonationTestCase(TestCase):
         # blogs count can resolve the "blogs" datasource.
         blogs_service = BlogService("blogs", backend=superdesk.get_backend())
         BlogsResource("blogs", app=self.app, service=blogs_service)
-        self.app.register_blueprint(support_blueprint)
 
     def setUp(self):
         super().setUp()

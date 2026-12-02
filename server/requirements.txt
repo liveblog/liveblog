@@ -1,32 +1,23 @@
 gunicorn==23.0.0
 honcho==1.0.1
 newrelic>=2.66,<2.67
-Flask==1.0
-Flask-Cache==0.13.1
+Flask-Caching>=2.3,<2.6
 Flask-Cors==3.0.9
-Flask-S3==0.1.7
-html5lib==0.999999999
-beautifulsoup4==4.6.0
-flask_pymongo>=0.5.2,<1.0
-pymongo==3.11.2
+Flask-S3==0.3.3
+html5lib==1.1
+beautifulsoup4==4.15.0
 google-auth-oauthlib==0.2.0
 elastic-apm==6.15.1
-marshmallow<3.15.0
-dataclasses==0.8; python_version < "3.7"
-contextvars==2.4; python_version < "3.7"
+marshmallow>=3.15,<4
 email-validator<2
 stripe>=2.0,<6
 
 # Superdesk
--e git+https://github.com/vstinner/hachoir.git@3.0a2#egg=hachoir3
--e git+https://github.com/liveblog/superdesk-core.git@liveblog-custom-py38#egg=Superdesk-Core
+-e git+https://github.com/superdesk/superdesk-core.git@v3.6.0#egg=Superdesk-Core
 
-redis>=3.2,<4.0
-elasticsearch==1.9.0
-# declared by elasticsearch 1.9.0, but the legacy resolver does not enforce it
-urllib3<2
-werkzeug<1.0
-# Flask 1.0 imports names that Jinja2 3.1, MarkupSafe 2.1 and itsdangerous 2.1 removed
-jinja2>=2.10,<3.1
-markupsafe<2.1
-itsdangerous<2.1
+# superdesk-core installs eve, eve-elastic and quart from git branches, not
+# commits. pip refuses a second direct URL for the same package (ResolutionImpossible),
+# so they cannot be pinned from this file. Commits Liveblog is tested on:
+#   eve          https://github.com/superdesk/eve@1cc21d9f831479642abd6d060c836b01ff8f0472 (branch async)
+#   eve-elastic  https://github.com/superdesk/eve-elastic@8d1c3c4818a39f3e35037fc4ca723041285da80f (branch async)
+#   quart        https://github.com/MarkLark86/quart@856941f72af930db6940a2017e9b057122f33524 (branch fix-test-client-with-utf8-url)

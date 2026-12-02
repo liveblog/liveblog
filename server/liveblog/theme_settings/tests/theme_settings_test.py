@@ -8,7 +8,6 @@ helper method that supports blog rendering with tenant customizations.
 from bson import ObjectId
 from unittest.mock import MagicMock
 
-import liveblog.themes as themes_app
 import liveblog.tenants as tenants_app
 from liveblog.tests.tenant_test_case import TenantAwareTestCase
 from liveblog.theme_settings import init_app as theme_settings_init
@@ -32,7 +31,6 @@ class ThemeSettingsTestCase(TenantAwareTestCase):
 
         # Initialize required apps
         tenants_app.init_app(self.app)
-        themes_app.init_app(self.app)
         theme_settings_init(self.app)
 
         # Set up tenant and user

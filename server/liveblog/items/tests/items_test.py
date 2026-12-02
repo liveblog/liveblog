@@ -6,7 +6,7 @@ from base64 import b64encode
 from bson import ObjectId
 from unittest.mock import patch
 
-from superdesk.tests import TestCase
+from liveblog.tests.base import TestCase
 from superdesk import get_resource_service
 from superdesk.utc import utcnow
 
@@ -208,7 +208,8 @@ class ClientModuleTest(TestCase):
         self.client = self.app.test_client()
         self.items_service = get_resource_service("items")
         self.users_service = get_resource_service("liveblog_users")
-        self.app.register_blueprint(drag_and_drop_blueprint)
+        if "drag_and_drop" not in self.app.blueprints:
+            self.app.register_blueprint(drag_and_drop_blueprint)
 
         self.item_meta_doc = {
             "meta": {

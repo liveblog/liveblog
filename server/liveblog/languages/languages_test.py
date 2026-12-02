@@ -1,5 +1,5 @@
 import liveblog.languages as languages
-from superdesk.tests import TestCase
+from liveblog.tests.base import TestCase
 from superdesk import get_resource_service
 
 

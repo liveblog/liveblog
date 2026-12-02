@@ -5,9 +5,10 @@ CLI commands), driven by the tenant execution context.
 import flask
 from bson import ObjectId
 from unittest.mock import patch
+from quart import has_app_context, has_request_context
 
 from superdesk import get_resource_service
-from superdesk.tests import TestCase
+from liveblog.tests.base import TestCase
 from superdesk.utc import utcnow
 
 import liveblog.advertisements as advertisements_app
@@ -102,8 +103,8 @@ class WorkerContextTestCase(TestCase):
         return docs
 
     def test_runs_without_request_context(self):
-        self.assertFalse(flask.has_request_context())
-        self.assertTrue(flask.has_app_context())
+        self.assertFalse(has_request_context())
+        self.assertTrue(has_app_context())
 
     def test_worker_reads_are_filtered_by_context_tenant(self):
         self.assertEqual(self.run_as_tenant(self.tenant_a, self.ad_names), ["ad-a"])

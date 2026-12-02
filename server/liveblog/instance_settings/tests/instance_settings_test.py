@@ -3,7 +3,7 @@ from unittest.mock import MagicMock, patch
 from bson import ObjectId
 from flask import Flask
 from superdesk import register_resource, get_resource_service
-from superdesk.tests import TestCase
+from liveblog.tests.base import TestCase
 from liveblog.instance_settings import InstanceSettingsService, InstanceSettingsResource
 from liveblog.instance_settings.instance_settings import instance_settings_blueprint
 from liveblog.prepopulate import AppInitializeWithDataCommand

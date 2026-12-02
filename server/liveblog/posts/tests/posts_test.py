@@ -9,7 +9,6 @@ import liveblog.posts as posts
 import liveblog.tenants as tenants
 import liveblog.syndication as syndication
 import superdesk.users as users_app
-import liveblog.themes as themes
 import liveblog.client_modules as client_modules_app
 import liveblog.advertisements as advertisements
 
@@ -54,7 +53,6 @@ class PostsModuleTestCase(TenantAwareTestCase):
             syndication,
             client_modules_app,
             users_app,
-            themes,
             advertisements,
             polls,
             items,

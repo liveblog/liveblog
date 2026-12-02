@@ -9,7 +9,7 @@ import flask
 from bson import ObjectId
 from unittest.mock import patch, MagicMock
 
-from superdesk.tests import TestCase
+from liveblog.tests.base import TestCase
 from superdesk.errors import SuperdeskApiError
 from liveblog.tenancy import get_tenant_id, get_tenant
 from liveblog.tenancy.context import (

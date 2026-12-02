@@ -123,7 +123,9 @@ class TenantAwareServiceTestCase(TenantAwareTestCase):
         mock_backend = MagicMock()
         mock_backend.find_one.return_value = {"_id": "doc_id"}
 
-        with patch("flask.current_app") as mock_app:
+        # A plain MagicMock: patch() would build an AsyncMock for the Quart app,
+        # whose calls return coroutines.
+        with patch("flask.current_app", new_callable=MagicMock) as mock_app:
             mock_app.data._backend.return_value = mock_backend
 
             req = MagicMock()
@@ -249,7 +251,9 @@ class TenantIdWriteGuardTestCase(TenantAwareTestCase):
             updates = {"tenant_id": self.other_tenant_id}
             with system_context():
                 service.update("doc", updates, self.original)
-            with patch("flask.has_request_context", return_value=False):
+            with patch(
+                "liveblog.tenancy.service.has_request_context", return_value=False
+            ):
                 service.update("doc", updates, self.original)
             self.assertEqual(updates["tenant_id"], self.other_tenant_id)
             self.assertEqual(parent_update.call_count, 2)

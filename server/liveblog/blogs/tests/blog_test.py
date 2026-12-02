@@ -1,7 +1,7 @@
 import liveblog.client_modules as client_modules
 import liveblog.blogs as blogs
 from liveblog.blogs.blog import Blog
-from superdesk.tests import TestCase
+from liveblog.tests.base import TestCase
 
 from liveblog.common import run_once
 

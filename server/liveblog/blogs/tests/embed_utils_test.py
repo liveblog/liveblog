@@ -1,4 +1,4 @@
-from superdesk.tests import TestCase
+from liveblog.tests.base import TestCase
 from liveblog.blogs.embeds_utils import (
     get_setting_value,
     build_css_selector,

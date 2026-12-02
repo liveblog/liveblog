@@ -1,7 +1,7 @@
 import logging
 
 from bson import ObjectId
-from flask.views import MethodView
+from quart.views import MethodView
 from flask import Blueprint, abort, request
 from flask import current_app as app
 from flask_cors import CORS

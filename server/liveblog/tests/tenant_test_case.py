@@ -7,7 +7,7 @@ in tests.
 
 import flask
 from bson import ObjectId
-from superdesk.tests import TestCase
+from liveblog.tests.base import TestCase
 from superdesk import get_resource_service
 
 
@@ -15,50 +15,32 @@ class TenantAwareTestCase(TestCase):
     """
     Base test case for testing tenant-aware services.
 
-    Automatically manages tenant and user context setup, providing a clean
-    interface for tests that need to work with tenant-isolated data.
-
-    This test case automatically provides a Flask request context for all tests,
-    which is required for TenantAwareService to apply tenant filtering. This
-    mimics how Superdesk's TestCase provides app_context.
+    Set up tenants and users in `asyncSetUp`: a sync `setUp` runs before the
+    request context tenant filtering needs is pushed.
 
     Usage:
         class MyServiceTestCase(TenantAwareTestCase):
-            def setUp(self):
-                super().setUp()
-                # Tenant and user are already created
-                # self.tenant_id and self.user are available
-                # Flask request context is automatically active
+            async def asyncSetUp(self):
+                await super().asyncSetUp()
+                tenants.init_app(self.app)
+                self.setup_tenant_and_user()
 
             def test_something(self):
-                # flask.g.user is already set
-                # flask.has_request_context() returns True
+                # flask.g.user is set, self.tenant_id and self.user are available
                 service = get_resource_service('my_resource')
                 service.post([{'title': 'Test'}])
     """
 
-    def setUpForChildren(self):
+    async def asyncSetUp(self):
         """
-        Set up request context for tenant-aware tests.
+        Push a request context so that flask.g.user is read and tenant filtering is active.
 
-        Overrides Superdesk's setUpForChildren to use test_request_context
-        instead of app_context. Request context includes app context and
-        allows flask.g to work properly for tenant filtering.
+        Runs after a sync `setUp`, so a subclass `setUp` still has no context.
         """
-        from superdesk.tests import setup
-
-        setup(self)
-
-        # Use request context instead of app context for tenant-aware tests
-        # This allows flask.g.user to work and ensures tenant filtering is active
-        self.ctx = self.app.test_request_context()
-        self.ctx.push()
-
-        def clean_ctx():
-            if self.ctx:
-                self.ctx.pop()
-
-        self.addCleanup(clean_ctx)
+        await super().asyncSetUp()
+        request_ctx = self.app.test_request_context("/")
+        await request_ctx.push()
+        self.addAsyncCleanup(request_ctx.pop)
 
     def tearDown(self):
         self.cleanup_user_context()
@@ -79,8 +61,8 @@ class TenantAwareTestCase(TestCase):
             tuple: (tenant_id, user) for convenience
 
         Example:
-            def setUp(self):
-                super().setUp()
+            async def asyncSetUp(self):
+                await super().asyncSetUp()
                 # Initialize required modules first
                 tenants.init_app(self.app)
                 # Then set up tenant context

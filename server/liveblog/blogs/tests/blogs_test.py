@@ -3,7 +3,6 @@ import liveblog.advertisements as advert_app
 import liveblog.client_modules as client_modules
 import liveblog.tenants as tenants_app
 import liveblog.theme_settings as theme_settings_app
-import liveblog.themes as themes_app
 
 from unittest.mock import MagicMock
 from superdesk import get_resource_service
@@ -32,7 +31,6 @@ class BlogsTestCase(TenantAwareTestCase):
 
         for lb_app in [
             tenants_app,
-            themes_app,
             theme_settings_app,
             blog_app,
             advert_app,

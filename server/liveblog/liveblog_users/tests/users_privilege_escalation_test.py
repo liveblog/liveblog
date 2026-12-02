@@ -16,7 +16,7 @@ import flask
 from bson import ObjectId
 
 from superdesk import get_resource_service
-from superdesk.tests import TestCase
+from liveblog.tests.base import TestCase
 from superdesk.utc import utcnow
 
 from liveblog import tenants
