@@ -9,6 +9,7 @@ from unittest.mock import patch
 from apps.archive.archive import ArchiveService
 from superdesk import get_resource_service
 from superdesk.tests import TestCase
+from superdesk.utc import utcnow
 
 import liveblog.advertisements as advertisements_app
 import liveblog.blogs as blogs_app
@@ -17,7 +18,7 @@ import liveblog.items as items_app
 import liveblog.posts as posts_app
 import liveblog.tenants as tenants_app
 from liveblog.blogs.tasks import post_auto_output_creation
-from liveblog.posts.tasks import update_post_blog_embed
+from liveblog.posts.tasks import notify_scheduled_post, update_post_blog_embed
 from liveblog.tenancy.celery import TENANT_KWARG
 from liveblog.tenancy.context import (
     _tenant_context,
@@ -199,6 +200,34 @@ class WorkerContextTestCase(TestCase):
         self.assertIsNone(_tenant_context.get())
         output = self.app.data.find_one("outputs", req=None, name="auto-output")
         self.assertEqual(output["tenant_id"], self.tenant_a)
+
+    @patch("liveblog.posts.tasks.push_notification")
+    @patch("liveblog.posts.tasks.app")
+    @patch("liveblog.posts.tasks.update_post_blog_embed")
+    def test_scheduled_post_embed_update_carries_the_tenant(
+        self, embed_task, _app, _push
+    ):
+        post_id = self.app.data.insert(
+            "archive",
+            [
+                {
+                    "headline": "scheduled",
+                    "blog": self.blog_id,
+                    "tenant_id": self.tenant_a,
+                    "published_date": utcnow(),
+                }
+            ],
+        )[0]
+        published_date = self.app.data.find_one_raw("archive", post_id)[
+            "published_date"
+        ]
+
+        # What the request hands to the task: a reduced copy without tenant_id.
+        notify_scheduled_post({"_id": post_id, "blog": self.blog_id}, published_date)
+
+        (dispatched,), _ = embed_task.delay.call_args
+        self.assertEqual(dispatched["tenant_id"], self.tenant_a)
+        self.assertEqual(dispatched["blog"], self.blog_id)
 
     @patch("liveblog.blogs.tasks.publish_blog_embed_on_s3", return_value=("url", {}))
     @patch("liveblog.posts.tasks.is_seo_enabled", return_value=True)
