@@ -11,10 +11,11 @@ from bson.json_util import dumps
 from eve.utils import ParsedRequest
 from requests.exceptions import RequestException
 from werkzeug.datastructures import FileStorage
-from flask import Blueprint, abort, request, make_response
+from flask import Blueprint, abort
 
 from superdesk.utc import utcnow
 from superdesk import get_resource_service
+from superdesk.flask import request
 from superdesk.notification import push_notification
 from superdesk.filemeta import set_filemeta
 from superdesk.metadata.utils import extra_response_fields, item_url
@@ -196,19 +197,19 @@ drag_and_drop_blueprint.before_request(_drag_and_drop_auth)
 
 
 @drag_and_drop_blueprint.route("/api/archive/draganddrop/", methods=["POST"])
-def drag_and_drop():
-    data = request.get_json()
+async def drag_and_drop():
+    data = await request.get_json()
     url = data["image_url"]
 
     # check for base64 image data url
     if url.startswith("data:image/"):
         archive = handle_base64_image(url)
-        return make_response(dumps(archive), 201)
+        return dumps(archive), 201
 
     try:
         response = requests.get(url, timeout=5)
     except (ConnectionError, RequestException):
-        return make_response('Unable to get url: "{}"'.format(url), 406)
+        return 'Unable to get url: "{}"'.format(url), 406
     fd = tempfile.NamedTemporaryFile()
     for chunk in response.iter_content(chunk_size=1024):
         if chunk:
@@ -217,7 +218,7 @@ def drag_and_drop():
 
     content_type = response.headers.get("content-type")
     if "image" not in content_type:
-        return make_response("Invalid content_type {}".format(content_type), 406)
+        return "Invalid content_type {}".format(content_type), 406
 
     item_data = dict()
     item_data["type"] = "picture"
@@ -226,7 +227,7 @@ def drag_and_drop():
     archive_id = archive_service.post([item_data])[0]
     archive = archive_service.find_one(req=None, _id=archive_id)
 
-    return make_response(dumps(archive), 201)
+    return dumps(archive), 201
 
 
 def handle_base64_image(img_url):

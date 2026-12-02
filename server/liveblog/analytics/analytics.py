@@ -5,11 +5,11 @@ from bson import ObjectId
 from eve.utils import config
 from flask import Blueprint
 from flask import current_app as app
-from flask import make_response, request
 from flask_cors import CORS
 
 from superdesk import get_resource_service
 from superdesk.errors import SuperdeskApiError
+from superdesk.flask import request
 from superdesk.resource import Resource
 
 from liveblog.tenancy.service import TenantAwareService
@@ -89,14 +89,14 @@ def _trigger_embed_hook(blog_id, url):
 
 
 @analytics_blueprint.route("/api/analytics/hit", methods=["POST"])
-def analytics_hit():
+async def analytics_hit():
     amp = request.args.get("amp", None)
 
     if amp:
         context_url = request.args.get("context_url", None)
         blog_id = request.args.get("blog_id", None)
     else:
-        data = request.get_json()
+        data = await request.get_json()
         context_url = data["context_url"]
         blog_id = data["blog_id"]
 
@@ -111,9 +111,7 @@ def analytics_hit():
     cache = app.cache
     cached = cache.get(ip)
     if cached == blog_id:
-        return make_response(
-            json.dumps({"_status": "ERR", "_error": "hit already registered"}), 406
-        )
+        return json.dumps({"_status": "ERR", "_error": "hit already registered"}), 406
 
     if TRIGGER_HOOK_URLS and context_url:
         _trigger_embed_hook(blog_id, context_url)
@@ -131,22 +129,21 @@ def analytics_hit():
                 "_error": 'No blog available with given id "{}".'.format(blog_id),
             }
         )
-        response = make_response(data, 409)
-        return response
+        return data, 409
 
     tenant_id = blog.get("tenant_id")
 
     # if ip is new and blog exists, add a record of a hit in db
     client = app.data.mongo.pymongo("analytics").db["analytics"]
     # use upsert to be thread safe (upsert updates the record if it exists, or else creates it)
-    client.update(
+    client.update_one(
         {
             "blog_id": ObjectId(blog_id),
             "context_url": context_url,
             "tenant_id": tenant_id,
         },
         {"$inc": {"hits": 1}},
-        True,
+        upsert=True,
     )
 
-    return make_response(json.dumps({"_status": "OK"}), 200)
+    return json.dumps({"_status": "OK"}), 200
