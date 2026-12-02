@@ -4,6 +4,7 @@ The client uploads a file here, then edits its metadata. Posts and items live in
 the same collection but are served by their own resources.
 """
 import logging
+from copy import deepcopy
 
 import flask
 from bson import ObjectId
@@ -36,6 +37,14 @@ MEDIA_TYPES = {
 }
 
 
+# Post-only fields, declared for the Elastic mapping alone: posts are sorted on
+# them, and Elastic rejects a sort on a field that has no mapping yet.
+POST_SORT_FIELDS = {
+    "order": {"type": "float", "mapping": {"type": "float"}},
+    "published_date": {"type": "datetime"},
+}
+
+
 def media_schema():
     """Item schema without the item defaults.
 
@@ -47,6 +56,7 @@ def media_schema():
     schema = item_schema()
     for field in ("particular_type", "group_type", "meta"):
         schema[field].pop("default")
+    schema.update(deepcopy(POST_SORT_FIELDS))
     return schema
 
 
