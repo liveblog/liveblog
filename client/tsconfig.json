@@ -5,13 +5,20 @@
         "app/**/*.js",
     ],
     "compilerOptions": {
-        "baseUrl": "app/scripts",
+        "paths": {
+            "*": ["./app/scripts/*"]
+        },
         "sourceMap": true,
         "noUnusedLocals": true,
         "allowJs": true,
         "esModuleInterop": true,
-        "moduleResolution": "node",
-        "target": "es5",
+        // ts-loader also compiles superdesk-core, and some of its files mix `import` with
+        // `module.exports`; emitted as ES modules, webpack makes those throw on load.
+        "module": "commonjs",
+        "moduleResolution": "bundler",
+        "target": "es2017",
+        "strict": false,
+        "types": ["angular", "bootstrap", "jquery", "lodash"],
         "skipLibCheck": true,
         "lib": [
             "dom",

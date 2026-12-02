@@ -17,6 +17,8 @@ declare module '*.css' {
     export default value;
 }
 
+declare module '*.scss';
+
 declare module '@atlaskit/datetime-picker';
 
 declare const gettext: (text: string) => string;

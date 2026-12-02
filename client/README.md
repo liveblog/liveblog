@@ -30,6 +30,12 @@ Output goes to `dist/`.
 npm run lint
 ```
 
+### Type checking
+
+```
+npm run typecheck
+```
+
 ### Running with Docker
 
 > **Note:** Docker commands need to be updated for the current build setup.
