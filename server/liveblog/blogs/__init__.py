@@ -51,8 +51,6 @@ def init_app(app):
     MemberListResource(endpoint_name, app=app, service=service)
 
 
-superdesk.command("publish_blogs", PublishBlogsCommand())
-superdesk.command("register_bloglist", PublishBloglistCommand())
 superdesk.privilege(
     name="blogs", label="Blog Management", description="User can manage blogs"
 )

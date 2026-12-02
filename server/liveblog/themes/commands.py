@@ -1,5 +1,6 @@
-import superdesk
+import click
 from superdesk import get_resource_service
+from superdesk.commands import cli
 from .themes import register_a_theme
 
 
@@ -21,7 +22,20 @@ def _print_result_to_stdout(created, updated):
             )
 
 
-class RegisterLocalThemesCommand(superdesk.Command):
+@cli.command("register_local_themes")
+def register_local_themes_command():
+    """Register the themes bundled with Liveblog, updating the registered ones."""
+    RegisterLocalThemesCommand().run()
+
+
+@cli.command("register_theme")
+@click.option("--filepath", "-f", "filepath", required=True)
+def register_theme_command(filepath):
+    """Register the theme packaged in the given zip file."""
+    RegisterThemeCommand().run(filepath)
+
+
+class RegisterLocalThemesCommand:
     def run(self):
         theme_service = get_resource_service("themes")
         created, updated = theme_service.update_registered_theme_with_local_files(
@@ -30,14 +44,10 @@ class RegisterLocalThemesCommand(superdesk.Command):
         _print_result_to_stdout(created, updated)
 
 
-class RegisterThemeCommand(superdesk.Command):
+class RegisterThemeCommand:
     """
     Class defining the register of a theme command.
     """
-
-    option_list = (
-        superdesk.Option("--filepath", "-f", dest="filepath", required=True),
-    )
 
     def run(self, filepath):
         result, theme_json = register_a_theme(filepath)

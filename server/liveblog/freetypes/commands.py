@@ -1,16 +1,20 @@
 import ntpath
-import superdesk
+import click
 from superdesk import get_resource_service
+from superdesk.commands import cli
 
 
-class RegisterFreetypeCommand(superdesk.Command):
+@cli.command("register_freetype")
+@click.option("--filepath", "-f", "filepath", required=True)
+def register_freetype_command(filepath):
+    """Register the freetype template in the given file, named after the file."""
+    RegisterFreetypeCommand().run(filepath)
+
+
+class RegisterFreetypeCommand:
     """
     Class defining the register of a freetype command.
     """
-
-    option_list = (
-        superdesk.Option("--filepath", "-f", dest="filepath", required=True),
-    )
 
     def run(self, filepath):
         freetype_handler = open(filepath, "r")

@@ -10,6 +10,7 @@
 
 import os
 import json
+import click
 import flask
 import superdesk
 import werkzeug.exceptions
@@ -20,6 +21,7 @@ from flask import current_app as app
 
 from superdesk.utc import utcnow
 from superdesk import get_resource_service
+from superdesk.commands import cli
 from superdesk.resource import Resource
 from superdesk.services import BaseService
 
@@ -164,18 +166,15 @@ class PrepopulateService(BaseService):
         return ["OK"]
 
 
-class AppPrepopulateCommand(superdesk.Command):
+@cli.command("app:prepopulate")
+@click.option("--file", "-f", "prepopulate_file", default="app_prepopulate_data.json")
+def app_prepopulate_command(prepopulate_file):
+    """Load the given prepopulate profile, under the default user's tenant."""
+    AppPrepopulateCommand().run(prepopulate_file)
 
-    option_list = [
-        superdesk.Option(
-            "--file", "-f", dest="prepopulate_file", default="app_prepopulate_data.json"
-        )
-    ]
 
+class AppPrepopulateCommand:
     def run(self, prepopulate_file):
         default_user = get_default_user()
         tenant_id = _register_default_user(default_user)
         prepopulate_data(prepopulate_file, default_user, tenant_id=tenant_id)
-
-
-superdesk.command("app:prepopulate", AppPrepopulateCommand())
