@@ -3,8 +3,8 @@ from unittest.mock import patch
 import flask
 from bson import ObjectId
 
-from liveblog.blogs.blogs import send_email_to_added_members
-from liveblog.blogs.request_membership import send_email_to_owner
+from liveblog.blogs.blogs import notify_members, send_email_to_added_members
+from liveblog.blogs.request_membership import notify_the_owner, send_email_to_owner
 from liveblog.tests.base import TestCase
 
 
@@ -54,7 +54,7 @@ class MemberEmailsTestCase(TestCase):
             with patch.dict(
                 self.app.config, {"SUPERDESK_TESTING": False}
             ), self.app.mail.record_messages() as outbox:
-                send_email_to_added_members(
+                await send_email_to_added_members(
                     self.blog,
                     [self.owner_id, {"user": str(self.silent_id)}],
                     "http://lb/#/liveblog/edit/1",
@@ -69,7 +69,7 @@ class MemberEmailsTestCase(TestCase):
         async with self.app.test_request_context("/"):
             flask.g.user = self.requester
             with self.app.mail.record_messages() as outbox:
-                send_email_to_owner(
+                await send_email_to_owner(
                     {"_id": request_id, "blog": self.blog["_id"]},
                     self.owner_id,
                     "http://lb",
@@ -83,10 +83,40 @@ class MemberEmailsTestCase(TestCase):
         async with self.app.test_request_context("/"):
             flask.g.user = self.requester
             with self.app.mail.record_messages() as outbox:
-                send_email_to_owner(
+                await send_email_to_owner(
                     {"_id": ObjectId(), "blog": self.blog["_id"]},
                     self.silent_id,
                     "http://lb",
                 )
 
         self.assertEqual(outbox, [])
+
+    def activities(self, name):
+        return list(
+            self.app.data.mongo.pymongo("activity").db["activity"].find({"name": name})
+        )
+
+    async def test_added_members_get_an_activity(self):
+        async with self.app.test_request_context("/"):
+            flask.g.user = self.requester
+            await notify_members(
+                self.blog, "http://lb/#/liveblog/edit/1", [self.owner_id]
+            )
+
+        (activity,) = self.activities("liveblog:add")
+        self.assertEqual(
+            [r["user_id"] for r in activity["recipients"]], [self.owner_id]
+        )
+        self.assertEqual(activity["item"], str(self.blog["_id"]))
+
+    async def test_membership_request_gives_the_owner_an_activity(self):
+        async with self.app.test_request_context("/"):
+            flask.g.user = self.requester
+            await notify_the_owner(
+                {"_id": ObjectId(), "blog": self.blog["_id"]}, "http://lb"
+            )
+
+        (activity,) = self.activities("liveblog:request")
+        self.assertEqual(
+            [r["user_id"] for r in activity["recipients"]], [self.owner_id]
+        )

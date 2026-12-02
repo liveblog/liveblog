@@ -29,7 +29,6 @@ from liveblog.syndication.exceptions import ProducerAPIError
 
 from liveblog.common import get_user, update_dates_for
 from liveblog.tenancy.service import TenantAwareService
-from liveblog.tenancy.celery import run_coroutine
 from liveblog.tenancy.filters import tenant_elastic_filter
 from settings import (
     DAYS_REMOVE_DELETED_BLOGS,
@@ -64,8 +63,16 @@ class BlogsResource(Resource):
     schema = blogs_schema
 
 
-def notify_members(blog, blog_url, recipients):
-    add_activity(
+def _member_ids(members):
+    return [
+        member if isinstance(member, ObjectId) else member["user"] for member in members
+    ]
+
+
+async def notify_members(blog, blog_url, recipients):
+    if not recipients:
+        return
+    await add_activity(
         "liveblog:add",
         "you have been added as a member",
         resource=None,
@@ -73,10 +80,10 @@ def notify_members(blog, blog_url, recipients):
         item_slugline=blog.get("title"),
         notify=recipients,
     )
-    send_email_to_added_members(blog, recipients, blog_url)
+    await send_email_to_added_members(blog, recipients, blog_url)
 
 
-def send_email_to_added_members(blog, recipients, blog_url):
+async def send_email_to_added_members(blog, recipients, blog_url):
     recipients_email = []
     for user in recipients:
         user_id = user if isinstance(user, ObjectId) else user["user"]
@@ -87,7 +94,7 @@ def send_email_to_added_members(blog, recipients, blog_url):
             recipients_email.append(user_doc["email"])
 
     if recipients_email:
-        run_coroutine(_send_invitation_email(blog["title"], blog_url, recipients_email))
+        await _send_invitation_email(blog["title"], blog_url, recipients_email)
 
 
 async def _send_invitation_email(title, blog_url, recipients):
@@ -161,6 +168,13 @@ class BlogService(TenantAwareService):
             if doc["start_date"] is None:
                 doc["start_date"] = utcnow()
 
+    async def on_created_async(self, docs):
+        # Core's activity log is async, so members are notified only for writes
+        # through the async service path, which the REST API uses.
+        for blog in docs:
+            recipients = _member_ids(blog.get("members", []))
+            await self._notify_members(blog, recipients)
+
     def on_created(self, docs):
         for blog in docs:
             blog_id = str(blog["_id"])
@@ -168,17 +182,7 @@ class BlogService(TenantAwareService):
             publish_blog_embed_on_s3.apply_async(args=[blog], countdown=2)
             # Notify client with websocket.
             push_notification(self.notification_key, created=1, blog_id=blog_id)
-            # And with member emails
-            members = blog.get("members", {})
-            recipients = []
-            for user in members:
-                if isinstance(user, ObjectId):
-                    recipients.append(user)
-                else:
-                    recipients.append(user["user"])
             self._auto_create_output(blog)
-            blog_url = self._blog_url(blog["_id"])
-            notify_members(blog, blog_url, recipients)
 
             # trigger hooks if there are any hook configured
             if TRIGGER_HOOK_URLS:
@@ -188,7 +192,7 @@ class BlogService(TenantAwareService):
                 if author:
                     hook_data = build_hook_data(
                         events.BLOG_CREATED,
-                        blog_url=blog_url,
+                        blog_url=self._blog_url(blog["_id"]),
                         user_email=author.get("email", ""),
                     )
                     trigger_hooks(hook_data)
@@ -252,13 +256,32 @@ class BlogService(TenantAwareService):
         if not updates.get("start_date") and original["start_date"] is None:
             updates["start_date"] = original["_created"]
 
+    async def on_updated_async(self, updates, original):
+        blog = original.copy()
+        blog.update(updates)
+        added = [
+            member
+            for member in updates.get("members", [])
+            if member not in original.get("members", [])
+        ]
+        await self._notify_members(blog, _member_ids(added))
+
+    async def _notify_members(self, blog, recipients):
+        # The blog is already stored and this runs before the sync hook: a failed
+        # notification must not stop the rest of the write.
+        try:
+            await notify_members(blog, self._blog_url(blog["_id"]), recipients)
+        except Exception:
+            logger.exception(
+                'Could not notify the members of blog "{}"'.format(blog["_id"])
+            )
+
     def on_updated(self, updates, original):
         original_id = str(original["_id"])
         # Invalidate cache for updated blog.
         app.blog_cache.invalidate(original_id)
         # Send notifications,
         push_notification("blogs", updated=1)
-        # Notify newly added members.
         blog = original.copy()
         blog.update(updates)
 
@@ -269,18 +292,6 @@ class BlogService(TenantAwareService):
                 publish_blog_embeds_on_s3.apply_async(
                     args=[blog], kwargs={"save": True}, countdown=2
                 )
-
-        members = updates.get("members", {})
-        recipients = []
-        for user in members:
-            if user not in original.get("members", []):
-                if isinstance(user, ObjectId):
-                    recipients.append(user)
-                else:
-                    recipients.append(user["user"])
-
-        url = self._blog_url(blog["_id"])
-        notify_members(blog, url, recipients)
 
     def on_delete(self, doc):
         # Prevent delete of blog if blog has consumers
