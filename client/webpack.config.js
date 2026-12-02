@@ -128,6 +128,7 @@ module.exports = (env, argv) => {
             }),
             new webpack.DefinePlugin({
                 __SUPERDESK_CONFIG__: JSON.stringify(sdConfig),
+                __I18N_PSEUDO__: JSON.stringify(mode !== 'production'),
             }),
             new ForkTsCheckerWebpackPlugin({
                 async: true,

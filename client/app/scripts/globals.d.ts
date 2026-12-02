@@ -19,6 +19,13 @@ declare module '*.css' {
 
 declare module '*.scss';
 
+declare module '*.po' {
+    const value: { [msgid: string]: any };
+    export default value;
+}
+
+declare const __I18N_PSEUDO__: boolean;
+
 declare module '@atlaskit/datetime-picker';
 
 declare const gettext: (text: string) => string;

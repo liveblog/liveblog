@@ -14,7 +14,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "i18n:extract": "node scripts/i18n/extract.js",
     "i18n:compile": "node scripts/i18n/compile.js",
-    "i18n:check": "node scripts/i18n/extract.js --check && node scripts/i18n/compile.js --check",
+    "i18n:check": "node scripts/i18n/extract.js --check && node scripts/i18n/compile.js --check && node scripts/i18n/runtime-test.js",
     "e2e": "cd e2e && npm test",
     "e2e:ui": "cd e2e && npm run test:ui",
     "e2e:debug": "cd e2e && npm run test:debug"
