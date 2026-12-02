@@ -29,7 +29,8 @@ def record_tenant(item_id):
 
 
 class TenantAwareTaskTestCase(TestCase):
-    def setUp(self):
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
         self.assertIsNone(_tenant_context.get(), "tenant context leaked into test")
         self.tenant_a, self.tenant_b = ObjectId(), ObjectId()
 
@@ -45,8 +46,8 @@ class TenantAwareTaskTestCase(TestCase):
         self.assertIsNone(_tenant_context.get())
         return result
 
-    def test_request_user_tenant_reaches_worker(self):
-        with self.app.test_request_context():
+    async def test_request_user_tenant_reaches_worker(self):
+        async with self.app.test_request_context("/"):
             flask.g.user = {"_id": ObjectId(), "tenant_id": self.tenant_a}
             args, kwargs = self.dispatch("item-1")
 
@@ -68,8 +69,8 @@ class TenantAwareTaskTestCase(TestCase):
         self.assertEqual(kwargs, {TENANT_KWARG: str(self.tenant_a)})
         self.assertEqual(self.run_on_worker(args, kwargs)[1], self.tenant_a)
 
-    def test_explicit_tenant_wins(self):
-        with self.app.test_request_context():
+    async def test_explicit_tenant_wins(self):
+        async with self.app.test_request_context("/"):
             flask.g.user = {"_id": ObjectId(), "tenant_id": self.tenant_a}
             _, kwargs = self.dispatch("item-1", tenant_id=self.tenant_b)
 
@@ -92,8 +93,8 @@ class TenantAwareTaskTestCase(TestCase):
         with self.assertRaises(RuntimeError):
             self.run_on_worker(args, kwargs)
 
-    def test_synchronous_call_uses_request_tenant(self):
-        with self.app.test_request_context():
+    async def test_synchronous_call_uses_request_tenant(self):
+        async with self.app.test_request_context("/"):
             flask.g.user = {"_id": ObjectId(), "tenant_id": self.tenant_a}
             self.assertEqual(record_tenant("item-1"), ("item-1", self.tenant_a))
 

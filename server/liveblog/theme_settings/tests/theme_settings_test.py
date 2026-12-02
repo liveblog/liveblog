@@ -25,9 +25,9 @@ def db_service_mock():
 class ThemeSettingsTestCase(TenantAwareTestCase):
     """Test ThemeSettingsService methods."""
 
-    def setUp(self):
+    async def asyncSetUp(self):
         """Set up test fixtures."""
-        super().setUp()
+        await super().asyncSetUp()
 
         # Initialize required apps
         tenants_app.init_app(self.app)

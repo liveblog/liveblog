@@ -159,7 +159,8 @@ class AdvertisementUtilsTestCase(unittest.TestCase):
 
 
 class AdvertisementInjectionTestCase(TestCase):
-    def setUp(self):
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
         self.themeservice = get_resource_service("themes")
 
         # let's register themes in order to use them later
