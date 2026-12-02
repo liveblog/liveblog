@@ -42,8 +42,8 @@ class SupportImpersonationTestCase(TestCase):
         blogs_service = BlogService("blogs", backend=superdesk.get_backend())
         BlogsResource("blogs", app=self.app, service=blogs_service)
 
-    def setUp(self):
-        super().setUp()
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
         self.setup_test_case()
         self.client = self.app.test_client()
 
@@ -198,26 +198,21 @@ class SupportImpersonationTestCase(TestCase):
             ],
         )
 
-    def get(self, url, token=None):
+    async def get(self, url, token=None):
         headers = {"Authorization": token} if token else {}
-        return self.client.get(url, headers=headers)
+        return await self.client.get(url, headers=headers)
 
-    def post(self, url, token=None, data=None):
+    async def post(self, url, token=None, data=None):
         headers = {"Authorization": token} if token else {}
-        return self.client.post(
-            url,
-            headers=headers,
-            data=json.dumps(data or {}),
-            content_type="application/json",
-        )
+        return await self.client.post(url, headers=headers, json=data or {})
 
-    def impersonate(self, user_id, token=SUPPORT_TOKEN):
-        return self.post(
+    async def impersonate(self, user_id, token=SUPPORT_TOKEN):
+        return await self.post(
             "/api/support/impersonate", token=token, data={"user_id": str(user_id)}
         )
 
-    def parse(self, response):
-        return json.loads(response.get_data())
+    async def parse(self, response):
+        return json.loads(await response.get_data())
 
     def test_is_support_user_helper(self):
         self.assertTrue(is_support_user({"is_support": True}))
@@ -228,17 +223,17 @@ class SupportImpersonationTestCase(TestCase):
         self.assertTrue(is_support_user())
         del flask.g.user
 
-    def test_endpoints_reject_anonymous(self):
+    async def test_endpoints_reject_anonymous(self):
         urls = [
             ("GET", "/api/support/tenants"),
             ("GET", "/api/support/tenants/{}/users".format(self.tenant_a_id)),
             ("POST", "/api/support/impersonate"),
         ]
         for method, url in urls:
-            response = self.get(url) if method == "GET" else self.post(url)
+            response = await self.get(url) if method == "GET" else await self.post(url)
             self.assertEqual(response.status_code, 403, url)
 
-    def test_endpoints_reject_non_support(self):
+    async def test_endpoints_reject_non_support(self):
         urls = [
             ("GET", "/api/support/tenants"),
             ("GET", "/api/support/tenants/{}/users".format(self.tenant_a_id)),
@@ -246,17 +241,17 @@ class SupportImpersonationTestCase(TestCase):
         ]
         for method, url in urls:
             response = (
-                self.get(url, token=ADMIN_TOKEN)
+                await self.get(url, token=ADMIN_TOKEN)
                 if method == "GET"
-                else self.post(url, token=ADMIN_TOKEN)
+                else await self.post(url, token=ADMIN_TOKEN)
             )
             self.assertEqual(response.status_code, 403, url)
 
-    def test_tenants_list_with_owner_join(self):
-        response = self.get("/api/support/tenants", token=SUPPORT_TOKEN)
+    async def test_tenants_list_with_owner_join(self):
+        response = await self.get("/api/support/tenants", token=SUPPORT_TOKEN)
         self.assertEqual(response.status_code, 200)
 
-        tenants_list = self.parse(response)["tenants"]
+        tenants_list = (await self.parse(response))["tenants"]
         self.assertEqual(len(tenants_list), 2)
         self.assertEqual([t["name"] for t in tenants_list], ["Alpha", "Beta"])
 
@@ -273,43 +268,43 @@ class SupportImpersonationTestCase(TestCase):
         )
         self.assertIsNone(beta["owner"])
 
-    def _search_names(self, term):
-        response = self.get(
+    async def _search_names(self, term):
+        response = await self.get(
             "/api/support/tenants?q={}".format(term), token=SUPPORT_TOKEN
         )
         self.assertEqual(response.status_code, 200)
-        return [t["name"] for t in self.parse(response)["tenants"]]
+        return [t["name"] for t in (await self.parse(response))["tenants"]]
 
-    def test_tenants_search_matches_member_email(self):
+    async def test_tenants_search_matches_member_email(self):
         # pending@example.com is a non-owner member of Alpha; searching it
         # must surface Alpha, not just tenants whose owner email matches.
-        self.assertEqual(self._search_names("pending@example.com"), ["Alpha"])
+        self.assertEqual(await self._search_names("pending@example.com"), ["Alpha"])
 
-    def test_tenants_search_matches_tenant_name(self):
-        self.assertEqual(self._search_names("Beta"), ["Beta"])
+    async def test_tenants_search_matches_tenant_name(self):
+        self.assertEqual(await self._search_names("Beta"), ["Beta"])
 
-    def test_tenants_search_matches_owner_email(self):
-        self.assertEqual(self._search_names("owner@example.com"), ["Alpha"])
+    async def test_tenants_search_matches_owner_email(self):
+        self.assertEqual(await self._search_names("owner@example.com"), ["Alpha"])
 
-    def test_tenants_search_is_case_insensitive(self):
-        self.assertEqual(self._search_names("aLpHa"), ["Alpha"])
+    async def test_tenants_search_is_case_insensitive(self):
+        self.assertEqual(await self._search_names("aLpHa"), ["Alpha"])
 
-    def test_tenants_search_no_match(self):
-        self.assertEqual(self._search_names("zzz-no-such-tenant"), [])
+    async def test_tenants_search_no_match(self):
+        self.assertEqual(await self._search_names("zzz-no-such-tenant"), [])
 
-    def test_tenants_list_excludes_own_tenant(self):
+    async def test_tenants_list_excludes_own_tenant(self):
         # A support user that belongs to Alpha must not see Alpha, their own
         # (internal) tenant, in the dashboard.
-        response = self.get("/api/support/tenants", token=SUPPORT_IN_ALPHA_TOKEN)
+        response = await self.get("/api/support/tenants", token=SUPPORT_IN_ALPHA_TOKEN)
         self.assertEqual(response.status_code, 200)
-        names = [t["name"] for t in self.parse(response)["tenants"]]
+        names = [t["name"] for t in (await self.parse(response))["tenants"]]
         self.assertEqual(names, ["Beta"])
 
-    def test_tenants_list_includes_billing(self):
-        response = self.get("/api/support/tenants", token=SUPPORT_TOKEN)
+    async def test_tenants_list_includes_billing(self):
+        response = await self.get("/api/support/tenants", token=SUPPORT_TOKEN)
         self.assertEqual(response.status_code, 200)
 
-        by_name = {t["name"]: t for t in self.parse(response)["tenants"]}
+        by_name = {t["name"]: t for t in (await self.parse(response))["tenants"]}
         for tenant in by_name.values():
             self.assertIn("billing_status", tenant)
             self.assertIn("access_allowed", tenant)
@@ -329,15 +324,15 @@ class SupportImpersonationTestCase(TestCase):
         ]
         self.app.data.mongo.pymongo(resource="blogs").db["blogs"].insert_many(docs)
 
-    def test_tenant_detail_success(self):
+    async def test_tenant_detail_success(self):
         self._insert_blogs(self.tenant_a_id, 3)
         self._insert_blogs(self.tenant_b_id, 2)
 
-        response = self.get(
+        response = await self.get(
             "/api/support/tenants/{}".format(self.tenant_a_id), token=SUPPORT_TOKEN
         )
         self.assertEqual(response.status_code, 200)
-        payload = self.parse(response)
+        payload = await self.parse(response)
 
         tenant = payload["tenant"]
         self.assertEqual(tenant["_id"], str(self.tenant_a_id))
@@ -363,24 +358,24 @@ class SupportImpersonationTestCase(TestCase):
         self.assertEqual(payload["stats"]["users_count"], 6)
         self.assertEqual(payload["stats"]["blogs_count"], 3)
 
-    def test_tenant_detail_blogs_count_isolation(self):
+    async def test_tenant_detail_blogs_count_isolation(self):
         # Blogs for another tenant must never leak into this tenant's count.
         self._insert_blogs(self.tenant_a_id, 1)
         self._insert_blogs(self.tenant_b_id, 5)
 
-        response = self.get(
+        response = await self.get(
             "/api/support/tenants/{}".format(self.tenant_b_id), token=SUPPORT_TOKEN
         )
         self.assertEqual(response.status_code, 200)
-        payload = self.parse(response)
+        payload = await self.parse(response)
         self.assertEqual(payload["stats"]["blogs_count"], 5)
 
-    def test_tenant_detail_null_owner_and_billing(self):
-        response = self.get(
+    async def test_tenant_detail_null_owner_and_billing(self):
+        response = await self.get(
             "/api/support/tenants/{}".format(self.tenant_b_id), token=SUPPORT_TOKEN
         )
         self.assertEqual(response.status_code, 200)
-        payload = self.parse(response)
+        payload = await self.parse(response)
 
         self.assertIsNone(payload["tenant"]["owner"])
         self.assertIsNone(payload["billing"]["status"])
@@ -388,42 +383,42 @@ class SupportImpersonationTestCase(TestCase):
         self.assertIsNone(payload["billing"]["stripe_customer_id"])
         self.assertEqual(payload["stats"]["blogs_count"], 0)
 
-    def test_tenant_detail_unknown_id(self):
-        response = self.get(
+    async def test_tenant_detail_unknown_id(self):
+        response = await self.get(
             "/api/support/tenants/{}".format(ObjectId()), token=SUPPORT_TOKEN
         )
         self.assertEqual(response.status_code, 404)
 
-    def test_tenant_detail_invalid_id(self):
-        response = self.get("/api/support/tenants/not-an-id", token=SUPPORT_TOKEN)
+    async def test_tenant_detail_invalid_id(self):
+        response = await self.get("/api/support/tenants/not-an-id", token=SUPPORT_TOKEN)
         self.assertEqual(response.status_code, 404)
 
-    def test_tenant_detail_rejects_own_tenant(self):
+    async def test_tenant_detail_rejects_own_tenant(self):
         # The Alpha support user must not inspect their own (internal) tenant.
-        response = self.get(
+        response = await self.get(
             "/api/support/tenants/{}".format(self.tenant_a_id),
             token=SUPPORT_IN_ALPHA_TOKEN,
         )
         self.assertEqual(response.status_code, 404)
 
-    def test_tenant_detail_rejects_non_support(self):
-        response = self.get(
+    async def test_tenant_detail_rejects_non_support(self):
+        response = await self.get(
             "/api/support/tenants/{}".format(self.tenant_a_id), token=ADMIN_TOKEN
         )
         self.assertEqual(response.status_code, 403)
 
-    def test_tenant_detail_rejects_anonymous(self):
-        response = self.get("/api/support/tenants/{}".format(self.tenant_a_id))
+    async def test_tenant_detail_rejects_anonymous(self):
+        response = await self.get("/api/support/tenants/{}".format(self.tenant_a_id))
         self.assertEqual(response.status_code, 403)
 
-    def test_tenant_users_whitelist_and_is_owner(self):
-        response = self.get(
+    async def test_tenant_users_whitelist_and_is_owner(self):
+        response = await self.get(
             "/api/support/tenants/{}/users".format(self.tenant_a_id),
             token=SUPPORT_TOKEN,
         )
         self.assertEqual(response.status_code, 200)
 
-        users = self.parse(response)["users"]
+        users = (await self.parse(response))["users"]
         self.assertEqual(len(users), 6)
 
         expected_fields = set(TENANT_USER_FIELDS) | {"is_owner"}
@@ -436,19 +431,21 @@ class SupportImpersonationTestCase(TestCase):
         self.assertTrue(by_id[str(self.owner_id)]["is_owner"])
         self.assertFalse(by_id[str(self.member_id)]["is_owner"])
 
-    def test_tenant_users_unknown_tenant(self):
-        response = self.get(
+    async def test_tenant_users_unknown_tenant(self):
+        response = await self.get(
             "/api/support/tenants/{}/users".format(ObjectId()), token=SUPPORT_TOKEN
         )
         self.assertEqual(response.status_code, 404)
 
-        response = self.get("/api/support/tenants/not-an-id/users", token=SUPPORT_TOKEN)
+        response = await self.get(
+            "/api/support/tenants/not-an-id/users", token=SUPPORT_TOKEN
+        )
         self.assertEqual(response.status_code, 404)
 
-    def test_impersonate_happy_path(self):
-        response = self.impersonate(self.member_id)
+    async def test_impersonate_happy_path(self):
+        response = await self.impersonate(self.member_id)
         self.assertEqual(response.status_code, 200)
-        payload = self.parse(response)
+        payload = await self.parse(response)
 
         session = payload["session"]
         self.assertEqual(session["user"], str(self.member_id))
@@ -469,53 +466,59 @@ class SupportImpersonationTestCase(TestCase):
         self.assertEqual(auth_doc["user"], self.member_id)
         self.assertEqual(auth_doc["impersonated_by"], self.support_id)
 
-    def test_impersonation_token_authenticates_as_target(self):
-        response = self.impersonate(self.member_id)
-        token = self.parse(response)["session"]["token"]
+    async def test_impersonation_token_authenticates_as_target(self):
+        response = await self.impersonate(self.member_id)
+        token = (await self.parse(response))["session"]["token"]
 
         auth = LiveBlogTokenAuth()
-        with self.app.test_request_context("/api"):
-            self.assertTrue(auth.check_auth(token, None, "blogs", "GET"))
+        async with self.app.test_request_context("/api"):
+            self.assertTrue(await auth.check_auth(token, None, "blogs", "GET"))
             self.assertEqual(flask.g.user["_id"], self.member_id)
             self.assertEqual(get_tenant_id(), self.tenant_a_id)
 
-    def test_impersonate_requires_user_id(self):
-        response = self.post("/api/support/impersonate", token=SUPPORT_TOKEN, data={})
+    async def test_impersonate_requires_user_id(self):
+        response = await self.post(
+            "/api/support/impersonate", token=SUPPORT_TOKEN, data={}
+        )
         self.assertEqual(response.status_code, 400)
 
-    def test_impersonate_unknown_user(self):
-        self.assertEqual(self.impersonate(ObjectId()).status_code, 404)
-        self.assertEqual(self.impersonate("not-an-id").status_code, 404)
+    async def test_impersonate_unknown_user(self):
+        self.assertEqual((await self.impersonate(ObjectId())).status_code, 404)
+        self.assertEqual((await self.impersonate("not-an-id")).status_code, 404)
 
-    def test_impersonate_rejects_support_target(self):
-        self.assertEqual(self.impersonate(self.support_id).status_code, 400)
+    async def test_impersonate_rejects_support_target(self):
+        self.assertEqual((await self.impersonate(self.support_id)).status_code, 400)
 
-    def test_impersonate_rejects_user_without_tenant(self):
-        self.assertEqual(self.impersonate(self.no_tenant_id).status_code, 400)
+    async def test_impersonate_rejects_user_without_tenant(self):
+        self.assertEqual((await self.impersonate(self.no_tenant_id)).status_code, 400)
 
-    def test_impersonate_rejects_inactive_user(self):
-        self.assertEqual(self.impersonate(self.inactive_id).status_code, 400)
+    async def test_impersonate_rejects_inactive_user(self):
+        self.assertEqual((await self.impersonate(self.inactive_id)).status_code, 400)
 
-    def test_impersonate_rejects_disabled_user(self):
-        self.assertEqual(self.impersonate(self.disabled_id).status_code, 400)
+    async def test_impersonate_rejects_disabled_user(self):
+        self.assertEqual((await self.impersonate(self.disabled_id)).status_code, 400)
 
-    def test_impersonate_rejects_own_tenant_target(self):
+    async def test_impersonate_rejects_own_tenant_target(self):
         # member belongs to Alpha; the Alpha support user cannot impersonate
         # a user in their own tenant.
         self.assertEqual(
-            self.impersonate(self.member_id, token=SUPPORT_IN_ALPHA_TOKEN).status_code,
+            (
+                await self.impersonate(self.member_id, token=SUPPORT_IN_ALPHA_TOKEN)
+            ).status_code,
             400,
         )
 
-    def test_impersonate_rejects_unactivated_user(self):
-        self.assertEqual(self.impersonate(self.pending_id).status_code, 400)
+    async def test_impersonate_rejects_unactivated_user(self):
+        self.assertEqual((await self.impersonate(self.pending_id)).status_code, 400)
 
-    def test_impersonate_rejects_chaining(self):
+    async def test_impersonate_rejects_chaining(self):
         # An impersonation token belongs to a non-support user, so a chaining
         # attempt with it fails the support gate
-        response = self.impersonate(self.member_id)
-        token = self.parse(response)["session"]["token"]
-        self.assertEqual(self.impersonate(self.owner_id, token=token).status_code, 403)
+        response = await self.impersonate(self.member_id)
+        token = (await self.parse(response))["session"]["token"]
+        self.assertEqual(
+            (await self.impersonate(self.owner_id, token=token)).status_code, 403
+        )
 
         # Even a support user session stamped with impersonated_by is rejected
         now = utcnow()
@@ -531,30 +534,30 @@ class SupportImpersonationTestCase(TestCase):
                 }
             ],
         )
-        response = self.impersonate(self.owner_id, token="chained-token")
+        response = await self.impersonate(self.owner_id, token="chained-token")
         self.assertEqual(response.status_code, 403)
 
-    def test_stop_deletes_session_and_is_idempotent(self):
-        response = self.impersonate(self.member_id)
-        token = self.parse(response)["session"]["token"]
+    async def test_stop_deletes_session_and_is_idempotent(self):
+        response = await self.impersonate(self.member_id)
+        token = (await self.parse(response))["session"]["token"]
 
-        response = self.post("/api/support/impersonate/stop", token=token)
+        response = await self.post("/api/support/impersonate/stop", token=token)
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(self.parse(response), {"stopped": True})
+        self.assertEqual(await self.parse(response), {"stopped": True})
         self.assertIsNone(self.app.data.find_one("auth", req=None, token=token))
 
         # Second stop with the deleted token stays idempotent
-        response = self.post("/api/support/impersonate/stop", token=token)
+        response = await self.post("/api/support/impersonate/stop", token=token)
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(self.parse(response), {"stopped": True})
+        self.assertEqual(await self.parse(response), {"stopped": True})
 
-    def test_stop_without_session_is_idempotent(self):
-        response = self.post("/api/support/impersonate/stop")
+    async def test_stop_without_session_is_idempotent(self):
+        response = await self.post("/api/support/impersonate/stop")
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(self.parse(response), {"stopped": True})
+        self.assertEqual(await self.parse(response), {"stopped": True})
 
-    def test_stop_rejects_regular_session(self):
-        response = self.post("/api/support/impersonate/stop", token=SUPPORT_TOKEN)
+    async def test_stop_rejects_regular_session(self):
+        response = await self.post("/api/support/impersonate/stop", token=SUPPORT_TOKEN)
         self.assertEqual(response.status_code, 400)
         self.assertIsNotNone(
             self.app.data.find_one("auth", req=None, token=SUPPORT_TOKEN)

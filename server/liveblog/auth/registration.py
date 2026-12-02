@@ -5,8 +5,9 @@ This module provides a public REST API endpoint for user registration that
 automatically creates a tenant for each new user.
 """
 
-from flask import Blueprint, current_app, request
-from flask_cors import cross_origin
+from flask import Blueprint, current_app
+from flask_cors import CORS
+from quart import request
 from liveblog.tenancy.registration import RegistrationService
 from liveblog.utils.api import api_response, api_error
 from superdesk.errors import SuperdeskApiError
@@ -15,11 +16,11 @@ import logging
 logger = logging.getLogger(__name__)
 
 registration_blueprint = Blueprint("registration", __name__)
+CORS(registration_blueprint)
 
 
-@registration_blueprint.route("/api/register", methods=["POST", "OPTIONS"])
-@cross_origin()
-def register():
+@registration_blueprint.route("/api/register", methods=["POST"])
+async def register():
     """
     Public registration endpoint for new users.
 
@@ -65,7 +66,7 @@ def register():
         - Username and email uniqueness enforced
         - Rollback mechanism ensures consistency
     """
-    data = request.get_json(silent=True) or {}
+    data = await request.get_json(silent=True) or {}
 
     if not isinstance(data, dict) or not data:
         return api_error("Request body must be a non-empty JSON object", 400)
@@ -109,7 +110,7 @@ def register():
     registration_service = RegistrationService()
 
     try:
-        result = registration_service.register_new_user(
+        result = await registration_service.register_new_user_async(
             data, terms_version=current_app.config["TERMS_VERSION"]
         )
 
