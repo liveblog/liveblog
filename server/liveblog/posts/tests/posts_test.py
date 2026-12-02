@@ -36,16 +36,15 @@ from liveblog.themes.template.filters import ampsupport
 
 
 class PostsModuleTestCase(TenantAwareTestCase):
+    test_config = {
+        "LIVEBLOG_DEBUG": True,
+        "EMBED_PROTOCOL": "http://",
+        "CORS_ENABLED": False,
+        "DEBUG": False,
+    }
+
     @run_once
     def setup_test_case(self):
-        test_config = {
-            "LIVEBLOG_DEBUG": True,
-            "EMBED_PROTOCOL": "http://",
-            "CORS_ENABLED": False,
-            "DEBUG": False,
-        }
-        self.app.config.update(test_config)
-
         init_apps = [
             tenants,
             blogs,
@@ -63,8 +62,9 @@ class PostsModuleTestCase(TenantAwareTestCase):
 
         self.client = self.app.test_client()
 
-    def setUp(self):
-        super().setUp()
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
+        self.app.config.update(self.test_config)
         self.setup_test_case()
         self.setup_tenant_and_user()
         self.posts_service = get_resource_service("posts")
@@ -124,7 +124,7 @@ class PostsModuleTestCase(TenantAwareTestCase):
                 },
                 "market_enabled": False,
                 "members": [],
-                "original_creator": self.user_list[0],
+                "original_creator": self.user_ids[0],
                 "picture": "urn:newsml:localhost:2018-03-27T17:34:58.093848:973b4459-5511-45fc-9bfe-4855159ea917",
                 "picture_renditions": {
                     "baseImage": {
@@ -594,14 +594,14 @@ class PostsModuleTestCase(TenantAwareTestCase):
             self.posts_service.check_post_permission(post)
         self.assertEqual(ctx.exception.status_code, 403)
 
+    @patch("liveblog.posts.tasks.is_seo_enabled", return_value=True)
     @patch("liveblog.posts.tasks.publish_blog_embeds_on_s3")
-    def test_update_post_blog_embed(self, *mocks):
-        fake_get_service = mocks[0]
-
+    def test_update_post_blog_embed(self, publish_embeds, _seo):
         update_post_blog_embed(self.blog_posts[0])
-        fake_get_service(self.blogs_list[0]["_id"], save=False, safe=True)
-        fake_get_service.assert_called_with(
-            self.blogs_list[0]["_id"], save=False, safe=True
+
+        # The blog has no public_url yet, so the task asks for it to be saved.
+        publish_embeds.assert_called_once_with(
+            self.blogs_list[0]["_id"], save=True, safe=True
         )
 
     @patch("liveblog.posts.tasks.get_resource_service")

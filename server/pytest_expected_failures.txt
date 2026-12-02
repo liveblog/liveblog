@@ -1,83 +1,13 @@
 # sync setUp: unittest runs setUp before core's asyncSetUp pushes the app context, so setUp has none (convert setUp to async)
-liveblog/advertisements/amp/utils_test.py::AdvertisementInjectionTestCase::test_inject_advertisements
 liveblog/billing/tests/webhook_test.py::CheckoutCompletedWebhookTest::test_payment_checkout_activates_time_limited_plan
 liveblog/billing/tests/webhook_test.py::CheckoutCompletedWebhookTest::test_session_retrieve_failure_returns_error_so_stripe_retries
 liveblog/billing/tests/webhook_test.py::CheckoutCompletedWebhookTest::test_subscription_checkout_is_ignored
-liveblog/blogs/tests/blog_test.py::BlogPostMarkupTestCase::test_check_html_markup
-liveblog/blogs/tests/blog_test.py::BlogPostMarkupTestCase::test_invalid_html_markup
-liveblog/blogs/tests/blog_test.py::BlogPostMarkupTestCase::test_valid_html_markup
-liveblog/blogs/tests/blog_test.py::BlogsPostOrderingTestCase::test_check_editorial
-liveblog/blogs/tests/blog_test.py::BlogsPostOrderingTestCase::test_check_newest_first
-liveblog/blogs/tests/blog_test.py::BlogsPostOrderingTestCase::test_check_oldest_first
-liveblog/blogs/tests/blog_test.py::BlogsPostOrderingTestCase::test_default_ordering
-liveblog/blogs/tests/blogs_test.py::BlogsTestCase::test_auto_create_output
-liveblog/blogs/tests/blogs_test.py::BlogsTestCase::test_if_check_max_active
-liveblog/blogs/tests/blogs_test.py::BlogsTestCase::test_if_not_check_max_active
-liveblog/blogs/tests/blogs_test.py::BlogsTestCase::test_not_auto_create_output
-liveblog/client_modules/client_modules_test.py::ClientModuleTestCase::test_a_on_create_comment
-liveblog/client_modules/client_modules_test.py::ClientModuleTestCase::test_a_on_create_comment_rejected_when_blog_disallows_comments
-liveblog/client_modules/client_modules_test.py::ClientModuleTestCase::test_b_get_blog_posts
-liveblog/client_modules/client_modules_test.py::ClientModuleTestCase::test_client_poll_vote
-liveblog/client_modules/client_modules_test.py::ClientModuleTestCase::test_client_poll_vote_invalid_option
-liveblog/client_modules/client_modules_test.py::ClientModuleTestCase::test_client_poll_vote_invalid_poll
-liveblog/client_modules/client_modules_test.py::ClientModuleTestCase::test_client_poll_vote_missing_option
-liveblog/client_modules/client_modules_test.py::ClientModuleTestCase::test_convert_posts
-liveblog/client_modules/client_modules_test.py::ClientModuleTestCase::test_get_converted_item
-liveblog/client_modules/client_modules_test.py::ClientModuleTestCase::test_post_type_and_author
-liveblog/client_modules/client_modules_test.py::ClientModuleTestCase::test_post_type_poll
-liveblog/items/tests/items_test.py::ClientModuleTest::test_a_set_embed_metadata
-liveblog/items/tests/items_test.py::ClientModuleTest::test_b_set_embed_metadata
-liveblog/items/tests/items_test.py::ClientModuleTest::test_c_item_on_create
-liveblog/items/tests/items_test.py::ItemsTest::test_d_drag_and_drop
-liveblog/items/tests/items_test.py::ItemsTest::test_drag_and_drop_base64
-liveblog/items/tests/items_test.py::ItemsTest::test_drag_and_drop_requires_login
-liveblog/items/tests/items_test.py::ItemsTest::test_invalid_content
 liveblog/liveblog_users/tests/users_privilege_escalation_test.py::UsersPrivilegeEscalationTestCase::test_on_create_enforces_caller_tenant
 liveblog/liveblog_users/tests/users_privilege_escalation_test.py::UsersPrivilegeEscalationTestCase::test_patch_cannot_change_tenant
 liveblog/liveblog_users/tests/users_privilege_escalation_test.py::UsersPrivilegeEscalationTestCase::test_patch_cannot_set_is_support
 liveblog/liveblog_users/tests/users_privilege_escalation_test.py::UsersPrivilegeEscalationTestCase::test_post_cannot_set_is_support
 liveblog/liveblog_users/tests/users_privilege_escalation_test.py::UsersPrivilegeEscalationTestCase::test_post_with_spoofed_tenant_id_is_rejected
 liveblog/liveblog_users/tests/users_privilege_escalation_test.py::UsersPrivilegeEscalationTestCase::test_users_rest_routes_are_gone_in_real_app
-liveblog/migration/tests/migrate_tenancy_test.py::MigrateTenancyTestCase::test_creates_tenant_and_backfills_everything
-liveblog/migration/tests/migrate_tenancy_test.py::MigrateTenancyTestCase::test_dry_run_writes_nothing
-liveblog/migration/tests/migrate_tenancy_test.py::MigrateTenancyTestCase::test_elastic_documents_carry_the_tenant
-liveblog/migration/tests/migrate_tenancy_test.py::MigrateTenancyTestCase::test_leaves_other_tenants_themes_alone
-liveblog/migration/tests/migrate_tenancy_test.py::MigrateTenancyTestCase::test_requires_tenant_id_when_several_tenants_exist
-liveblog/migration/tests/migrate_tenancy_test.py::MigrateTenancyTestCase::test_rerun_changes_nothing
-liveblog/migration/tests/migrate_tenancy_test.py::MigrateTenancyTestCase::test_rerun_with_several_tenants_is_a_noop_once_everything_is_assigned
-liveblog/migration/tests/migrate_tenancy_test.py::MigrateTenancyTestCase::test_subscription_level_is_validated
-liveblog/migration/tests/migrate_tenancy_test.py::MigrateTenancyTestCase::test_unknown_tenant_id_aborts
-liveblog/migration/tests/migrate_tenancy_test.py::MigrateTenancyTestCase::test_uses_the_only_existing_tenant
-liveblog/polls/tests/polls_test.py::PollsTest::test_poll_calculations
-liveblog/polls/tests/polls_test.py::PollsTest::test_poll_create_with_valid_data
-liveblog/posts/tests/posts_test.py::PostsModuleTestCase::test_blog_posts_drops_unresolved_refs_for_server_rendering
-liveblog/posts/tests/posts_test.py::PostsModuleTestCase::test_blog_posts_service_tenant_isolation
-liveblog/posts/tests/posts_test.py::PostsModuleTestCase::test_check_content_diff_items
-liveblog/posts/tests/posts_test.py::PostsModuleTestCase::test_check_content_diff_missing_groups
-liveblog/posts/tests/posts_test.py::PostsModuleTestCase::test_check_content_diff_original_ref_without_item
-liveblog/posts/tests/posts_test.py::PostsModuleTestCase::test_check_content_diff_polls
-liveblog/posts/tests/posts_test.py::PostsModuleTestCase::test_check_content_diff_refs_length
-liveblog/posts/tests/posts_test.py::PostsModuleTestCase::test_check_post_permission
-liveblog/posts/tests/posts_test.py::PostsModuleTestCase::test_check_post_permission_denied
-liveblog/posts/tests/posts_test.py::PostsModuleTestCase::test_enrich_blog_posts_keeps_posts_with_unresolved_refs
-liveblog/posts/tests/posts_test.py::PostsModuleTestCase::test_find_ref_items_is_scoped_to_the_given_tenant
-liveblog/posts/tests/posts_test.py::PostsModuleTestCase::test_get_next_order_sequence
-liveblog/posts/tests/posts_test.py::PostsModuleTestCase::test_get_next_order_sequence_clean
-liveblog/posts/tests/posts_test.py::PostsModuleTestCase::test_get_publisher_clean
-liveblog/posts/tests/posts_test.py::PostsModuleTestCase::test_get_publisher_none
-liveblog/posts/tests/posts_test.py::PostsModuleTestCase::test_package_service_ignores_disallowed_locations
-liveblog/posts/tests/posts_test.py::PostsModuleTestCase::test_private_draft_filter_with_user
-liveblog/posts/tests/posts_test.py::PostsModuleTestCase::test_related_items_map_fetches_resources_correctly
-liveblog/posts/tests/posts_test.py::PostsModuleTestCase::test_tenant_filter_blocks_posts_without_tenant_id
-liveblog/posts/tests/posts_test.py::PostsModuleTestCase::test_tenant_filter_in_queries
-liveblog/posts/tests/posts_test.py::PostsModuleTestCase::test_tenant_isolation_posts_not_visible_across_tenants
-liveblog/posts/tests/posts_test.py::PostsModuleTestCase::test_update_post_blog_data
-liveblog/posts/tests/posts_test.py::PostsModuleTestCase::test_update_post_blog_embed
-liveblog/posts/tests/posts_test.py::PostsModuleTestCase::test_update_scheduled_post_blog_data_on_created
-liveblog/posts/tests/posts_test.py::PostsModuleTestCase::test_update_scheduled_post_blog_data_on_updated
-liveblog/posts/tests/posts_test.py::PostsModuleTestCase::test_validate_post_refs_rejects_foreign_and_unknown_resources
-liveblog/prepopulate/tests/app_initialize_test.py::DropStaleIndexesTestCase::test_keeps_an_index_whose_keys_match
-liveblog/prepopulate/tests/app_initialize_test.py::DropStaleIndexesTestCase::test_recreates_an_index_whose_keys_changed
 liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_endpoints_reject_anonymous
 liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_endpoints_reject_non_support
 liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_impersonate_happy_path
@@ -113,15 +43,6 @@ liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test
 liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_tenants_search_matches_owner_email
 liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_tenants_search_matches_tenant_name
 liveblog/support/tests/impersonation_test.py::SupportImpersonationTestCase::test_tenants_search_no_match
-liveblog/theme_settings/tests/theme_settings_test.py::ThemeSettingsTestCase::test_get_effective_settings
-liveblog/theme_settings/tests/theme_settings_test.py::ThemeSettingsTestCase::test_get_settings_for_blog_nonexistent_theme
-liveblog/theme_settings/tests/theme_settings_test.py::ThemeSettingsTestCase::test_get_settings_for_blog_partial_customization
-liveblog/theme_settings/tests/theme_settings_test.py::ThemeSettingsTestCase::test_get_settings_for_blog_string_tenant_id
-liveblog/theme_settings/tests/theme_settings_test.py::ThemeSettingsTestCase::test_get_settings_for_blog_with_tenant
-liveblog/theme_settings/tests/theme_settings_test.py::ThemeSettingsTestCase::test_get_settings_for_blog_without_customizations
-liveblog/theme_settings/tests/theme_settings_test.py::ThemeSettingsTestCase::test_get_settings_for_blog_without_tenant_raises_error
-liveblog/theme_settings/tests/theme_settings_test.py::ThemeSettingsTestCase::test_save_or_update_settings
-liveblog/theme_settings/tests/theme_settings_test.py::ThemeSettingsTestCase::test_tenant_isolation
 liveblog/themes/tests/theme_upload_test.py::ThemeUploadTestCase::test_absolute_zip_entry_is_rejected
 liveblog/themes/tests/theme_upload_test.py::ThemeUploadTestCase::test_admin_can_upload_and_download_theme
 liveblog/themes/tests/theme_upload_test.py::ThemeUploadTestCase::test_create_privilege_allows_upload_only
@@ -133,13 +54,6 @@ liveblog/themes/tests/theme_upload_test.py::ThemeUploadTestCase::test_style_outs
 liveblog/themes/tests/theme_upload_test.py::ThemeUploadTestCase::test_theme_name_must_be_a_single_path_segment
 liveblog/themes/tests/theme_upload_test.py::ThemeUploadTestCase::test_user_without_privilege_gets_403
 liveblog/themes/tests/theme_upload_test.py::ThemeUploadTestCase::test_zip_entry_outside_theme_directory_is_rejected
-liveblog/themes/tests/themes_test.py::ThemesTestCase::test_amp_theme
-liveblog/themes/tests/themes_test.py::ThemesTestCase::test_angular_theme
-liveblog/themes/tests/themes_test.py::ThemesTestCase::test_classic_theme
-liveblog/themes/tests/themes_test.py::ThemesTestCase::test_default_theme
-liveblog/themes/tests/themes_test.py::ThemesTestCase::test_embed_gathering
-liveblog/themes/tests/themes_test.py::ThemesTestCase::test_is_amp
-liveblog/themes/tests/themes_test.py::ThemesTestCase::test_is_seo
 
 # sync context managers: the test enters app_context() or test_request_context() with `with`; Quart's are async (convert the test to async)
 liveblog/auth/tests/token_auth_test.py::LiveBlogTokenAuthTestCase::test_check_auth_with_invalid_token
@@ -203,41 +117,36 @@ liveblog/billing/tests/service_test.py::TenantSubscriptionPersistenceTest::test_
 # Celery core task class: a task on core's default class called directly from sync code returns a coroutine nobody awaits, so its body never runs (product code, Celery PR)
 liveblog/blogs/tests/tasks_test.py::TestPublishBlogEmbedsOnS3::test_publish_blog_embed_on_s3
 liveblog/blogs/tests/tasks_test.py::TestPublishBlogEmbedsOnS3::test_publish_blog_embeds_on_s3
-
-# tenancy, worker context tests: sync setUp inserts tenants and inits apps before core's asyncSetUp pushes the app context (convert setUp to async)
-liveblog/tenancy/tests/worker_context_test.py::WorkerContextTestCase::test_auto_output_task_stamps_dispatch_tenant
-liveblog/tenancy/tests/worker_context_test.py::WorkerContextTestCase::test_context_tenant_as_string_is_converted
 liveblog/tenancy/tests/worker_context_test.py::WorkerContextTestCase::test_embed_task_skips_outputs_of_other_tenants
 liveblog/tenancy/tests/worker_context_test.py::WorkerContextTestCase::test_embed_task_skips_untenanted_outputs
-liveblog/tenancy/tests/worker_context_test.py::WorkerContextTestCase::test_no_context_is_unrestricted_and_unstamped
-liveblog/tenancy/tests/worker_context_test.py::WorkerContextTestCase::test_request_context_filters_by_user_tenant
-liveblog/tenancy/tests/worker_context_test.py::WorkerContextTestCase::test_request_context_prefers_context_tenant
-liveblog/tenancy/tests/worker_context_test.py::WorkerContextTestCase::test_runs_without_request_context
+liveblog/posts/tests/posts_test.py::PostsModuleTestCase::test_update_scheduled_post_blog_data_on_created
+liveblog/posts/tests/posts_test.py::PostsModuleTestCase::test_update_scheduled_post_blog_data_on_updated
+
+# core find_one_raw, then Celery core task class: the test reads the stored post with `app.data.find_one_raw`, and core passes `_id` positionally to Eve's `find_one_raw(resource, **lookup)` (core defect in sync and async `find_one_raw`, Elastic and Mongo PR); past that, `notify_scheduled_post` is a task on core's default class and returns a coroutine when called directly (product code, Celery PR)
 liveblog/tenancy/tests/worker_context_test.py::WorkerContextTestCase::test_scheduled_post_embed_update_carries_the_tenant
-liveblog/tenancy/tests/worker_context_test.py::WorkerContextTestCase::test_system_mode_in_request_is_unrestricted
-liveblog/tenancy/tests/worker_context_test.py::WorkerContextTestCase::test_system_mode_is_unrestricted_and_unstamped
-liveblog/tenancy/tests/worker_context_test.py::WorkerContextTestCase::test_worker_archive_create_stamps_context_tenant
-liveblog/tenancy/tests/worker_context_test.py::WorkerContextTestCase::test_worker_archive_reads_are_filtered_by_context_tenant
-liveblog/tenancy/tests/worker_context_test.py::WorkerContextTestCase::test_worker_create_stamps_context_tenant
-liveblog/tenancy/tests/worker_context_test.py::WorkerContextTestCase::test_worker_reads_are_filtered_by_context_tenant
 
-# tenancy, tenant_id write guard tests: sync setUp builds services before core's asyncSetUp pushes the app context (convert setUp to async)
-liveblog/tenancy/tests/service_test.py::TenantIdWriteGuardTestCase::test_replace_is_not_restricted_for_system_requests
-liveblog/tenancy/tests/service_test.py::TenantIdWriteGuardTestCase::test_replace_keeps_the_stored_tenant_id
-liveblog/tenancy/tests/service_test.py::TenantIdWriteGuardTestCase::test_replace_refuses_another_tenant_id
-liveblog/tenancy/tests/service_test.py::TenantIdWriteGuardTestCase::test_update_allows_the_stored_tenant_id
-liveblog/tenancy/tests/service_test.py::TenantIdWriteGuardTestCase::test_update_is_not_restricted_for_system_requests
-liveblog/tenancy/tests/service_test.py::TenantIdWriteGuardTestCase::test_update_refuses_another_tenant_id
-liveblog/tenancy/tests/service_test.py::TenantIdWriteGuardTestCase::test_update_without_tenant_id_is_untouched
+# core find_one_raw in product code: liveblog/blogs/embeds.py (embed routes) and liveblog/client_modules/client_modules.py (reader comments) call `app.data.find_one_raw`, and core passes `_id` positionally to Eve's `find_one_raw(resource, **lookup)`, which raises TypeError (core defect in sync and async `find_one_raw`, Elastic and Mongo PR or views PR)
+liveblog/themes/tests/themes_test.py::ThemesTestCase::test_embed_gathering
+liveblog/themes/tests/themes_test.py::ThemesTestCase::test_is_amp
+liveblog/themes/tests/themes_test.py::ThemesTestCase::test_is_seo
+liveblog/client_modules/client_modules_test.py::ClientModuleTestCase::test_a_on_create_comment
 
-# tenancy, context helper tests: the test enters app_context() with `with`; Quart's is async (convert the test to async)
-liveblog/tenancy/tests/tenancy_test.py::TenancyContextTestCase::test_get_tenant_id_returns_none_in_system_mode
-liveblog/tenancy/tests/tenancy_test.py::TenancyContextTestCase::test_get_tenant_id_uses_contextvar_outside_request_context
-liveblog/tenancy/tests/tenancy_test.py::TenancyContextTestCase::test_get_tenant_id_without_request_context_required_raises
-liveblog/tenancy/tests/tenancy_test.py::TenancyContextTestCase::test_get_tenant_id_without_request_context_returns_none
-liveblog/tenancy/tests/tenancy_test.py::TenancyContextTestCase::test_get_tenant_without_request_context_returns_none
+# Elasticsearch 8 response shape: the test compares `hits.total` from a raw search with an int; Elasticsearch 8 returns `{"value": n, "relation": "eq"}` (test update, Elastic and Mongo PR)
+liveblog/migration/tests/migrate_tenancy_test.py::MigrateTenancyTestCase::test_elastic_documents_carry_the_tenant
 
-# tenancy, TenantAwareTask tests: the test enters test_request_context() with `with`; Quart's is async and needs a path (convert the test to async)
-liveblog/tenancy/tests/celery_test.py::TenantAwareTaskTestCase::test_explicit_tenant_wins
-liveblog/tenancy/tests/celery_test.py::TenantAwareTaskTestCase::test_request_user_tenant_reaches_worker
-liveblog/tenancy/tests/celery_test.py::TenantAwareTaskTestCase::test_synchronous_call_uses_request_tenant
+# archive lookups are media-only: the test reads its posts back with `app.data.find_one("archive")`, and Liveblog's `archive` service `find_one` only returns media types, so it gets None (test defect, not async, needs its own fix)
+liveblog/posts/tests/posts_test.py::PostsModuleTestCase::test_enrich_blog_posts_keeps_posts_with_unresolved_refs
+
+# core find_and_modify: client_poll_vote calls `polls.find_and_modify(query=...)` with a string `_id`; core's BaseService hands the query to the backend as `filter=`, which is not converted to an ObjectId, so nothing matches and the view answers 422 (product code has to pass an ObjectId, Elastic and Mongo PR)
+liveblog/client_modules/client_modules_test.py::ClientModuleTestCase::test_client_poll_vote
+
+# drag-and-drop auth: liveblog/items/items.py checks core's token auth synchronously, and core's `authorized` is async now; the requests are answered 403 `Authentication required` (from `get_tenant_id(required=True)`) instead of 401 or 201 (product code, users and auth PR)
+liveblog/items/tests/items_test.py::ItemsTest::test_d_drag_and_drop
+liveblog/items/tests/items_test.py::ItemsTest::test_drag_and_drop_base64
+liveblog/items/tests/items_test.py::ItemsTest::test_drag_and_drop_requires_login
+
+# sync view response: liveblog/items/items.py calls `make_response(body, status)`, and Quart's `make_response` takes a single argument (product code, views PR)
+liveblog/items/tests/items_test.py::ItemsTest::test_invalid_content
+
+# Celery core task class, apply_async: liveblog/advertisements/outputs.py calls `publish_blog_embed_on_s3.apply_async` from sync code, and on core's task class `apply_async` is a coroutine that nobody awaits (product code, Celery PR)
+liveblog/blogs/tests/blogs_test.py::BlogsTestCase::test_auto_create_output

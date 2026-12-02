@@ -209,7 +209,8 @@ class TenantIdWriteGuardTestCase(TenantAwareTestCase):
         (TenantAwareArchiveService, "liveblog.archive.service.ArchiveContentService"),
     )
 
-    def setUp(self):
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
         self.tenant_id = ObjectId()
         self.other_tenant_id = ObjectId()
         flask.g.user = {"_id": ObjectId(), "tenant_id": self.tenant_id}

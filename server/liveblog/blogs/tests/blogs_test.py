@@ -22,13 +22,6 @@ def db_service_mock():
 class BlogsTestCase(TenantAwareTestCase):
     @run_once
     def setup_test_case(self):
-        test_config = {
-            "LIVEBLOG_DEBUG": True,
-            "DEBUG": False,
-            "CELERY_ALWAYS_EAGER": True,
-        }
-        self.app.config.update(test_config)
-
         for lb_app in [
             tenants_app,
             theme_settings_app,
@@ -38,8 +31,11 @@ class BlogsTestCase(TenantAwareTestCase):
         ]:
             lb_app.init_app(self.app)
 
-    def setUp(self):
-        super().setUp()
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
+        self.app.config.update(
+            {"LIVEBLOG_DEBUG": True, "DEBUG": False, "CELERY_ALWAYS_EAGER": True}
+        )
         self.setup_test_case()
         self.setup_tenant_and_user()
         self.app.features = FeaturesService(self.app, db_service_mock())

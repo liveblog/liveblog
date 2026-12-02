@@ -12,12 +12,12 @@ from liveblog.migration.migrate_tenancy import MigrateTenancyCommand
 class MigrateTenancyTestCase(TestCase):
     @run_once
     def setup_test_case(self):
-        self.app.config.update({"LIVEBLOG_DEBUG": True, "DEBUG": False})
         for lb_app in [tenants, users, blogs, posts, theme_settings]:
             lb_app.init_app(self.app)
 
-    def setUp(self):
-        super().setUp()
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
+        self.app.config.update({"LIVEBLOG_DEBUG": True, "DEBUG": False})
         self.setup_test_case()
         self.command = MigrateTenancyCommand()
         self.db = self.app.data.mongo.pymongo().db

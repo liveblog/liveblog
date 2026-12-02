@@ -40,15 +40,17 @@ foo = Foo()
 
 
 class ClientModuleTestCase(TestCase):
-    def setUp(self):
+    test_config = {
+        "LIVEBLOG_DEBUG": True,
+        "EMBED_PROTOCOL": "http://",
+        "CORS_ENABLED": False,
+        "DEBUG": False,
+    }
+
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
+        self.app.config.update(self.test_config)
         if not foo.setup_call:
-            test_config = {
-                "LIVEBLOG_DEBUG": True,
-                "EMBED_PROTOCOL": "http://",
-                "CORS_ENABLED": False,
-                "DEBUG": False,
-            }
-            self.app.config.update(test_config)
             foo.setup_called()
             tenants.init_app(self.app)
             blogs.init_app(self.app)
@@ -535,14 +537,14 @@ class ClientModuleTestCase(TestCase):
         ]
         return doc, item_id
 
-    def test_a_on_create_comment(self):
+    async def test_a_on_create_comment(self):
         blog_id = self.blogs_ids[0]
         self.app.data.update(
             "blogs", blog_id, {"users_can_comment": "enabled"}, self.blogs_list[0]
         )
         doc, item_id = self._comment_doc_for_blog(blog_id)
 
-        with self.app.test_request_context("client_comments", method="POST"):
+        async with self.app.test_request_context("client_comments", method="POST"):
             self.assertIsNone(self.client_comment_service.on_create([doc]))
 
         self.assertEqual(doc["tenant_id"], self.tenant_id)
@@ -552,14 +554,14 @@ class ClientModuleTestCase(TestCase):
         self.assertEqual(doc["groups"][1]["refs"][0]["residRef"], item_id)
         self.assertNotIn("location", doc["groups"][1]["refs"][0])
 
-    def test_a_on_create_comment_rejected_when_blog_disallows_comments(self):
+    async def test_a_on_create_comment_rejected_when_blog_disallows_comments(self):
         blog_id = self.blogs_ids[0]
         self.app.data.update(
             "blogs", blog_id, {"users_can_comment": "disabled"}, self.blogs_list[0]
         )
         doc, _ = self._comment_doc_for_blog(blog_id)
 
-        with self.app.test_request_context("client_comments", method="POST"):
+        async with self.app.test_request_context("client_comments", method="POST"):
             with self.assertRaises(SuperdeskApiError) as ctx:
                 self.client_comment_service.on_create([doc])
         self.assertEqual(ctx.exception.status_code, 403)
@@ -609,16 +611,16 @@ class ClientModuleTestCase(TestCase):
         self.assertIsNotNone(post_items_type, True)
         self.assertEqual(post_items_type, "poll")
 
-    def test_b_get_blog_posts(self):
+    async def test_b_get_blog_posts(self):
         blog_id = str(self.blogs_ids[0])
-        result = self.client.get(
+        result = await self.client.get(
             "/api/v2/client_blogs/" + blog_id + "/posts?all_posts=1"
         )
-        data = json.loads(result.data.decode())
+        data = json.loads((await result.get_data()).decode())
         # returns status 200
         self.assertEqual(result.status_code, 200)
         # result contains data
-        self.assertIsNotNone(result.data, True)
+        self.assertIsNotNone(await result.get_data(), True)
         # test response contains items list
         _items = data.get("_items")
         self.assertIsNotNone(_items, True)
@@ -689,21 +691,21 @@ class ClientModuleTestCase(TestCase):
         self.assertIsNotNone(renditions, True)
         self.assertEqual(renditions, self.items[1]["meta"]["media"]["renditions"])
 
-    def test_client_poll_vote(self):
+    async def test_client_poll_vote(self):
         headers = {"content-type": "application/json"}
         poll_id = str(self.polls_ids[0])
         option_selected = "Yes"
         vote_data = {"option_selected": option_selected}
 
-        with self.app.test_request_context("polls", method="POST"):
-            response = self.client.post(
+        async with self.app.test_request_context("polls", method="POST"):
+            response = await self.client.post(
                 f"/api/client_poll_vote/{poll_id}",
                 data=json.dumps(vote_data),
                 headers=headers,
             )
 
             self.assertEqual(response.status_code, 201)
-            response_data = json.loads(response.data.decode())
+            response_data = json.loads((await response.get_data()).decode())
             self.assertEqual(response_data["_status"], "OK")
             self.assertEqual(response_data["message"], "Vote placed successfully")
 
@@ -716,13 +718,13 @@ class ClientModuleTestCase(TestCase):
                 if answer["option"] == option_selected:
                     self.assertEqual(answer["votes"], 1)
 
-    def test_client_poll_vote_missing_option(self):
+    async def test_client_poll_vote_missing_option(self):
         headers = {"content-type": "application/json"}
         poll_id = str(self.polls_ids[0])
         vote_data = {}
 
-        with self.app.test_request_context("polls", method="POST"):
-            response = self.client.post(
+        async with self.app.test_request_context("polls", method="POST"):
+            response = await self.client.post(
                 f"/api/client_poll_vote/{poll_id}",
                 data=json.dumps(vote_data),
                 headers=headers,
@@ -730,17 +732,17 @@ class ClientModuleTestCase(TestCase):
 
             # Expecting a 400 error because "option_selected" is missing
             self.assertEqual(response.status_code, 400)
-            response_data = json.loads(response.data.decode())
+            response_data = json.loads((await response.get_data()).decode())
             self.assertEqual(response_data["_status"], "ERR")
             self.assertIn("Please select a voting option.", response_data["_error"])
 
-    def test_client_poll_vote_invalid_poll(self):
+    async def test_client_poll_vote_invalid_poll(self):
         headers = {"content-type": "application/json"}
         invalid_poll_id = "invalid_poll_id"
         vote_data = {"option_selected": "Yes"}
 
-        with self.app.test_request_context("polls", method="POST"):
-            response = self.client.post(
+        async with self.app.test_request_context("polls", method="POST"):
+            response = await self.client.post(
                 f"/api/client_poll_vote/{invalid_poll_id}",
                 data=json.dumps(vote_data),
                 headers=headers,
@@ -748,17 +750,17 @@ class ClientModuleTestCase(TestCase):
 
             # Expecting a 400 error because the poll does not exist
             self.assertEqual(response.status_code, 404)
-            response_data = json.loads(response.data.decode())
+            response_data = json.loads((await response.get_data()).decode())
             self.assertEqual(response_data["_status"], "ERR")
             self.assertIn("Error: Poll not found", response_data["_error"])
 
-    def test_client_poll_vote_invalid_option(self):
+    async def test_client_poll_vote_invalid_option(self):
         headers = {"content-type": "application/json"}
         poll_id = str(self.polls_ids[0])
         vote_data = {"option_selected": "Invalid Option"}
 
-        with self.app.test_request_context("polls", method="POST"):
-            response = self.client.post(
+        async with self.app.test_request_context("polls", method="POST"):
+            response = await self.client.post(
                 f"/api/client_poll_vote/{poll_id}",
                 data=json.dumps(vote_data),
                 headers=headers,
@@ -766,7 +768,7 @@ class ClientModuleTestCase(TestCase):
 
             # Expecting a 400 error because the option is invalid
             self.assertEqual(response.status_code, 404)
-            response_data = json.loads(response.data.decode())
+            response_data = json.loads((await response.get_data()).decode())
             self.assertEqual(response_data["_status"], "ERR")
             self.assertIn(
                 "Error: Option 'Invalid Option' not found", response_data["_error"]
