@@ -297,6 +297,10 @@ msgstr ""
 msgid "All user types"
 msgstr ""
 
+#: app/scripts/liveblog-settings/views/general.ng1
+msgid "Allows users to apply multiple tags to posts"
+msgstr ""
+
 #: app/scripts/liveblog-syndication/directives/producer-edit.js
 msgid "An error has occurred. Please try again later."
 msgstr ""
@@ -897,7 +901,6 @@ msgstr ""
 msgid "Create your first live blog to start covering events in real time."
 msgstr ""
 
-#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
 #: i18n/core-strings.txt
 msgid "Created"
 msgstr ""
@@ -908,6 +911,10 @@ msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
 msgid "Created:"
+msgstr ""
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Created: {{date}}"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
@@ -934,6 +941,14 @@ msgstr ""
 
 #: app/template/superdesk-override/apps/users/views/edit-form.html
 msgid "Default Desk"
+msgstr ""
+
+#: app/scripts/liveblog-settings/views/general.ng1
+msgid "Default Embed Height"
+msgstr ""
+
+#: app/scripts/liveblog-settings/views/general.ng1
+msgid "Default Theme"
 msgstr ""
 
 #: app/scripts/liveblog-themes/module.js
@@ -1193,6 +1208,10 @@ msgstr ""
 msgid "Get in touch with us via direct email <a href=\"mailto:liveblog@sourcefabric.org\" target=\"_top\">liveblog@sourcefabric.org</a>"
 msgstr ""
 
+#: app/scripts/liveblog-settings/views/general.ng1
+msgid "Global Tags"
+msgstr ""
+
 #: app/scripts/liveblog-edit/views/main.ng1
 msgid "HIGHLIGHT <span>POST</span>"
 msgstr ""
@@ -1294,6 +1313,7 @@ msgid "Insights"
 msgstr ""
 
 #: app/scripts/liveblog-settings/module.js
+#: app/scripts/liveblog-settings/views/instance-settings.ng1
 msgid "Instance Settings"
 msgstr ""
 
@@ -1330,6 +1350,7 @@ msgid "Keep working on it"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-settings/views/general.ng1
 #: app/template/superdesk-override/apps/users/views/edit-form.html
 msgid "Language"
 msgstr ""
@@ -1442,6 +1463,10 @@ msgstr ""
 msgid "Make sure that Authorized Redirect URI in Google Console project is set to {{uri}}"
 msgstr ""
 
+#: app/scripts/liveblog-settings/views/general.ng1
+msgid "Makes blog's default embed height responsive by default"
+msgstr ""
+
 #: app/scripts/liveblog-marketplace/views/marketplace-switch.ng1
 msgid "Market"
 msgstr ""
@@ -1481,6 +1506,14 @@ msgstr ""
 #. Minute of a goal in a match scorecard
 #: app/scripts/liveblog-edit/views/scorecards.ng1
 msgid "Minute"
+msgstr ""
+
+#: app/scripts/liveblog-settings/components/tagsManager.tsx
+msgid "Modifying an existing tag won't change the posts that have been already tagged."
+msgstr ""
+
+#: app/scripts/liveblog-settings/views/general.ng1
+msgid "Multiple tags selection"
 msgstr ""
 
 #: i18n/core-strings.txt
@@ -1812,6 +1845,10 @@ msgid ""
 "            </a>"
 msgstr ""
 
+#: app/scripts/liveblog-settings/controllers/general-settings.ts
+msgid "Private"
+msgstr ""
+
 #: app/scripts/liveblog-marketplace/views/blog-preview-modal.ng1
 msgid "Producer Blog:"
 msgstr ""
@@ -1834,6 +1871,10 @@ msgstr ""
 msgid "Profile"
 msgstr ""
 
+#: app/scripts/liveblog-settings/controllers/general-settings.ts
+msgid "Public"
+msgstr ""
+
 #: app/scripts/liveblog-edit/views/main.ng1
 #: app/scripts/liveblog-edit/views/post.ng1
 #: app/scripts/liveblog-syndication/views/incoming-syndication.ng1
@@ -1846,6 +1887,10 @@ msgstr ""
 
 #: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
 msgid "QUESTION:"
+msgstr ""
+
+#: app/scripts/liveblog-settings/views/general.ng1
+msgid "Quotation Marks Language"
 msgstr ""
 
 #: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
@@ -2182,6 +2227,26 @@ msgstr ""
 msgid "Subscription"
 msgstr ""
 
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Subscription active"
+msgstr ""
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Subscription canceled"
+msgstr ""
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Subscription expired"
+msgstr ""
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Subscription past due"
+msgstr ""
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Subscription status unknown"
+msgstr ""
+
 #: app/template/core/menu/views/menu.html
 msgid "Switch to feature preview"
 msgstr ""
@@ -2479,6 +2544,10 @@ msgstr ""
 msgid "Un-highlight"
 msgstr ""
 
+#: app/scripts/liveblog-settings/controllers/general-settings.ts
+msgid "Unlisted"
+msgstr ""
+
 #: app/scripts/liveblog-edit/views/main.ng1
 #: app/scripts/liveblog-edit/views/post.ng1
 msgid "Unpin"
@@ -2597,6 +2666,10 @@ msgstr ""
 msgid "Write here (or press Ctrl+Shift+V to paste unformatted text)..."
 msgstr ""
 
+#: app/scripts/liveblog-settings/components/tagsManager.tsx
+msgid "Write your tags and hit ENTER or TAB key"
+msgstr ""
+
 #: app/scripts/liveblog-edit/views/post.ng1
 msgid "You and <strong>{{name}}</strong> are working on this post."
 msgstr ""
@@ -2659,6 +2732,10 @@ msgid "You, <strong>{{name}}</strong> and {{$count}} other are working on this p
 msgid_plural "You, <strong>{{name}}</strong> and {{$count}} others are working on this post."
 msgstr[0] ""
 msgstr[1] ""
+
+#: app/scripts/liveblog-settings/views/general.ng1
+msgid "YouTube privacy status"
+msgstr ""
 
 #: app/template/superdesk-override/apps/users/views/edit-form.html
 msgid "Your Slack user name without the leading @"
@@ -2783,10 +2860,6 @@ msgid "password"
 msgstr ""
 
 #: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
-msgid "past due"
-msgstr ""
-
-#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
 msgid "pending activation"
 msgstr ""
 
@@ -2837,10 +2910,6 @@ msgstr ""
 
 #: app/scripts/liveblog-themes/views/list.ng1
 msgid "unavailable"
-msgstr ""
-
-#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
-msgid "unknown"
 msgstr ""
 
 #: app/scripts/liveblog-impersonation/ImpersonationBanner.tsx

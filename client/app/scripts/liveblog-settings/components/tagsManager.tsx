@@ -4,6 +4,8 @@ import ReactDOM from 'react-dom';
 import CreatableSelect from 'react-select/creatable';
 import { OptionsType } from 'react-select/src/types'; // eslint-disable-line
 import { ITagOption } from './types'; // eslint-disable-line
+import { t } from '../../liveblog-common/i18n';
+import { useLanguage } from '../../liveblog-common/i18n/react';
 
 interface IProps {
     tags: any[];
@@ -11,6 +13,8 @@ interface IProps {
 }
 
 const TagsSelector: React.FunctionComponent<IProps> = (props) => {
+    useLanguage();
+
     const options: OptionsType<ITagOption> = _.map(props.tags, (x) => ({ label: x, value: x }));
     const bodyContainer = $('body').get(0);
 
@@ -21,12 +25,12 @@ const TagsSelector: React.FunctionComponent<IProps> = (props) => {
                 isMulti={true}
                 options={options}
                 defaultValue={options}
-                placeholder={'Write your tags and hit ENTER or TAB key'}
+                placeholder={t('Write your tags and hit ENTER or TAB key')}
                 onChange={(value: any) => {
                     props.onChange(_.map(value, (x) => x.value));
                 }}
             />
-            <span>{'Modifying an existing tag won\'t change the posts that have been already tagged.'}</span>
+            <span>{t('Modifying an existing tag won\'t change the posts that have been already tagged.')}</span>
         </div>
     );
 };

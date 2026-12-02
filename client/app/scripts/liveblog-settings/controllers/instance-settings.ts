@@ -1,11 +1,12 @@
+import { t } from 'liveblog-common/i18n';
+
 // Angular instantiates route controllers with `new`, which arrow functions cannot be.
 // tslint:disable-next-line:only-arrow-functions
 function LiveblogInstanceSettingsController(
     $scope,
     api,
     $location,
-    notify,
-    gettext
+    notify
 ) {
     $scope.instanceForm = null;
     $scope.instanceSettings = {
@@ -30,15 +31,15 @@ function LiveblogInstanceSettingsController(
         try {
             updatedSettings = JSON.parse(updatedSettings);
         } catch (e) {
-            notify.error(gettext('Invalid JSON format. Please correct and try again.'));
+            notify.error(t('Invalid JSON format. Please correct and try again.'));
             return;
         }
 
-        notify.info(gettext('Saving instance settings'));
+        notify.info(t('Saving instance settings'));
 
         api.instance_settings.save({ settings: updatedSettings })
             .then(() => {
-                notify.info(gettext('Instance settings saved successfully.'));
+                notify.info(t('Instance settings saved successfully.'));
                 $scope.instanceForm.$setPristine();
             })
             .catch(({ data }) => {
@@ -58,7 +59,6 @@ LiveblogInstanceSettingsController.$inject = [
     'api',
     '$location',
     'notify',
-    'gettext',
 ];
 
 export default LiveblogInstanceSettingsController;
