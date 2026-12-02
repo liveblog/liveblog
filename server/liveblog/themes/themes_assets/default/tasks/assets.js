@@ -33,7 +33,8 @@ const bundleJs = (theme) => {
       `./${PRE_BUNDLE_DIR}${theme.name}.js`
     ];
 
-    return gulp.src(bundlePaths)
+    // AMP themes skip browserify and template precompilation, so these files may not exist.
+    return gulp.src(bundlePaths, { allowEmpty: true })
       .pipe(plugins.concat(`${theme.name}.js`))
       .pipe(plugins.rev())
       .pipe(plugins.if(!DEBUG, plugins.uglify()))
@@ -187,31 +188,35 @@ const wireDeps = (theme) => {
       if (theme.extendsFromPackage)
         packageName = theme.extendsFromPackage;
 
-      exists(packageName)
+      return exists(packageName)
         .then((found) => {
           if (!found) {
             console.error(`Theme parent dependency not found in npm registry ${packageName}`);
             return;
           }
 
-          install(packageName, { save: true }, (err) => {
-            if (err) {
-              console.error(`Unable to install theme parent dependency ${err}`)
-              return;
-            }
+          return new Promise((resolve) => {
+            install(packageName, { save: true }, (err) => {
+              if (err) {
+                console.error(`Unable to install theme parent dependency ${err}`)
+                return resolve();
+              }
 
-            // if not error, we try to get parent theme dependency (in case of multi levels)
-            const parentThemePath = themeDependencyPath(theme.extends);
-            const parentTheme = require(path.resolve(parentThemePath, 'theme.json'));
-            subAction(parentTheme);
+              // if not error, we try to get parent theme dependency (in case of multi levels)
+              const parentThemePath = themeDependencyPath(theme.extends);
+              const parentTheme = require(path.resolve(parentThemePath, 'theme.json'));
+              resolve(subAction(parentTheme));
+            });
           });
         }
       );
     }
+
+    return Promise.resolve();
   }
 
   return () => {
-    subAction(theme);
+    return subAction(theme);
   }
 }
 
