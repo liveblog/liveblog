@@ -46,6 +46,16 @@ msgctxt "scorer"
 msgid "Name"
 msgstr ""
 
+#: app/scripts/liveblog-syndication/views/syndication-switch.ng1
+msgctxt "syndication"
+msgid "Disabled"
+msgstr ""
+
+#: app/scripts/liveblog-syndication/views/syndication-switch.ng1
+msgctxt "syndication"
+msgid "Enabled"
+msgstr ""
+
 #: app/scripts/liveblog-freetypes/views/list.ng1
 msgid "&nbsp;All used tags must be closed."
 msgstr ""
@@ -136,6 +146,15 @@ msgstr ""
 msgid "ANSWERS:"
 msgstr ""
 
+#: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
+#: app/scripts/liveblog-syndication/views/producer-list.ng1
+msgid "API URL"
+msgstr ""
+
+#: app/scripts/liveblog-syndication/directives/consumer-list.js
+msgid "API key updated."
+msgstr ""
+
 #: app/scripts/liveblog-bloglist/controllers/blog-list.js
 msgid "ATTENTION: If you proceed with this action the blog will be removed permanently. This cannot be undone later. Do you want to remove the blog?"
 msgid_plural "ATTENTION: If you proceed with this action the {{$count}} blogs will be removed permanently. This cannot be undone later. Do you want to remove the blogs?"
@@ -148,6 +167,7 @@ msgstr ""
 
 #: app/scripts/liveblog-advertising/views/main.ng1
 #: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+#: app/scripts/liveblog-syndication/views/ingest-panel-dropdown.ng1
 msgid "Actions"
 msgstr ""
 
@@ -170,6 +190,10 @@ msgstr ""
 
 #: app/scripts/liveblog-bloglist/controllers/constants.ts
 msgid "Active blogs"
+msgstr ""
+
+#: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
+msgid "Add"
 msgstr ""
 
 #: app/scripts/liveblog-advertising/views/advert-modal.ng1
@@ -253,30 +277,20 @@ msgstr ""
 msgid "All user types"
 msgstr ""
 
-#: app/scripts/liveblog-syndication/directives/ingest-panel.js
-msgid ""
-"An error has occurred.\n"
-"                    Please verify your API key."
-msgstr ""
-
 #: app/scripts/liveblog-syndication/directives/producer-edit.js
 msgid "An error has occurred. Please try again later."
+msgstr ""
+
+#: app/scripts/liveblog-syndication/directives/ingest-panel.js
+msgid "An error has occurred. Please verify your API key."
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/main.ng1
 msgid "Analytics"
 msgstr ""
 
-#: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
-msgid "Api Url"
-msgstr ""
-
 #: app/scripts/liveblog-syndication/views/consumer-list.ng1
 msgid "Api key"
-msgstr ""
-
-#: app/scripts/liveblog-syndication/views/producer-list.ng1
-msgid "Api url"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
@@ -368,12 +382,20 @@ msgstr ""
 msgid "Assign adverts to collection"
 msgstr ""
 
+#: app/scripts/liveblog-syndication/directives/attach-syndicated-blogs-modal.js
+msgid "Attach"
+msgstr ""
+
 #: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
 msgid "Attach Syndicated blog"
 msgstr ""
 
 #: app/scripts/liveblog-syndication/views/ingest-panel.ng1
 msgid "Attach a blog from one of your producers to receive its posts here. You can review each post before publishing it, or turn on autopublish to send them straight to your timeline."
+msgstr ""
+
+#: app/scripts/liveblog-syndication/directives/attach-syndicated-blogs-modal.js
+msgid "Attach/Detach"
 msgstr ""
 
 #: app/scripts/liveblog-themes/views/list.ng1
@@ -387,6 +409,16 @@ msgstr ""
 
 #: i18n/core-strings.txt
 msgid "Authors only"
+msgstr ""
+
+#: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
+#: app/scripts/liveblog-syndication/views/ingest-panel-dropdown.ng1
+msgid "Autopublish"
+msgstr ""
+
+#: app/scripts/liveblog-syndication/views/incoming-syndication.ng1
+#: app/scripts/liveblog-syndication/views/ingest-panel.ng1
+msgid "Autopublish:"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/scorecards.ng1
@@ -624,8 +656,17 @@ msgstr ""
 msgid "Change order"
 msgstr ""
 
+#: app/scripts/liveblog-syndication/views/consumer-list-item.ng1
+#: app/scripts/liveblog-syndication/views/producer-list-item.ng1
+msgid "Check API status"
+msgstr ""
+
 #: app/scripts/liveblog-bloglist/views/main.ng1
 msgid "Check the spelling or try a different search."
+msgstr ""
+
+#: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
+msgid "Choose Producer"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/settings.ng1
@@ -707,12 +748,9 @@ msgstr ""
 msgid "Connected to Notification Server!"
 msgstr ""
 
+#: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
 #: app/scripts/liveblog-syndication/views/producer-list.ng1
 msgid "Consumer API key"
-msgstr ""
-
-#: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
-msgid "Consumer Api Key"
 msgstr ""
 
 #: app/scripts/liveblog-syndication/directives/consumer-edit.js
@@ -734,7 +772,7 @@ msgid "Contact"
 msgstr ""
 
 #: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
-msgid "Contact {{$index + 1}}"
+msgid "Contact {{number}}"
 msgstr ""
 
 #: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
@@ -747,6 +785,10 @@ msgstr ""
 
 #: app/scripts/liveblog-edit/views/main.ng1
 msgid "Contributions"
+msgstr ""
+
+#: app/scripts/liveblog-syndication/directives/copy-to-clipboard.js
+msgid "Copy to clipboard"
 msgstr ""
 
 #: app/scripts/liveblog-themes/views/list.ng1
@@ -868,6 +910,10 @@ msgstr ""
 msgid "Delete Permanently"
 msgstr ""
 
+#: app/scripts/liveblog-syndication/views/producer-list-item.ng1
+msgid "Delete producer"
+msgstr ""
+
 #: app/scripts/liveblog-bloglist/controllers/constants.ts
 msgid "Deleted blogs"
 msgstr ""
@@ -887,15 +933,26 @@ msgstr ""
 msgid "Descending"
 msgstr ""
 
+#: app/scripts/liveblog-syndication/directives/attach-syndicated-blogs-modal.js
+msgid "Detach"
+msgstr ""
+
 #: app/scripts/liveblog-bloglist/views/main.ng1
 msgid "Details"
+msgstr ""
+
+#: app/scripts/liveblog-syndication/views/syndication-switch.ng1
+msgid "Disable Syndication"
+msgstr ""
+
+#: app/scripts/liveblog-syndication/views/consumer-list-item.ng1
+msgid "Disable consumer"
 msgstr ""
 
 #: i18n/core-strings.txt
 msgid "Disable user"
 msgstr ""
 
-#: app/scripts/liveblog-syndication/views/syndication-switch.ng1
 #: i18n/core-strings.txt
 msgid "Disabled"
 msgstr ""
@@ -934,6 +991,7 @@ msgstr ""
 #: app/scripts/liveblog-advertising/views/main.ng1
 #: app/scripts/liveblog-edit/views/post.ng1
 #: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-syndication/views/incoming-syndication.ng1
 msgid "Edit"
 msgstr ""
 
@@ -986,6 +1044,7 @@ msgstr ""
 
 #: app/scripts/liveblog-syndication/controllers/base.js
 #: app/scripts/liveblog-syndication/directives/consumer-edit.js
+#: app/scripts/liveblog-syndication/directives/consumer-list.js
 msgid "Fatal error!"
 msgstr ""
 
@@ -1472,12 +1531,21 @@ msgstr ""
 msgid "Notifications"
 msgstr ""
 
+#. Autopublish switch state
 #: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-syndication/views/incoming-syndication.ng1
+#: app/scripts/liveblog-syndication/views/ingest-panel.ng1
 msgid "OFF"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/output-embed-code-modal.ng1
 msgid "OK"
+msgstr ""
+
+#. Autopublish switch state
+#: app/scripts/liveblog-syndication/views/incoming-syndication.ng1
+#: app/scripts/liveblog-syndication/views/ingest-panel.ng1
+msgid "ON"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/freetype-image.ng1
@@ -1666,6 +1734,12 @@ msgstr ""
 msgid "Producer saved."
 msgstr ""
 
+#: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
+#: app/scripts/liveblog-syndication/views/incoming-syndication.ng1
+#: app/scripts/liveblog-syndication/views/ingest-panel.ng1
+msgid "Producer:"
+msgstr ""
+
 #: app/scripts/liveblog-syndication/controllers/syndication.js
 msgid "Producers"
 msgstr ""
@@ -1692,6 +1766,10 @@ msgstr ""
 msgid "RESET POLL"
 msgstr ""
 
+#: app/scripts/liveblog-syndication/views/consumer-list-item.ng1
+msgid "Refresh api key"
+msgstr ""
+
 #: app/index.html
 msgid "Released on October 28, 2026"
 msgstr ""
@@ -1706,7 +1784,9 @@ msgstr ""
 #: app/scripts/liveblog-edit/views/output-modal.ng1
 #: app/scripts/liveblog-edit/views/post.ng1
 #: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
 #: app/scripts/liveblog-syndication/views/incoming-syndication.ng1
+#: app/scripts/liveblog-syndication/views/ingest-panel-dropdown.ng1
 #: app/scripts/liveblog-themes/views/list.ng1
 msgid "Remove"
 msgstr ""
@@ -1859,6 +1939,10 @@ msgstr ""
 
 #: app/scripts/liveblog-edit/views/filter-by-member.ng1
 msgid "Select users"
+msgstr ""
+
+#: app/scripts/liveblog-syndication/directives/copy-to-clipboard.js
+msgid "Selection successfully copied to clipboard"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/controllers/blog-list.js
@@ -2091,6 +2175,10 @@ msgstr ""
 msgid "The owner account could not be loaded"
 msgstr ""
 
+#: app/scripts/liveblog-syndication/views/producer-list-item.ng1
+msgid "The producer did not accept the API key"
+msgstr ""
+
 #: app/scripts/liveblog-syndication/directives/consumer-edit.js
 #: app/scripts/liveblog-syndication/directives/producer-edit.js
 msgid "The selected field value is not unique."
@@ -2186,10 +2274,8 @@ msgid "This blog is going to be deleted!"
 msgstr ""
 
 #: app/scripts/liveblog-syndication/views/consumer-edit-form.ng1
+#: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
 #: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
-msgid "This field is required"
-msgstr ""
-
 #: app/template/superdesk-override/apps/users/views/edit-form.html
 msgid "This field is required."
 msgstr ""
@@ -2388,19 +2474,22 @@ msgid "Warning: You have used {{ bandwidthPercentage }}% of your allocated bandw
 msgstr ""
 
 #: app/scripts/liveblog-syndication/views/consumer-edit-form.ng1
-msgid "Webhook Url"
+#: app/scripts/liveblog-syndication/views/consumer-list.ng1
+msgid "Webhook URL"
 msgstr ""
 
-#: app/scripts/liveblog-syndication/views/consumer-list.ng1
-msgid "Webhook url"
+#: app/scripts/liveblog-syndication/views/consumer-list-item.ng1
+#: app/scripts/liveblog-syndication/views/producer-list-item.ng1
+msgid "Webhook URL unreachable"
+msgstr ""
+
+#: app/scripts/liveblog-syndication/views/consumer-list-item.ng1
+#: app/scripts/liveblog-syndication/views/producer-list-item.ng1
+msgid "Webhook URL up & running"
 msgstr ""
 
 #: app/scripts/liveblog-syndication/directives/consumer-list.js
-msgid ""
-"When refreshing the API key, please be\n"
-"aware that syndication will fail, until the new key has been\n"
-"copied to the consumer instance! Are you sure you want to refresh\n"
-"the API key?"
+msgid "When refreshing the API key, please be aware that syndication will fail, until the new key has been copied to the consumer instance! Are you sure you want to refresh the API key?"
 msgstr ""
 
 #: app/scripts/sir-trevor-blocks/index.js
@@ -2476,10 +2565,6 @@ msgstr ""
 msgid "added you as a member to"
 msgstr ""
 
-#: app/scripts/liveblog-syndication/directives/consumer-list.js
-msgid "api key updated."
-msgstr ""
-
 #: app/scripts/liveblog-bloglist/views/main.ng1
 msgid "blog list embed"
 msgstr ""
@@ -2532,23 +2617,6 @@ msgstr ""
 msgid "inactive"
 msgstr ""
 
-#: app/scripts/liveblog-syndication/directives/producer-list.js
-msgid "is not reachable"
-msgstr ""
-
-#: app/scripts/liveblog-syndication/directives/consumer-list.js
-msgid "is offline"
-msgstr ""
-
-#: app/scripts/liveblog-syndication/directives/consumer-list.js
-#: app/scripts/liveblog-syndication/directives/producer-list.js
-msgid "is online"
-msgstr ""
-
-#: app/scripts/liveblog-syndication/directives/producer-list.js
-msgid "key is invalid"
-msgstr ""
-
 #: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
 #: app/template/superdesk-override/apps/users/views/edit-form.html
 msgid "last name"
@@ -2576,11 +2644,8 @@ msgid "must be unique"
 msgstr ""
 
 #: app/scripts/liveblog-syndication/views/consumer-edit-form.ng1
-msgid "name"
-msgstr ""
-
 #: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
-msgid "name<span class=\"ft-alert\" ng-if=\"notValidName(producer, producers)\">{{ notValidName(producer, producers) }}</span>"
+msgid "name"
 msgstr ""
 
 #: app/template/superdesk-override/apps/users/views/edit-form.html
@@ -2673,10 +2738,6 @@ msgstr ""
 msgid "username"
 msgstr ""
 
-#: app/scripts/liveblog-syndication/views/syndication.ng1
-msgid "{{ ::state.text }}"
-msgstr ""
-
 #: app/scripts/liveblog-themes/views/theme-settings-modal.ng1
 msgid "{{ ::tab }}"
 msgstr ""
@@ -2705,27 +2766,28 @@ msgid_plural "{{$count}} items selected"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
-msgid "{{actionName}}"
-msgstr ""
-
-#: app/scripts/liveblog-syndication/views/consumer-edit-form.ng1
-msgid "{{consumerForm.webhook_url.issue}}"
-msgstr ""
-
 #: app/template/superdesk-override/apps/users/views/edit-form.html
 msgid "{{error.email}}"
 msgstr ""
 
+#: app/scripts/liveblog-syndication/directives/producer-list.js
+msgid "{{name}} is not reachable"
+msgstr ""
+
+#: app/scripts/liveblog-syndication/directives/consumer-list.js
+msgid "{{name}} is offline"
+msgstr ""
+
+#: app/scripts/liveblog-syndication/directives/consumer-list.js
+#: app/scripts/liveblog-syndication/directives/producer-list.js
+msgid "{{name}} is online"
+msgstr ""
+
+#: app/scripts/liveblog-syndication/directives/producer-list.js
+msgid "{{name}} key is invalid"
+msgstr ""
+
 #: app/scripts/liveblog-edit/components/polls/poll-component-view.tsx
 msgid "{{percent}}%"
-msgstr ""
-
-#: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
-msgid "{{producerForm.api_url.issue}}"
-msgstr ""
-
-#: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
-msgid "{{producerForm.consumer_api_key.issue}}"
 msgstr ""
 

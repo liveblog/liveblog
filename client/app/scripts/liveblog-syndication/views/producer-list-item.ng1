@@ -15,18 +15,18 @@
         <div class="email">
             <i
                 class="icon-close-small webhook-status off"
-                title="Webhook URL unreachable"
+                title="{{ 'Webhook URL unreachable' | translate }}"
                 ng-if="producer.api_status === 'invalid_url'"></i>
             <i
                 class="icon-warning-sign webhook-status warn"
-                title="Invalid webhook URL key"
+                title="{{ 'The producer did not accept the API key' | translate }}"
                 ng-if="producer.api_status === 'invalid_key'"></i>
             <i
                 class="icon-ok webhook-status on"
-                title="Webhook URL up & running"
+                title="{{ 'Webhook URL up & running' | translate }}"
                 ng-if="producer.api_status === 'enabled'"></i>
             <a
-                title="Check API status"
+                title="{{ 'Check API status' | translate }}"
                 ng-href=""
                 ng-click="checkOnlineStatus($event, producer)">
                 <i class="icon-refresh true"></i>
@@ -41,13 +41,13 @@
         <ul class="item-functions">
             <li class="item-field">
                 <a 
-                    title="Delete producer"
+                    title="{{ 'Delete producer' | translate }}"
                     ng-href="" 
                     ng-click="disable($event, producer)"
                     ng-if=":: !activity.dropdown" 
                     class="ng-scope delete-producer">
                     <i class="icon-trash true"></i>
-                    <span class="ng-binding">Delete producer</span>
+                    <span class="ng-binding" translate>Delete producer</span>
                 </a>
             </li>
         </ul>

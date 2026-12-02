@@ -24,7 +24,7 @@
 
                                     <div class="email"
                                          sd-sort
-                                         data-label="{{ 'Webhook url' | translate }}"
+                                         data-label="{{ 'Webhook URL' | translate }}"
                                          data-field="webhook_url"></div>
 
                                     <div class="name api-key"
