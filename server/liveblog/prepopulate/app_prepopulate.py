@@ -22,7 +22,7 @@ from superdesk.utc import utcnow
 from superdesk import get_resource_service
 from superdesk.resource import Resource
 from superdesk.services import BaseService
-from superdesk.tests import clean_es, drop_mongo, use_snapshot
+from superdesk.tests import clean_dbs, use_snapshot
 
 from settings import SUBSCRIPTION_LEVEL_NETWORK
 
@@ -146,11 +146,7 @@ class PrepopulateService(BaseService):
     def _create(self, docs):
         for doc in docs:
             if doc.get("remove_first"):
-                # Mongo first. A Celery task still writing a document of the previous
-                # data then fails on Mongo; with Elastic wiped first, its write could
-                # recreate the index while it is rebuilt and the reset would fail.
-                drop_mongo(superdesk.app)
-                clean_es(superdesk.app, force=True)
+                clean_dbs(superdesk.app, force=True)
 
             default_user = get_default_user()
             tenant_id = _register_default_user(default_user)
