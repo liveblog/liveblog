@@ -12,7 +12,8 @@ import blogService from './blog.service';
 import pagesManagerFactory from './pages-manager.service';
 
 angular.module('liveblog.posts', [])
-    .service('postsService', postsService)
+    // A factory, not a service: `postsService` is an arrow function, which Angular cannot call with `new`.
+    .factory('postsService', postsService)
     .service('unreadPostsService', unreadPostsService);
 
 angular.module('liveblog.blog', [])

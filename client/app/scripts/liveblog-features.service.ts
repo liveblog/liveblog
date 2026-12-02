@@ -90,8 +90,10 @@ class FeaturesService {
     }
 }
 
+// A factory, not a service: Angular calls a service's function with `new`, which an arrow function refuses
+// once TypeScript emits ES2017.
 angular.module('liveblog.features', [])
-    .service('featuresService', ['$rootScope', 'SESSION_EVENTS', 'config',
+    .factory('featuresService', ['$rootScope', 'SESSION_EVENTS', 'config',
         ($rootScope, SESSION_EVENTS, config) => {
             const featuresService = new FeaturesService(config);
 

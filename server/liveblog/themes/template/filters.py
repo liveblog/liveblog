@@ -158,7 +158,7 @@ def ampsupport(item):
     Items of Freetypes group and items of type Advertisement Remote are not yet allowed.
 
     Args:
-        item (`apps.archive.archive.ArchiveResource`): ArchiveResource instance. This might also be Post item
+        item (dict): an item document. This might also be a post
 
     Returns:
         boolean if supports or not the given item

@@ -1,4 +1,5 @@
 import datetime
+import unittest
 
 import liveblog.blogs as blogs
 import liveblog.items as items
@@ -18,7 +19,7 @@ from unittest.mock import patch
 from liveblog.tests.tenant_test_case import TenantAwareTestCase
 from superdesk import get_resource_service
 from superdesk.errors import SuperdeskApiError
-from liveblog.posts.posts import get_publisher, private_draft_filter
+from liveblog.posts.posts import get_publisher, merge_flag_users, private_draft_filter
 from liveblog.posts.tasks import (
     update_post_blog_data,
     update_post_blog_embed,
@@ -587,6 +588,13 @@ class PostsModuleTestCase(TenantAwareTestCase):
         except SuperdeskApiError:
             forbiddenError = True
         self.assertEqual(forbiddenError, False)
+
+    @patch("liveblog.posts.posts.current_user_has_privilege", return_value=False)
+    def test_check_post_permission_denied(self, _):
+        post = dict(self.blog_posts[0], post_status="open")
+        with self.assertRaises(SuperdeskApiError) as ctx:
+            self.posts_service.check_post_permission(post)
+        self.assertEqual(ctx.exception.status_code, 403)
 
     @patch("liveblog.posts.tasks.publish_blog_embeds_on_s3")
     def test_update_post_blog_embed(self, *mocks):
@@ -1267,3 +1275,15 @@ class PostsModuleTestCase(TenantAwareTestCase):
             {"residRef": own_id}
         )
         self.assertEqual((item["_id"], item_id, endpoint), (own_id, own_id, "items"))
+
+
+class MergeFlagUsersTestCase(unittest.TestCase):
+    def test_appends_new_user_last(self):
+        first, second, third = ObjectId(), ObjectId(), ObjectId()
+        self.assertEqual(
+            merge_flag_users([first, second], third), [first, second, third]
+        )
+
+    def test_keeps_order_when_user_already_flagged(self):
+        first, second = ObjectId(), ObjectId()
+        self.assertEqual(merge_flag_users([first, second], first), [first, second])

@@ -79,6 +79,11 @@ jobs:
       shell: bash
       run: npm run lint
 
+    - name: Type-check client
+      working-directory: ./client
+      shell: bash
+      run: npm run typecheck
+
   e2e:
     name: e2e ${{ matrix.ui }} (${{ matrix.shardIndex }}/${{ matrix.shardTotal }})
     runs-on: ubuntu-24.04

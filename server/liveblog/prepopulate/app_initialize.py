@@ -44,40 +44,7 @@ __entities__ = OrderedDict(
         ("bandwidth", ("bandwidth.json", [], False)),
         ("roles", ("roles.json", ["name"], True)),
         ("users", ("users.json", [], False)),
-        ("stages", ("stages.json", ["desk"], False)),
-        ("desks", ("desks.json", ["incoming_stage"], False)),
-        ("groups", ("groups.json", "", False)),
         ("vocabularies", ("vocabularies.json", "", True)),
-        ("validators", ("validators.json", "", True)),
-        (
-            "content_templates",
-            (
-                "content_templates.json",
-                [
-                    [("template_name", pymongo.ASCENDING)],
-                    [("next_run", pymongo.ASCENDING)],
-                ],
-                False,
-            ),
-        ),
-        ("content_types", ("content_types.json", "", True)),
-        (
-            "published",
-            (
-                None,
-                [
-                    [
-                        ("expiry", pymongo.ASCENDING),
-                        ("_created", pymongo.ASCENDING),
-                        ("state", pymongo.ASCENDING),
-                    ],
-                    [("item_id", pymongo.ASCENDING), ("state", pymongo.ASCENDING)],
-                    [("publish_sequence_no", pymongo.ASCENDING)],
-                    [("queue_state", pymongo.ASCENDING)],
-                ],
-                False,
-            ),
-        ),
         (
             "activity",
             (
@@ -117,107 +84,6 @@ __entities__ = OrderedDict(
                     [("unique_name", pymongo.ASCENDING)],
                 ],
                 False,
-            ),
-        ),
-        (
-            "archive_versions",
-            (
-                None,
-                [
-                    [
-                        ("_id_document", pymongo.ASCENDING),
-                        ("_current_version", pymongo.ASCENDING),
-                    ]
-                ],
-                False,
-            ),
-        ),
-        (
-            "ingest",
-            (
-                None,
-                [
-                    [
-                        ("expiry", pymongo.ASCENDING),
-                        ("ingest_provider", pymongo.ASCENDING),
-                    ],
-                    [("guid", pymongo.ASCENDING)],
-                ],
-                False,
-            ),
-        ),
-        (
-            "publish_queue",
-            (
-                None,
-                [
-                    [
-                        ("_created", pymongo.DESCENDING),
-                        ("state", pymongo.ASCENDING),
-                        ("destination.delivery_type", pymongo.ASCENDING),
-                    ],
-                    [
-                        ("item_id", pymongo.ASCENDING),
-                        ("item_version", pymongo.ASCENDING),
-                    ],
-                    [
-                        ("state", pymongo.ASCENDING),
-                        ("destination.delivery_type", pymongo.ASCENDING),
-                    ],
-                    [("subscriber_id", pymongo.ASCENDING)],
-                    [("_updated", pymongo.DESCENDING)],
-                    [("ingest_provider", pymongo.ASCENDING)],
-                ],
-                False,
-            ),
-        ),
-        (
-            "archived",
-            (
-                None,
-                [
-                    [("archived_id", pymongo.ASCENDING), {"unique": True}],
-                    [("item_id", pymongo.ASCENDING)],
-                ],
-                False,
-            ),
-        ),
-        (
-            "legal_archive",
-            (
-                None,
-                [
-                    [("versioncreated", pymongo.DESCENDING)],
-                ],
-                False,
-            ),
-        ),
-        (
-            "legal_archive_versions",
-            (
-                None,
-                [
-                    [
-                        ("_id_document", pymongo.ASCENDING),
-                        ("_current_version", pymongo.ASCENDING),
-                    ]
-                ],
-                False,
-            ),
-        ),
-        ("legal_publish_queue", (None, [[("_updated", pymongo.DESCENDING)]], False)),
-        ("dictionaries", ("dictionaries.json", "", True)),
-        ("ingest_providers", ("ingest_providers.json", "", True)),
-        ("search_providers", ("search_providers.json", "", True)),
-        ("products", ("products.json", "", True)),
-        ("subscribers", ("subscribers.json", "", True)),
-        ("workspaces", ("workspaces.json", "", True)),
-        (
-            "item_comments",
-            (
-                None,
-                [[("item", pymongo.ASCENDING), ("_created", pymongo.DESCENDING)]],
-                True,
             ),
         ),
         (
@@ -302,10 +168,10 @@ def drop_stale_indexes():
 class AppInitializeWithDataCommand(superdesk.Command):
     """Initialize application with predefined data for various entities.
 
-    Entities supported: [roles, users, desks, stages, groups, vocabularies, validators, content_templates].
+    Entities supported: the keys of `__entities__`.
     If no --entity-name parameter is supplied, all the entities are inserted.
-    The entities [vocabularies, validators] will be updated with the predefined data if it already exists,
-    no action will be taken for the other entities.
+    Entities flagged with `do_patch` are updated with the predefined data if it already exists,
+    no action is taken for the other entities.
     """
 
     option_list = [

@@ -1,9 +1,9 @@
 from superdesk.notification import push_notification
-from superdesk.users.services import DBUsersService
 from liveblog.tenancy.service import TenantAwareService
+from liveblog.users.services import LiveBlogBaseUsersService
 
 
-class LiveBlogUsersService(TenantAwareService, DBUsersService):
+class LiveBlogUsersService(TenantAwareService, LiveBlogBaseUsersService):
     """
     Tenant-aware users service for LiveBlog.
 

@@ -9,22 +9,20 @@
         'unread': functionize(postsListCtrl.isUnreadPost)(post),
         'pinned': post.sticky == true && !post.lb_highlight,
         'lb_highlight': post.lb_highlight == true,
-        'flag-gray__me': userify(post.edit_flag.users[0]) === 'You' && post.edit_flag.users.length === 1,
-        'flag-yellow': post.edit_flag && post.edit_flag.users.length === 1,
-        'flag-red': post.edit_flag && post.edit_flag.users.length > 1,
+        'flag-gray__me': editFlag.state === 'mine',
+        'flag-yellow': editFlag.state === 'mine' || editFlag.state === 'other',
+        'flag-red': editFlag.state === 'many',
         }">
-        <div class="flag-editors" ng-if="post.edit_flag">
-            <div ng-switch on="post.edit_flag.users.length">
-                <span ng-switch-when="1" ng-switch-when-separator="|">
-                    <strong>{{userify(post.edit_flag.users[0])}}</strong> {{userify(post.edit_flag.users[0]) === "You" ? "are" : "is"}} currently working on this post.
-                </span>
-                <span ng-switch-when="2">
-                    <strong>{{userify(post.edit_flag.users[0])}}</strong> and <strong>{{userify(post.edit_flag.users[1])}}</strong> are currently working on this post.
-                </span>
-                <span ng-switch-default>
-                    <strong>{{userify(post.edit_flag.users[0])}}</strong> and <strong>{{userify(post.edit_flag.users[1])}}</strong> and others are currently working on this post.
-                </span>
-            </div>
+        <div class="flag-editors" ng-if="editFlag" data-testid="edit-flag" data-state="{{editFlag.state}}">
+            <i class="flag-editors__icon" aria-hidden="true"></i>
+            <span ng-switch="editFlag.variant">
+                <span ng-switch-when="me" translate>You are working on this post.</span>
+                <span ng-switch-when="one" translate><strong>{{editFlag.others[0].display_name}}</strong> is working on this post.</span>
+                <span ng-switch-when="meAndOne" translate>You and <strong>{{editFlag.others[0].display_name}}</strong> are working on this post.</span>
+                <span ng-switch-when="meAndMore" translate>You, <strong>{{editFlag.others[0].display_name}}</strong> and {{editFlag.others.length - 1}} more are working on this post.</span>
+                <span ng-switch-when="two" translate><strong>{{editFlag.others[0].display_name}}</strong> and <strong>{{editFlag.others[1].display_name}}</strong> are working on this post.</span>
+                <span ng-switch-when="twoAndMore" translate><strong>{{editFlag.others[0].display_name}}</strong>, <strong>{{editFlag.others[1].display_name}}</strong> and {{editFlag.others.length - 2}} more are working on this post.</span>
+            </span>
         </div>
         <div class="lb-post__holder lb-mainitem-{{ post.mainItem.item.item_type | varname }}">
             <div class="lb-post__figure">
@@ -61,7 +59,7 @@
                                     <i class="icon-pin" ng-class="{'blue': post.sticky, 'opaque': post.sticky}"></i>
                                 </a>
                             </li>
-                            <li ng-if="functionize(postsListCtrl.allowDeleting)(post) && !post.edit_flag">
+                            <li ng-if="functionize(postsListCtrl.allowDeleting)(post) && !(editFlag && editFlag.others.length)">
                                 <a ng-click="askRemovePost(post)"flow="down" sd-tooltip="{{ 'Remove' | translate }}">
                                     <i class="icon-close-thick"></i>
                                 </a>

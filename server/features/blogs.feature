@@ -57,7 +57,7 @@ Feature: Blog operations
         """
         [{"username": "foo", "email": "foo@bar.com", "is_active": true, "role": "#roles._id#", "password": "barbar"}]
         """
-        When we find for "users" the id as "user_foo" by "where={"username": "foo"}"
+        When we find for "liveblog_users" the id as "user_foo" by "where={"username": "foo"}"
         Given empty tenant aware "blogs"
         When we post to "blogs"
         """
@@ -161,7 +161,7 @@ Feature: Blog operations
         """
         [{"username": "foo", "email": "foo@bar.com", "is_active": true, "role": "#roles._id#", "password": "barbar"}]
         """
-        When we find for "users" the id as "user_foo" by "where={"username": "foo"}"
+        When we find for "liveblog_users" the id as "user_foo" by "where={"username": "foo"}"
         Given empty tenant aware "blogs"
         When we post to "blogs"
         """
@@ -178,11 +178,11 @@ Feature: Blog operations
         [{"name": "forest"}]
         """
         Given empty tenant aware "users"
-        When we post to "users"
+        When we post to "liveblog_users"
             """
             {"first_name": "foo", "username": "foo_user", "email": "foo@bar.com", "is_active": true, "sign_off": "abc"}
             """
-        When we find for "users" the id as "user_foo" by "where={"username": "foo_user"}"
+        When we find for "liveblog_users" the id as "user_foo" by "where={"username": "foo_user"}"
         Given empty tenant aware "blogs"
         When we post to "/blogs"
         """
@@ -206,18 +206,18 @@ Feature: Blog operations
         """
         Given empty tenant aware "users"
         Given empty tenant aware "blogs"
-        When we post to "users"
+        When we post to "liveblog_users"
             """
             {"first_name": "foo", "username": "foo", "email": "foo@bar.com", "is_active": true, "sign_off": "abc"}
             """
         When we post to "/blogs"
             """
-            {"blog_preferences": {"theme": "forest", "language": "fr"}, "title": "Sports blog", "members": [{"user": "#users._id#"}]}
+            {"blog_preferences": {"theme": "forest", "language": "fr"}, "title": "Sports blog", "members": [{"user": "#liveblog_users._id#"}]}
             """
         And we get "/blogs"
         Then we get list with 1 items
             """
-            {"_items": [{"title": "Sports blog", "members": [{"user": "#users._id#"}]}]}
+            {"_items": [{"title": "Sports blog", "members": [{"user": "#liveblog_users._id#"}]}]}
             """
         Then we get notifications
             """
@@ -256,7 +256,7 @@ Feature: Blog operations
         """
         [{"username": "foo", "email": "foo@bar.com", "is_active": true, "role": "#roles._id#", "password": "barbar"}]
         """
-        When we find for "users" the id as "user_foo" by "where={"username": "foo"}"
+        When we find for "liveblog_users" the id as "user_foo" by "where={"username": "foo"}"
         When we login as user "foo" with password "barbar"
         Given empty tenant aware "blogs"
         When we post to "blogs"

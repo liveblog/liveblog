@@ -1,10 +1,14 @@
 import json
 
 from behave import given, then, when
-from superdesk.tests import set_placeholder
+from superdesk.tests import get_prefixed_url, set_placeholder
 from superdesk.tests.steps import (
     apply_placeholders,
+    get_fixture_path,
+    get_res,
+    if_match,
     post_data,
+    unique_headers,
     when_we_get_url,
 )
 
@@ -27,6 +31,17 @@ def step_post_anonymously(context, url):
 @when('we get anonymously "{url}"')
 def step_get_anonymously(context, url):
     _anonymous(context, when_we_get_url, url)
+
+
+@when('we put to "{url}" with its etag')
+def step_put_with_etag(context, url):
+    """PUT a document with the If-Match header, without asserting the response."""
+    url = apply_placeholders(context, url)
+    headers = if_match(context, get_res(url, context).get("_etag"))
+    data = apply_placeholders(context, context.text)
+    context.response = context.client.put(
+        get_prefixed_url(context.app, url), data=data, headers=headers
+    )
 
 
 @given('we save the current tenant id as "{name}"')
@@ -69,6 +84,25 @@ def step_set_raw_groups(context, doc_id):
     groups = json.loads(apply_placeholders(context, context.text))
     with context.app.test_request_context(context.app.config["URL_PREFIX"]):
         context.app.data.update("archive", doc["_id"], {"groups": groups}, doc)
+
+
+@when('we attempt to upload a file "{filename}" to "{dest}"')
+def step_attempt_upload(context, filename, dest):
+    """Upload a fixture file without expecting success."""
+    headers = unique_headers([("Content-Type", "multipart/form-data")], context.headers)
+    with open(get_fixture_path(context, filename), "rb") as media:
+        context.response = context.client.post(
+            get_prefixed_url(context.app, dest), data={"media": media}, headers=headers
+        )
+
+
+@given('archive document "{doc_id}" has no tenant')
+def step_archive_doc_without_tenant(context, doc_id):
+    """Remove `tenant_id` from the stored document, as on media uploaded before stamping."""
+    doc = _raw_archive_doc(context, doc_id)
+    with context.app.app_context():
+        collection = context.app.data.mongo.pymongo("archive").db["archive"]
+        collection.update_one({"_id": doc["_id"]}, {"$unset": {"tenant_id": ""}})
 
 
 @then('the response does not contain "{text}"')

@@ -24,8 +24,9 @@ from bson.objectid import ObjectId
 from eve.io.mongo import MongoJSONEncoder
 from eve.utils import ParsedRequest
 from flask_cors import cross_origin
-from flask import make_response, request, current_app as app
+from flask import g, make_response, request, current_app as app
 
+from apps.auth import SuperdeskTokenAuth
 from superdesk.resource import Resource
 from superdesk.services import BaseService
 from superdesk import get_resource_service
@@ -69,6 +70,46 @@ download_theme_blueprint = superdesk.Blueprint("download_theme", __name__)
 themes_assets_blueprint = superdesk.Blueprint(
     "themes_assets", __name__, static_folder=THEMES_ASSETS_DIR
 )
+
+UPLOAD_THEME_PRIVILEGES = {
+    "upload_theme.upload_a_theme": "themes_create",
+    "upload_theme.redeploy_a_theme": "themes_update",
+    "upload_theme.download_a_theme": "themes_read",
+}
+
+
+def _upload_theme_blueprint_auth():
+    # CORS preflight requests never carry the Authorization header.
+    if request.method == "OPTIONS":
+        return
+
+    # A valid token whose user no longer exists passes `authorized`, hence the `g.user` check.
+    authorized = SuperdeskTokenAuth().authorized([], "themes", "GET")
+    if not authorized or not g.get("user"):
+        raise SuperdeskApiError.unauthorizedError()
+
+    privilege = UPLOAD_THEME_PRIVILEGES.get(request.endpoint)
+    if not privilege or not g.user.get("active_privileges", {}).get(privilege):
+        raise SuperdeskApiError.forbiddenError()
+
+
+upload_theme_blueprint.before_request(_upload_theme_blueprint_auth)
+
+
+def is_valid_theme_name(theme_name):
+    """The theme name is used as a directory name, so it must be a single path segment."""
+    return (
+        isinstance(theme_name, str)
+        and theme_name not in ("", ".")
+        and ".." not in theme_name
+        and not any(char in theme_name for char in ("/", "\\", "\0"))
+        and not os.path.isabs(theme_name)
+    )
+
+
+def _validate_theme_name_param(theme_name):
+    if not is_valid_theme_name(theme_name):
+        raise SuperdeskApiError.badRequestError("Invalid theme name.")
 
 
 @lru_cache(maxsize=1024)
@@ -602,8 +643,18 @@ class ThemesService(TenantAwareService, BaseService):
                     with open(template_path) as f:
                         theme["files"]["templates"][mongoencode(template)] = f.read()
 
+        real_theme_path = os.path.realpath(self.get_theme_path(theme_name))
         for style in theme.get("styles", []):
             style_path = self.get_theme_template_filename(theme_name, style)
+            real_style_path = os.path.realpath(style_path)
+            if (
+                os.path.commonpath([real_theme_path, real_style_path])
+                != real_theme_path
+            ):
+                logger.warning(
+                    "Skipping style {} outside of {} theme.".format(style, theme_name)
+                )
+                continue
             if os.path.exists(style_path):
                 with open(style_path) as f:
                     theme["files"]["styles"][mongoencode(style)] = f.read()
@@ -980,6 +1031,7 @@ class ThemesService(TenantAwareService, BaseService):
 @upload_theme_blueprint.route("/theme-redeploy/<theme_name>", methods=["GET"])
 @cross_origin()
 def redeploy_a_theme(theme_name):
+    _validate_theme_name_param(theme_name)
     themes_service = get_resource_service("themes")
     theme = themes_service.find_one(req=None, name=theme_name)
     if not theme:
@@ -1000,6 +1052,7 @@ def redeploy_a_theme(theme_name):
 @upload_theme_blueprint.route("/theme-download/<theme_name>", methods=["GET"])
 @cross_origin()
 def download_a_theme(theme_name):
+    _validate_theme_name_param(theme_name)
     themes = get_resource_service("themes")
     theme = themes.find_one(req=None, name=theme_name)
     if not theme:
@@ -1065,6 +1118,12 @@ def register_a_theme(zip_archive):
         if not theme_name:
             return json.dumps({"error": "No name specified in theme.json file."}), 400
 
+        if not is_valid_theme_name(theme_name):
+            return (
+                json.dumps({"error": "Theme name must be a single path segment."}),
+                400,
+            )
+
         # Check if uploaded theme with the given name already exists.
         if theme_name in system_themes:
             return (
@@ -1106,14 +1165,32 @@ def register_a_theme(zip_archive):
             except SuperdeskError as e:
                 return json.dumps(dict(error=e.desc)), 400
 
-        # Extract and save files
         upload_path = os.path.join(UPLOAD_THEMES_DIRECTORY, theme_name)
-        extracted_files = []
+        real_upload_path = os.path.realpath(upload_path)
+
+        # Resolve and check every entry before writing anything
+        local_files = []
         for name in files:
             # Remove the root folder
             local_filepath = name.replace(root_folder, "", 1)
             # Prepend in a root folder called as the theme's name
             local_filepath = os.path.join(upload_path, local_filepath)
+            real_filepath = os.path.realpath(local_filepath)
+            if real_filepath == real_upload_path or (
+                os.path.commonpath([real_upload_path, real_filepath])
+                != real_upload_path
+            ):
+                return (
+                    json.dumps(
+                        {"error": "Invalid file path in theme: {}".format(name)}
+                    ),
+                    400,
+                )
+            local_files.append((name, local_filepath))
+
+        # Extract and save files
+        extracted_files = []
+        for name, local_filepath in local_files:
             # Create folder if doesn't exist
             os.makedirs(os.path.dirname(local_filepath), exist_ok=True)
             # Write the file

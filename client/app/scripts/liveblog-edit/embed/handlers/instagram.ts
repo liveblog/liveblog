@@ -24,5 +24,6 @@
     };
 
     angular.module('angular-embed.handlers')
-        .service('embedInstagramHandler', ['iframelyService', '$q', instagramService]);
+        // A factory, not a service: Angular calls a service with `new`, which an arrow function refuses.
+        .factory('embedInstagramHandler', ['iframelyService', '$q', instagramService]);
 })();

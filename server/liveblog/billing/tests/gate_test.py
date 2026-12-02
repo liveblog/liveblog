@@ -67,15 +67,7 @@ class BillingIntegrationTestCase(SuperdeskTestCase):
 
     @run_once
     def setup_test_case(self):
-        self.app.config.update(
-            {
-                "LIVEBLOG_DEBUG": True,
-                "DEBUG": False,
-                "STRIPE_BILLING_REQUIRED": True,
-                "STRIPE_SECRET_KEY": "sk_test_123",
-                "STRIPE_PRICING_URL": "https://example.com/pricing",
-            }
-        )
+        self.app.config.update({"LIVEBLOG_DEBUG": True, "DEBUG": False})
 
         for lb_app in [tenants, users, auth, items, billing]:
             lb_app.init_app(self.app)
@@ -86,6 +78,18 @@ class BillingIntegrationTestCase(SuperdeskTestCase):
     def setUp(self):
         super().setUp()
         self.setup_test_case()
+        # The test app is shared by the whole run, so the billing settings are
+        # put back after each test.
+        billing_config = patch.dict(
+            self.app.config,
+            {
+                "STRIPE_BILLING_REQUIRED": True,
+                "STRIPE_SECRET_KEY": "sk_test_123",
+                "STRIPE_PRICING_URL": "https://example.com/pricing",
+            },
+        )
+        billing_config.start()
+        self.addCleanup(billing_config.stop)
         self.client = self.app.test_client()
 
     def _create_auth_headers(self, user_id):
