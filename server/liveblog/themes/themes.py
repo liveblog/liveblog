@@ -577,7 +577,7 @@ class ThemesService(TenantAwareService, BaseService):
 
         return results.get("created"), results.get("updated")
 
-    def _save_theme_file(self, name, theme, upload_path=None):
+    def _save_theme_file(self, name, theme, key_prefix, upload_path=None):
         if re.search(r"node_modules|.git", name):
             return
         theme_name = theme["name"]
@@ -593,25 +593,11 @@ class ThemesService(TenantAwareService, BaseService):
                 mime = magic.Magic(mime=True)
                 content_type = mime.from_file(name)
 
-            final_file_name = os.path.join(
-                theme_name, os.path.relpath(name, upload_path)
+            file_id = os.path.join(
+                key_prefix, theme_name, os.path.relpath(name, upload_path)
             )
-
-            # TODO: Add version parameter to media_id() after merging related core-changes in amazon_media_storage
-            # and desk_media storage.
-            version = theme.get("version", True)
-
-            # Remove existing file first.
-            app.media.delete(
-                app.media.media_id(final_file_name, content_type=content_type)
-            )
-            # Upload new file.
-            file_id = app.media.put(
-                file.read(),
-                filename=final_file_name,
-                content_type=content_type,
-                version=version,
-            )
+            if not app.media.exists(file_id):
+                app.media.put_to_key(file_id, file.read(), content_type)
 
             # Add screenshot_url to theme.
             if name.endswith("screenshot.png"):
@@ -725,8 +711,12 @@ class ThemesService(TenantAwareService, BaseService):
         theme_name = theme["name"]
         # Save the file in the media storage if needed
         if self.is_s3_storage_enabled:
+            # Theme files are published under `<version>/<theme name>/`, or a
+            # new folder when the theme has no version.
+            version = str(theme.get("version") or "").strip("/")
+            key_prefix = version or app.media.media_id()
             for name in files:
-                self._save_theme_file(name, theme, upload_path=upload_path)
+                self._save_theme_file(name, theme, key_prefix, upload_path=upload_path)
 
         # Save theme template and jinja2 compiled templates for SEO themes.
         self._save_theme_files(theme)
