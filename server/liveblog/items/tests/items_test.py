@@ -44,9 +44,6 @@ class ItemsTest(TestCase):
             self.items_service = get_resource_service("items")
             self.app.register_blueprint(drag_and_drop_blueprint)
 
-        # The billing gate tests leave STRIPE_BILLING_REQUIRED enabled on the
-        # shared test app, which would refuse the uploads of a tenant without a plan.
-        self.app.config["STRIPE_BILLING_REQUIRED"] = False
         self.headers = self.login_headers()
 
         self.img_regular = "\
