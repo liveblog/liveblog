@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { timeLeftCalculation } from './utils';
 import './poll-component.scss';
 import moment from 'moment';
+import { t } from 'liveblog-common/i18n';
+import { useLanguage } from 'liveblog-common/i18n/react';
 
 interface IProps {
     item: any;
@@ -14,6 +16,8 @@ interface IAnswers {
 }
 
 export const PollComponentCreate: React.FunctionComponent<IProps> = ({ item, onFormPopulated }) => {
+    useLanguage();
+
     const [question, setQuestion] = useState<string>('');
     const [answers, setAnswers] = useState<IAnswers[]>([{ option: '', votes: 0 }, { option: '', votes: 0 }]);
     const [days, setDays] = useState<number>(0);
@@ -97,13 +101,13 @@ export const PollComponentCreate: React.FunctionComponent<IProps> = ({ item, onF
 
     return (
         <div className="poll_component poll_column poll_gap_16">
-            <p className="poll_component_title">{!disableUpdate ? 'Create' : 'Edit'} poll</p>
+            <p className="poll_component_title">{!disableUpdate ? t('Create poll') : t('Edit poll')}</p>
 
             <div id="poll_question">
-                <p className="poll_component_subtitle">QUESTION:</p>
+                <p className="poll_component_subtitle">{t('QUESTION:')}</p>
                 <input
                     type="text"
-                    placeholder="Ask A Question..."
+                    placeholder={t('Ask A Question...')}
                     value={question}
                     onChange={(e) => setQuestion(e.target.value)}
                     disabled={disableUpdate}
@@ -111,7 +115,7 @@ export const PollComponentCreate: React.FunctionComponent<IProps> = ({ item, onF
             </div>
 
             <div id="poll_options">
-                <p className="poll_component_subtitle">ANSWERS:</p>
+                <p className="poll_component_subtitle">{t('ANSWERS:')}</p>
                 <div className="poll_flex_box poll_column poll_gap_8">
                     {answers.map((answer, index) => {
                         return (
@@ -119,7 +123,7 @@ export const PollComponentCreate: React.FunctionComponent<IProps> = ({ item, onF
                                 <input
                                     key={index}
                                     type="text"
-                                    placeholder={`Option ${index + 1}`}
+                                    placeholder={t('Option {{number}}', { number: index + 1 })}
                                     style={{ width: '100%', paddingRight: '30px' }}
                                     value={answer.option}
                                     onChange={(e) => updateAnswer(index, e)}
@@ -137,17 +141,19 @@ export const PollComponentCreate: React.FunctionComponent<IProps> = ({ item, onF
                         );
                     })}
                     {!disableUpdate && (
-                        <button className="poll_option_add_button" onClick={(e) => addAnswer(e)}>+ Add Option</button>
+                        <button className="poll_option_add_button" onClick={(e) => addAnswer(e)}>
+                            {t('+ Add Option')}
+                        </button>
                     )}
                 </div>
             </div>
 
             <div id="poll_settings">
-                <p className="poll_component_title">Poll length:</p>
+                <p className="poll_component_title">{t('Poll length:')}</p>
                 <div className="poll_flex_box poll_row poll_gap_8">
 
                     <div className="poll_flex_box poll_column poll_gap_4" style={{ width: '100%' }}>
-                        <p className="poll_component_subtitle">DAYS:</p>
+                        <p className="poll_component_subtitle">{t('DAYS:')}</p>
                         <input
                             id="poll_days_input"
                             type="number"
@@ -159,7 +165,7 @@ export const PollComponentCreate: React.FunctionComponent<IProps> = ({ item, onF
                     </div>
 
                     <div className="poll_flex_box poll_column poll_gap_4" style={{ width: '100%' }}>
-                        <p className="poll_component_subtitle">HOURS:</p>
+                        <p className="poll_component_subtitle">{t('HOURS:')}</p>
                         <input
                             id="poll_hours_input"
                             type="number"
@@ -176,7 +182,7 @@ export const PollComponentCreate: React.FunctionComponent<IProps> = ({ item, onF
                     </div>
 
                     <div className="poll_flex_box poll_column poll_gap_4" style={{ width: '100%' }}>
-                        <p className="poll_component_subtitle">MINUTES:</p>
+                        <p className="poll_component_subtitle">{t('MINUTES:')}</p>
                         <input
                             id="poll_minutes_input"
                             type="number"
@@ -196,11 +202,11 @@ export const PollComponentCreate: React.FunctionComponent<IProps> = ({ item, onF
             </div>
 
             {timeElapsed && (
-                <p className="poll_component_subtitle">Note: The poll time elapsed so it cannot be updated.</p>
+                <p className="poll_component_subtitle">{t('Note: The poll time elapsed so it cannot be updated.')}</p>
             )}
 
             {!disableUpdate && (
-                <button className="btn poll_reset_button" onClick={(e) => resetPoll(e)}>RESET POLL</button>
+                <button className="btn poll_reset_button" onClick={(e) => resetPoll(e)}>{t('RESET POLL')}</button>
             )}
         </div>
     );

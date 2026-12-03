@@ -9,7 +9,7 @@ export default function attachSyndicatedBlogsModal($q, _, IngestPanelActions) {
             store: '=',
         },
         link: function(scope) {
-            scope.actionName = 'Attach';
+            scope.actionName = gettext('Attach');
 
             scope.store.connect((state) => {
                 scope.producers = state.producers;
@@ -44,13 +44,13 @@ export default function attachSyndicatedBlogsModal($q, _, IngestPanelActions) {
                 );
 
                 if (toSyndicate.length > 0 && toUnSyndicate.length === 0) {
-                    scope.actionName = 'Attach';
+                    scope.actionName = gettext('Attach');
                 } else if (toSyndicate.length === 0 && toUnSyndicate.length > 0) {
-                    scope.actionName = 'Detach';
+                    scope.actionName = gettext('Detach');
                 } else if (!scope.hasChanged) {
-                    scope.actionName = 'Attach/Detach';
+                    scope.actionName = gettext('Attach/Detach');
                 } else {
-                    scope.actionName = 'Attach';
+                    scope.actionName = gettext('Attach');
                 }
             };
 

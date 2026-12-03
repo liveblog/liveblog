@@ -4,8 +4,70 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Project-Id-Version: \n"
 
+#: app/scripts/liveblog-marketplace/views/marketplace-switch.ng1
+msgctxt "blog"
+msgid "Private"
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/main.ng1
+#: app/scripts/liveblog-marketplace/views/blog-preview-modal.ng1
+msgctxt "button"
+msgid "Preview"
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgctxt "comments"
+msgid "Disabled"
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgctxt "comments"
+msgid "Enabled"
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgctxt "comments"
+msgid "Unset"
+msgstr ""
+
+#. Clears the post editor and starts a new empty post
+#: app/scripts/liveblog-edit/views/main.ng1
+msgctxt "editor"
+msgid "Reset"
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/ads-remote.ng1
+msgctxt "field"
+msgid "Embed"
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgctxt "heading"
+msgid "Preview"
+msgstr ""
+
+#. Name of a goal scorer in a match scorecard
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgctxt "scorer"
+msgid "Name"
+msgstr ""
+
+#: app/scripts/liveblog-syndication/views/syndication-switch.ng1
+msgctxt "syndication"
+msgid "Disabled"
+msgstr ""
+
+#: app/scripts/liveblog-syndication/views/syndication-switch.ng1
+msgctxt "syndication"
+msgid "Enabled"
+msgstr ""
+
 #: app/scripts/liveblog-freetypes/views/list.ng1
 msgid "&nbsp;All used tags must be closed."
+msgstr ""
+
+#: app/scripts/liveblog-freetypes/views/list.ng1
+msgid "&nbsp;Do not use the DOCTYPE, BODY and HEAD tags."
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/post.ng1
@@ -13,10 +75,7 @@ msgid "&nbsp;Updated"
 msgstr ""
 
 #: app/scripts/liveblog-freetypes/views/list.ng1
-msgid ""
-"* Must contain at least one variable.<span><span>&nbsp;Do not use the DOCTYPE, BODY and HEAD tags.</span><span translate>&nbsp;All used tags must be closed.</span>\n"
-"                <a href=\"https://sofab.atlassian.net/l/cp/Qo8ShATE\" target=\"_blank\" translate>See the technical documentation for further details</a>\n"
-"                </span>"
+msgid "* Must contain at least one variable."
 msgstr ""
 
 #: app/scripts/liveblog-syndication/views/consumer-edit-form.ng1
@@ -24,24 +83,55 @@ msgstr ""
 msgid "* mandatory fields"
 msgstr ""
 
-#: app/scripts/liveblog-edit/views/main.ng1
-msgid ""
-"1 PINNED\n"
-"                            POST"
-msgid_plural "{{blogEdit.timelineStickyInstance.numberOfPosts()}} PINNED POSTS"
-msgstr[0] ""
-msgstr[1] ""
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "+ Add Option"
+msgstr ""
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "/ {{interval}}"
+msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
 msgid "1. Archive an active blog or"
 msgstr ""
 
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "1. Remove an existing theme or"
+msgstr ""
+
 #: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "1. Unassign a team member from one of your active blogs or"
+msgstr ""
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-themes/views/list.ng1
 msgid "2. Subscribe to a bigger plan."
 msgstr ""
 
-#: app/index.html
-msgid "<button translate>About</button>"
+#: app/scripts/liveblog-marketplace/views/blog-preview-modal.ng1
+msgid "<b>Note:</b> Before embedding this Live Blog on your website or publishing it elsewhere, please make sure that you first have a legal agreement with the respective blog owner. You can contact the news organisation responsible for this blog via email. When you click on the marketer's name on the left side of the menu, you will find the necessary email address."
+msgstr ""
+
+#. Keep the HTML tags and the {{ }} expressions unchanged, translate only the words around them.
+#: app/template/core/menu/notifications/views/notifications.html
+msgid "<b>{{:: notification.user_name }}</b> added you as a member of <i><a ng-href=\"#/liveblog/edit/{{ notification.item }}?panel=editor\" title=\"{{:: notification.data.item_slugline }}\">{{:: notification.data.item_slugline }}</a></i>"
+msgstr ""
+
+#. Keep the HTML tags and the {{ }} expressions unchanged, translate only the words around them.
+#: app/template/core/menu/notifications/views/notifications.html
+msgid "<b>{{:: notification.user_name }}</b> commented on <i><a ng-href=\"#/authoring/{{ notification.item }}?_id={{ notification.item }}&amp;comments={{ notification.data.comment_id }}\" title=\"{{ notification.item_slugline }}\">{{ :: notification.item_slugline }}</a></i>:"
+msgstr ""
+
+#. Keep the HTML tags and the {{ }} expressions unchanged, translate only the words around them.
+#: app/template/core/menu/notifications/views/notifications.html
+msgid "<b>{{:: notification.user_name }}</b> mentioned you in <i><a title=\"{{ notification.item_slugline }}\" ng-click=\"openArticle(notification)\">{{ :: notification.item_slugline }}</a></i>:"
+msgstr ""
+
+#. Keep the HTML tags and the {{ }} expressions unchanged, translate only the words around them.
+#: app/template/core/menu/notifications/views/notifications.html
+msgid "<b>{{:: notification.user_name }}</b> requested access to <i><a ng-href=\"#/liveblog/settings/{{ notification.item }}?tab=team\" title=\"{{:: notification.data.item_slugline }}\">{{:: notification.data.item_slugline }}</a></i>"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/main.ng1
@@ -52,38 +142,32 @@ msgstr ""
 msgid "<span class=\"hideMobile\">Save</span> draft"
 msgstr ""
 
-#: app/scripts/liveblog-analytics/views/view-analytics.ng1
-msgid "<span class=\"ng-scope\" ng-click=\"analytics.downloadCSV()\">Download CSV</span>"
-msgstr ""
-
 #: app/scripts/liveblog-themes/views/list.ng1
-msgid "<span data-name=\"noOfBlogs\">1 blog</span>"
-msgid_plural "<span data-name='noOfBlogs'>{{::theme.blogs_count}}</span> blogs"
+msgid "<span data-name=\"noOfBlogs\">{{$count}}</span> blog"
+msgid_plural "<span data-name='noOfBlogs'>{{$count}}</span> blogs"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/scripts/liveblog-edit/views/output-embed-code-modal.ng1
-msgid "<span translate>Embed code for</span>&nbsp;<strong>{{ settings.output.name}} </strong><span translate>output channel</span>"
-msgstr ""
-
-#: app/scripts/liveblog-bloglist/views/main.ng1
-msgid "<strong>{{ ::accessRequestedTo.title }}</strong>"
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "<strong>{{first}}</strong> and <strong>{{second}}</strong> are working on this post."
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/post.ng1
-msgid "<strong>{{editFlag.others[0].display_name}}</strong> and <strong>{{editFlag.others[1].display_name}}</strong> are working on this post."
-msgstr ""
+msgid "<strong>{{first}}</strong>, <strong>{{second}}</strong> and {{$count}} other are working on this post."
+msgid_plural "<strong>{{first}}</strong>, <strong>{{second}}</strong> and {{$count}} others are working on this post."
+msgstr[0] ""
+msgstr[1] ""
 
 #: app/scripts/liveblog-edit/views/post.ng1
-msgid "<strong>{{editFlag.others[0].display_name}}</strong> is working on this post."
-msgstr ""
-
-#: app/scripts/liveblog-edit/views/post.ng1
-msgid "<strong>{{editFlag.others[0].display_name}}</strong>, <strong>{{editFlag.others[1].display_name}}</strong> and {{editFlag.others.length - 2}} more are working on this post."
+msgid "<strong>{{name}}</strong> is working on this post."
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/controllers/blog-list.js
 msgid "A request has already been sent"
+msgstr ""
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "A required block type {{type}} is empty"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/settings.ng1
@@ -94,19 +178,41 @@ msgstr ""
 msgid "ADD PEOPLE"
 msgstr ""
 
-#: app/scripts/liveblog-bloglist/controllers/blog-list.js
-msgid ""
-"ATTENTION: If you proceed with this action the blog(s) will be removed permanetly.\n"
-"                This cannot be undone later. Do you want to remove the blog(s)?"
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "ANSWERS:"
 msgstr ""
+
+#: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
+#: app/scripts/liveblog-syndication/views/producer-list.ng1
+msgid "API URL"
+msgstr ""
+
+#: app/scripts/liveblog-syndication/directives/consumer-list.js
+msgid "API key updated."
+msgstr ""
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+msgid "ATTENTION: If you proceed with this action the blog will be removed permanently. This cannot be undone later. Do you want to remove the blog?"
+msgid_plural "ATTENTION: If you proceed with this action the {{$count}} blogs will be removed permanently. This cannot be undone later. Do you want to remove the blogs?"
+msgstr[0] ""
+msgstr[1] ""
 
 #: app/index.html
 msgid "About"
 msgstr ""
 
+#: app/template/core/menu/views/menu.html
+msgid "About Live Blog"
+msgstr ""
+
 #: app/scripts/liveblog-advertising/views/main.ng1
 #: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+#: app/scripts/liveblog-syndication/views/ingest-panel-dropdown.ng1
 msgid "Actions"
+msgstr ""
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Activate"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/settings.ng1
@@ -117,6 +223,7 @@ msgstr ""
 msgid "Activate user"
 msgstr ""
 
+#: app/scripts/liveblog-edit/views/settings.ng1
 #: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
 msgid "Active"
 msgstr ""
@@ -125,7 +232,11 @@ msgstr ""
 msgid "Active blogs"
 msgstr ""
 
-#: app/scripts/liveblog-edit/views/output-modal.ng1
+#: app/scripts/index.js
+msgid "Active subscription required. Please subscribe to continue using LiveBlog."
+msgstr ""
+
+#: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
 msgid "Add"
 msgstr ""
 
@@ -150,6 +261,10 @@ msgstr ""
 msgid "Add collection"
 msgstr ""
 
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+msgid "Add output"
+msgstr ""
+
 #: app/scripts/sir-trevor-blocks/video-block.js
 msgid "Add title"
 msgstr ""
@@ -162,12 +277,28 @@ msgstr ""
 msgid "Administrator"
 msgstr ""
 
+#: app/scripts/liveblog-themes/views/theme-settings-modal.ng1
+msgid "Advanced settings"
+msgstr ""
+
 #: app/scripts/liveblog-advertising/views/advert-modal.ng1
-msgid "Advert Name<span class=\"ft-alert\" ng-if=\"notValidName(advert, adverts)\">{{ notValidName(advert, adverts) }}</span>"
+msgid "Advert Name"
 msgstr ""
 
 #: app/scripts/liveblog-advertising/controllers/advertising.js
 msgid "Advert saved successfully"
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/ads-local.ng1
+msgid "Advertisement Local"
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/ads-remote.ng1
+msgid "Advertisement Remote:"
+msgstr ""
+
+#: app/scripts/liveblog-advertising/controllers/advertising.js
+msgid "Advertisements loaded"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/output-modal.ng1
@@ -198,30 +329,41 @@ msgstr ""
 msgid "All user types"
 msgstr ""
 
-#: app/scripts/liveblog-syndication/directives/ingest-panel.js
-msgid ""
-"An error has occurred.\n"
-"                    Please verify your API key."
+#: app/scripts/liveblog-settings/views/general.ng1
+msgid "Allows users to apply multiple tags to posts"
+msgstr ""
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Already have an account?"
 msgstr ""
 
 #: app/scripts/liveblog-syndication/directives/producer-edit.js
 msgid "An error has occurred. Please try again later."
 msgstr ""
 
-#: app/scripts/liveblog-edit/views/main.ng1
-msgid "Analytics"
+#: app/scripts/liveblog-syndication/directives/ingest-panel.js
+msgid "An error has occurred. Please verify your API key."
 msgstr ""
 
-#: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
-msgid "Api Url"
+#: app/scripts/liveblog-themes/module.js
+msgid "An error occurred. {{error}}"
+msgstr ""
+
+#: app/scripts/liveblog-analytics/views/view-analytics.ng1
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Analytics"
 msgstr ""
 
 #: app/scripts/liveblog-syndication/views/consumer-list.ng1
 msgid "Api key"
 msgstr ""
 
-#: app/scripts/liveblog-syndication/views/producer-list.ng1
-msgid "Api url"
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Archive"
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Archive Blog"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/settings.ng1
@@ -233,9 +375,23 @@ msgstr ""
 msgid "Archived blogs"
 msgstr ""
 
+#: app/scripts/sir-trevor-blocks/video-block.js
+msgid "Are you sure to update the credentials?"
+msgstr ""
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+msgid "Are you sure you want to delete the blog?"
+msgid_plural "Are you sure you want to delete the blogs?"
+msgstr[0] ""
+msgstr[1] ""
+
 #: app/scripts/liveblog-edit/directives/post.js
 #: app/scripts/liveblog-syndication/directives/incoming-syndication.js
 msgid "Are you sure you want to delete the post?"
+msgstr ""
+
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "Are you sure you want to delete this blog?"
 msgstr ""
 
 #: app/scripts/liveblog-edit/directives/output-modal.js
@@ -283,8 +439,20 @@ msgstr ""
 msgid "Are you sure you want to remove this theme?"
 msgstr ""
 
+#: app/scripts/liveblog-edit/directives/output-modal.js
+msgid "Ascending"
+msgstr ""
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "Ask A Question..."
+msgstr ""
+
 #: app/scripts/liveblog-advertising/views/collection-modal.ng1
 msgid "Assign adverts to collection"
+msgstr ""
+
+#: app/scripts/liveblog-syndication/directives/attach-syndicated-blogs-modal.js
+msgid "Attach"
 msgstr ""
 
 #: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
@@ -295,7 +463,10 @@ msgstr ""
 msgid "Attach a blog from one of your producers to receive its posts here. You can review each post before publishing it, or turn on autopublish to send them straight to your timeline."
 msgstr ""
 
-#: app/scripts/liveblog-themes/views/list.ng1
+#: app/scripts/liveblog-syndication/directives/attach-syndicated-blogs-modal.js
+msgid "Attach/Detach"
+msgstr ""
+
 #: app/template/superdesk-override/apps/users/views/edit-form.html
 msgid "Author"
 msgstr ""
@@ -304,8 +475,38 @@ msgstr ""
 msgid "Author info"
 msgstr ""
 
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "Author:"
+msgstr ""
+
 #: i18n/core-strings.txt
 msgid "Authors only"
+msgstr ""
+
+#: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
+#: app/scripts/liveblog-syndication/views/ingest-panel-dropdown.ng1
+msgid "Autopublish"
+msgstr ""
+
+#: app/scripts/liveblog-syndication/views/incoming-syndication.ng1
+#: app/scripts/liveblog-syndication/views/ingest-panel.ng1
+msgid "Autopublish:"
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Away Score"
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Away Scorers"
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Away Team"
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Away logo"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
@@ -329,15 +530,27 @@ msgid "Back to users list"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/output-modal.ng1
-msgid "Background Image"
-msgstr ""
-
-#: app/scripts/liveblog-edit/views/output-modal.ng1
 msgid "Background color"
 msgstr ""
 
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Background image"
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/ads-remote.ng1
+msgid "Be aware that Advertisement Remote is not yet supported in Liveblog AMP Theme."
+msgstr ""
+
 #: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-themes/views/list.ng1
 msgid "Be aware that the Liveblog 3 AMP theme does not yet support all Live Blog features and post types."
+msgstr ""
+
+#: app/template/core/menu/views/menu.html
+msgid "Beta"
 msgstr ""
 
 #: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
@@ -356,20 +569,12 @@ msgstr ""
 msgid "Blog Author"
 msgstr ""
 
-#: app/scripts/liveblog-edit/views/settings.ng1
-msgid "Blog Description"
-msgstr ""
-
 #: app/scripts/liveblog-edit/module.js
 msgid "Blog Editor"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/settings.ng1
 msgid "Blog ID"
-msgstr ""
-
-#: app/scripts/liveblog-edit/views/settings.ng1
-msgid "Blog Image"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/index.js
@@ -384,11 +589,13 @@ msgstr ""
 msgid "Blog Status"
 msgstr ""
 
+#: app/scripts/liveblog-bloglist/views/main.ng1
 #: app/scripts/liveblog-edit/views/settings.ng1
-msgid "Blog Title"
+msgid "Blog description"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
 msgid "Blog image"
 msgstr ""
 
@@ -397,13 +604,26 @@ msgid "Blog image is big, upload can take some time!"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/directives/plain-image.js
-msgid "Blog image is bigger than MB"
+msgid "Blog image is bigger than {{size}} MB"
+msgstr ""
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+msgid "Blog is active now"
+msgstr ""
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+msgid "Blog moved to archived"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
-msgid "Blog owner"
+msgid "Blog owner:"
 msgstr ""
 
+#: app/scripts/liveblog-analytics/views/view-list.ng1
+msgid "Blog referrer URL"
+msgstr ""
+
+#. Label of the section with the button that deletes the whole blog
 #: app/scripts/liveblog-edit/views/settings.ng1
 msgid "Blog removal"
 msgstr ""
@@ -416,20 +636,21 @@ msgstr ""
 msgid "Blog saved"
 msgstr ""
 
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "Blog settings saved"
+msgstr ""
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Blog title"
+msgstr ""
+
 #: app/scripts/liveblog-edit/module.js
 msgid "Blog was not found, sorry."
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/controllers/blog-list.js
-msgid "Blog(s) is actived now"
-msgstr ""
-
-#: app/scripts/liveblog-bloglist/controllers/blog-list.js
-msgid "Blog(s) moved to archived"
-msgstr ""
-
-#: app/scripts/liveblog-bloglist/controllers/blog-list.js
-msgid "Blog(s) will be deleted"
+msgid "Blog will be deleted"
 msgstr ""
 
 #: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
@@ -437,7 +658,7 @@ msgid "Blogs"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
-msgid "Blogs show the time remaininig before deletion. After that time, they will be permanently deleted."
+msgid "Blogs show the time remaining before deletion. After that time, they will be permanently deleted."
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
@@ -489,13 +710,28 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Cancel and exit reordering mode"
+msgstr ""
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "Cancel anytime"
+msgstr ""
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Cannot reach the server. Please try again later."
+msgstr ""
+
 #: app/scripts/liveblog-marketplace/views/search-panel.ng1
 msgid "Categories"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/settings.ng1
-#: app/scripts/liveblog-marketplace/views/blogs-list.ng1
 msgid "Category"
+msgstr ""
+
+#: app/scripts/liveblog-marketplace/views/blogs-list.ng1
+msgid "Category:"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/settings.ng1
@@ -512,8 +748,21 @@ msgstr ""
 msgid "Change order"
 msgstr ""
 
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Change password"
+msgstr ""
+
+#: app/scripts/liveblog-syndication/views/consumer-list-item.ng1
+#: app/scripts/liveblog-syndication/views/producer-list-item.ng1
+msgid "Check API status"
+msgstr ""
+
 #: app/scripts/liveblog-bloglist/views/main.ng1
 msgid "Check the spelling or try a different search."
+msgstr ""
+
+#: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
+msgid "Choose Producer"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/settings.ng1
@@ -524,6 +773,7 @@ msgstr ""
 msgid "Choose post type"
 msgstr ""
 
+#. Link that empties the user search box in the owner picker
 #: app/scripts/liveblog-edit/views/settings.ng1
 msgid "Clear"
 msgstr ""
@@ -548,13 +798,26 @@ msgstr ""
 msgid "Click to request access"
 msgstr ""
 
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "Click to show all items"
+msgstr ""
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-common/components/modal/buttons/close.tsx
+#: app/scripts/liveblog-freetypes/views/list.ng1
 #: app/scripts/liveblog-marketplace/views/blog-preview-modal.ng1
+#: app/scripts/liveblog-marketplace/views/marketplace.ng1
 #: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
+#: app/scripts/liveblog-themes/views/list.ng1
 msgid "Close"
 msgstr ""
 
+#: app/scripts/liveblog-edit/components/inactivity.modal.tsx
+msgid "Close Without Saving"
+msgstr ""
+
 #: app/scripts/liveblog-advertising/views/collection-modal.ng1
-msgid "Collection Name<span class=\"ft-alert\" ng-if=\"notValidName(collection, collections)\">{{ notValidName(collection, collections) }}</span>"
+msgid "Collection Name"
 msgstr ""
 
 #: app/scripts/liveblog-advertising/controllers/advertising.js
@@ -581,16 +844,17 @@ msgstr ""
 msgid "Confirm"
 msgstr ""
 
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Confirm new password"
+msgstr ""
+
 #: app/scripts/index.js
 msgid "Connected to Notification Server!"
 msgstr ""
 
+#: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
 #: app/scripts/liveblog-syndication/views/producer-list.ng1
 msgid "Consumer API key"
-msgstr ""
-
-#: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
-msgid "Consumer Api Key"
 msgstr ""
 
 #: app/scripts/liveblog-syndication/directives/consumer-edit.js
@@ -611,8 +875,13 @@ msgstr ""
 msgid "Contact"
 msgstr ""
 
+#: app/index.html
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Contact Support"
+msgstr ""
+
 #: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
-msgid "Contact {{$index + 1}}"
+msgid "Contact {{number}}"
 msgstr ""
 
 #: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
@@ -627,14 +896,18 @@ msgstr ""
 msgid "Contributions"
 msgstr ""
 
-#: app/scripts/liveblog-themes/views/list.ng1
-msgid "Copyright"
+#: app/scripts/liveblog-syndication/directives/copy-to-clipboard.js
+msgid "Copy to clipboard"
 msgstr ""
 
 #: app/index.html
 msgid ""
 "Copyright (c) 2014 - 2026 Sourcefabric z.u. and <a href=\"https://github.com/liveblog/liveblog/graphs/contributors\" target=\"_blank\">contributors</a>.<br>\n"
 "                    Live Blog is released under the <a href=\"https://github.com/liveblog/liveblog/blob/master/LICENSE\" target=\"_blank\">open source license AGPLv3</a>."
+msgstr ""
+
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "Copyright:"
 msgstr ""
 
 #: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
@@ -662,7 +935,7 @@ msgid "Coverage start"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/settings.ng1
-msgid "Coverate start time"
+msgid "Coverage start time"
 msgstr ""
 
 #: app/scripts/liveblog-advertising/views/main.ng1
@@ -670,24 +943,17 @@ msgstr ""
 msgid "Create"
 msgstr ""
 
-#: app/scripts/liveblog-bloglist/views/main.ng1
-msgid "Create Blog"
-msgstr ""
-
 #: app/scripts/liveblog-freetypes/views/list.ng1
 msgid "Create Free Type"
 msgstr ""
 
-#: app/scripts/liveblog-bloglist/views/main.ng1
-msgid "Create New Blog"
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Create account"
 msgstr ""
 
-#: app/scripts/liveblog-freetypes/views/list.ng1
-msgid "Create New Free Type"
-msgstr ""
-
-#: app/scripts/liveblog-bloglist/views/main.ng1
-msgid "Create a Blog"
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+#: app/scripts/liveblog-registration/login-screen.html
+msgid "Create an account"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
@@ -698,6 +964,10 @@ msgstr ""
 msgid "Create new"
 msgstr ""
 
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "Create poll"
+msgstr ""
+
 #: i18n/core-strings.txt
 msgid "Create user"
 msgstr ""
@@ -706,14 +976,54 @@ msgstr ""
 msgid "Create your first live blog to start covering events in real time."
 msgstr ""
 
-#: app/scripts/liveblog-bloglist/views/main.ng1
-#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
 #: i18n/core-strings.txt
 msgid "Created"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Created {{created}}, updated {{updated}}."
+msgstr ""
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Created:"
+msgstr ""
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Created: {{date}}"
+msgstr ""
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Creating account..."
+msgstr ""
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
 msgid "Creating new blog"
+msgstr ""
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "Credit"
+msgstr ""
+
+#: app/scripts/liveblog-marketplace/views/marketplace.ng1
+msgid "Current Blogs"
+msgstr ""
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Current password"
+msgstr ""
+
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "Currently another user is editing this post. Do you still want to proceed?"
+msgid_plural "Currently other users are editing this post. Do you still want to proceed?"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "DAYS:"
+msgstr ""
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Deactivate user"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/main.ng1
@@ -724,31 +1034,76 @@ msgstr ""
 msgid "Default Desk"
 msgstr ""
 
+#: app/scripts/liveblog-settings/views/general.ng1
+msgid "Default Embed Height"
+msgstr ""
+
+#: app/scripts/liveblog-settings/views/general.ng1
+msgid "Default Theme"
+msgstr ""
+
 #: app/scripts/liveblog-themes/module.js
 msgid "Default theme saved"
 msgstr ""
 
+#: app/scripts/liveblog-advertising/views/main.ng1
+#: app/scripts/liveblog-bloglist/views/main.ng1
 #: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-freetypes/views/list.ng1
 msgid "Delete"
+msgstr ""
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Delete Permanently"
+msgstr ""
+
+#: app/scripts/liveblog-syndication/views/producer-list-item.ng1
+msgid "Delete producer"
+msgstr ""
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "Delete?"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/controllers/constants.ts
 msgid "Deleted blogs"
 msgstr ""
 
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "Deleted blogs are removed permanently after {{$count}} day."
+msgid_plural "Deleted blogs are removed permanently after {{$count}} days."
+msgstr[0] ""
+msgstr[1] ""
+
 #: app/index.html
 msgid "Deliver Real News in Real Time"
+msgstr ""
+
+#: app/scripts/liveblog-edit/directives/output-modal.js
+msgid "Descending"
+msgstr ""
+
+#: app/scripts/liveblog-syndication/directives/attach-syndicated-blogs-modal.js
+msgid "Detach"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
 msgid "Details"
 msgstr ""
 
+#: app/scripts/liveblog-syndication/views/syndication-switch.ng1
+msgid "Disable Syndication"
+msgstr ""
+
+#: app/scripts/liveblog-syndication/views/consumer-list-item.ng1
+msgid "Disable consumer"
+msgstr ""
+
 #: i18n/core-strings.txt
 msgid "Disable user"
 msgstr ""
 
-#: app/scripts/liveblog-syndication/views/syndication-switch.ng1
 #: i18n/core-strings.txt
 msgid "Disabled"
 msgstr ""
@@ -758,12 +1113,17 @@ msgid "Disconnected from Notification Server, attempting to reconnect ..."
 msgstr ""
 
 #: app/template/superdesk-override/apps/users/views/edit-form.html
-msgid "Do you want to reset the password for user {{ user.full_name}} ?"
+msgid "Do you want to reset the password for user {{name}}?"
 msgstr ""
 
 #: app/scripts/liveblog-analytics/views/view-analytics.ng1
 #: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-themes/views/theme-settings-modal.ng1
 msgid "Done"
+msgstr ""
+
+#: app/scripts/liveblog-analytics/views/view-analytics.ng1
+msgid "Download CSV"
 msgstr ""
 
 #: app/scripts/liveblog-edit/controllers/blog-edit.js
@@ -772,6 +1132,10 @@ msgstr ""
 
 #: app/scripts/liveblog-edit/views/main.ng1
 msgid "Drafts"
+msgstr ""
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "Drag {{block}} here"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
@@ -787,30 +1151,56 @@ msgstr ""
 #: app/scripts/liveblog-advertising/views/main.ng1
 #: app/scripts/liveblog-edit/views/post.ng1
 #: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-freetypes/views/list.ng1
+#: app/scripts/liveblog-syndication/views/incoming-syndication.ng1
 msgid "Edit"
+msgstr ""
+
+#: app/scripts/liveblog-advertising/views/advert-modal.ng1
+msgid "Edit Advert"
 msgstr ""
 
 #: app/scripts/liveblog-advertising/views/main.ng1
 msgid "Edit Collection"
 msgstr ""
 
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+msgid "Edit output"
+msgstr ""
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "Edit poll"
+msgstr ""
+
 #: app/scripts/liveblog-edit/views/main.ng1
 msgid "Editor"
 msgstr ""
 
+#: app/scripts/liveblog-registration/RegisterPage.tsx
 #: i18n/core-strings.txt
 msgid "Email"
+msgstr ""
+
+#: app/scripts/liveblog-marketplace/views/marketplace.ng1
+msgid "Email:"
+msgstr ""
+
+#: app/scripts/sir-trevor-blocks/embed-block.js
+msgid "Embed"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/output-embed-code-modal.ng1
 #: app/scripts/liveblog-edit/views/output-modal.ng1
 #: app/scripts/liveblog-edit/views/settings.ng1
-#: app/scripts/liveblog-marketplace/views/blog-preview-modal.ng1
 msgid "Embed code"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/output-embed-code-modal.ng1
-msgid "Embed code for"
+msgid "Embed code for <strong>{{name}}</strong> output channel"
+msgstr ""
+
+#: app/scripts/liveblog-marketplace/views/blog-preview-modal.ng1
+msgid "Embed code:"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/settings.ng1
@@ -825,13 +1215,35 @@ msgstr ""
 msgid "Enable Syndication"
 msgstr ""
 
+#: app/scripts/liveblog-edit/components/polls/poll-component-view.tsx
+msgid "Ends {{time}}"
+msgstr ""
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "Enter a link"
+msgstr ""
+
+#. Button label: extend (renew) the subscription plan that has expired. Not "continue".
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Extend"
+msgstr ""
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Extend your plan to continue."
+msgstr ""
+
 #: app/scripts/liveblog-syndication/controllers/base.js
 #: app/scripts/liveblog-syndication/directives/consumer-edit.js
+#: app/scripts/liveblog-syndication/directives/consumer-list.js
 msgid "Fatal error!"
 msgstr ""
 
 #: app/template/core/menu/views/menu.html
 msgid "Feedback"
+msgstr ""
+
+#: app/template/core/menu/views/menu.html
+msgid "Feedback/Suggestions"
 msgstr ""
 
 #: app/scripts/liveblog-marketplace/views/search-panel.ng1
@@ -842,6 +1254,14 @@ msgstr ""
 msgid "Filter by tenant, organization, or user email"
 msgstr ""
 
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Filter by user"
+msgstr ""
+
+#: app/scripts/liveblog-analytics/views/view-list.ng1
+msgid "Filter referrers"
+msgstr ""
+
 #: app/scripts/liveblog-marketplace/views/marketplace.ng1
 msgid "Filters"
 msgstr ""
@@ -850,16 +1270,32 @@ msgstr ""
 msgid "Find your colleagues"
 msgstr ""
 
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "First name"
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Fluid height"
+msgstr ""
+
 #: app/scripts/liveblog-registration/login-screen.html
 msgid "Forgot password?"
 msgstr ""
 
-#: app/scripts/liveblog-freetypes/views/list.ng1
-msgid "Free Type Template <span class=\"ft-comments\">*</span> <span class=\"ft-alert\" translate ng-if=\"!self.dialogFreetype.template\">required</span>"
+#: app/scripts/liveblog-marketplace/views/marketplace.ng1
+msgid "Forthcoming Blogs"
 msgstr ""
 
 #: app/scripts/liveblog-freetypes/views/list.ng1
-msgid "Free Type Title<span class=\"ft-alert\" ng-if=\"!self.dialogFreetype.name\">required</span>"
+msgid "Free Type Template"
+msgstr ""
+
+#: app/scripts/liveblog-freetypes/views/list.ng1
+msgid "Free Type Title"
+msgstr ""
+
+#: app/scripts/liveblog-freetypes/module.js
+msgid "Free types loaded"
 msgstr ""
 
 #: app/scripts/liveblog-freetypes/module.js
@@ -897,12 +1333,28 @@ msgstr ""
 msgid "Get in touch with us via direct email <a href=\"mailto:liveblog@sourcefabric.org\" target=\"_top\">liveblog@sourcefabric.org</a>"
 msgstr ""
 
-#: app/scripts/liveblog-edit/views/main.ng1
-msgid "HIGHTLIGHT <span>POST</span>"
+#: app/scripts/liveblog-settings/views/general.ng1
+msgid "Global Tags"
 msgstr ""
 
-#: app/template/superdesk-override/apps/users/views/edit-form.html
-msgid "Help us translate Superdesk"
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "HIGHLIGHT <span>POST</span>"
+msgstr ""
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "HOURS:"
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Halftime results"
+msgstr ""
+
+#: app/index.html
+msgid "Help"
+msgstr ""
+
+#: app/index.html
+msgid "Helpdesk"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/main.ng1
@@ -911,6 +1363,44 @@ msgstr ""
 
 #: app/scripts/liveblog-edit/views/post.ng1
 msgid "Highlight post"
+msgstr ""
+
+#: app/scripts/liveblog-analytics/views/view-list.ng1
+msgid "Hit count"
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Home Score"
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Home Scorers"
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Home Team"
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Home logo"
+msgstr ""
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "I agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>."
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "If checked the last scorecard will be loaded when choosing a new one"
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/ads-local.ng1
+#: app/scripts/sir-trevor-blocks/image-block.js
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "Image"
+msgstr ""
+
+#: app/scripts/sir-trevor-blocks/image-block.js
+msgid "Image bigger than {{size}} MB"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/freetype-image.ng1
@@ -927,16 +1417,28 @@ msgid "Impersonate owner"
 msgstr ""
 
 #: app/scripts/liveblog-impersonation/ImpersonationBanner.tsx
-msgid "Impersonating"
+msgid "Impersonating {{name}}"
 msgstr ""
 
 #: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
 msgid "Impersonation failed."
 msgstr ""
 
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "Important note:"
+msgstr ""
+
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "In order to be able to upload videos to YouTube directly from Live Blog you need to provide your credentials file. Follow <a target=\"_blank\" href=\"{{link}}\">this guide</a> to generate yours."
+msgstr ""
+
 #. user account status in the user list
 #: i18n/core-strings.txt
 msgid "Inactive"
+msgstr ""
+
+#: app/scripts/liveblog-edit/components/inactivity.modal.tsx
+msgid "Inactivity Alert"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/main.ng1
@@ -950,6 +1452,7 @@ msgid "Insights"
 msgstr ""
 
 #: app/scripts/liveblog-settings/module.js
+#: app/scripts/liveblog-settings/views/instance-settings.ng1
 msgid "Instance Settings"
 msgstr ""
 
@@ -977,7 +1480,16 @@ msgstr ""
 msgid "Job Title"
 msgstr ""
 
+#: app/scripts/liveblog-marketplace/views/marketplace-switch.ng1
+msgid "Keep private"
+msgstr ""
+
+#: app/scripts/liveblog-edit/components/inactivity.modal.tsx
+msgid "Keep working on it"
+msgstr ""
+
 #: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-settings/views/general.ng1
 #: app/template/superdesk-override/apps/users/views/edit-form.html
 msgid "Language"
 msgstr ""
@@ -990,12 +1502,24 @@ msgstr ""
 msgid "Last activity"
 msgstr ""
 
-#: app/scripts/liveblog-bloglist/views/main.ng1
-msgid "Last posted"
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Last name"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
-msgid "Last updated"
+msgid "Last posted:"
+msgstr ""
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Last updated:"
+msgstr ""
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "Limited-time offer: ends {{date}}"
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/ads-local.ng1
+msgid "Link"
 msgstr ""
 
 #: app/scripts/liveblog-themes/views/list.ng1
@@ -1006,8 +1530,8 @@ msgstr ""
 msgid "Live"
 msgstr ""
 
-#: app/index.html
-msgid "Live Blog 4.0.0-rc9"
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "LiveBlog is in read-only mode until billing is updated."
 msgstr ""
 
 #: app/scripts/liveblog-settings/module.js
@@ -1015,12 +1539,7 @@ msgid "Liveblog Settings"
 msgstr ""
 
 #: app/scripts/sir-trevor-blocks/image-block.js
-msgid ""
-"Liveblog can not access the link to the file you have dropped.\n"
-"                            This can have several reasons -\n"
-"                            the link could be expired or only be accessible from your network.\n"
-"                            Please try downloading the file and then uploading it\n"
-"                            instead of dragging & dropping"
+msgid "Liveblog can not access the link to the file you have dropped. This can have several reasons: the link could be expired or only be accessible from your network. Please try downloading the file and then uploading it instead of dragging & dropping"
 msgstr ""
 
 #: app/scripts/liveblog-ui-refresh/UiRefreshBanner.tsx
@@ -1062,9 +1581,15 @@ msgstr ""
 msgid "Looking for help or support?"
 msgstr ""
 
-#: app/scripts/liveblog-edit/views/post.ng1
-msgid "MORE ITEMS"
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "MINUTES:"
 msgstr ""
+
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "MORE ITEM"
+msgid_plural "MORE ITEMS"
+msgstr[0] ""
+msgstr[1] ""
 
 #: app/scripts/liveblog-edit/views/output-modal.ng1
 #: app/scripts/liveblog-edit/views/settings.ng1
@@ -1075,13 +1600,29 @@ msgstr ""
 msgid "Make default"
 msgstr ""
 
-#: app/scripts/liveblog-bloglist/views/main.ng1
+#. "Authorized Redirect URI" is a field name in Google Console: keep it in English.
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "Make sure that Authorized Redirect URI in Google Console project is set to {{uri}}"
+msgstr ""
+
+#: app/scripts/liveblog-settings/views/general.ng1
+msgid "Makes blog's default embed height responsive by default"
+msgstr ""
+
 #: app/scripts/liveblog-marketplace/views/marketplace-switch.ng1
 msgid "Market"
 msgstr ""
 
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Market:"
+msgstr ""
+
+#: app/scripts/liveblog-marketplace/views/marketplace-switch.ng1
+msgid "Marketed"
+msgstr ""
+
 #: app/scripts/liveblog-marketplace/views/blogs-list.ng1
-msgid "Marketer"
+msgid "Marketer:"
 msgstr ""
 
 #: app/scripts/liveblog-marketplace/views/search-panel.ng1
@@ -1092,8 +1633,29 @@ msgstr ""
 msgid "Marketplace"
 msgstr ""
 
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Match info"
+msgstr ""
+
 #: app/scripts/sir-trevor-blocks/image-block.js
 msgid "Max. amount of 300 characters is reached"
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+msgid "Minimum frequency of 4."
+msgstr ""
+
+#. Minute of a goal in a match scorecard
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Minute"
+msgstr ""
+
+#: app/scripts/liveblog-settings/components/tagsManager.tsx
+msgid "Modifying an existing tag won't change the posts that have been already tagged."
+msgstr ""
+
+#: app/scripts/liveblog-settings/views/general.ng1
+msgid "Multiple tags selection"
 msgstr ""
 
 #: i18n/core-strings.txt
@@ -1107,15 +1669,15 @@ msgid "Name"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/freetype-text.ng1
-msgid "Needs to be in order!"
-msgstr ""
-
-#: app/scripts/liveblog-edit/views/freetype-text.ng1
 msgid "Needs to be number!"
 msgstr ""
 
 #: app/scripts/liveblog-themes/views/list.ng1
 msgid "New Theme"
+msgstr ""
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "New password"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
@@ -1158,6 +1720,10 @@ msgstr ""
 msgid "No consumers registered."
 msgstr ""
 
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "No contributions from the selected users"
+msgstr ""
+
 #: app/scripts/liveblog-bloglist/views/main.ng1
 msgid "No deleted blogs"
 msgstr ""
@@ -1174,8 +1740,16 @@ msgstr ""
 msgid "No owner assigned"
 msgstr ""
 
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "No posts yet"
+msgstr ""
+
 #: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
 msgid "No producers have been found"
+msgstr ""
+
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "No restriction"
 msgstr ""
 
 #: app/scripts/liveblog-registration/login-screen.html
@@ -1190,12 +1764,16 @@ msgstr ""
 msgid "No tenants found"
 msgstr ""
 
+#: app/template/superdesk-override/apps/desks/views/user-select.html
+msgid "No users found"
+msgstr ""
+
 #: app/scripts/liveblog-bloglist/views/main.ng1
-msgid "No. of Posts"
+msgid "No. of Posts:"
 msgstr ""
 
 #: app/scripts/liveblog-themes/views/list.ng1
-msgid "No. of blogs using theme"
+msgid "No. of blogs using theme:"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/settings.ng1
@@ -1210,11 +1788,18 @@ msgstr ""
 msgid "Not now"
 msgstr ""
 
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "Note: The poll time elapsed so it cannot be updated."
+msgstr ""
+
 #: app/template/core/menu/notifications/views/notifications.html
 msgid "Notifications"
 msgstr ""
 
+#. Autopublish switch state
 #: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-syndication/views/incoming-syndication.ng1
+#: app/scripts/liveblog-syndication/views/ingest-panel.ng1
 msgid "OFF"
 msgstr ""
 
@@ -1222,11 +1807,14 @@ msgstr ""
 msgid "OK"
 msgstr ""
 
-#: app/scripts/liveblog-edit/views/freetype-text.ng1
-msgid "One of these is needed!"
+#. Autopublish switch state
+#: app/scripts/liveblog-syndication/views/incoming-syndication.ng1
+#: app/scripts/liveblog-syndication/views/ingest-panel.ng1
+msgid "ON"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/freetype-image.ng1
+#: app/scripts/liveblog-edit/views/freetype-text.ng1
 msgid "One of these is required!"
 msgstr ""
 
@@ -1244,24 +1832,36 @@ msgstr ""
 msgid "Oops! There are no items."
 msgstr ""
 
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "Option {{number}}"
+msgstr ""
+
 #: app/scripts/liveblog-themes/views/theme-settings-modal.ng1
 msgid "Options are loading..."
+msgstr ""
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "Or paste URL here"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/output-modal.ng1
 msgid "Order"
 msgstr ""
 
-#: app/scripts/liveblog-edit/views/settings.ng1
-msgid "Output Channels"
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Organization name"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/output-modal.ng1
-msgid "Output Name<span class=\"ft-alert\" ng-if=\"self.notValidName(self.output, self.outputs)\">{{ self.notValidName(self.output, self.outputs) }}</span>"
+msgid "Output Name"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/settings.ng1
 msgid "Output channels"
+msgstr ""
+
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "Output channels loaded"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/settings.ng1
@@ -1301,6 +1901,10 @@ msgstr ""
 msgid "Pageviews"
 msgstr ""
 
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Password"
+msgstr ""
+
 #. user account status in the user list
 #: i18n/core-strings.txt
 msgid "Pending"
@@ -1323,6 +1927,10 @@ msgstr ""
 msgid "Please add a producer in the syndication menu"
 msgstr ""
 
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Please contact support to activate your account."
+msgstr ""
+
 #: app/scripts/liveblog-advertising/views/main.ng1
 msgid "Please disable your adblocker in order to work with the advertising manager and refresh the page."
 msgstr ""
@@ -1337,6 +1945,34 @@ msgstr ""
 
 #: app/scripts/liveblog-registration/login-screen.html
 msgid "Please log in again."
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+msgid "Please note: If you change the theme assigned to your output channel, it will also change the respective output channel URL."
+msgstr ""
+
+#: app/scripts/liveblog-edit/components/dateTimePicker/index.tsx
+msgid "Please provide a valid date and time (in future)"
+msgstr ""
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "Please wait..."
+msgstr ""
+
+#: app/scripts/sir-trevor-blocks/poll-block.js
+msgid "Poll"
+msgstr ""
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-view.tsx
+msgid "Poll Closed"
+msgstr ""
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "Poll length:"
+msgstr ""
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "Position"
 msgstr ""
 
 #: app/scripts/liveblog-edit/directives/post.js
@@ -1379,17 +2015,34 @@ msgstr ""
 msgid "Posts limit"
 msgstr ""
 
-#: app/scripts/liveblog-edit/views/main.ng1
-#: app/scripts/liveblog-marketplace/views/blog-preview-modal.ng1
-msgid "Preview"
+#: app/scripts/liveblog-freetypes/views/list.ng1
+msgid ""
+"Posts of type \"free\" will allow you to create post types combining text, image and embeds. A free type is composed of a `name` and a `template`. A template consists of normal html which supports variable injections and manipulation. Variables are easily defined with the prefix of a dollar sign as in this sample: `$party_name`. Find the complete documentation and sample posts on our Wiki page:\n"
+"            <a href=\"https://sofab.atlassian.net/l/cp/Qo8ShATE\" target=\"_blank\">\n"
+"                Post Types Technical Documentation.\n"
+"            </a>"
 msgstr ""
 
-#: app/scripts/liveblog-marketplace/views/marketplace-switch.ng1
+#: app/template/core/menu/views/menu.html
+msgid "Powered by Superdesk technology"
+msgstr ""
+
+#: app/scripts/liveblog-settings/controllers/general-settings.ts
 msgid "Private"
+msgstr ""
+
+#: app/scripts/liveblog-marketplace/views/blog-preview-modal.ng1
+msgid "Producer Blog:"
 msgstr ""
 
 #: app/scripts/liveblog-syndication/directives/producer-edit.js
 msgid "Producer saved."
+msgstr ""
+
+#: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
+#: app/scripts/liveblog-syndication/views/incoming-syndication.ng1
+#: app/scripts/liveblog-syndication/views/ingest-panel.ng1
+msgid "Producer:"
 msgstr ""
 
 #: app/scripts/liveblog-syndication/controllers/syndication.js
@@ -1400,14 +2053,50 @@ msgstr ""
 msgid "Profile"
 msgstr ""
 
+#: app/scripts/liveblog-settings/controllers/general-settings.ts
+msgid "Public"
+msgstr ""
+
 #: app/scripts/liveblog-edit/views/main.ng1
 #: app/scripts/liveblog-edit/views/post.ng1
 #: app/scripts/liveblog-syndication/views/incoming-syndication.ng1
 msgid "Publish"
 msgstr ""
 
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Publish on:"
+msgstr ""
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "QUESTION:"
+msgstr ""
+
+#: app/scripts/liveblog-settings/views/general.ng1
+msgid "Quotation Marks Language"
+msgstr ""
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "Quote"
+msgstr ""
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "RESET POLL"
+msgstr ""
+
+#: app/scripts/liveblog-marketplace/views/marketplace.ng1
+msgid "Ready to be a Live Blog market member? <a target=\"_blank\" href=\"https://docs.google.com/a/sourcefabric.org/forms/d/1qI_odolTm9ik8ka0UbFxCKCtWJMMOMVgvWi6DUN3J7c/edit\">Register here</a> and become part of unique marketplace for live content. <a target=\"_blank\" href=\"https://wiki.sourcefabric.org/x/hYBzAw\">Learn more</a> about how to manage and promote your live coverage."
+msgstr ""
+
+#: app/scripts/liveblog-syndication/views/consumer-list-item.ng1
+msgid "Refresh api key"
+msgstr ""
+
 #: app/index.html
-msgid "Released on October 28, 2026"
+msgid "Released on {{date}}"
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Remember last scorecard"
 msgstr ""
 
 #: app/scripts/liveblog-advertising/views/main.ng1
@@ -1416,7 +2105,9 @@ msgstr ""
 #: app/scripts/liveblog-edit/views/output-modal.ng1
 #: app/scripts/liveblog-edit/views/post.ng1
 #: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
 #: app/scripts/liveblog-syndication/views/incoming-syndication.ng1
+#: app/scripts/liveblog-syndication/views/ingest-panel-dropdown.ng1
 #: app/scripts/liveblog-themes/views/list.ng1
 msgid "Remove"
 msgstr ""
@@ -1442,11 +2133,20 @@ msgid "Request sent"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/freetype-text.ng1
+#: app/scripts/liveblog-freetypes/views/list.ng1
 msgid "Required"
 msgstr ""
 
-#: app/scripts/liveblog-edit/views/main.ng1
-msgid "Reset"
+#: app/scripts/liveblog-themes/components/stylesTab/reset-styles-portal.tsx
+msgid "Reset Styles"
+msgstr ""
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Reset password"
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Responsive"
 msgstr ""
 
 #: app/template/superdesk-override/apps/users/views/edit-form.html
@@ -1455,6 +2155,10 @@ msgstr ""
 
 #: app/scripts/liveblog-edit/views/main.ng1
 msgid "SCHEDULE <span>POST</span>"
+msgstr ""
+
+#: app/scripts/liveblog-edit/module.js
+msgid "SCHEDULED FOR"
 msgstr ""
 
 #: app/template/core/menu/notifications/views/notifications.html
@@ -1470,8 +2174,13 @@ msgstr ""
 #: app/scripts/liveblog-settings/views/instance-settings.ng1
 #: app/scripts/liveblog-syndication/views/consumer-edit-form.ng1
 #: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
+#: app/scripts/liveblog-themes/views/theme-settings-modal.ng1
 #: app/template/superdesk-override/apps/users/views/edit-form.html
 msgid "Save"
+msgstr ""
+
+#: app/scripts/liveblog-edit/components/inactivity.modal.tsx
+msgid "Save and Close"
 msgstr ""
 
 #: app/template/superdesk-override/apps/users/views/edit-form.html
@@ -1480,6 +2189,10 @@ msgstr ""
 
 #: app/scripts/liveblog-edit/controllers/blog-edit.js
 msgid "Saved credentials. Redirecting..."
+msgstr ""
+
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "Saving blog settings"
 msgstr ""
 
 #: app/scripts/liveblog-themes/module.js
@@ -1538,8 +2251,16 @@ msgstr ""
 msgid "Search"
 msgstr ""
 
+#: app/template/superdesk-override/apps/desks/views/user-select.html
+msgid "Searching..."
+msgstr ""
+
 #: app/scripts/liveblog-registration/login-screen.html
 msgid "Secure login"
+msgstr ""
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "See other <plans>pricing plans</plans>"
 msgstr ""
 
 #: app/scripts/liveblog-freetypes/views/list.ng1
@@ -1555,8 +2276,16 @@ msgstr ""
 msgid "Select a tenant"
 msgstr ""
 
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "Select from folder"
+msgstr ""
+
 #: app/scripts/liveblog-edit/views/filter-by-member.ng1
 msgid "Select users"
+msgstr ""
+
+#: app/scripts/liveblog-syndication/directives/copy-to-clipboard.js
+msgid "Selection successfully copied to clipboard"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/controllers/blog-list.js
@@ -1565,6 +2294,7 @@ msgstr ""
 
 #: app/scripts/liveblog-edit/views/main.ng1
 #: app/scripts/liveblog-edit/views/settings-consumer-list.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
 #: app/scripts/liveblog-marketplace/views/blog-preview-modal.ng1
 #: app/scripts/liveblog-settings/directives/lbSettingsView.ts
 #: app/scripts/liveblog-themes/views/list.ng1
@@ -1573,11 +2303,19 @@ msgid "Settings"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/settings.ng1
-msgid "Settings for {{settings.selectedConsumer.name}}"
+msgid "Settings for {{name}}"
 msgstr ""
 
 #: app/scripts/liveblog-settings/controllers/general-settings.ts
 msgid "Settings saved successfully"
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Show all"
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Show highlights"
 msgstr ""
 
 #: app/scripts/liveblog-marketplace/views/marketplace-switch.ng1
@@ -1585,7 +2323,11 @@ msgid "Show in market"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/settings.ng1
-msgid "Show output chanel embed code"
+msgid "Show output channel embed code"
+msgstr ""
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Sign in"
 msgstr ""
 
 #: app/scripts/liveblog-registration/login-screen.html
@@ -1596,49 +2338,47 @@ msgstr ""
 msgid "Sign-Off"
 msgstr ""
 
-#: app/scripts/liveblog-bloglist/controllers/blog-list.js
-#: app/scripts/liveblog-edit/controllers/blog-settings.js
-#: app/scripts/liveblog-edit/directives/post.js
-msgid "Something went wrong"
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Slack Username"
 msgstr ""
 
 #: app/scripts/liveblog-edit/controllers/blog-edit.js
 msgid "Something went wrong with scorers status. Please try again later"
 msgstr ""
 
-#: app/scripts/liveblog-bloglist/controllers/blog-list.js
-msgid "Something went wrong, plase try again later!"
-msgstr ""
-
-#: app/scripts/liveblog-advertising/controllers/advertising.js
-#: app/scripts/liveblog-edit/directives/output-modal.js
-msgid "Something went wrong, please try again later!"
-msgstr ""
-
 #: app/scripts/liveblog-edit/directives/posts-list.js
 msgid "Something went wrong. Please reload and try again later"
 msgstr ""
 
+#: app/scripts/liveblog-advertising/controllers/advertising.js
 #: app/scripts/liveblog-bloglist/controllers/blog-list.js
 #: app/scripts/liveblog-edit/controllers/blog-edit.js
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+#: app/scripts/liveblog-edit/directives/output-modal.js
 #: app/scripts/liveblog-edit/directives/post.js
 msgid "Something went wrong. Please try again later"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-themes/views/list.ng1
 msgid "Sorry"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/directives/plain-image.js
-msgid "Sorry, but blog image must be at least x pixels big!"
+msgid "Sorry, but blog image must be at least {{width}}x{{height}} pixels big!"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/directives/plain-image.js
-msgid "Sorry, but blog image must smaller then x pixels!"
+msgid "Sorry, but blog image must be smaller than {{width}}x{{height}} pixels!"
 msgstr ""
 
 #: app/scripts/liveblog-registration/login-screen.html
 msgid "Sorry, but can't reach the server now.<br>Please try again later."
+msgstr ""
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Sorry, but this is not the current password."
 msgstr ""
 
 #: app/scripts/liveblog-registration/login-screen.html
@@ -1656,19 +2396,19 @@ msgid ""
 msgstr ""
 
 #: app/index.html
-msgid "Sourcefabric Live Blog"
-msgstr ""
-
-#: app/index.html
 msgid "Sourcefabric's <a href=\"https://www.sourcefabric.org/en/liveblog/\" target=\"_blank\">Live Blog</a> is an open source web app that enables journalists to provide immediate and ongoing coverage on rapidly evolving news events. Live Blog is powered by the <a href=\"http://www.superdesk.org/\" target=\"_blank\">Superdesk platform</a> and developed with love."
 msgstr ""
 
 #: app/scripts/liveblog-themes/views/list.ng1
-msgid "Sources"
+msgid "Sources:"
 msgstr ""
 
 #: app/scripts/liveblog-marketplace/views/blogs-list.ng1
-msgid "Start date"
+msgid "Start date:"
+msgstr ""
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Start your Liveblog in seconds."
 msgstr ""
 
 #: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
@@ -1701,6 +2441,26 @@ msgstr ""
 msgid "Subscription"
 msgstr ""
 
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Subscription active"
+msgstr ""
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Subscription canceled"
+msgstr ""
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Subscription expired"
+msgstr ""
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Subscription past due"
+msgstr ""
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Subscription status unknown"
+msgstr ""
+
 #: app/template/core/menu/views/menu.html
 msgid "Switch to feature preview"
 msgstr ""
@@ -1713,14 +2473,35 @@ msgstr ""
 msgid "Syndicated post removed by the producer"
 msgstr ""
 
-#: app/scripts/liveblog-bloglist/views/main.ng1
 #: app/scripts/liveblog-syndication/activities.js
 #: app/scripts/liveblog-syndication/views/syndication-switch.ng1
 msgid "Syndication"
 msgstr ""
 
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Syndication engine use it to filter content that is sent to this consumer"
+msgstr ""
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Syndication:"
+msgstr ""
+
+#. Abbreviation of Timeline, shown on a narrow sidebar button
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "TL"
+msgstr ""
+
 #: app/scripts/liveblog-edit/views/output-modal.ng1
-msgid "Tag(s)"
+msgid "Tags"
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Tags to filter content"
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/main.ng1
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "Tags:"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
@@ -1732,6 +2513,10 @@ msgstr ""
 msgid "Team members"
 msgstr ""
 
+#: app/scripts/liveblog-marketplace/views/marketplace.ng1
+msgid "Tel:"
+msgstr ""
+
 #: app/scripts/liveblog-freetypes/module.js
 msgid "Template must contain at least one variable! Check the documentation for further information"
 msgstr ""
@@ -1740,16 +2525,44 @@ msgstr ""
 msgid "Tenants"
 msgstr ""
 
+#: app/scripts/liveblog-edit/views/ads-local.ng1
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "Text"
+msgstr ""
+
 #: app/scripts/liveblog-edit/controllers/blog-settings.js
 msgid "The blog will be deleted"
 msgstr ""
 
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "The blog will be moved to the <b>Deleted Blogs</b> tab."
+msgid_plural "The blogs will be moved to the <b>Deleted Blogs</b> tab."
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "The confirmation does not match the new password yet."
+msgstr ""
+
+#: app/scripts/liveblog-edit/components/inactivity.modal.tsx
+msgid "The current post has been inactive in the editor for some time so the warning message of being edited by you has been removed. Please be careful about saving the post as the work from other users in this post could get overwritten."
+msgstr ""
+
+#: app/scripts/sir-trevor-blocks/video-block.js
+msgid "The direct video upload requires a connection to YouTube"
+msgstr ""
+
 #: app/scripts/sir-trevor-blocks/image-block.js
-msgid "The image is being uploaded, please stand by. It may take a while as the file is bigger than MB."
+msgid "The image is being uploaded, please stand by. It may take a while as the file is bigger than {{size}} MB."
 msgstr ""
 
 #: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
 msgid "The owner account could not be loaded"
+msgstr ""
+
+#: app/scripts/liveblog-syndication/views/producer-list-item.ng1
+msgid "The producer did not accept the API key"
 msgstr ""
 
 #: app/scripts/liveblog-syndication/directives/consumer-edit.js
@@ -1768,7 +2581,7 @@ msgid "Theme"
 msgstr ""
 
 #: app/scripts/liveblog-themes/module.js
-msgid "Theme \"\" removed."
+msgid "Theme \"{{name}}\" removed."
 msgstr ""
 
 #: app/scripts/liveblog-themes/module.js
@@ -1788,6 +2601,14 @@ msgstr ""
 msgid "Theme uploaded and added"
 msgstr ""
 
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Theme:"
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "There are no posts yet for this blog!"
+msgstr ""
+
 #: app/scripts/liveblog-edit/views/main.ng1
 msgid "There aren't any comments."
 msgstr ""
@@ -1796,9 +2617,26 @@ msgstr ""
 msgid "There aren't any scheduled posts."
 msgstr ""
 
+#: app/scripts/liveblog-advertising/controllers/advertising.js
+msgid "There has been a problem while trying to remove the advertisement"
+msgstr ""
+
+#: app/scripts/liveblog-edit/blog.service.js
+msgid "There has been an error while generating the embed for the current blog. Please try with another theme and contact our Support Team and provide this error: \"{{error}}\". The embed generation has fallen back to the Default SEO theme for the current blog."
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "There is no contribution yet."
+msgstr ""
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "There was a problem loading the contents of the document"
+msgstr ""
+
 #: app/scripts/liveblog-bloglist/controllers/blog-list.js
 #: app/scripts/liveblog-edit/directives/freetype-image.js
 #: app/scripts/liveblog-edit/directives/output-modal.js
+#: app/scripts/sir-trevor-blocks/locale.js
 msgid "There was a problem with your upload"
 msgstr ""
 
@@ -1823,25 +2661,22 @@ msgid "There was an error getting the themes"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/main.ng1
-msgid ""
-"This blog is {{ blog.blog_status === 'deleted' ? \"going to be deleted\":\n"
-"                            \"closed\" }}!"
+msgid "This blog is closed!"
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "This blog is going to be deleted!"
 msgstr ""
 
 #: app/scripts/liveblog-syndication/views/consumer-edit-form.ng1
+#: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
 #: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
-msgid "This field is required"
-msgstr ""
-
 #: app/template/superdesk-override/apps/users/views/edit-form.html
 msgid "This field is required."
 msgstr ""
 
 #: app/scripts/liveblog-freetypes/module.js
-msgid ""
-"This free type template is currently used in an active live blog.<br/>\n"
-"                        If you change or alter it, you may not be able to edit this kind of free types anymore.<br/>\n"
-"                        Are you sure you want to rename, change or remove it?"
+msgid "This free type template is currently used in an active live blog.<br/>If you change or alter it, you may not be able to edit this kind of free types anymore.<br/>Are you sure you want to rename, change or remove it?"
 msgstr ""
 
 #: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
@@ -1869,7 +2704,7 @@ msgid "Timeline"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/main.ng1
-msgid "To add or edit the content please <a ng-href=\"#/liveblog/settings/{{::blog._id}}\">change the blog status</a> to \"Active\"."
+msgid "To add or edit the content please <a ng-href=\"#/liveblog/settings/{{id}}\">change the blog status</a> to \"Active\"."
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
@@ -1877,7 +2712,36 @@ msgid "To archive a blog, go to blog settings and change the blog status from �
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
-msgid "To be deleted"
+msgid "To be deleted:"
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "To create one, start to compose your post and click on the \"Save draft\" button. You will be able to re-open it later in the editor."
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "To create one, start to compose your post and click on the \"Submit\" button. You will be able to re-open it later in the editor."
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "To learn how to setup and use ESI, click <a href=\"https://liveblog.pro/en/how-to-use-live-blogs-seo-features/\" target=\"_blank\">here.</a>"
+msgstr ""
+
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "To remove a theme from your Live Blog instance, click on the burger menu on the top left and open the Theme Manager. You can now delete a theme by clicking on the “Remove” button."
+msgstr ""
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "To unassign a team member from this blog, simply move your mouse above the below users and click on the X."
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Too many active blogs"
+msgstr ""
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-view.tsx
+msgid "Total Votes: {{count}}"
 msgstr ""
 
 #: app/scripts/liveblog-ui-refresh/UiRefreshBanner.tsx
@@ -1900,6 +2764,31 @@ msgstr ""
 msgid "Turn off feature preview"
 msgstr ""
 
+#: app/scripts/liveblog-edit/components/tagsSelector.tsx
+msgid "Type in or select from the dropdown"
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Un-highlight"
+msgstr ""
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Unable to extend your plan. Please try again or contact support."
+msgstr ""
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Unable to open billing portal. Please try again."
+msgstr ""
+
+#: app/scripts/liveblog-settings/controllers/general-settings.ts
+msgid "Unlisted"
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/main.ng1
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "Unpin"
+msgstr ""
+
 #: app/scripts/liveblog-edit/views/post.ng1
 msgid "Unpublish and save in contributions"
 msgstr ""
@@ -1908,8 +2797,20 @@ msgstr ""
 msgid "Update"
 msgstr ""
 
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Update Billing"
+msgstr ""
+
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "Upload"
+msgstr ""
+
 #: app/scripts/liveblog-edit/views/settings.ng1
 msgid "Upload Image"
+msgstr ""
+
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "Upload your YouTube credentials (beta)"
 msgstr ""
 
 #: app/scripts/liveblog-themes/module.js
@@ -1928,18 +2829,25 @@ msgstr ""
 msgid "Used as author for LiveBlogPosting schema. More info <a href=\"https://schema.org/author\" target=\"_blank\">here</a>."
 msgstr ""
 
+#: app/scripts/liveblog-edit/views/output-modal.ng1
 #: app/scripts/liveblog-edit/views/settings.ng1
 msgid "Used as mainEntityOfPage url for LiveBlogPosting schema. More info <a href=\"https://schema.org/LiveBlogPosting\" target=\"_blank\">here</a>."
+msgstr ""
+
+#: app/index.html
+msgid "User Manual"
 msgstr ""
 
 #: i18n/core-strings.txt
 msgid "User management"
 msgstr ""
 
+#: app/scripts/liveblog-registration/RegisterPage.tsx
 #: i18n/core-strings.txt
 msgid "Username"
 msgstr ""
 
+#: app/scripts/liveblog-edit/views/settings.ng1
 #: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
 msgid "Users"
 msgstr ""
@@ -1953,7 +2861,21 @@ msgid "Users Profile"
 msgstr ""
 
 #: app/scripts/liveblog-themes/views/list.ng1
-msgid "Version"
+msgid "Version:"
+msgstr ""
+
+#: app/scripts/sir-trevor-blocks/locale.js
+#: app/scripts/sir-trevor-blocks/video-block.js
+msgid "Video"
+msgstr ""
+
+#: app/scripts/liveblog-edit/components/itemEmbedFacebook.tsx
+#: app/scripts/liveblog-edit/components/itemEmbedInstagram.tsx
+msgid "View post on {{provider}}"
+msgstr ""
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-view.tsx
+msgid "Votes: {{count}}"
 msgstr ""
 
 #: app/scripts/liveblog-edit/controllers/blog-settings.js
@@ -1961,35 +2883,45 @@ msgid "Wait! Deleting old posts"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-freetypes/views/list.ng1
+#: app/scripts/liveblog-themes/views/list.ng1
 msgid "Want to upgrade to a plan more suitable to your needs? Email us at <a href=\"{{mailto}}\">upgrade@liveblog.pro</a> and tell us when and how we can best contact you to take your order."
 msgstr ""
 
-#: app/scripts/liveblog-freetypes/views/list.ng1
-msgid "Want to upgrade to a plan more suitable to your needs? Email us at <a href=\"{{self.mailto}}\">upgrade@liveblog.pro</a> and tell us when and how we can best contact you to take your order."
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Warning: You have used {{ bandwidthPercentage }}% of your allocated bandwidth. Please contact your admin."
 msgstr ""
 
 #: app/scripts/liveblog-syndication/views/consumer-edit-form.ng1
-msgid "Webhook Url"
+#: app/scripts/liveblog-syndication/views/consumer-list.ng1
+msgid "Webhook URL"
 msgstr ""
 
-#: app/scripts/liveblog-syndication/views/consumer-list.ng1
-msgid "Webhook url"
+#: app/scripts/liveblog-syndication/views/consumer-list-item.ng1
+#: app/scripts/liveblog-syndication/views/producer-list-item.ng1
+msgid "Webhook URL unreachable"
+msgstr ""
+
+#: app/scripts/liveblog-syndication/views/consumer-list-item.ng1
+#: app/scripts/liveblog-syndication/views/producer-list-item.ng1
+msgid "Webhook URL up & running"
 msgstr ""
 
 #: app/scripts/liveblog-syndication/directives/consumer-list.js
-msgid ""
-"When refreshing the API key, please be\n"
-"aware that syndication will fail, until the new key has been\n"
-"copied to the consumer instance! Are you sure you want to refresh\n"
-"the API key?"
+msgid "When refreshing the API key, please be aware that syndication will fail, until the new key has been copied to the consumer instance! Are you sure you want to refresh the API key?"
 msgstr ""
 
 #: app/scripts/sir-trevor-blocks/index.js
 msgid "Write here (or press Ctrl+Shift+V to paste unformatted text)..."
 msgstr ""
 
+#: app/scripts/liveblog-settings/components/tagsManager.tsx
+msgid "Write your tags and hit ENTER or TAB key"
+msgstr ""
+
 #: app/scripts/liveblog-edit/views/post.ng1
-msgid "You and <strong>{{editFlag.others[0].display_name}}</strong> are working on this post."
+msgid "You and <strong>{{name}}</strong> are working on this post."
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/controllers/blog-list.js
@@ -2000,6 +2932,18 @@ msgstr ""
 msgid "You are working on this post."
 msgstr ""
 
+#: app/scripts/liveblog-themes/views/theme-settings-modal.ng1
+msgid "You did not enter a number"
+msgstr ""
+
+#: app/scripts/liveblog-advertising/controllers/advertising.js
+msgid "You do not have enough permissions to remove this advertisement"
+msgstr ""
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "You don't have any draft yet."
+msgstr ""
+
 #: app/scripts/liveblog-edit/controllers/blog-edit.js
 msgid "You have content in the editor. You will lose it if you continue without saving it before."
 msgstr ""
@@ -2008,34 +2952,67 @@ msgstr ""
 msgid "You have reached the maximum number of active blogs on your Live Blog plan. You can either:"
 msgstr ""
 
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "You have reached the maximum number of team members for this blog. You can either:"
+msgstr ""
+
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "You have reached the maximum number of themes on your Live Blog plan. You can either:"
+msgstr ""
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "You have the following errors:"
+msgstr ""
+
 #: app/scripts/liveblog-edit/controllers/blog-settings.js
 msgid "You have unsaved settings. Are you sure you want to leave the page?"
 msgstr ""
 
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "You must have a block of type {{type}}"
+msgstr ""
+
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "You want to customize a Live Blog theme? All you need is someone in your team with frontend development skills, a download of the <a href=\"https://github.com/liveblog/generator-liveblog-theme\" target=\"_blank\">theme generator</a> and with a good read of our <a href=\"https://sofab.atlassian.net/wiki/spaces/LIVEBLOG/pages/9667641534/Live+Blog+themes\" target=\"_blank\">documentation in the Wiki</a> - you can easily introduce a theme extension matching the exact needs of your organisation."
+msgstr ""
+
 #: app/scripts/liveblog-edit/controllers/blog-edit.js
-msgid ""
-"You will lose the oldest post as posts\n"
-"                    limit exceeds. Are you sure to continue?<br/>\n"
-"                        <input type=\"checkbox\" ng-model=\"preventDialog\" id=\"prevent_dialog\">\n"
-"                        Prevent additional dialogs!"
+msgid "You will lose the oldest post as posts limit exceeds. Are you sure to continue?<br/><input type=\"checkbox\" ng-model=\"preventDialog\" id=\"prevent_dialog\"> Prevent additional dialogs!"
 msgstr ""
 
 #: app/scripts/liveblog-edit/controllers/blog-settings.js
-msgid ""
-"You will lose the oldest posts beyond\n"
-"                    set limit. Are you sure to continue?"
+msgid "You will lose the oldest posts beyond set limit. Are you sure to continue?"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/post.ng1
-msgid "You, <strong>{{editFlag.others[0].display_name}}</strong> and {{editFlag.others.length - 1}} more are working on this post."
+msgid "You, <strong>{{name}}</strong> and {{$count}} other are working on this post."
+msgid_plural "You, <strong>{{name}}</strong> and {{$count}} others are working on this post."
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/scripts/liveblog-settings/views/general.ng1
+msgid "YouTube privacy status"
 msgstr ""
 
 #: app/template/superdesk-override/apps/users/views/edit-form.html
 msgid "Your Slack user name without the leading @"
 msgstr ""
 
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Your plan has expired."
+msgstr ""
+
 #: app/scripts/liveblog-registration/login-screen.html
 msgid "Your session has expired."
+msgstr ""
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Your subscription is inactive."
+msgstr ""
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Your subscription needs attention."
 msgstr ""
 
 #: app/scripts/liveblog-freetypes/views/list.ng1
@@ -2048,24 +3025,12 @@ msgstr ""
 msgid "active"
 msgstr ""
 
-#: app/template/core/menu/notifications/views/notifications.html
-msgid "added you as a member to"
-msgstr ""
-
-#: app/scripts/liveblog-syndication/directives/consumer-list.js
-msgid "api key updated."
-msgstr ""
-
 #: app/scripts/liveblog-bloglist/views/main.ng1
 msgid "blog list embed"
 msgstr ""
 
-#: app/scripts/liveblog-edit/controllers/blog-settings.js
-msgid "blog settings saved"
-msgstr ""
-
-#: app/scripts/liveblog-themes/views/list.ng1
-msgid "blogs"
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "by {{user}}"
 msgstr ""
 
 #. character counter after a number, as in "12 characters"
@@ -2073,16 +3038,12 @@ msgstr ""
 msgid "characters"
 msgstr ""
 
-#: app/template/core/menu/notifications/views/notifications.html
-msgid "commented on"
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "close"
 msgstr ""
 
-#: app/template/superdesk-override/apps/users/views/edit-form.html
-msgid "confirm"
-msgstr ""
-
-#: app/template/superdesk-override/apps/users/views/edit-form.html
-msgid "current"
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "day"
 msgstr ""
 
 #: app/template/superdesk-override/apps/users/views/edit-form.html
@@ -2092,6 +3053,10 @@ msgstr ""
 #: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
 #: app/template/superdesk-override/apps/users/views/edit-form.html
 msgid "email"
+msgstr ""
+
+#: app/template/core/menu/views/menu.html
+msgid "feature preview"
 msgstr ""
 
 #: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
@@ -2106,23 +3071,6 @@ msgstr ""
 #: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
 #: app/template/superdesk-override/apps/users/views/edit-form.html
 msgid "inactive"
-msgstr ""
-
-#: app/scripts/liveblog-syndication/directives/producer-list.js
-msgid "is not reachable"
-msgstr ""
-
-#: app/scripts/liveblog-syndication/directives/consumer-list.js
-msgid "is offline"
-msgstr ""
-
-#: app/scripts/liveblog-syndication/directives/consumer-list.js
-#: app/scripts/liveblog-syndication/directives/producer-list.js
-msgid "is online"
-msgstr ""
-
-#: app/scripts/liveblog-syndication/directives/producer-list.js
-msgid "key is invalid"
 msgstr ""
 
 #: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
@@ -2143,29 +3091,27 @@ msgstr ""
 msgid "member since"
 msgstr ""
 
-#: app/template/core/menu/notifications/views/notifications.html
-msgid "mentioned you"
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "month"
 msgstr ""
 
+#. Hint after a form field label (e.g. "Name") when it is already used. Not a sentence.
 #: app/scripts/liveblog-advertising/ads-util.service.js
 msgid "must be unique"
 msgstr ""
 
 #: app/scripts/liveblog-syndication/views/consumer-edit-form.ng1
-msgid "name"
-msgstr ""
-
 #: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
-msgid "name<span class=\"ft-alert\" ng-if=\"notValidName(producer, producers)\">{{ notValidName(producer, producers) }}</span>"
-msgstr ""
-
-#: app/template/superdesk-override/apps/users/views/edit-form.html
-msgid "new"
+msgid "name"
 msgstr ""
 
 #. pagination, as in "1-20 of 45"
 #: i18n/core-strings.txt
 msgid "of"
+msgstr ""
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "one-time"
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
@@ -2174,17 +3120,9 @@ msgstr ""
 msgid "or Select from computer"
 msgstr ""
 
-#: app/scripts/liveblog-edit/views/output-embed-code-modal.ng1
-msgid "output channel"
-msgstr ""
-
 #: app/scripts/liveblog-registration/login-screen.html
 #: app/template/superdesk-override/apps/users/views/edit-form.html
 msgid "password"
-msgstr ""
-
-#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
-msgid "past due"
 msgstr ""
 
 #: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
@@ -2204,24 +3142,16 @@ msgid "please provide a valid email address"
 msgstr ""
 
 #: app/template/superdesk-override/apps/users/views/edit-form.html
-msgid "please use only letters (a-z), numbers (0-9), dashes (&mdash;), underscores (_), apostrophes (') and periods (.)"
+msgid "please use only letters (a-z), numbers (0-9), hyphens (-), underscores (_), apostrophes (') and periods (.)"
 msgstr ""
 
 #: app/scripts/sir-trevor-blocks/index.js
 msgid "quote"
 msgstr ""
 
-#: app/template/core/menu/notifications/views/notifications.html
-msgid "request access to"
-msgstr ""
-
+#. Hint after a form field label (e.g. "Name") when it is empty. Not a sentence.
 #: app/scripts/liveblog-advertising/ads-util.service.js
-#: app/scripts/liveblog-freetypes/views/list.ng1
 msgid "required"
-msgstr ""
-
-#: app/scripts/liveblog-edit/controllers/blog-settings.js
-msgid "saving blog settings"
 msgstr ""
 
 #: app/template/superdesk-override/apps/users/views/edit-form.html
@@ -2232,6 +3162,10 @@ msgstr ""
 msgid "sorry, this username is already taken."
 msgstr ""
 
+#: app/template/core/menu/views/menu.html
+msgid "stable"
+msgstr ""
+
 #: app/scripts/liveblog-bloglist/views/main.ng1
 msgid "switch to grid view"
 msgstr ""
@@ -2240,16 +3174,12 @@ msgstr ""
 msgid "switch to list view"
 msgstr ""
 
-#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
-msgid "unknown"
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "unavailable"
 msgstr ""
 
 #: app/scripts/liveblog-impersonation/ImpersonationBanner.tsx
 msgid "unknown user"
-msgstr ""
-
-#: app/scripts/liveblog-bloglist/views/main.ng1
-msgid "updated"
 msgstr ""
 
 #: app/scripts/sir-trevor-blocks/embed-block.js
@@ -2261,52 +3191,90 @@ msgstr ""
 msgid "username"
 msgstr ""
 
-#: app/scripts/liveblog-bloglist/views/main.ng1
-#: app/scripts/liveblog-syndication/views/syndication.ng1
-msgid "{{ ::state.text }}"
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "week"
 msgstr ""
 
-#: app/scripts/liveblog-themes/views/theme-settings-modal.ng1
-msgid "{{ ::tab }}"
-msgstr ""
-
-#: app/scripts/liveblog-advertising/views/advert-modal.ng1
-msgid "{{ advert._id? 'Edit Advert': 'Add Advert' | translate }}"
-msgstr ""
-
-#: app/scripts/liveblog-registration/login-screen.html
-msgid "{{ labels.saml }}"
-msgstr ""
-
-#: app/scripts/liveblog-themes/views/theme-settings-modal.ng1
-msgid "{{ option.label }}"
-msgstr ""
-
-#: app/scripts/liveblog-edit/views/output-modal.ng1
-msgid "{{ self.output._id? 'Edit': 'Add' | translate }} output"
-msgstr ""
-
-#: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
-msgid "{{actionName}}"
-msgstr ""
-
-#: app/scripts/liveblog-syndication/views/consumer-edit-form.ng1
-msgid "{{consumerForm.webhook_url.issue}}"
-msgstr ""
-
-#: app/template/superdesk-override/apps/users/views/edit-form.html
-msgid "{{error.email}}"
-msgstr ""
-
-#: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
-msgid "{{producerForm.api_url.issue}}"
-msgstr ""
-
-#: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
-msgid "{{producerForm.consumer_api_key.issue}}"
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "year"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/main.ng1
-msgid "{{selectedPostType.name}}"
+msgid "{{$count}} PINNED POST"
+msgid_plural "{{$count}} PINNED POSTS"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "{{$count}} day"
+msgid_plural "{{$count}} days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "{{$count}} item selected"
+msgid_plural "{{$count}} items selected"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "{{$count}} month"
+msgid_plural "{{$count}} months"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "{{$count}} week"
+msgid_plural "{{$count}} weeks"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "{{$count}} year"
+msgid_plural "{{$count}} years"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "{{$count}}-day access, extend anytime from your dashboard"
+msgid_plural "{{$count}}-day access, extend anytime from your dashboard"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/scripts/liveblog-syndication/directives/producer-list.js
+msgid "{{name}} is not reachable"
+msgstr ""
+
+#: app/scripts/liveblog-syndication/directives/consumer-list.js
+msgid "{{name}} is offline"
+msgstr ""
+
+#: app/scripts/liveblog-syndication/directives/consumer-list.js
+#: app/scripts/liveblog-syndication/directives/producer-list.js
+msgid "{{name}} is online"
+msgstr ""
+
+#: app/scripts/liveblog-syndication/directives/producer-list.js
+msgid "{{name}} key is invalid"
+msgstr ""
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "{{name}} must not be empty"
+msgstr ""
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-view.tsx
+msgid "{{percent}}%"
+msgstr ""
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "{{percent}}% OFF"
+msgstr ""
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "{{price}} / {{interval}}"
+msgstr ""
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "{{type}} block is invalid"
 msgstr ""
 

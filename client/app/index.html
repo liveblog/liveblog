@@ -19,15 +19,15 @@
     <div sd-superdesk-view></div>
 
     <a class="btn btn--primary btn--contact-support" target="_blank" href="https://sourcefabricberlin.zendesk.com/hc/en-us/requests/new">
-        <span>Contact</span> Support
+        <span translate>Contact Support</span>
     </a>
 
     <div class="dropdown help-link liveblog-help" dropdown style="visibility: hidden">
-        <div class="dropdown__toggle" dropdown__toggle style="cursor:pointer">Help <b class="caret"></b></div>
+        <div class="dropdown__toggle" dropdown__toggle style="cursor:pointer"><span translate>Help</span> <b class="caret"></b></div>
         <ul class="dropdown__menu" style="min-width: 90px;">
-            <li><a href="https://liveblog.pro/helpdesk" target="_blank">Helpdesk</a></li>
+            <li><a href="https://liveblog.pro/helpdesk" target="_blank" translate>Helpdesk</a></li>
             <li><a href="https://github.com/liveblog/liveblog" target="_blank">Github</a></li>
-            <li translate ng-click="aboutModal = aboutModal? false: true"><button translate>About</button></li>
+            <li ng-click="aboutModal = aboutModal? false: true"><button translate>About</button></li>
             <li ng-click="$root.toggleUiRefresh()">
                 <button ng-if="!$root.uiRefreshEnabled" data-testid="ui-refresh-toggle" translate>Try the new look</button>
                 <button ng-if="$root.uiRefreshEnabled" data-testid="ui-refresh-toggle" translate>Back to the classic look</button>
@@ -42,7 +42,7 @@
         <div class="modal__body">
             <div>
                 <div style="display:inline-block">
-                    <div translate class="text-title">
+                    <div class="text-title">
                         Sourcefabric Live Blog
                     </div>
                     <div translate class="text-subtitle">
@@ -55,12 +55,10 @@
             </div>
             <div class="about-page-text">
                 <p>
-                    <div style="font-weight: 700" translate>
+                    <div style="font-weight: 700">
                         Live Blog 4.0.0-rc9
                     </div>
-                    <div translate>
-                        Released on October 28, 2026
-                    </div>
+                    <div translate translate-params-date="'October 28, 2026'">Released on {{date}}</div>
                 </p>
                 <p translate>
                     Sourcefabric's <a href="https://www.sourcefabric.org/en/liveblog/" target="_blank">Live Blog</a> is an open source web app that enables journalists to provide immediate and ongoing coverage on rapidly evolving news events. Live Blog is powered by the <a href="http://www.superdesk.org/" target="_blank">Superdesk platform</a> and developed with love.
@@ -71,7 +69,7 @@
                 </p>
                 <p>
                     <div translate>Looking for help or support?</div>
-                    <div><a href="https://sourcefabricberlin.zendesk.com/hc/en-us/categories/200381349-Live-Blog" target="_blank">User Manual</a></div>
+                    <div><a href="https://sourcefabricberlin.zendesk.com/hc/en-us/categories/200381349-Live-Blog" target="_blank" translate>User Manual</a></div>
                 </p>
                 <p translate>
                     Get in touch with us via direct email <a href="mailto:liveblog@sourcefabric.org" target="_top">liveblog@sourcefabric.org</a>

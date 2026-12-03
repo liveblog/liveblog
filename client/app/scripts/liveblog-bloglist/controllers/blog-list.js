@@ -1,11 +1,11 @@
 import {ACTIVE_STATE, ARCHIVED_STATE, DELETED_STATE} from './constants';
 import _ from 'lodash';
+import {t, tn} from 'liveblog-common/i18n';
 
 BlogListController.$inject = [
     '$scope',
     '$location',
     'api',
-    'gettext',
     'upload',
     'selectedFilter',
     '$q',
@@ -23,7 +23,6 @@ export default function BlogListController(
     $scope,
     $location,
     api,
-    gettext,
     upload,
     selectedFilter,
     $q,
@@ -44,7 +43,7 @@ export default function BlogListController(
     ];
     $scope.activeState = $scope.states.find((x) => x.name === selectedFilter);
     $scope.creationStep = 'Details';
-    $scope.requestAccessMessage = gettext('Click to request access');
+    $scope.requestAccessMessage = t('Click to request access');
     $scope.blogMembers = [];
     $scope.changeState = function(state) {
         $scope.activeState = state;
@@ -120,15 +119,20 @@ export default function BlogListController(
 
     function bulkDelete(blog) {
         api.blogs.remove(angular.copy(blog)).then((message) => {
-            notify.info(gettext('Blog removed'));
+            notify.info(t('Blog removed'));
         }, () => {
-            notify.error(gettext('Something went wrong'));
+            notify.error(t('Something went wrong. Please try again later'));
         });
     }
 
     $scope.askDestroyBlog = function() {
-        modal.confirm(gettext(`ATTENTION: If you proceed with this action the blog(s) will be removed permanetly.
-                This cannot be undone later. Do you want to remove the blog(s)?`))
+        /* eslint-disable max-len */
+        modal.confirm(tn(
+            'ATTENTION: If you proceed with this action the blog will be removed permanently. This cannot be undone later. Do you want to remove the blog?',
+            'ATTENTION: If you proceed with this action the {{$count}} blogs will be removed permanently. This cannot be undone later. Do you want to remove the blogs?',
+            $scope.bulkActions
+        ))
+        /* eslint-enable max-len */
             .then(() => {
                 var selectedBlogs = [];
 
@@ -143,9 +147,25 @@ export default function BlogListController(
     };
 
     $scope.askRemoveBlog = function() {
-        modal.confirm(`The blog(s) will be in <b>Deleted Blogs</b> tab during ${config.daysRemoveDeletedBlogs}
-            day(s), after that period will be removed permanently.<br /><br />
-            Are you sure you want to delete the blog(s)?`)
+        /* eslint-disable max-len */
+        const moved = tn(
+            'The blog will be moved to the <b>Deleted Blogs</b> tab.',
+            'The blogs will be moved to the <b>Deleted Blogs</b> tab.',
+            $scope.bulkActions
+        );
+        const retention = tn(
+            'Deleted blogs are removed permanently after {{$count}} day.',
+            'Deleted blogs are removed permanently after {{$count}} days.',
+            config.daysRemoveDeletedBlogs
+        );
+        const question = tn(
+            'Are you sure you want to delete the blog?',
+            'Are you sure you want to delete the blogs?',
+            $scope.bulkActions
+        );
+
+        modal.confirm(`${moved} ${retention}<br /><br />${question}`)
+        /* eslint-enable max-len */
             .then(() => {
                 $scope.bulkAction(DELETED_STATE);
             });
@@ -206,11 +226,11 @@ export default function BlogListController(
 
                 blogService.update(blog, newBlog).then((blog) => {
                     if (blog.blog_status === ARCHIVED_STATE.code) {
-                        notify.info(gettext('Blog(s) moved to archived'));
+                        notify.info(t('Blog moved to archived'));
                     } else if (blog.blog_status === DELETED_STATE.code) {
-                        notify.info(gettext('Blog(s) will be deleted'));
+                        notify.info(t('Blog will be deleted'));
                     } else {
-                        notify.info(gettext('Blog(s) is actived now'));
+                        notify.info(t('Blog is active now'));
                     }
                     deferred.resolve();
                     $scope.bulkActions = 0;
@@ -269,7 +289,7 @@ export default function BlogListController(
             }, (error) => {
                 $scope.creationInProcess = false;
                 // Error handler
-                $scope.newBlogError = gettext('Something went wrong. Please try again later');
+                $scope.newBlogError = t('Something went wrong. Please try again later');
             }));
     };
 
@@ -300,7 +320,7 @@ export default function BlogListController(
                     $scope.newBlog.picture_renditions = response.data.renditions;
                 }, (error) => {
                     notify.error(
-                        error.statusText !== '' ? error.statusText : gettext('There was a problem with your upload')
+                        error.statusText !== '' ? error.statusText : t('There was a problem with your upload')
                     );
                 }, (progress) => {
                     $scope.progress.width = Math.round(progress.loaded / progress.total * 100.0);
@@ -377,25 +397,25 @@ export default function BlogListController(
         }
 
         if (showRequestDialog) {
-            notify.info(gettext('Sending request'));
+            notify.info(t('Sending request'));
             api('request_membership')
                 .save({blog: blog._id})
                 .then(
                     (data) => {
-                        notify.info(gettext('Request sent'));
+                        notify.info(t('Request sent'));
                     },
                     (data) => {
-                        let message = gettext('Something went wrong, plase try again later!');
+                        let message = t('Something went wrong. Please try again later');
 
                         if (data.data._message === 'A request has already been sent') {
-                            message = gettext('A request has already been sent');
+                            message = t('A request has already been sent');
                         }
                         notify.error(message, 5000);
                     }
                 );
             $scope.closeAccessRequest();
         } else {
-            notify.error(gettext('You are already member of this blog\'s team'));
+            notify.error(t('You are already member of this blog\'s team'));
         }
     };
 
@@ -427,7 +447,7 @@ export default function BlogListController(
     };
 
     $scope.removeImage = function() {
-        modal.confirm(gettext('Are you sure you want to remove the blog image?')).then(() => {
+        modal.confirm(t('Are you sure you want to remove the blog image?')).then(() => {
             $scope.preview.url = '';
             $scope.progress.width = 0;
         });

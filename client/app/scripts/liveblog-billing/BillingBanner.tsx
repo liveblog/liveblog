@@ -1,6 +1,7 @@
 import React from 'react';
 import { apiGet, apiPost, ApiError } from '../liveblog-common/api';
 import { getToken } from '../liveblog-common/session';
+import { t, onLanguageChange } from '../liveblog-common/i18n';
 
 interface IProps {
     onError?: (message: string) => void;
@@ -25,9 +26,15 @@ interface IState {
 export class BillingBanner extends React.Component<IProps, IState> {
     state: IState = { billingStatus: null };
     private latestRequest = 0;
+    private unsubscribeLanguage: () => void;
 
     componentDidMount() {
+        this.unsubscribeLanguage = onLanguageChange(() => this.forceUpdate());
         this.loadStatus();
+    }
+
+    componentWillUnmount() {
+        this.unsubscribeLanguage();
     }
 
     componentDidUpdate(prevProps: IProps) {
@@ -88,12 +95,12 @@ export class BillingBanner extends React.Component<IProps, IState> {
                 }
 
                 if (onError) {
-                    onError('Unable to open billing portal. Please try again.');
+                    onError(t('Unable to open billing portal. Please try again.'));
                 }
             })
             .catch(() => {
                 if (onError) {
-                    onError('Unable to open billing portal. Please try again.');
+                    onError(t('Unable to open billing portal. Please try again.'));
                 }
             });
     }
@@ -101,7 +108,7 @@ export class BillingBanner extends React.Component<IProps, IState> {
     private handleExtend = () => {
         const { onError } = this.props;
         const { billingStatus } = this.state;
-        const fallbackMessage = 'Unable to extend your plan. Please try again or contact support.';
+        const fallbackMessage = t('Unable to extend your plan. Please try again or contact support.');
 
         if (!getToken() || !billingStatus?.checkoutPriceId) {
             return;
@@ -136,6 +143,10 @@ export class BillingBanner extends React.Component<IProps, IState> {
         }
 
         if (billingStatus.redirect === 'extend') {
+            // eslint-disable-next-line spaced-comment
+            /// Button label: extend (renew) the subscription plan that has expired. Not "continue".
+            const extendLabel = t('Extend');
+
             return (
                 <div
                     className="billing-banner alert alert-warning"
@@ -144,10 +155,10 @@ export class BillingBanner extends React.Component<IProps, IState> {
                     <div className="billing-banner__content">
                         <div className="billing-banner__copy">
                             <strong>
-                                Your plan has expired.
+                                {t('Your plan has expired.')}
                             </strong>
                             <span>
-                                Extend your plan to continue.
+                                {t('Extend your plan to continue.')}
                             </span>
                         </div>
                         <button
@@ -155,7 +166,7 @@ export class BillingBanner extends React.Component<IProps, IState> {
                             onClick={this.handleExtend}
                             type="button"
                         >
-                            Extend
+                            {extendLabel}
                         </button>
                     </div>
                 </div>
@@ -171,11 +182,10 @@ export class BillingBanner extends React.Component<IProps, IState> {
                     <div className="billing-banner__content">
                         <div className="billing-banner__copy">
                             <strong>
-                                Your subscription needs attention.
+                                {t('Your subscription needs attention.')}
                             </strong>
                             <span>
-                                LiveBlog is in read-only mode
-                                until billing is updated.
+                                {t('LiveBlog is in read-only mode until billing is updated.')}
                             </span>
                         </div>
                         <button
@@ -183,7 +193,7 @@ export class BillingBanner extends React.Component<IProps, IState> {
                             onClick={this.handleAction}
                             type="button"
                         >
-                            Update Billing
+                            {t('Update Billing')}
                         </button>
                     </div>
                 </div>
@@ -198,11 +208,10 @@ export class BillingBanner extends React.Component<IProps, IState> {
                 <div className="billing-banner__content">
                     <div className="billing-banner__copy">
                         <strong>
-                            Your subscription is inactive.
+                            {t('Your subscription is inactive.')}
                         </strong>
                         <span>
-                            Please contact support to activate
-                            your account.
+                            {t('Please contact support to activate your account.')}
                         </span>
                     </div>
                     <a
@@ -211,7 +220,7 @@ export class BillingBanner extends React.Component<IProps, IState> {
                         target="_blank"
                         rel="noopener noreferrer"
                     >
-                        Contact Support
+                        {t('Contact Support')}
                     </a>
                 </div>
             </div>

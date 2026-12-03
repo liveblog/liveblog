@@ -1,6 +1,7 @@
 /* eslint complexity: ["error", 12] */
 import _ from 'lodash';
 import postsTpl from 'scripts/liveblog-edit/views/posts-list.ng1';
+import {t} from 'liveblog-common/i18n';
 
 lbPostsList.$inject = ['postsService', 'notify', '$timeout', 'PagesManager'];
 
@@ -98,7 +99,7 @@ export default function lbPostsList(postsService, notify, $timeout, PagesManager
                         self.clearReorder();
                     }, () => {
                         self.hideAllPosts = false;
-                        notify.error(gettext('Something went wrong. Please reload and try again later'));
+                        notify.error(t('Something went wrong. Please reload and try again later'));
                     });
             },
             removePostFromList: function(post) {
@@ -207,7 +208,7 @@ export default function lbPostsList(postsService, notify, $timeout, PagesManager
 
     const notifyScheduledPostPublished = (eventParams) => {
         if (eventParams.scheduled_done) {
-            notify.info(gettext('Scheduled post has been published'));
+            notify.info(t('Scheduled post has been published'));
         }
     };
 
@@ -223,7 +224,7 @@ export default function lbPostsList(postsService, notify, $timeout, PagesManager
             // if post was removed and was a syndicated one
             if (eventParams.deleted && eventParams.syndicated) {
                 listInstance.pagesManager.removePost(posts[0]);
-                return notify.info(gettext('Syndicated post removed by the producer'));
+                return notify.info(t('Syndicated post removed by the producer'));
             }
 
             const maxPublishedDate = getMaxPublishedDate(posts, eventParams.updated);
@@ -232,7 +233,7 @@ export default function lbPostsList(postsService, notify, $timeout, PagesManager
             listInstance.pagesManager.retrieveUpdate(true, maxPublishedDate).then(() => {
                 refreshInstagramEmbeds();
                 if (eventParams.deleted === true) {
-                    notify.info(gettext('Post removed'));
+                    notify.info(t('Post removed'));
                 }
                 listInstance.isLoading = false;
             });

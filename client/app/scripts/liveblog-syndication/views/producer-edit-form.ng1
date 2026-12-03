@@ -24,7 +24,7 @@
             <div class="title">{{ 'General' | translate }} <span class="required-info" translate>* mandatory fields</span></div>
             <fieldset class="label-light">
                 <div sd-info-item>
-                  <label for="name" translate>name<span class="ft-alert" ng-if="notValidName(producer, producers)">{{ notValidName(producer, producers) }}</span></label>
+                  <label for="name"><span translate>name</span><span class="ft-alert" ng-if="notValidName(producer, producers)">{{ notValidName(producer, producers) }}</span></label>
                   <input
                     type="text"
                     name="name"
@@ -35,11 +35,11 @@
                   <div
                       class="error"
                       ng-show="producerForm.attempted && producerForm.name.$error.required"
-                      translate>This field is required</div>
+                      translate>This field is required.</div>
                 </div>
 
                 <div sd-info-item>
-                  <label for="api_url" translate>Api Url</label>
+                  <label for="api_url" translate>API URL</label>
                   <input
                     type="text"
                     name="api_url"
@@ -50,16 +50,16 @@
                   <div
                       class="error"
                       ng-show="producerForm.attempted && producerForm.api_url.$error.required"
-                      translate>This field is required</div>
+                      translate>This field is required.</div>
                 </div>
                 <div
                       class="error"
                       ng-show="producerForm.attempted && producerForm.api_url.issue"
-                      translate>{{producerForm.api_url.issue}}
+                      >{{producerForm.api_url.issue}}
                 </div>
 
                 <div sd-info-item>
-                  <label for="consumer_api_key" translate>Consumer Api Key</label>
+                  <label for="consumer_api_key" translate>Consumer API key</label>
                   <input
                     type="text"
                     name="consumer_api_key"
@@ -72,11 +72,11 @@
                   <div
                       class="error"
                       ng-show="producerForm.attempted && producerForm.consumer_api_key.$error.required"
-                      translate>This field is required</div>
+                      translate>This field is required.</div>
                   <div
                       class="error"
                       ng-show="producerForm.attempted && producerForm.consumer_api_key.issue"
-                      translate>{{producerForm.consumer_api_key.issue}}</div>
+                      >{{producerForm.consumer_api_key.issue}}</div>
                 </div>
 
             </fieldset>

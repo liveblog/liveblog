@@ -1,3 +1,5 @@
+import {t} from 'liveblog-common/i18n';
+import {defineLazyTexts} from './locale';
 import handlePlaceholder from './handle-placeholder';
 import MediaUploader from './helpers/media-uploader';
 
@@ -33,16 +35,13 @@ export const getYoutubeID = (url) => {
 };
 
 export default function videoBlock(SirTrevor, config) {
-    return SirTrevor.Block.extend({
+    const Block = SirTrevor.Block.extend({
         type: 'video',
         icon_name: 'video',
         title: function() {
-            return 'Video';
+            return t('Video');
         },
         droppable: true,
-        descriptionPlaceholder: window.gettext('Add a description'),
-        authorPlaceholder: window.gettext('Add author'),
-        titlePlaceholder: window.gettext('Add title'),
 
         editorHTML: function() {
             return [
@@ -91,7 +90,7 @@ export default function videoBlock(SirTrevor, config) {
             }
 
             self.$('#updateButton').on('click', () => {
-                let message = 'Are you sure to update the credentials?';
+                let message = t('Are you sure to update the credentials?');
 
                 self.getOptions().displayModalBox(message);
             });
@@ -175,7 +174,7 @@ export default function videoBlock(SirTrevor, config) {
                         message = errorResponse.error.message;
                     } finally {
                         alert(message // eslint-disable-line
-                            + '\nThe direct video upload requires a connection to Youtube');
+                            + '\n' + t('The direct video upload requires a connection to YouTube'));
 
                         self.ready();
                         $('[data-icon="close"]').show();
@@ -366,4 +365,12 @@ export default function videoBlock(SirTrevor, config) {
         },
 
     });
+
+    defineLazyTexts(Block, {
+        descriptionPlaceholder: () => t('Add a description'),
+        authorPlaceholder: () => t('Add author'),
+        titlePlaceholder: () => t('Add title'),
+    });
+
+    return Block;
 }

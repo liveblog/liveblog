@@ -5,12 +5,11 @@ import {
     isImpersonating,
     stopImpersonation,
 } from './impersonation';
+import { t } from '../liveblog-common/i18n';
+import { useLanguage } from '../liveblog-common/i18n/react';
 
-interface IProps {
-    gettext: (text: string) => string;
-}
-
-export const ImpersonationBanner: React.FunctionComponent<IProps> = ({ gettext }) => {
+export const ImpersonationBanner: React.FunctionComponent = () => {
+    useLanguage();
     const [stopping, setStopping] = useState(false);
 
     if (!isImpersonating()) {
@@ -23,7 +22,7 @@ export const ImpersonationBanner: React.FunctionComponent<IProps> = ({ gettext }
     const details = [tenant && tenant.name, user.role || user.user_type]
         .filter((x) => Boolean(x))
         .join(', ');
-    const text = gettext('Impersonating') + ' ' + (user.display_name || gettext('unknown user'))
+    const text = t('Impersonating {{name}}', { name: user.display_name || t('unknown user') })
         + (details ? ' (' + details + ')' : '');
 
     return (
@@ -39,7 +38,7 @@ export const ImpersonationBanner: React.FunctionComponent<IProps> = ({ gettext }
                     stopImpersonation();
                 }}
             >
-                {gettext('Stop impersonating')}
+                {t('Stop impersonating')}
             </button>
         </div>
     );
