@@ -33,11 +33,11 @@
     <div class="content">
       <ul>
         <li ng-repeat="item in menu | filter:{ adminTools: false } | orderBy:'priority'" ng-class="{active: item.isActive}">
-          <a ng-href="#{{ :: item.href }}" ng-attr-title="{{ :: item.description ? (item.description | translate) : undefined }}">{{ :: item.label | translate }}</a>
+          <a ng-href="#{{ :: item.href }}" title="{{ :: item.description ? (item.description | translate) : '' }}">{{ :: item.label | translate }}</a>
         </li>
         <li class="main-menu_group-header" translate ng-if="adminOptions.length > 0">Admin tools</li>
         <li ng-repeat="item in menu | filter:{ adminTools: true } | orderBy:'priority' as adminOptions" ng-class="{active: item.isActive}">
-          <a ng-href="#{{ :: item.href }}" ng-attr-title="{{ :: item.description ? (item.description | translate) : undefined }}">
+          <a ng-href="#{{ :: item.href }}" title="{{ :: item.description ? (item.description | translate) : '' }}">
             {{ :: item.label | translate }}
             <sup class="btn-toggle-label" ng-if="item.betaMark" translate>Beta</sup>
           </a>
