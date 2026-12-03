@@ -11,17 +11,21 @@ The best starting point for the development of custom theme extensions is our Wi
 
 --
 
-Just issue a `npm i` followed by `gulp watch-static`.
+The build runs on Node 22 (the exact version is pinned for Volta in `package.json`, the same one the client uses) with gulp 5. gulp is a local dependency, so run it through `npx`; no global install is needed. The build tasks do not install dependencies, so run `npm i` first and again whenever `package.json` changes.
+
+Just issue a `npm i` followed by `npx gulp watch-static`.
 Development server is up and running at `localhost:8008`.
 Entry point for Browserify is `js/liveblog.js`.
 
 you can also point to an existing liveblog api entry point by add a `--embedUrl` param.
 
 ```shell
-gulp watch-static --embedUrl http://undefined.local:5000/embed/592ec5d15e543257f9f6ffc6
+npx gulp watch-static --embedUrl http://undefined.local:5000/embed/592ec5d15e543257f9f6ffc6
 ```
 
 ## Build
+
+`npx gulp` builds the production bundle: it writes `dist/default-<hash>.js`, `dist/default-<hash>.css` and `dist/rev-manifest.json`, updates the asset names in `theme.json` and regenerates `template.html`. It also bumps the patch version in `theme.json` and `package.json`. `npx gulp devel` does the same without minifying and writes `index.html` with test data instead of `template.html`. `npx gulp lint` runs ESLint.
 
 Use `make` or alternatively zip this directory without the `node_modules` and `.git` folders.
 
