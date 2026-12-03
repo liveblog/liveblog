@@ -1,8 +1,25 @@
 import { ICatalog, addCatalog, resolveLanguage, SOURCE_LANGUAGE } from './index';
+import csCZ from '../../../../i18n/cs_CZ.po';
+import deDE from '../../../../i18n/de_DE.po';
+import es419 from '../../../../i18n/es_419.po';
+import fi from '../../../../i18n/fi.po';
+import fr from '../../../../i18n/fr.po';
+import nb from '../../../../i18n/nb.po';
+import nl from '../../../../i18n/nl.po';
+import ptBR from '../../../../i18n/pt_BR.po';
 
 declare const require: (id: string) => any;
 
-const CATALOGS: { [language: string]: ICatalog } = {};
+const CATALOGS: { [language: string]: ICatalog } = {
+    pt_BR: ptBR,
+    es_419: es419,
+    de_DE: deDE,
+    fr: fr,
+    nb: nb,
+    fi: fi,
+    nl: nl,
+    cs_CZ: csCZ,
+};
 
 // `xx` pseudo-translates the .pot so unmarked strings stand out. Dev builds only.
 if (__I18N_PSEUDO__) {
