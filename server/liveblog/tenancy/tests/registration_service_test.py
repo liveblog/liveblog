@@ -7,7 +7,7 @@ and internal methods. End-to-end validation is covered by
 registration_endpoint_test.py.
 """
 
-from superdesk.tests import TestCase
+from liveblog.tests.base import TestCase
 from superdesk import get_resource_service
 from liveblog.tenancy.registration import RegistrationService
 from liveblog import tenants, users

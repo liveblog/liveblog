@@ -44,6 +44,10 @@ CORE_APPS = [
     "liveblog.auth",
 ]
 
+# Core's default list adds newsroom modules Liveblog does not use; superdesk.users
+# backs core's async auth.
+MODULES = ["superdesk.users"]
+
 
 try:
     from urllib.parse import urlparse
@@ -147,9 +151,10 @@ if env("REDIS_PORT"):
 BROKER_URL = env("CELERY_BROKER_URL", REDIS_URL)
 CELERY_RESULT_BACKEND = env("CELERY_RESULT_BACKEND", REDIS_URL)
 CELERY_ALWAYS_EAGER = env("CELERY_ALWAYS_EAGER", False) == "True"
-# Tasks already use the "eve/json" serializer registered in superdesk.celery_app
-# (AppContextTask.serializer), which handles ObjectId. In eager mode Celery >= 4.3
-# ignores the task-level setting and uses this one instead.
+# Only a task without its own serializer would use this, and there is none:
+# SyncTask (liveblog.tenancy.celery) and superdesk-core's task classes set
+# "context-aware/json", which handles ObjectId, also in eager mode. Current
+# superdesk-core does not register "eve/json".
 CELERY_TASK_SERIALIZER = "eve/json"
 CELERY_ACCEPT_CONTENT = ["pickle", "json"]  # it's using pickle when in eager mode
 CELERY_TASK_PROTOCOL = 1
@@ -245,6 +250,11 @@ S3_USE_HTTPS = False
 FLASK_ASSETS_USE_S3 = False
 AMAZON_S3_SUBFOLDER = env("AMAZON_S3_SUBFOLDER", None)
 USE_S3 = FLASK_ASSETS_USE_S3
+# Flask-S3 reads only FLASKS3_* keys and replaces the templates' url_for unless
+# FLASKS3_ACTIVE is False.
+FLASKS3_ACTIVE = USE_S3
+FLASKS3_BUCKET_NAME = S3_BUCKET_NAME
+FLASKS3_USE_HTTPS = S3_USE_HTTPS
 
 
 SUPPORTED_LANGUAGES = {

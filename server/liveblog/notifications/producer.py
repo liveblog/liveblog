@@ -47,7 +47,9 @@ class BackgroundNotificationProducer:
         self._queue = None
         atexit.register(self._flush)
         # Celery pool children end with `os._exit`, which skips atexit handlers.
-        worker_process_shutdown.connect(self._flush, weak=False)
+        # Celery keys a bound-method receiver by its function, so without a
+        # dispatch_uid only the first producer of a process would be connected.
+        worker_process_shutdown.connect(self._flush, weak=False, dispatch_uid=id(self))
 
     def send(self, message):
         """Queue the message for publishing and return immediately."""

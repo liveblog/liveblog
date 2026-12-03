@@ -6,6 +6,9 @@ tenant isolation across the LiveBlog application.
 """
 
 import flask
+
+# Not flask's: under quart_flask_patch, its has_request_context and has_app_context are always False.
+from quart import has_app_context
 from superdesk.errors import SuperdeskApiError
 from liveblog.tenancy.context import get_current_tenant_id, SYSTEM_MODE
 
@@ -53,7 +56,7 @@ def get_tenant_id(required=False):
         return tenant_id
 
     # Priority 2: Check flask.g.user when a Flask context exists.
-    if not flask.has_app_context():
+    if not has_app_context():
         if required:
             raise SuperdeskApiError.forbiddenError(message="Authentication required")
         return None
@@ -103,7 +106,7 @@ def get_tenant(required=False):
         if tenant.get('subscription_level') == 'solo':
             max_blogs = 5
     """
-    has_flask_context = flask.has_app_context()
+    has_flask_context = has_app_context()
 
     if has_flask_context and hasattr(flask.g, "tenant_cached"):
         tenant = flask.g.tenant_cached

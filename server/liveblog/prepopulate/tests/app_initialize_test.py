@@ -1,4 +1,4 @@
-from superdesk.tests import TestCase
+from liveblog.tests.base import TestCase
 
 from liveblog import blogs, posts
 from liveblog.common import run_once

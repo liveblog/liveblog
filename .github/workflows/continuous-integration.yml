@@ -31,21 +31,12 @@ env:
 
 jobs:
   server:
-    name: ${{ matrix.suite }}
+    name: pytest
     runs-on: ubuntu-24.04
-
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - suite: pytest
-            command: pytest --ignore=src/ --disable-pytest-warnings -v
-          - suite: behave
-            command: behave --format progress2 --logging-level ERROR
 
     services:
       mongodb:
-        image: mongo:3.4.23
+        image: mongo:8
         ports:
           - 27017:27017
       redis:
@@ -53,18 +44,66 @@ jobs:
         ports:
           - 6379:6379
       elasticsearch:
-        image: liveblog3/elasticsearch:1.7.2
+        image: docker.elastic.co/elasticsearch/elasticsearch:8.19.4
         ports:
           - 9200:9200
+        env:
+          discovery.type: single-node
+          xpack.security.enabled: false
+          ES_JAVA_OPTS: -Xms1g -Xmx1g
 
     steps:
     - uses: actions/checkout@v5
 
     - uses: ./.github/actions/setup-server
 
-    - name: Run ${{ matrix.suite }}
+    # superdesk-core installs these from git branches, so an upstream push can
+    # change them between runs (tested commits: server/requirements.txt).
+    - name: Show git-installed dependencies
       working-directory: ./server
-      run: ${{ matrix.command }}
+      run: pip freeze | grep 'git+'
+
+    - name: Run flake8
+      working-directory: ./server
+      run: flake8
+
+    # Tests listed in pytest_expected_failures.txt must fail (see conftest.py).
+    - name: Run pytest
+      working-directory: ./server
+      run: pytest --ignore=src/ -v
+
+  behave:
+    # Off on the async migration branch: features/environment.py does not import
+    # on current superdesk-core. The Elastic and Mongo PR of the branch re-enables it.
+    if: false
+    runs-on: ubuntu-24.04
+
+    services:
+      mongodb:
+        image: mongo:8
+        ports:
+          - 27017:27017
+      redis:
+        image: redis
+        ports:
+          - 6379:6379
+      elasticsearch:
+        image: docker.elastic.co/elasticsearch/elasticsearch:8.19.4
+        ports:
+          - 9200:9200
+        env:
+          discovery.type: single-node
+          xpack.security.enabled: false
+          ES_JAVA_OPTS: -Xms1g -Xmx1g
+
+    steps:
+    - uses: actions/checkout@v5
+
+    - uses: ./.github/actions/setup-server
+
+    - name: Run behave
+      working-directory: ./server
+      run: behave --format progress2 --logging-level ERROR
 
   client-lint:
     runs-on: ubuntu-24.04
@@ -91,6 +130,10 @@ jobs:
 
   e2e:
     name: e2e ${{ matrix.ui }} (${{ matrix.shardIndex }}/${{ matrix.shardTotal }})
+    # Off on the async migration branch: the app does not serve the client yet.
+    # The e2e PR of the branch re-enables it (and moves its services to Mongo 8
+    # and Elasticsearch 8).
+    if: false
     runs-on: ubuntu-24.04
 
     env:

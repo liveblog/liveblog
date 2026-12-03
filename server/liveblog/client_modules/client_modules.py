@@ -4,7 +4,6 @@ import logging
 
 from copy import deepcopy
 from bson import ObjectId
-from distutils.util import strtobool
 from eve.utils import config, date_to_str
 from flask_cors import CORS
 from flask import Blueprint, request
@@ -12,6 +11,7 @@ from flask import current_app as app
 from werkzeug.datastructures import MultiDict
 from superdesk import get_resource_service
 from superdesk.utc import utcnow
+from superdesk.default_settings import strtobool
 
 from superdesk.resource import Resource
 from superdesk.services import BaseService

@@ -14,7 +14,6 @@ import json
 import logging
 import os
 
-import superdesk
 from bs4 import BeautifulSoup
 from bson.json_util import dumps as bson_dumps
 from eve.io.mongo import MongoJSONEncoder
@@ -22,6 +21,7 @@ from flask import current_app as app
 from flask import json, render_template, request, url_for
 from superdesk import get_resource_service
 from superdesk.errors import SuperdeskApiError
+from superdesk.flask import Blueprint
 from liveblog.blogs.blog import Blog
 from liveblog.themes.template.utils import get_theme_template
 from liveblog.themes.template.loaders import CompiledThemeTemplateLoader
@@ -34,9 +34,7 @@ from settings import TRIGGER_HOOK_URLS, ACTIVATE_WATERMARK
 from liveblog.tenancy.context import tenant_context_from_blog
 
 logger = logging.getLogger("superdesk")
-embed_blueprint = superdesk.Blueprint(
-    "embed_liveblog", __name__, template_folder="templates"
-)
+embed_blueprint = Blueprint("embed_liveblog", __name__, template_folder="templates")
 THEMES_DIRECTORY = os.path.abspath(
     os.path.join(os.path.dirname(os.path.realpath(__file__)), os.pardir, "themes")
 )

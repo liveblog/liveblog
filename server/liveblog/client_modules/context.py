@@ -1,6 +1,7 @@
 from contextlib import contextmanager
 
-import flask
+# Not flask's: under quart_flask_patch, its has_request_context and has_app_context are always False.
+from quart import has_request_context
 from superdesk import get_resource_service
 from liveblog.tenancy import get_tenant_id
 from liveblog.tenancy.context import tenant_context_from_blog
@@ -40,7 +41,7 @@ def public_tenant_context(service, doc_id):
                         return doc
                 return super().find_one(req, **lookup)
     """
-    if not doc_id or not flask.has_request_context() or get_tenant_id(required=False):
+    if not doc_id or not has_request_context() or get_tenant_id(required=False):
         yield None
         return
 

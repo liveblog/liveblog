@@ -1,4 +1,4 @@
-from superdesk.tests import TestCase
+from liveblog.tests.base import TestCase
 from unittest.mock import patch, MagicMock
 from liveblog.blogs.tasks import (
     publish_blog_embeds_on_s3,

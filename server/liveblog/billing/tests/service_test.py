@@ -9,7 +9,7 @@ from unittest import TestCase
 from unittest.mock import patch, MagicMock
 
 from superdesk import get_resource_service
-from superdesk.tests import TestCase as SuperdeskTestCase
+from liveblog.tests.base import TestCase as SuperdeskTestCase
 from liveblog import tenants
 from liveblog.common import run_once
 from liveblog.billing.service import (

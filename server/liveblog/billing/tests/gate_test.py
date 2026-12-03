@@ -10,11 +10,11 @@ import stripe
 from bson import ObjectId
 
 from superdesk.errors import SuperdeskApiError
-from superdesk.tests import TestCase as SuperdeskTestCase
+from liveblog.tests.base import TestCase as SuperdeskTestCase
 from superdesk import get_resource_service
 from superdesk.utc import utcnow
 
-from liveblog import auth, billing, items, tenants, users
+from liveblog import auth, items, tenants, users
 from liveblog.billing import _check_billing_gate
 from liveblog.billing.endpoints import _checkout_success_url
 from liveblog.common import run_once
@@ -69,7 +69,7 @@ class BillingIntegrationTestCase(SuperdeskTestCase):
     def setup_test_case(self):
         self.app.config.update({"LIVEBLOG_DEBUG": True, "DEBUG": False})
 
-        for lb_app in [tenants, users, auth, items, billing]:
+        for lb_app in [tenants, users, auth, items]:
             lb_app.init_app(self.app)
 
         if "drag_and_drop" not in self.app.blueprints:

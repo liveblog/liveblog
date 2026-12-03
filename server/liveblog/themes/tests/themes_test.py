@@ -1,7 +1,6 @@
 from unittest.mock import MagicMock
 from superdesk import get_resource_service
 
-import liveblog.themes as themeapp
 import liveblog.blogs as blogapp
 import liveblog.tenants as tenants_app
 import liveblog.theme_settings as theme_settings_app
@@ -60,7 +59,6 @@ class ThemesTestCase(TenantAwareTestCase):
             foo.setup_called()
             tenants_app.init_app(self.app)
             liveblog_users_app.init_app(self.app)
-            themeapp.init_app(self.app)
             theme_settings_app.init_app(self.app)
             blogapp.init_app(self.app)
             global_preferences.init_app(self.app)

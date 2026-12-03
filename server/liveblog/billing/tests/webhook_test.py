@@ -10,7 +10,7 @@ import stripe
 from bson import ObjectId
 
 from superdesk import get_resource_service
-from superdesk.tests import TestCase as SuperdeskTestCase
+from liveblog.tests.base import TestCase as SuperdeskTestCase
 from superdesk.utc import utcnow
 
 from liveblog import billing, tenants

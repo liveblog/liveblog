@@ -7,10 +7,11 @@ request, the way a worker runs it, because eager execution never builds a messag
 import flask
 from bson import ObjectId
 from unittest.mock import patch
+from quart import has_request_context
 
 from celery.app.task import Task
 from superdesk.celery_app import celery
-from superdesk.tests import TestCase
+from liveblog.tests.base import TestCase
 
 from liveblog.tenancy.celery import TENANT_KWARG, TenantAwareTask
 from liveblog.tenancy.context import (
@@ -39,7 +40,7 @@ class TenantAwareTaskTestCase(TestCase):
         return sent_args, sent_kwargs
 
     def run_on_worker(self, args, kwargs):
-        self.assertFalse(flask.has_request_context())
+        self.assertFalse(has_request_context())
         result = record_tenant(*args, **kwargs)
         self.assertIsNone(_tenant_context.get())
         return result

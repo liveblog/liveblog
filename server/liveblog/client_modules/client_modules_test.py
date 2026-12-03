@@ -8,9 +8,9 @@ import superdesk.users as users_app
 import liveblog.items as items_app
 import liveblog.polls as polls_app
 import liveblog.liveblog_users as liveblog_users_app
-from flask_cache import Cache
+from flask_caching import Cache
 from liveblog.blogs.blog import Blog
-from superdesk.tests import TestCase
+from liveblog.tests.base import TestCase
 from bson import ObjectId
 from eve.utils import ParsedRequest
 from werkzeug.datastructures import MultiDict
@@ -60,7 +60,7 @@ class ClientModuleTestCase(TestCase):
             self.app.register_blueprint(blog_posts_blueprint)
             self.app.register_blueprint(voting_blueprint)
             self.client = self.app.test_client()
-            self.app.cache = Cache(self.app, config={"CACHE_TYPE": "simple"})
+            self.app.cache = Cache(self.app, config={"CACHE_TYPE": "SimpleCache"})
 
         self.client_item_service = get_resource_service("client_items")
         self.client_comment_service = get_resource_service("client_comments")

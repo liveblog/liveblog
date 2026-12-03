@@ -5,5 +5,8 @@ nose
 pep8
 httmock
 wooper
-pytest<7.1.0
+pytest>=9.1,<10
 black~=22.0
+# superdesk.tests imports aiomoto; same pins as superdesk-core's dev-requirements
+moto[sqs]==5.1.21
+aiomoto[sqs]==0.5.3

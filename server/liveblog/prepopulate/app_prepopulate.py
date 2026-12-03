@@ -22,7 +22,6 @@ from superdesk.utc import utcnow
 from superdesk import get_resource_service
 from superdesk.resource import Resource
 from superdesk.services import BaseService
-from superdesk.tests import clean_dbs, use_snapshot
 
 from settings import SUBSCRIPTION_LEVEL_NETWORK
 
@@ -142,8 +141,12 @@ class PrepopulateResource(Resource):
     public_methods = ["POST"]
 
 
+# superdesk.tests imports test-only packages (aiomoto), so it is imported where
+# prepopulate runs and not when the app loads this module.
 class PrepopulateService(BaseService):
     def _create(self, docs):
+        from superdesk.tests import clean_dbs
+
         for doc in docs:
             if doc.get("remove_first"):
                 clean_dbs(superdesk.app, force=True)
@@ -155,6 +158,8 @@ class PrepopulateService(BaseService):
             )
 
     def create(self, docs, **kwargs):
+        from superdesk.tests import use_snapshot
+
         use_snapshot(superdesk.app, "prepopulate")(self._create)(docs)
         return ["OK"]
 

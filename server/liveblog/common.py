@@ -1,15 +1,14 @@
 import flask
-import superdesk
 from superdesk.utc import utcnow
 from superdesk.celery_app import update_key
 import unittest
-from superdesk.errors import SuperdeskApiError
+from superdesk.errors import SuperdeskApiError, SuperdeskError
 
 
 def get_user(required=False):
     user = flask.g.get("user", {})
     if "_id" not in user and required:
-        raise superdesk.SuperdeskError(payload="Invalid user.")
+        raise SuperdeskError(payload="Invalid user.")
     return user
 
 
@@ -58,13 +57,13 @@ class BlogCache(object):
 
 class BlogCacheTestCase(unittest.TestCase):
     def test_cache(self):
-        from flask_cache import Cache
+        from flask_caching import Cache
         import app as app_module
 
         with app_module.get_app().app_context():
             from flask import current_app as app
 
-            cache = Cache(app, config={"CACHE_TYPE": "simple"})
+            cache = Cache(app, config={"CACHE_TYPE": "SimpleCache"})
             blog_cache = BlogCache(cache)
             self.assertEqual(blog_cache.get("blog", "key"), None)
             blog_cache.set("blog", "key", "value")

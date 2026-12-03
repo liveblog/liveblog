@@ -9,7 +9,7 @@ import json
 import uuid
 from bson import ObjectId
 
-from superdesk.tests import TestCase
+from liveblog.tests.base import TestCase
 from superdesk import get_resource_service
 from superdesk.utc import utcnow
 from liveblog.auth.registration import registration_blueprint

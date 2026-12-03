@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 
 from bson import ObjectId
 from superdesk import get_resource_service
-from superdesk.tests import TestCase
+from liveblog.tests.base import TestCase
 
 from liveblog import blogs, posts, tenants, theme_settings, users
 from liveblog.common import run_once

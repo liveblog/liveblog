@@ -14,7 +14,7 @@ import liveblog.tenants as tenants_app
 import liveblog.theme_settings as theme_settings_app
 import liveblog.themes as themeapp
 from superdesk import get_resource_service
-from superdesk.tests import TestCase
+from liveblog.tests.base import TestCase
 from superdesk.utc import utcnow
 
 from liveblog.tests.helpers import setup_tenant_for_test

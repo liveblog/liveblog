@@ -9,9 +9,9 @@
 # at https://www.sourcefabric.org/superdesk/license
 import logging
 
-import superdesk
 from eve.io.mongo import MongoJSONEncoder
 from flask import json
+from superdesk.flask import Blueprint
 from superdesk.resource import Resource
 from superdesk.services import BaseService
 
@@ -22,10 +22,8 @@ from .tasks import publish_bloglist_embed_on_s3
 logger = logging.getLogger("superdesk")
 
 
-bloglist_blueprint = superdesk.Blueprint(
-    "embed_blogslist", __name__, template_folder="templates"
-)
-bloglist_assets_blueprint = superdesk.Blueprint(
+bloglist_blueprint = Blueprint("embed_blogslist", __name__, template_folder="templates")
+bloglist_assets_blueprint = Blueprint(
     "blogslist_assets", __name__, static_folder=BLOGSLIST_ASSETS_DIR
 )
 

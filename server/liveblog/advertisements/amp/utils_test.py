@@ -3,9 +3,8 @@ from bs4 import BeautifulSoup
 
 from jinja2 import Environment, BaseLoader
 
-from superdesk import tests as supertests
 from superdesk import get_resource_service
-from liveblog import themes as themesapp
+from liveblog.tests.base import TestCase
 
 from liveblog.exceptions import ParameterError
 from .utils import AdsSettings, inject_advertisements
@@ -159,10 +158,8 @@ class AdvertisementUtilsTestCase(unittest.TestCase):
         )
 
 
-class AdvertisementInjectionTestCase(supertests.TestCase):
+class AdvertisementInjectionTestCase(TestCase):
     def setUp(self):
-        themesapp.init_app(self.app)
-
         self.themeservice = get_resource_service("themes")
 
         # let's register themes in order to use them later

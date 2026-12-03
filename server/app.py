@@ -11,10 +11,11 @@
 
 
 import os
+import superdesk.flask  # noqa: F401 (patches flask for Quart, must run before any flask import)
 import flask
 import flask_s3
 import settings
-from flask_cache import Cache
+from flask_caching import Cache
 from version import __version__
 from elastic_apm import setup_apm
 from liveblog.blogs import bloglist_assets_blueprint, bloglist_blueprint
@@ -89,9 +90,11 @@ def get_app(config=None):
 
     setup_apm(app, settings.ELASTICSEARCH_INDEX)
 
-    # Caching. By default 'simple' cache will be used
-    cache_config = {"CACHE_TYPE": settings.LIVEBLOG_CACHE_TYPE}
-    if cache_config["CACHE_TYPE"] == "redis":
+    # Flask-Caching names its backends by class, LIVEBLOG_CACHE_TYPE keeps the short names.
+    cache_backends = {"simple": "SimpleCache", "redis": "RedisCache"}
+    cache_type = settings.LIVEBLOG_CACHE_TYPE
+    cache_config = {"CACHE_TYPE": cache_backends.get(cache_type, cache_type)}
+    if cache_type == "redis":
         cache_config.update(
             {
                 "CACHE_REDIS_URL": settings.LIVEBLOG_CACHE_REDIS_URL,

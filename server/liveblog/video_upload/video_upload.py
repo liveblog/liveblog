@@ -12,8 +12,8 @@ from flask import current_app as app
 from flask import make_response, request
 from flask_cors import CORS
 
-import superdesk
 from superdesk import get_resource_service
+from superdesk.flask import Blueprint
 
 from liveblog.core.constants import YOUTUBE_CREDENTIALS, YOUTUBE_SECRETS
 from liveblog.blogs.utils import is_s3_storage_enabled
@@ -22,7 +22,7 @@ from settings import LIVEBLOG_DEBUG, CLIENT_URL
 
 logger = logging.getLogger("superdesk")
 
-video_upload_blueprint = superdesk.Blueprint("video_upload", __name__)
+video_upload_blueprint = Blueprint("video_upload", __name__)
 CORS(video_upload_blueprint)
 
 YT_KEY = YOUTUBE_SECRETS
