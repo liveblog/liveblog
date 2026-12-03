@@ -6,8 +6,8 @@
 //   node scripts/i18n/extract.js           write i18n/liveblog.pot
 //   node scripts/i18n/extract.js --check   exit 1 when the committed .pot is out of date
 //
-// angular-gettext-tools reads templates and `gettext()` calls; `.ts`/`.tsx` are transpiled first
-// because its TS parser fails on them. `t()`/`tn()` calls are found with a TypeScript AST pass.
+// angular-gettext-tools reads templates and `gettext()` calls. Scripts are transpiled to ES2017 first:
+// its TS parser fails on TypeScript and its JS parser (babylon 6) skips files with newer syntax like `?.`. `t()`/`tn()` calls are found with a TypeScript AST pass.
 // References have no line numbers, so the .pot only changes when strings do.
 
 const fs = require('fs');
@@ -108,10 +108,14 @@ function extract() {
         const text = fs.readFileSync(path.join(CLIENT_DIR, file), 'utf8');
         const ext = path.extname(file);
 
-        if (ext === '.ts' || ext === '.tsx') {
+        if (ext === '.ng1' || ext === '.html') {
+            extractor.parse(file, text);
+            extractPipedLiterals(file, text, extractor);
+        } else {
             const js = ts.transpileModule(text, {
                 fileName: file,
                 compilerOptions: {
+                    allowJs: true,
                     jsx: ts.JsxEmit.React,
                     target: ts.ScriptTarget.ES2017,
                     module: ts.ModuleKind.ESNext,
@@ -120,13 +124,6 @@ function extract() {
 
             // the `.js` suffix makes the extractor use its JS parser; it is removed from references below
             extractor.parse(file + '.js', js);
-        } else {
-            extractor.parse(file, text);
-        }
-
-        if (ext === '.ng1' || ext === '.html') {
-            extractPipedLiterals(file, text, extractor);
-        } else {
             extractRuntimeCalls(file, text, extractor, errors);
         }
     }
@@ -150,7 +147,7 @@ function extract() {
 
     extractor.options.postProcess = (po) => {
         po.items.forEach((item) => {
-            item.references = item.references.map((ref) => ref.replace(/\.(tsx?)\.js$/, '.$1'));
+            item.references = item.references.map((ref) => ref.replace(/\.(tsx?|js)\.js$/, '.$1'));
             item.references = Array.from(new Set(item.references)).sort();
         });
     };
