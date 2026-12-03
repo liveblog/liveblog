@@ -3,6 +3,7 @@ const superdeskRules = require('superdesk-code-style');
 module.exports = Object.assign({}, superdeskRules, {
     'globals': Object.assign({}, superdeskRules.globals, {
         '__SUPERDESK_CONFIG__': 'readonly',
+        '__I18N_PSEUDO__': 'readonly',
     }),
     'overrides': [
         {

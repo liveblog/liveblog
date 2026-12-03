@@ -111,6 +111,7 @@ import {trackCheckoutReturn} from './liveblog-billing/conversions';
 import {ImpersonationBanner} from './liveblog-impersonation/ImpersonationBanner';
 import {isImpersonating, restoreSupportSession} from './liveblog-impersonation/impersonation';
 import {UiRefreshBanner} from './liveblog-ui-refresh/UiRefreshBanner';
+import {i18nRunBlock, i18nParamFilter} from './liveblog-common/i18n/angular';
 import {isUiRefreshEnabled, onUiRefreshChange, setUiRefreshEnabled} from './liveblog-ui-refresh/ui-refresh';
 
 const sdBillingBanner = ['notify', 'SESSION_EVENTS', function(notify, SESSION_EVENTS) {
@@ -279,6 +280,9 @@ liveblog.config([
         $httpProvider.interceptors.push('billingInterceptor');
     },
 ]);
+
+liveblog.run(i18nRunBlock);
+liveblog.filter('i18nParam', i18nParamFilter);
 
 liveblog.directive('sdBillingBanner', sdBillingBanner);
 
