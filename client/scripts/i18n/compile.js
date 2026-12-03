@@ -2,20 +2,16 @@
 /* eslint-disable no-console */
 
 // Compiles `i18n/*.po` to the `gettextCatalog.setStrings()` shape. Untranslated and fuzzy entries
-// are left out, so they fall back to English. webpack uses it through `loaders/po-loader.js`.
-//
-//   node scripts/i18n/compile.js           write one JSON per language to i18n/build/
-//   node scripts/i18n/compile.js --check   only validate the .po files
+// are left out, so they fall back to English. webpack uses it through `loaders/po-loader.js`;
+// run directly, it validates every .po file.
 
 const fs = require('fs');
 const path = require('path');
 // The package entry point also loads the extractor, whose TS parser prints a version warning.
 const Compiler = require('angular-gettext-tools/lib/compile');
-// pofile comes with angular-gettext-tools; resolve it from there rather than relying on hoisting
-const PO = require(require.resolve('pofile', {paths: [path.dirname(require.resolve('angular-gettext-tools'))]}));
+const PO = require('pofile');
 
 const I18N_DIR = path.resolve(__dirname, '../../i18n');
-const BUILD_DIR = path.join(I18N_DIR, 'build');
 
 function compilePo(content) {
     const catalog = PO.parse(content);
@@ -49,18 +45,13 @@ function pseudo(text) {
 
 // The dev-only `xx` catalog: every msgid of the .pot, pseudo-translated.
 function pseudoCatalog(potContent) {
-    const strings = {};
+    const po = PO.parse(potContent);
 
-    for (const item of PO.parse(potContent).items) {
-        const value = item.msgid_plural ? [pseudo(item.msgid), pseudo(item.msgid_plural)] : pseudo(item.msgid);
-
-        if (item.msgctxt) {
-            strings[item.msgid] = Object.assign({}, strings[item.msgid], {[item.msgctxt]: value});
-        } else {
-            strings[item.msgid] = value;
-        }
-    }
-    return strings;
+    po.headers.Language = 'xx';
+    po.items.forEach((item) => {
+        item.msgstr = item.msgid_plural ? [pseudo(item.msgid), pseudo(item.msgid_plural)] : [pseudo(item.msgid)];
+    });
+    return compilePo(po.toString()).strings;
 }
 
 function poFiles() {
@@ -68,12 +59,7 @@ function poFiles() {
 }
 
 function main() {
-    const check = process.argv.includes('--check');
     let failed = false;
-
-    if (!check) {
-        fs.mkdirSync(BUILD_DIR, {recursive: true});
-    }
 
     for (const name of poFiles()) {
         try {
@@ -81,9 +67,6 @@ function main() {
 
             if (name !== language + '.po') {
                 throw new Error(`the \`Language\` header is "${language}"; the file must be named ${language}.po`);
-            }
-            if (!check) {
-                fs.writeFileSync(path.join(BUILD_DIR, language + '.json'), JSON.stringify(strings, null, 2) + '\n');
             }
             console.log(`${name}: ${Object.keys(strings).length} translated messages`);
         } catch (err) {

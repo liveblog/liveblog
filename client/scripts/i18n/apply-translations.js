@@ -25,7 +25,7 @@ if (!lang || !translationsFile) {
     console.error('  <lang>             PO filename stem, e.g. uk_UA, ja, es (resolves to i18n/<lang>.po)');
     console.error('  <translations.json> JSON map of msgid -> translation (see the header of this script for the key forms,');
     console.error('                     e.g. "<msgid>|plural", "<msgid>|ctxt:<context>")');
-    console.error('  [po-file]          optional explicit PO path, overrides po/<lang>.po');
+    console.error('  [po-file]          optional explicit PO path, overrides i18n/<lang>.po');
     process.exit(1);
 }
 
