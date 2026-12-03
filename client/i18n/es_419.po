@@ -1355,7 +1355,7 @@ msgstr "Ayuda"
 
 #: app/index.html
 msgid "Helpdesk"
-msgstr "Mesa de ayuda"
+msgstr "Centro de ayuda"
 
 #: app/scripts/liveblog-edit/views/main.ng1
 msgid "Highlight"
