@@ -32,7 +32,7 @@ Object.keys(CATALOGS).forEach((language) => addCatalog(language, CATALOGS[langua
 export { CATALOGS };
 
 /** Languages users can pick. Add a loaded catalog here once it is ready to ship. */
-export const SHIPPED_LANGUAGES: string[] = [SOURCE_LANGUAGE].concat(__I18N_PSEUDO__ ? ['xx'] : []);
+export const SHIPPED_LANGUAGES: string[] = [SOURCE_LANGUAGE, 'pt_BR'].concat(__I18N_PSEUDO__ ? ['xx'] : []);
 
 // native names, never translated
 export const LANGUAGE_NAMES: { [language: string]: string } = {
