@@ -26,8 +26,23 @@ export const i18nRunBlock = [
         // used by the language picker in the user profile
         $rootScope.lbLanguages = SHIPPED_LANGUAGES.map((code) => ({ code: code, nativeName: LANGUAGE_NAMES[code] }));
 
+        // getter/setter for the picker: a profile without a language shows the one it resolves to, and
+        // stays empty until the user picks one, so saving other fields does not pin the browser language
+        $rootScope.lbProfileLanguage = (user) => (...value: string[]) => {
+            if (value.length) {
+                user.language = value[0];
+            }
+            return user.language || pickLanguage([config.language]);
+        };
+
         apply();
         $rootScope.$on(SESSION_EVENTS.IDENTITY_LOADED, apply);
+        // saving the profile updates `currentUser` in place without a new IDENTITY_LOADED
+        $rootScope.$watch(() => $rootScope.currentUser && $rootScope.currentUser.language, (language, previous) => {
+            if (language !== previous) {
+                apply();
+            }
+        });
     },
 ];
 
