@@ -19,26 +19,37 @@ function loadRuntime() {
     return mod.exports;
 }
 
-// Plural formulas copied from angular-gettext 2.3.10 (`gettextPlurals` in
-// node_modules/angular-gettext/dist/angular-gettext.js), which decides the form templates use.
-const GETTEXT_PLURALS = {
-    en: (n) => (n != 1 ? 1 : 0), // eslint-disable-line eqeqeq
-    de_DE: (n) => (n != 1 ? 1 : 0), // eslint-disable-line eqeqeq
-    nl: (n) => (n != 1 ? 1 : 0), // eslint-disable-line eqeqeq
-    fi: (n) => (n != 1 ? 1 : 0), // eslint-disable-line eqeqeq
-    nb: (n) => (n != 1 ? 1 : 0), // eslint-disable-line eqeqeq
-    fr: (n) => (n > 1 ? 1 : 0),
-    pt_BR: (n) => (n > 1 ? 1 : 0),
-    cs_CZ: (n) => ((n == 1) ? 0 : (n >= 2 && n <= 4) ? 1 : 2), // eslint-disable-line eqeqeq
-    ro: (n) => (n == 1 ? 0 : (n == 0 || (n % 100 > 0 && n % 100 < 20)) ? 1 : 2), // eslint-disable-line eqeqeq
-    xx: (n) => (n != 1 ? 1 : 0), // eslint-disable-line eqeqeq
-};
+// angular-gettext's `gettextPlurals`, which decides the plural form templates use
+function loadGettextPlurals() {
+    const factories = {};
+    const module = {
+        constant: () => module, directive: () => module, filter: () => module, run: () => module,
+        factory: (name, fn) => {
+            factories[name] = Array.isArray(fn) ? fn[fn.length - 1] : fn;
+            return module;
+        },
+    };
+
+    new Function('angular', fs.readFileSync(require.resolve('angular-gettext/dist/angular-gettext.js'), 'utf8'))(
+        {module: () => module});
+    return factories.gettextPlurals();
+}
+
+// the codes of `LANGUAGE_NAMES` in catalogs.ts, so every language users can see is covered
+function catalogLanguages() {
+    const file = path.resolve(__dirname, '../../app/scripts/liveblog-common/i18n/catalogs.ts');
+    const block = fs.readFileSync(file, 'utf8').match(/LANGUAGE_NAMES[^=]*=\s*{([^}]*)}/)[1];
+
+    return Array.from(block.matchAll(/^\s*(\w+):/mg), (match) => match[1]);
+}
 
 const tests = [];
 const test = (name, fn) => tests.push({name, fn});
 
-test('plural index matches angular-gettext for every target language', () => {
+test('plural index matches angular-gettext for every language in LANGUAGE_NAMES', () => {
     const i18n = loadRuntime();
+    const gettextPlurals = loadGettextPlurals();
+    const languages = catalogLanguages();
     const numbers = [];
 
     for (let n = 0; n <= 1200; n++) {
@@ -46,9 +57,10 @@ test('plural index matches angular-gettext for every target language', () => {
     }
     numbers.push(1000000, 1000001, 2000000);
 
-    for (const [language, formula] of Object.entries(GETTEXT_PLURALS)) {
+    assert.ok(languages.length > 1, 'LANGUAGE_NAMES not found in catalogs.ts');
+    for (const language of languages) {
         for (const n of numbers) {
-            assert.strictEqual(i18n.pluralIndex(language, n), formula(n), `${language}, n=${n}`);
+            assert.strictEqual(i18n.pluralIndex(language, n), gettextPlurals(language, n), `${language}, n=${n}`);
         }
     }
 });
@@ -72,6 +84,9 @@ test('t() uses the current language and falls back to English', () => {
     assert.strictEqual(i18n.t('Hello {{name}}', {name: 'Ana'}), 'Olá Ana');
     assert.strictEqual(i18n.t('Cancel'), 'Cancel');
     assert.strictEqual(i18n.t('Post'), 'Post', 'context-only entries do not answer context-less lookups');
+    i18n.addCatalog('ja', {'Save': '保存'});
+    i18n.setLanguage('ja');
+    assert.strictEqual(i18n.t('Save'), '保存', 'the singular does not depend on plural rules');
     i18n.setLanguage('en');
     assert.strictEqual(i18n.t('Save'), 'Save');
 });
@@ -91,13 +106,6 @@ test('tn() picks the plural form and sets $count', () => {
     assert.strictEqual(i18n.tn('{{$count}} post', '{{$count}} posts', 5), '5 příspěvků');
     assert.strictEqual(i18n.tn('{{$count}} blog', '{{$count}} blogs', 5), '5 blogs');
 
-    i18n.addCatalog('ro', {'{{$count}} post': ['o postare', '{{$count}} postări', '{{$count}} de postări']});
-    i18n.setLanguage('ro');
-    assert.strictEqual(i18n.tn('{{$count}} post', '{{$count}} posts', 1), 'o postare');
-    assert.strictEqual(i18n.tn('{{$count}} post', '{{$count}} posts', 19), '19 postări');
-    assert.strictEqual(i18n.tn('{{$count}} post', '{{$count}} posts', 20), '20 de postări');
-    assert.strictEqual(i18n.tn('{{$count}} post', '{{$count}} posts', 101), '101 postări');
-
     i18n.addCatalog('pt_BR', {'{{$count}} post': ['{{$count}} post', '{{$count}} posts']});
     i18n.setLanguage('pt_BR');
     assert.strictEqual(i18n.tn('{{$count}} post', '{{$count}} posts', 0), '0 post');
@@ -106,11 +114,11 @@ test('tn() picks the plural form and sets $count', () => {
 
 test('resolveLanguage maps browser and profile codes to catalog codes', () => {
     const i18n = loadRuntime();
-    const available = ['en', 'pt_BR', 'fr', 'de_DE', 'fi', 'nl', 'nb', 'cs_CZ', 'ro'];
+    const available = ['en', 'pt_BR', 'fr', 'de_DE', 'fi', 'nl', 'nb', 'cs_CZ'];
     const cases = {
         'de-DE': 'de_DE', 'de': 'de_DE', 'de-AT': 'de_DE', 'de_DE': 'de_DE',
         'pt-BR': 'pt_BR', 'pt': 'pt_BR', 'no': 'nb', 'nb-NO': 'nb', 'nn': 'nb',
-        'cs': 'cs_CZ', 'fr-CA': 'fr', 'en-US': 'en', 'es': 'en', 'ro-RO': 'ro',
+        'cs': 'cs_CZ', 'fr-CA': 'fr', 'en-US': 'en', 'es': 'en',
     };
 
     for (const [input, expected] of Object.entries(cases)) {

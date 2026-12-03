@@ -15,7 +15,7 @@ export const SOURCE_LANGUAGE = 'en';
 const NO_CONTEXT = '$$noContext';
 
 // three plural forms: one, few, other
-const THREE_FORM_LANGUAGES = ['cs', 'sk', 'ro'];
+const THREE_FORM_LANGUAGES = ['cs'];
 
 const LANGUAGE_ALIASES: { [code: string]: string } = { no: 'nb', nn: 'nb' };
 
@@ -116,14 +116,15 @@ const lookup = (language: string, msgid: string): Translation | undefined => {
     return entry as Translation | undefined;
 };
 
-const translate = (msgid: string, n: number): string | undefined => {
+// without `n`, the singular (form 0), as angular-gettext's `getString()` reads it
+const translate = (msgid: string, n?: number): string | undefined => {
     // like angular-gettext, `pt_BR` falls back to a `pt` catalog when there is one
     const languages = [currentLanguage, baseLanguage(currentLanguage)];
 
     for (const language of languages) {
         const entry = lookup(language, msgid);
         const forms = typeof entry === 'string' ? [entry] : entry;
-        const form = forms ? forms[pluralIndex(language, n)] : undefined;
+        const form = forms ? forms[n === undefined ? 0 : pluralIndex(language, n)] : undefined;
 
         if (form) {
             return form;
@@ -144,7 +145,7 @@ const interpolate = (text: string, params?: IParams): string => {
 
 /** `msgid` must be a string literal, so `i18n:extract` can find it. */
 export const t = (msgid: string, params?: IParams): string => {
-    return interpolate(translate(msgid, 1) || msgid, params);
+    return interpolate(translate(msgid) || msgid, params);
 };
 
 /** `{{$count}}` is `n`, as with angular-gettext's `translate-n`, so templates and `tn()` share msgids. */
