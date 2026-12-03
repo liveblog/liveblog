@@ -4,7 +4,7 @@ CLI commands), driven by the tenant execution context.
 """
 import flask
 from bson import ObjectId
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 from quart import has_app_context, has_request_context
 
 from superdesk import get_resource_service
@@ -33,7 +33,8 @@ from liveblog.tenancy.service import TenantAwareArchiveService
 class WorkerContextTestCase(TestCase):
     """App context only, like a Celery worker or a CLI command."""
 
-    def setUp(self):
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
         # The tenant ContextVar outlives a test; a value left behind would
         # silently change filtering for every later test in the process.
         self.assertIsNone(_tenant_context.get(), "tenant context leaked into test")
@@ -165,16 +166,16 @@ class WorkerContextTestCase(TestCase):
         doc = self.app.data.find_one("advertisements", req=None, _id=ids[0])
         self.assertNotIn("tenant_id", doc)
 
-    def test_system_mode_in_request_is_unrestricted(self):
-        with self.app.test_request_context():
+    async def test_system_mode_in_request_is_unrestricted(self):
+        async with self.app.test_request_context("/"):
             flask.g.user = {"_id": ObjectId(), "tenant_id": self.tenant_a}
             with system_context():
                 self.assertEqual(self.ad_names(), ["ad-a", "ad-b"])
                 self.assertEqual(self.post_headlines(), ["post-a", "post-b"])
                 self.assertEqual(self.stamp_archive_docs([{}]), [{}])
 
-    def test_request_context_filters_by_user_tenant(self):
-        with self.app.test_request_context():
+    async def test_request_context_filters_by_user_tenant(self):
+        async with self.app.test_request_context("/"):
             flask.g.user = {"_id": ObjectId(), "tenant_id": self.tenant_a}
             self.assertEqual(self.ad_names(), ["ad-a"])
             self.assertEqual(self.post_headlines(), ["post-a"])
@@ -187,8 +188,8 @@ class WorkerContextTestCase(TestCase):
         doc = self.app.data.find_one("advertisements", req=None, _id=ids[0])
         self.assertEqual(doc["tenant_id"], self.tenant_a)
 
-    def test_request_context_prefers_context_tenant(self):
-        with self.app.test_request_context():
+    async def test_request_context_prefers_context_tenant(self):
+        async with self.app.test_request_context("/"):
             flask.g.user = {"_id": ObjectId(), "tenant_id": self.tenant_a}
             self.assertEqual(self.run_as_tenant(self.tenant_b, self.ad_names), ["ad-b"])
 
@@ -203,7 +204,7 @@ class WorkerContextTestCase(TestCase):
         self.assertEqual(output["tenant_id"], self.tenant_a)
 
     @patch("liveblog.posts.tasks.push_notification")
-    @patch("liveblog.posts.tasks.app")
+    @patch("liveblog.posts.tasks.app", new_callable=MagicMock)
     @patch("liveblog.posts.tasks.update_post_blog_embed")
     def test_scheduled_post_embed_update_carries_the_tenant(
         self, embed_task, _app, _push

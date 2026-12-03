@@ -21,8 +21,8 @@ class DropStaleIndexesTestCase(TestCase):
         for lb_app in [blogs, posts]:
             lb_app.init_app(self.app)
 
-    def setUp(self):
-        super().setUp()
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
         self.setup_test_case()
         self.archive = self.app.data.mongo.pymongo().db.archive
         self.archive.drop_indexes()

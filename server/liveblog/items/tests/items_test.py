@@ -29,17 +29,19 @@ foo = Foo()
 
 
 class ItemsTest(TestCase):
-    def setUp(self):
+    test_config = {
+        "LIVEBLOG_DEBUG": True,
+        "EMBED_PROTOCOL": "http://",
+        "DEBUG": False,
+    }
+
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
+        self.app.config.update(self.test_config)
         if not foo.setup_call:
             tenants.init_app(self.app)
             items.init_app(self.app)
-            test_config = {
-                "LIVEBLOG_DEBUG": True,
-                "EMBED_PROTOCOL": "http://",
-                "DEBUG": False,
-            }
             foo.setup_called()
-            self.app.config.update(test_config)
             self.archive_service = get_resource_service("archive")
             self.items_service = get_resource_service("items")
             self.app.register_blueprint(drag_and_drop_blueprint)
@@ -140,18 +142,18 @@ class ItemsTest(TestCase):
             "Authorization": "basic " + credentials,
         }
 
-    def test_drag_and_drop_requires_login(self):
-        response = self.client.post(
+    async def test_drag_and_drop_requires_login(self):
+        response = await self.client.post(
             "/api/archive/draganddrop/",
             data=json.dumps({"image_url": self.img_jpeg, "mimetype": "image/jpeg"}),
             headers={"content-type": "application/json"},
         )
         self.assertEqual(response.status_code, 401)
 
-    def test_d_drag_and_drop(self):
+    async def test_d_drag_and_drop(self):
         headers = self.headers
-        with self.app.test_request_context("drag_and_drop", method="POST"):
-            response = self.client.post(
+        async with self.app.test_request_context("drag_and_drop", method="POST"):
+            response = await self.client.post(
                 "/api/archive/draganddrop/",
                 data=json.dumps(
                     {"image_url": self.img_regular, "mimetype": "image/jpeg"}
@@ -160,34 +162,34 @@ class ItemsTest(TestCase):
             )
 
             self.assertEqual(response.status_code, 201)
-            self.assertIsNotNone(response.data, True)
+            self.assertIsNotNone(await response.get_data(), True)
 
-    def test_drag_and_drop_base64(self):
+    async def test_drag_and_drop_base64(self):
         headers = self.headers
-        with self.app.test_request_context("drag_and_drop", method="POST"):
+        async with self.app.test_request_context("drag_and_drop", method="POST"):
             # test with jpeg base64 image
-            response = self.client.post(
+            response = await self.client.post(
                 "/api/archive/draganddrop/",
                 data=json.dumps({"image_url": self.img_jpeg, "mimetype": "image/jpeg"}),
                 headers=headers,
             )
             self.assertEqual(response.status_code, 201)
-            self.assertIsNotNone(response.data, True)
+            self.assertIsNotNone(await response.get_data(), True)
 
             # test with png base64 image
-            response = self.client.post(
+            response = await self.client.post(
                 "/api/archive/draganddrop/",
                 data=json.dumps({"image_url": self.img_png, "mimetype": "image/png"}),
                 headers=headers,
             )
             self.assertEqual(response.status_code, 201)
-            self.assertIsNotNone(response.data, True)
+            self.assertIsNotNone(await response.get_data(), True)
 
-    def test_invalid_content(self):
+    async def test_invalid_content(self):
         img_url = "https://www.sourcefabric.org/"
         headers = self.headers
-        with self.app.test_request_context("drag_and_drop", method="POST"):
-            response = self.client.post(
+        async with self.app.test_request_context("drag_and_drop", method="POST"):
+            response = await self.client.post(
                 "/api/archive/draganddrop/",
                 data=json.dumps({"image_url": img_url, "mimetype": "image/jpeg"}),
                 headers=headers,
@@ -201,7 +203,8 @@ class ClientModuleTest(TestCase):
         for app in [tenants, items, liveblog_users]:
             app.init_app(self.app)
 
-    def setUp(self):
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
         self.set_up_apps()
         test_config = {"LIVEBLOG_DEBUG": True, "EMBED_PROTOCOL": "http://"}
         self.app.config.update(test_config)

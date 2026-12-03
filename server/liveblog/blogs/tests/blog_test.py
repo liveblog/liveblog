@@ -9,16 +9,12 @@ from liveblog.common import run_once
 class BlogsPostOrderingTestCase(TestCase):
     @run_once
     def setup_test_case(self):
-        test_config = {
-            "LIVEBLOG_DEBUG": True,
-            "DEBUG": False,
-        }
-        self.app.config.update(test_config)
-
         for lb_app in [blogs, client_modules]:
             lb_app.init_app(self.app)
 
-    def setUp(self):
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
+        self.app.config.update({"LIVEBLOG_DEBUG": True, "DEBUG": False})
         self.setup_test_case()
         # set default ordering status
         self.default_ordering = "newest_first"
@@ -50,7 +46,8 @@ class BlogsPostOrderingTestCase(TestCase):
 
 
 class BlogPostMarkupTestCase(TestCase):
-    def setUp(self):
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
         blogs.init_app(self.app)
         client_modules.init_app(self.app)
         self.blog_instance = Blog("5aa60e5e4d003d133fe75b61")

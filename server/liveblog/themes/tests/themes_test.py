@@ -44,18 +44,18 @@ def service(app, db_service):
 
 
 class ThemesTestCase(TenantAwareTestCase):
-    def setUp(self):
-        super().setUp()
+    test_config = {
+        "LIVEBLOG_DEBUG": True,
+        "EMBED_PROTOCOL": "http://",
+        "CORS_ENABLED": False,
+        "DEBUG": False,
+    }
+
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
+        self.app.config.update(self.test_config)
 
         if not foo.setup_call:
-            # update configuration
-            test_config = {
-                "LIVEBLOG_DEBUG": True,
-                "EMBED_PROTOCOL": "http://",
-                "CORS_ENABLED": False,
-                "DEBUG": False,
-            }
-            self.app.config.update(test_config)
             foo.setup_called()
             tenants_app.init_app(self.app)
             liveblog_users_app.init_app(self.app)
@@ -360,14 +360,14 @@ class ThemesTestCase(TenantAwareTestCase):
         template = embeds.collect_theme_assets(self.amp_theme)[1]
         self.assertIsNotNone(template, True)
 
-    def test_embed_gathering(self):
+    async def test_embed_gathering(self):
         # check blog exists
         client_blog = self.client_blog_service.find_one(
             req=None, _id="5aba336a4d003d61e663eeeb"
         )
         self.assertIsNotNone(client_blog, True)
-        response = self.client.get("/embed/5aba336a4d003d61e663eeeb/")
-        data = str(response.data)
+        response = await self.client.get("/embed/5aba336a4d003d61e663eeeb/")
+        data = str(await response.get_data())
         # response status 200
         self.assertEqual(response.status_code, 200)
         # response contains data
@@ -395,9 +395,11 @@ class ThemesTestCase(TenantAwareTestCase):
         post_order = data.find('"postOrder": "editorial"')
         self.assertNotEqual(post_order, -1)
 
-    def test_is_seo(self):
-        response = self.client.get("/embed/5abe10614d003d5f22ce005e/theme/default")
-        data = str(response.data)
+    async def test_is_seo(self):
+        response = await self.client.get(
+            "/embed/5abe10614d003d5f22ce005e/theme/default"
+        )
+        data = str(await response.get_data())
         # response status 200
         self.assertEqual(response.status_code, 200)
         # response contains data
@@ -423,9 +425,9 @@ class ThemesTestCase(TenantAwareTestCase):
         assets_root = data.find("assets_root: \\'/themes_assets/default/\\'")
         self.assertNotEqual(assets_root, -1)
 
-    def test_is_amp(self):
-        response = self.client.get("/embed/5abe10614d003d5f22ce005e/theme/amp")
-        data = str(response.data)
+    async def test_is_amp(self):
+        response = await self.client.get("/embed/5abe10614d003d5f22ce005e/theme/amp")
+        data = str(await response.get_data())
         self.assertEqual(response.status_code, 200)
         # response contains data
         self.assertIsNotNone(data, True)
