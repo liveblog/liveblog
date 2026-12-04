@@ -14,10 +14,11 @@ import datetime
 
 from bson.objectid import ObjectId
 from flask import current_app as app
-from flask import render_template
 from superdesk import get_resource_service
 from superdesk.activity import add_activity
 from superdesk.emails import send_email
+from superdesk.flask import render_template
+from superdesk.preferences import get_user_notification_preferences
 from superdesk.errors import SuperdeskApiError
 from superdesk.notification import push_notification
 from superdesk.resource import Resource
@@ -27,6 +28,7 @@ from liveblog.syndication.exceptions import ProducerAPIError
 
 from liveblog.common import get_user, update_dates_for
 from liveblog.tenancy.service import TenantAwareService
+from liveblog.tenancy.celery import run_coroutine
 from liveblog.tenancy.filters import tenant_elastic_filter
 from settings import (
     DAYS_REMOVE_DELETED_BLOGS,
@@ -74,38 +76,37 @@ def notify_members(blog, blog_url, recipients):
 
 
 def send_email_to_added_members(blog, recipients, blog_url):
-    prefs_service = get_resource_service("preferences")
     recipients_email = []
     for user in recipients:
-        # If user want to receive email notification, we add him as recipient.
-        if prefs_service.email_notification_is_enabled(user_id=user):
-            user_id = user if isinstance(user, ObjectId) else user["user"]
-            user_doc = get_resource_service("liveblog_users").find_one(
-                req=None, _id=ObjectId(user_id)
-            )
-            if user_doc:
-                recipients_email.append(user_doc["email"])
+        user_id = user if isinstance(user, ObjectId) else user["user"]
+        user_doc = get_resource_service("liveblog_users").find_one(
+            req=None, _id=ObjectId(user_id)
+        )
+        if user_doc and get_user_notification_preferences(user_doc)["email"]:
+            recipients_email.append(user_doc["email"])
 
     if recipients_email:
-        title = blog["title"]
-        admins = app.config["ADMINS"]
-        app_name = app.config["APPLICATION_NAME"]
-        subject = render_template("invited_members_subject.txt", app_name=app_name)
-        text_body = render_template(
-            "invited_members.txt", app_name=app_name, link=blog_url, title=title
-        )
-        html_body = render_template(
-            "invited_members.html", app_name=app_name, link=blog_url, title=title
-        )
+        run_coroutine(_send_invitation_email(blog["title"], blog_url, recipients_email))
 
-        if not app.config.get("SUPERDESK_TESTING", False):
-            send_email.delay(
-                subject=subject,
-                sender=admins[0],
-                recipients=recipients_email,
-                text_body=text_body,
-                html_body=html_body,
-            )
+
+async def _send_invitation_email(title, blog_url, recipients):
+    app_name = app.config["APPLICATION_NAME"]
+    subject = await render_template("invited_members_subject.txt", app_name=app_name)
+    text_body = await render_template(
+        "invited_members.txt", app_name=app_name, link=blog_url, title=title
+    )
+    html_body = await render_template(
+        "invited_members.html", app_name=app_name, link=blog_url, title=title
+    )
+
+    if not app.config.get("SUPERDESK_TESTING", False):
+        await send_email.delay(
+            subject=subject,
+            sender=app.config["ADMINS"][0],
+            recipients=recipients,
+            text_body=text_body,
+            html_body=html_body,
+        )
 
 
 class BlogService(TenantAwareService):

@@ -1,15 +1,20 @@
 """
-Tenant-aware Celery task base classes.
+Liveblog's Celery task base classes and the bridge from sync code to coroutines.
 """
+import asyncio
+import contextvars
 import logging
+from concurrent.futures import ThreadPoolExecutor
 
 import flask
 
 # Not flask's: under quart_flask_patch, its has_request_context and has_app_context are always False.
-from quart import has_request_context
+from quart import has_app_context, has_request_context
 from bson.objectid import ObjectId
 from celery import Task
 from werkzeug.exceptions import InternalServerError
+from superdesk.celery_app import celery
+from superdesk.celery_app.context_task import celery_wsgi_instance
 from superdesk.celery_app.serializer import CELERY_SERIALIZER_NAME
 from superdesk.errors import SuperdeskError
 from liveblog.tenancy.context import (
@@ -24,13 +29,62 @@ from liveblog.tenancy.context import (
 logger = logging.getLogger(__name__)
 
 
+def _event_loop():
+    """This thread's event loop, created and set if there is none or it is closed."""
+    try:
+        loop = asyncio.get_event_loop()
+    except RuntimeError:
+        loop = None
+    if loop is None or loop.is_closed():
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+    return loop
+
+
+def run_coroutine(coro):
+    """
+    Run a coroutine to completion from sync code and return its result.
+
+    Without a running loop it uses this thread's loop, which core's task class
+    shares (`asyncio.run` would leave the thread without one). Inside a running
+    loop it runs on a new loop in a helper thread, with a copy of the context.
+
+    Only for coroutines that keep nothing tied to an event loop: core's async
+    resource services would bind their database client to the helper's loop,
+    which is closed when the coroutine returns.
+    """
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        loop_running = False
+    else:
+        loop_running = True
+    # Outside the except block, so errors from the coroutine are not chained to
+    # the RuntimeError above.
+    if not loop_running:
+        return _event_loop().run_until_complete(coro)
+
+    context = contextvars.copy_context()
+    executor = ThreadPoolExecutor(max_workers=1)
+    try:
+        return executor.submit(context.run, _run_on_new_loop, coro).result()
+    finally:
+        # Not waited for: an exception raised in the caller while it waits, such as
+        # Celery's soft time limit, must not be held back until the coroutine ends.
+        executor.shutdown(wait=False)
+
+
+def _run_on_new_loop(coro):
+    # Celery's current app is per thread. Without it, a shared task such as core's
+    # `send_email` resolves on Celery's fallback app: plain task class, default broker.
+    celery.set_current()
+    return asyncio.run(coro)
+
+
 class SyncTask(Task):
     """
-    Sync Celery task: `delay` and `apply_async` dispatch without awaiting and the
-    task body runs synchronously. Core's task classes have an async `apply_async`
-    (worker) or return a coroutine from `__call__` (eager), which sync callers
-    would never await. It pushes no app context, so it runs only where the caller
-    already has one, as in eager mode.
+    Sync Celery task. Core's task classes have an async `apply_async` (worker) or
+    return a coroutine from `__call__` (eager), which sync callers never await.
     """
 
     abstract = True
@@ -38,6 +92,17 @@ class SyncTask(Task):
     app_errors = (SuperdeskError, InternalServerError)
 
     def __call__(self, *args, **kwargs):
+        if has_app_context():
+            return self._run_handling_errors(*args, **kwargs)
+        # A worker process has no app context, and Quart pushes one only from a
+        # coroutine. The body then runs on core's worker loop, as core's tasks do.
+        return run_coroutine(self._run_in_app_context(*args, **kwargs))
+
+    async def _run_in_app_context(self, *args, **kwargs):
+        async with celery_wsgi_instance.get().app_context():
+            return self._run_handling_errors(*args, **kwargs)
+
+    def _run_handling_errors(self, *args, **kwargs):
         try:
             return super().__call__(*args, **kwargs)
         except self.app_errors as e:
@@ -130,4 +195,4 @@ class SystemTask(SyncTask):
             return super().__call__(*args, **kwargs)
 
 
-__all__ = ["TenantAwareTask", "SystemTask"]
+__all__ = ["SyncTask", "TenantAwareTask", "SystemTask", "run_coroutine"]

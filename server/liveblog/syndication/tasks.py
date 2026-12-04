@@ -6,7 +6,7 @@ from celery import chain
 from flask import current_app as app
 from superdesk import get_resource_service
 from superdesk.celery_app import celery
-from liveblog.tenancy.celery import TenantAwareTask
+from liveblog.tenancy.celery import SyncTask, TenantAwareTask
 from superdesk.metadata.item import CONTENT_TYPE, ITEM_TYPE
 from superdesk.notification import push_notification
 from .exceptions import APIConnectionError
@@ -41,7 +41,7 @@ def send_post_to_consumer(self, syndication_out, producer_post, action="created"
         )
 
 
-@celery.task(bind=True)
+@celery.task(bind=True, base=SyncTask)
 def send_posts_to_consumer(
     self, syndication_out, action="created", limit=LIMIT_POSTS, post_status="submitted"
 ):
@@ -110,7 +110,7 @@ def send_posts_to_consumer(
         result = job.apply_async()
 
 
-@celery.task(bind=True)
+@celery.task(bind=True, base=SyncTask)
 def send_single_post_subtask(self, chained_result, syndication_out, post_data, action):
     try:
         consumers = get_resource_service("consumers")

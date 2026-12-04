@@ -12,7 +12,7 @@ from flask import current_app as app
 from celery.exceptions import SoftTimeLimitExceeded
 from superdesk import get_resource_service
 from superdesk.celery_app import celery
-from liveblog.tenancy.celery import TenantAwareTask
+from liveblog.tenancy.celery import SyncTask, TenantAwareTask, run_coroutine
 from superdesk.errors import SuperdeskApiError
 from superdesk.notification import push_notification
 from superdesk.utc import utcnow
@@ -71,7 +71,7 @@ def publish_embed(blog_id, theme=None, output=None, api_host=None):
     """
     html = None
     try:
-        html = embed(blog_id, theme, output, api_host)
+        html = run_coroutine(embed(blog_id, theme, output, api_host))
     except SuperdeskApiError as e:
         # Themes are not registered yet.
         return logger.warning(e.message)
@@ -234,7 +234,7 @@ def internal_publish_blog_embed_on_s3(blog, output=None, safe=True, save=True):
     return public_url, public_urls
 
 
-@celery.task(soft_time_limit=1800)
+@celery.task(base=SyncTask, soft_time_limit=1800)
 def publish_blog_embed_on_s3(blog_or_id, output=None, safe=True, save=True):
     blog_id, blog = get_blog(blog_or_id)
     if not blog:
@@ -259,7 +259,7 @@ def publish_blog_embed_on_s3(blog_or_id, output=None, safe=True, save=True):
         logger.info('publish_blog_on_s3 for blog "{}" finished.'.format(blog_id))
 
 
-@celery.task(soft_time_limit=1800)
+@celery.task(base=SyncTask, soft_time_limit=1800)
 def publish_blog_embeds_on_s3(blog_or_id, safe=True, save=True, subtask_save=False):
     """
     Publishes blog embeds to AWS S3 storage and updates the blog's public URLs.
@@ -297,12 +297,12 @@ def publish_blog_embeds_on_s3(blog_or_id, safe=True, save=True, subtask_save=Fal
     page = 0
 
     while True:
-        outputs_results = (
+        outputs_results = list(
             outputs_service.find(dict(blog=blog_id))
             .limit(page_size)
             .skip(page_size * page)
         )
-        if not outputs_results.count(with_limit_and_skip=True):
+        if not outputs_results:
             break
         page += 1
 
@@ -319,7 +319,7 @@ def publish_blog_embeds_on_s3(blog_or_id, safe=True, save=True, subtask_save=Fal
     logger.info('publish_blog_embeds_on_s3 for blog "{}" finished.'.format(blog_id))
 
 
-@celery.task(soft_time_limit=1800)
+@celery.task(base=SyncTask, soft_time_limit=1800)
 def delete_blog_embeds_on_s3(blog, theme=None, output=None, safe=True):
     logger.info(
         'delete_blog_embed_on_s3 for blog "{}" started.'.format(blog.get("_id"))
@@ -340,7 +340,7 @@ def delete_blog_embeds_on_s3(blog, theme=None, output=None, safe=True):
         )
 
 
-@celery.task(soft_time_limit=1800)
+@celery.task(base=SyncTask, soft_time_limit=1800)
 def publish_bloglist_assets(asset_type):
     assets = copy.deepcopy(BLOGLIST_ASSETS)
     # version_path = os.path.join(BLOGSLIST_DIRECTORY, BLOGSLIST_ASSETS_DIR, assets['version'])
@@ -369,7 +369,7 @@ def publish_bloglist_assets(asset_type):
             )
 
 
-@celery.task(soft_time_limit=1800)
+@celery.task(base=SyncTask, soft_time_limit=1800)
 def publish_bloglist_embed_on_s3():
     if not app.config["S3_PUBLISH_BLOGSLIST"]:
         logger.warning("Blog list embed publishing is disabled.")
@@ -398,7 +398,7 @@ def publish_bloglist_embed_on_s3():
         # Correct assets public url path.
         assets_public_url = assets_public_url.replace(assets["version"], "")
         assets_public_url = assets_public_url.replace("http://", "//")
-        html = render_bloglist_embed(assets_root=assets_public_url)
+        html = run_coroutine(render_bloglist_embed(assets_root=assets_public_url))
         file_path = get_bloglist_path()
 
         # Remove existing.
@@ -436,7 +436,7 @@ def post_auto_output_creation(output_data):
     get_resource_service("outputs").post(output_data)
 
 
-@celery.task
+@celery.task(base=SyncTask)
 def remove_deleted_blogs():
     """
     Simply find what blogs has been marked with blog_status "deleted"
