@@ -59,7 +59,10 @@ class InstanceSettingsService(BaseService):
 
     def create(self, docs, **kwargs):
         # skip permissions if it's comming from initialize_data command
-        if not app.is_initialize_data and not self.is_user_authorized():
+        if (
+            not getattr(app, "is_initialize_data", False)
+            and not self.is_user_authorized()
+        ):
             raise SuperdeskApiError.forbiddenError(
                 message="You do not have permissions to execute this action."
             )

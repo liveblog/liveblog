@@ -128,9 +128,9 @@ jobs:
 
   e2e:
     name: e2e ${{ matrix.ui }} (${{ matrix.shardIndex }}/${{ matrix.shardTotal }})
-    # Off on the async migration branch: the app does not serve the client yet.
-    # The e2e PR of the branch re-enables it (and moves its services to Mongo 8
-    # and Elasticsearch 8).
+    # Off on the async migration branch until the chromium project passes on
+    # this stack: post edits, the contributions panel, user search and the
+    # disabled users list still fail there.
     if: false
     runs-on: ubuntu-24.04
 
@@ -155,7 +155,7 @@ jobs:
 
     services:
       mongodb:
-        image: mongo:3.4.23
+        image: mongo:8
         ports:
           - 27017:27017
       redis:
@@ -163,9 +163,13 @@ jobs:
         ports:
           - 6379:6379
       elasticsearch:
-        image: liveblog3/elasticsearch:1.7.2
+        image: docker.elastic.co/elasticsearch/elasticsearch:8.19.4
         ports:
           - 9200:9200
+        env:
+          discovery.type: single-node
+          xpack.security.enabled: false
+          ES_JAVA_OPTS: -Xms1g -Xmx1g
 
     steps:
     - uses: actions/checkout@v5

@@ -22,9 +22,12 @@ from flask import current_app as app
 from superdesk.utc import utcnow
 from superdesk import get_resource_service
 from superdesk.commands import cli
+from superdesk.core import get_current_app
+from superdesk.db import clean_dbs
 from superdesk.resource import Resource
 from superdesk.services import BaseService
 
+from liveblog.tenancy.context import system_context
 from settings import SUBSCRIPTION_LEVEL_NETWORK
 
 
@@ -36,11 +39,11 @@ def apply_placeholders(placeholders, text):
     return text
 
 
-def set_logged_user(username, password):
+async def set_logged_user(username, password):
     auth_token = get_resource_service("auth").find_one(username=username, req=None)
     if not auth_token:
         user = {"username": username, "password": password}
-        get_resource_service("auth_db").post([user])
+        await get_resource_service("auth_db").post_async([user])
         auth_token = get_resource_service("auth").find_one(username=username, req=None)
     flask.g.user = get_resource_service("users").find_one(req=None, username=username)
     flask.g.auth = auth_token
@@ -59,7 +62,7 @@ def get_default_user():
     return user
 
 
-def _register_default_user(default_user):
+async def _register_default_user(default_user):
     """Register the default user via RegistrationService, creating a tenant automatically.
 
     Prepopulate profiles seed multiple blogs/themes/posts, so the generated tenant
@@ -81,14 +84,14 @@ def _register_default_user(default_user):
         return str(user.get("tenant_id", ""))
 
     reg = RegistrationService()
-    result = reg.register_new_user(dict(default_user))
+    result = await reg.register_new_user_async(dict(default_user))
     tenants_service.patch(
         result["tenant_id"], {"subscription_level": SUBSCRIPTION_LEVEL_NETWORK}
     )
     return str(result["tenant_id"])
 
 
-def prepopulate_data(file_name, default_user=get_default_user(), tenant_id=None):
+async def prepopulate_data(file_name, default_user=get_default_user(), tenant_id=None):
     placeholders = {"NOW()": date_to_str(utcnow())}
     if tenant_id:
         placeholders["-id default-tenant-"] = tenant_id
@@ -101,7 +104,7 @@ def prepopulate_data(file_name, default_user=get_default_user(), tenant_id=None)
             resource = item.get("resource", None)
             service = get_resource_service(resource)
             username = item.get("username", None) or default_username
-            set_logged_user(username, users[username])
+            await set_logged_user(username, users[username])
             id_name = item.get("id_name", None)
             id_update = item.get("id_update", None)
             text = json.dumps(item.get("data", None))
@@ -113,12 +116,18 @@ def prepopulate_data(file_name, default_user=get_default_user(), tenant_id=None)
                 users.update({data["username"]: data["password"]})
             if id_update:
                 id_update = apply_placeholders(placeholders, id_update)
-                res = service.patch(ObjectId(id_update), data)
+                if hasattr(service, "patch_async"):
+                    res = await service.patch_async(ObjectId(id_update), data)
+                else:
+                    res = service.patch(ObjectId(id_update), data)
                 if not res:
                     raise Exception()
             else:
                 try:
-                    ids = service.post([data])
+                    if hasattr(service, "post_async"):
+                        ids = await service.post_async([data])
+                    else:
+                        ids = service.post([data])
                 except werkzeug.exceptions.Conflict:
                     ids = [data["_id"]]  # data with given id is there already
                 except superdesk.errors.SuperdeskApiError:
@@ -143,42 +152,40 @@ class PrepopulateResource(Resource):
     public_methods = ["POST"]
 
 
-# superdesk.tests imports test-only packages (aiomoto), so it is imported where
-# prepopulate runs and not when the app loads this module.
 class PrepopulateService(BaseService):
-    def _create(self, docs):
-        from superdesk.tests import clean_dbs
-
-        for doc in docs:
-            if doc.get("remove_first"):
-                clean_dbs(superdesk.app, force=True)
-
-            default_user = get_default_user()
-            tenant_id = _register_default_user(default_user)
-            prepopulate_data(
-                doc.get("profile") + ".json", default_user, tenant_id=tenant_id
-            )
-
-    def create(self, docs, **kwargs):
+    async def create_async(self, docs, **kwargs):
         # The config can leave testing mode after `init_app` registered the endpoint.
         if not app.config.get("SUPERDESK_TESTING"):
             flask.abort(404)
 
-        from superdesk.tests import use_snapshot
+        for doc in docs:
+            if doc.get("remove_first"):
+                await clean_dbs(superdesk.app, force=True)
 
-        use_snapshot(superdesk.app, "prepopulate")(self._create)(docs)
+            default_user = get_default_user()
+            tenant_id = await _register_default_user(default_user)
+            await prepopulate_data(
+                doc.get("profile") + ".json", default_user, tenant_id=tenant_id
+            )
         return ["OK"]
 
 
 @cli.command("app:prepopulate")
 @click.option("--file", "-f", "prepopulate_file", default="app_prepopulate_data.json")
-def app_prepopulate_command(prepopulate_file):
-    """Load the given prepopulate profile, under the default user's tenant."""
-    AppPrepopulateCommand().run(prepopulate_file)
+async def app_prepopulate_command(prepopulate_file):
+    """Load the given prepopulate profile; its tenant placeholders become the default user's tenant."""
+    return await AppPrepopulateCommand().run(prepopulate_file)
 
 
 class AppPrepopulateCommand:
-    def run(self, prepopulate_file):
-        default_user = get_default_user()
-        tenant_id = _register_default_user(default_user)
-        prepopulate_data(prepopulate_file, default_user, tenant_id=tenant_id)
+    async def run(self, prepopulate_file):
+        app = get_current_app().as_any()
+        # The login reads the request. The system context keeps documents that have
+        # no tenant in the profile, such as themes, without one.
+        async with app.test_request_context("/prepopulate", method="POST"):
+            with system_context():
+                default_user = get_default_user()
+                tenant_id = await _register_default_user(default_user)
+                await prepopulate_data(
+                    prepopulate_file, default_user, tenant_id=tenant_id
+                )
