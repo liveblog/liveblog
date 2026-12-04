@@ -83,6 +83,32 @@ class RegistrationService:
             except SuperdeskApiError as e:
                 print(f"Registration failed: {e}")
         """
+        tenant_id, tenant_name = self._create_tenant(user_data, terms_version)
+        try:
+            user_id = get_resource_service("users").post([user_data])[0]
+        except Exception as e:
+            self._rollback_tenant(tenant_id, e)
+            raise e
+        return self._link_owner(user_data, user_id, tenant_id, tenant_name)
+
+    async def register_new_user_async(self, user_data, terms_version=None):
+        """
+        `register_new_user` through the users service's async hooks, where core
+        hashes the password, fills in defaults and sends the activation email.
+        """
+        tenant_id, tenant_name = self._create_tenant(user_data, terms_version)
+        try:
+            user_ids = await get_resource_service("users").post_async([user_data])
+        except Exception as e:
+            self._rollback_tenant(tenant_id, e)
+            raise e
+        return self._link_owner(user_data, user_ids[0], tenant_id, tenant_name)
+
+    def _create_tenant(self, user_data, terms_version):
+        """
+        Validate `user_data` (stripping server-controlled fields, setting tenant and
+        user type) and create its tenant. Returns the tenant id and name.
+        """
         users_service = get_resource_service("users")
         tenants_service = get_resource_service("tenants")
 
@@ -135,21 +161,19 @@ class RegistrationService:
 
         user_data["tenant_id"] = tenant_id
         user_data["user_type"] = "administrator"
+        return tenant_id, tenant_name
 
+    def _rollback_tenant(self, tenant_id, error):
+        logger.error(
+            f"User creation failed for tenant {tenant_id}, "
+            f"rolling back tenant. Error: {error}"
+        )
         try:
-            user_ids = users_service.post([user_data])
-            user_id = user_ids[0]
-        except Exception as e:
-            logger.error(
-                f"User creation failed for tenant {tenant_id}, "
-                f"rolling back tenant. Error: {e}"
-            )
-            try:
-                tenants_service.delete_action({"_id": tenant_id})
-            except Exception:
-                logger.error(f"Failed to rollback tenant {tenant_id}")
-            raise e
+            get_resource_service("tenants").delete_action({"_id": tenant_id})
+        except Exception:
+            logger.error(f"Failed to rollback tenant {tenant_id}")
 
+    def _link_owner(self, user_data, user_id, tenant_id, tenant_name):
         logger.info(f"Created user {user_id} for tenant {tenant_id}")
 
         tenant_updates = {"owner_user_id": user_id}
@@ -188,7 +212,7 @@ class RegistrationService:
                     user_data.get("email", ""),
                 )
 
-        tenants_service.patch(tenant_id, tenant_updates)
+        get_resource_service("tenants").patch(tenant_id, tenant_updates)
 
         return {
             "user_id": user_id,

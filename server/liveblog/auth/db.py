@@ -12,10 +12,10 @@ AGENT_MODILE_IOS = "org.sourcefabric.LiveBlogReporter"
 
 
 class AccessAuthService(DbAuthService):
-    def authenticate(self, credentials):
+    async def authenticate(self, credentials, ignore_expire=False):
         self._check_subscription_level()
-        self.disable_sd_desktop_notification(credentials)
-        return super().authenticate(credentials)
+        await self.disable_sd_desktop_notification(credentials)
+        return await super().authenticate(credentials, ignore_expire)
 
     def _check_subscription_level(self):
         # get user agent information to detect if request comes from mobile app
@@ -29,9 +29,11 @@ class AccessAuthService(DbAuthService):
                 message="Liveblog mobile can not access on this subscription"
             )
 
-    def disable_sd_desktop_notification(self, credentials):
-        # Use system_find_one to bypass tenant filtering during authentication
-        user = get_resource_service("users").find_one(
+    async def disable_sd_desktop_notification(self, credentials):
+        # The system users service has no tenant filtering, and authentication
+        # runs before any tenant context exists.
+        users_service = get_resource_service("users")
+        user = await users_service.find_one_async(
             req=None, username=credentials.get("username")
         )
         if not user:
@@ -46,4 +48,4 @@ class AccessAuthService(DbAuthService):
                     user_updates["user_preferences"]["desktop:notification"][
                         "enabled"
                     ] = False
-        get_resource_service("users").system_update(user["_id"], user_updates, user)
+        await users_service.system_update_async(user["_id"], user_updates, user)

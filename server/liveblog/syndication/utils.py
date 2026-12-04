@@ -107,9 +107,11 @@ def fetch_url(url, timeout=5):
     return fd
 
 
-def blueprint_superdesk_token_auth():
+async def blueprint_superdesk_token_auth():
     auth = LiveBlogTokenAuth()
-    authorized = auth.authorized(allowed_roles=[], resource="producers", method="GET")
+    authorized = await auth.authorized(
+        allowed_roles=[], resource="producers", method="GET"
+    )
     if not authorized:
         return abort(401, "Authorization failed.")
 

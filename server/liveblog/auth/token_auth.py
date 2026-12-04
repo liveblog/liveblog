@@ -20,7 +20,10 @@ def _touch_auth_session(auth_service, auth_token, method):
     ):
         now = utcnow()
         if auth_token[app.config["LAST_UPDATED"]] + timedelta(seconds=30) < now:
-            auth_service.update_session({app.config["LAST_UPDATED"]: now})
+            # Sync twin of core's async `AuthService.update_session`.
+            auth_service.system_update(
+                auth_token["_id"], {app.config["LAST_UPDATED"]: now}, auth_token
+            )
 
     flask.g.auth_session_touched = True
 
@@ -39,8 +42,9 @@ def is_support_user(user=None):
 
 def get_request_auth_token():
     """Return the current request auth token using Superdesk/Eve parsing rules."""
+    # Werkzeug parses "Bearer <token>" too, into an object without a username.
     auth = getattr(request, "authorization", None)
-    if hasattr(auth, "username"):
+    if getattr(auth, "username", None):
         return auth.username
 
     token = request.headers.get("Authorization")
@@ -52,6 +56,14 @@ def get_request_auth_token():
         return token.split(" ", 1)[1]
 
     return token
+
+
+def _get_role(user):
+    """Sync twin of core's async `UsersService.get_role`."""
+    role_id = user.get("role")
+    if not role_id:
+        return None
+    return get_resource_service("roles").find_one(req=None, _id=role_id)
 
 
 def hydrate_request_context_from_token(token, method=None, touch_session=True):
@@ -86,8 +98,10 @@ def hydrate_request_context_from_token(token, method=None, touch_session=True):
     if not user:
         return None
 
+    role = _get_role(user)
+    user_service.set_privileges(user, role)
     flask.g.user = user
-    flask.g.role = user_service.get_role(user)
+    flask.g.role = role
     flask.g.auth = auth_token
     flask.g.auth_value = auth_token["user"]
     if hasattr(flask.g, "tenant_cached"):
@@ -103,29 +117,26 @@ class LiveBlogTokenAuth(SuperdeskTokenAuth):
     """
     Token authentication for LiveBlog.
 
-    Uses the system-level users service (no tenant filtering) to look up
-    users during authentication. This is necessary because authentication
-    happens before tenant context exists (before flask.g.user is set).
+    The user is looked up through the system-level users service, which has no
+    tenant filtering: authentication happens before any tenant context exists.
     """
 
-    def check_auth(self, token, allowed_roles, resource, method):
-        """
-        Validate auth token and set request context.
+    async def authorized(self, allowed_roles, resource, method):
+        # Core's `authorized` is not used here: it also accepts a token from the
+        # session cookie, and LiveBlog authenticates by Authorization header only.
+        if not resource:
+            return True
+        token = get_request_auth_token()
+        if not token:
+            return False
+        return await self.check_auth(token, allowed_roles, resource, method)
 
-        Uses the system users service which has no tenant filtering,
-        allowing authentication to work before tenant context is established.
-
-        Args:
-            token: Authentication token
-            allowed_roles: Allowed roles for resource
-            resource: Resource being accessed
-            method: HTTP method
-
-        Returns:
-            bool: True if authorized, raises exception otherwise
-        """
+    async def check_auth(self, token, allowed_roles, resource, method):
+        # Core's `check_auth` is not used here: it also stores the token in the
+        # session cookie.
         user = hydrate_request_context_from_token(
             token, method=method, touch_session=True
         )
-        if user:
-            return self.check_permissions(resource, method, user)
+        if not user:
+            return False
+        return await self.check_permissions(resource, method, user)
