@@ -32,8 +32,61 @@ Feature: Themes operations
         And a user "user_a" for current tenant
         When we login as tenant user "user_a"
         Given system themes
-        # TODO: Fix authentication for /theme-upload endpoint
-        # When we upload a file "dog-theme.zip" to "theme-upload"
+        When we upload a file "dog-theme.zip" to "theme-upload"
+        When we get "/themes"
+        Then we get list with 6 items
+        """
+        {"_items": [{"name": "actual-dog", "extends": "angular"}]}
+        """
+
+    @auth
+    Scenario: Upload, redeploy and download a theme with billing off
+        Given billing is not required
+        Given a tenant "Tenant A"
+        And a user "user_a" for current tenant
+        When we login as tenant user "user_a"
+        Given system themes
+        When we upload a file "dog-theme.zip" to "theme-upload"
+        When we get "/theme-redeploy/actual-dog"
+        Then we get response code 200
+        When we get "/theme-download/actual-dog"
+        Then we get response code 200
+
+    @auth
+    Scenario: Upload, redeploy and download a theme with billing on
+        Given a tenant "Tenant A"
+        And a user "user_a" for current tenant
+        When we login as tenant user "user_a"
+        Given system themes
+        Given billing is required
+        And current tenant has an active subscription
+        When we upload a file "dog-theme.zip" to "theme-upload"
+        When we get "/theme-redeploy/actual-dog"
+        Then we get response code 200
+        When we get "/theme-download/actual-dog"
+        Then we get response code 200
+
+    @auth
+    Scenario: A tenant cannot upload a theme named like another tenant's theme
+        Given a tenant "Tenant A"
+        And a user "user_a" for current tenant
+        Given a tenant "Tenant B"
+        And a user "user_b" for current tenant
+        Given system themes
+
+        When we login as tenant user "user_a"
+        When we upload a file "dog-theme.zip" to "theme-upload"
+
+        When we login as tenant user "user_b"
+        When we attempt to upload a file "dog-theme.zip" to "theme-upload"
+        Then we get error 400
+        """
+        {"_status": "ERR", "_error": "A theme with the given name (actual-dog) already exists!"}
+        """
+        When we get "/theme-redeploy/actual-dog"
+        Then we get error 404
+        When we get "/theme-download/actual-dog"
+        Then we get error 404
         When we get "/themes"
         Then we get list with 5 items
 
@@ -212,7 +265,7 @@ Feature: Themes operations
         Then we get list with 5 items
 
     @auth
-    Scenario: Two tenants can upload themes with the same name
+    Scenario: A theme name can only be used by one tenant
         Given a tenant "Tenant A"
         And a user "user_a" for current tenant
         Given a tenant "Tenant B"
@@ -231,13 +284,10 @@ Feature: Themes operations
         """
         [{"name": "company-theme", "label": "Tenant B Theme"}]
         """
-        Then we get OK response
+        Then we get error 400
 
         When we get "/themes"
-        Then we get list with 1 items
-        """
-        {"_items": [{"name": "company-theme", "label": "Tenant B Theme"}]}
-        """
+        Then we get list with 0 items
 
         When we login as tenant user "user_a"
         When we get "/themes"
@@ -353,46 +403,36 @@ Feature: Themes operations
         Given a tenant "Tenant B"
         And a user "user_b" for current tenant
 
+        Given system themes
+
         When we login as tenant user "user_a"
-        Given empty "themes"
-        When we post to "themes"
-        """
-        [{"name": "shared-theme", "options": [{"name": "postsPerPage", "default": "10"}]}]
-        """
-        Then we get OK response
-        When we find for "themes" the id as "theme_a_id" by "where={"name": "shared-theme"}"
-        When we get "/themes/#theme_a_id#"
+        When we find for "themes" the id as "theme_id" by "where={"name": "angular"}"
+        When we get "/themes/#theme_id#"
         When we save "IF_MATCH_VALUE" from last response "_etag"
-        When we attempt to patch "/themes/#theme_a_id#"
+        When we attempt to patch "/themes/#theme_id#"
         """
         {"settings": {"postsPerPage": "25"}}
         """
         Then we get OK response
 
         When we login as tenant user "user_b"
-        When we post to "themes"
-        """
-        [{"name": "shared-theme", "options": [{"name": "postsPerPage", "default": "10"}]}]
-        """
-        Then we get OK response
-        When we find for "themes" the id as "theme_b_id" by "where={"name": "shared-theme"}"
-        When we get "/themes/#theme_b_id#"
+        When we get "/themes/#theme_id#"
         When we save "IF_MATCH_VALUE" from last response "_etag"
-        When we attempt to patch "/themes/#theme_b_id#"
+        When we attempt to patch "/themes/#theme_id#"
         """
         {"settings": {"postsPerPage": "50"}}
         """
         Then we get OK response
 
         When we login as tenant user "user_a"
-        When we get "/themes/#theme_a_id#"
+        When we get "/themes/#theme_id#"
         Then we get existing resource
         """
         {"settings": {"postsPerPage": "25"}}
         """
 
         When we login as tenant user "user_b"
-        When we get "/themes/#theme_b_id#"
+        When we get "/themes/#theme_id#"
         Then we get existing resource
         """
         {"settings": {"postsPerPage": "50"}}
