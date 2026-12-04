@@ -37,4 +37,4 @@ class FreetypesService(TenantAwareService):
         if previous:
             self.replace(previous["_id"], freetype, previous)
         else:
-            self.create([freetype])
+            self.post([freetype])
