@@ -5,7 +5,7 @@ from .themes import (
     themes_assets_blueprint,
 )
 from .themes import UnknownTheme
-from .commands import RegisterLocalThemesCommand, RegisterThemeCommand
+from . import commands  # noqa: F401 (registers the CLI commands)
 from .utils import send_uploaded_static_file
 
 __all__ = [
@@ -35,9 +35,6 @@ def init_app(app):
         )
     except AssertionError:
         pass
-
-    superdesk.command("register_local_themes", RegisterLocalThemesCommand())
-    superdesk.command("register_theme", RegisterThemeCommand())
 
 
 superdesk.privilege(

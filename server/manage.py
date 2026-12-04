@@ -2,21 +2,21 @@
 
 """Liveblog Manager"""
 
-import superdesk
-from flask.ext.script import Manager
 from app import get_app
 import flask_s3
+from quart.cli import QuartGroup, pass_script_info
 
-app = get_app()
-manager = Manager(app)
+cli = QuartGroup(create_app=get_app)
 
 
-@manager.command
-def publish():
-    flask_s3.create_all(app)
+@cli.command("publish")
+@pass_script_info
+def publish(info):
+    """Upload the static assets to Amazon S3."""
+    flask_s3.create_all(info.load_app())
 
 
 if __name__ == "__main__":
-    manager.run(superdesk.COMMANDS)
+    cli.main()
 
 # EOF

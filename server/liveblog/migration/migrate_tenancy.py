@@ -1,11 +1,12 @@
 import logging
 
+import click
 import pymongo
-import superdesk
 from bson import ObjectId
 from bson.errors import InvalidId
 from flask import current_app as app
 from superdesk import get_resource_service
+from superdesk.commands import cli
 
 from liveblog.system_themes import system_themes
 from settings import SUBSCRIPTION_LEVEL, SUBSCRIPTION_LEVELS
@@ -45,7 +46,37 @@ MISSING_TENANT = {"tenant_id": None}
 REINDEX_PAGE_SIZE = 500
 
 
-class MigrateTenancyCommand(superdesk.Command):
+@cli.command("liveblog:migrate_tenancy")
+@click.option(
+    "--dry-run",
+    "dry_run",
+    is_flag=True,
+    help="Report what would change without writing anything",
+)
+@click.option(
+    "--tenant-id", "tenant_id", help="Existing tenant to assign the documents to"
+)
+@click.option(
+    "--tenant-name",
+    "tenant_name",
+    default="Default Tenant",
+    help="Name for the tenant created when the instance has none",
+)
+@click.option(
+    "--subscription-level",
+    "subscription_level",
+    type=click.Choice(SUBSCRIPTION_LEVELS),
+    default=SUBSCRIPTION_LEVEL,
+    help="Subscription level for a created tenant (default: the "
+    "SUBSCRIPTION_LEVEL setting, {})".format(SUBSCRIPTION_LEVEL),
+)
+@click.option(
+    "--skip-elastic",
+    "skip_elastic",
+    is_flag=True,
+    help="Do not re-index blogs and archive in Elasticsearch",
+)
+def migrate_tenancy_command(**kwargs):
     """Assign the documents of a pre-multi-tenancy instance to one tenant.
 
     Backfills `tenant_id` on every tenant scoped collection, marks the bundled
@@ -65,40 +96,11 @@ class MigrateTenancyCommand(superdesk.Command):
         $ python manage.py liveblog:migrate_tenancy --tenant-name "Acme News"
         $ python manage.py liveblog:migrate_tenancy --tenant-id 5f0c...
     """
+    MigrateTenancyCommand().run(**kwargs)
 
-    option_list = [
-        superdesk.Option(
-            "--dry-run",
-            action="store_true",
-            dest="dry_run",
-            help="Report what would change without writing anything",
-        ),
-        superdesk.Option(
-            "--tenant-id",
-            dest="tenant_id",
-            help="Existing tenant to assign the documents to",
-        ),
-        superdesk.Option(
-            "--tenant-name",
-            dest="tenant_name",
-            default="Default Tenant",
-            help="Name for the tenant created when the instance has none",
-        ),
-        superdesk.Option(
-            "--subscription-level",
-            dest="subscription_level",
-            choices=SUBSCRIPTION_LEVELS,
-            default=SUBSCRIPTION_LEVEL,
-            help="Subscription level for a created tenant (default: the "
-            "SUBSCRIPTION_LEVEL setting, {})".format(SUBSCRIPTION_LEVEL),
-        ),
-        superdesk.Option(
-            "--skip-elastic",
-            action="store_true",
-            dest="skip_elastic",
-            help="Do not re-index blogs and archive in Elasticsearch",
-        ),
-    ]
+
+class MigrateTenancyCommand:
+    """Backfill `tenant_id` on a pre-multi-tenancy instance, see `liveblog:migrate_tenancy`."""
 
     def run(
         self,
