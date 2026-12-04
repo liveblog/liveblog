@@ -197,24 +197,24 @@ class PostsResource(Resource):
         be able to re-sync these registries without breaking the user experience.
 
         This method tries to take care of that in an automated way. If the incoming etag
-        (request`HTTP_IF_MATCH` header) doesn't match the mongo etag, but it does match
+        (the request's `If-Match` header) doesn't match the mongo etag, but it does match
         the one from elastic entry, then it calculates a new proper document etag and
         override the header so the update and sync will succeed with the update/patch action.
         """
 
         etag = config.ETAG
         endpoint_name = "posts"
-        eve_backend = get_resource_service(endpoint_name).backend
+        service = get_resource_service(endpoint_name)
+        search_backend = service.backend._lookup_backend(endpoint_name, fallback=True)
 
-        data_backend = eve_backend._backend(endpoint_name)
-        search_backend = eve_backend._lookup_backend(endpoint_name, fallback=True)
-
-        mongo_entry = data_backend.find_one(endpoint_name, _id=post_id, req=None)
+        mongo_entry = next(
+            iter(service.get_from_mongo(req=None, lookup={"_id": post_id})), None
+        )
         if not mongo_entry:
             return
 
         etag_in_mongo = mongo_entry[etag]
-        etag_if_match = request.environ.get("HTTP_IF_MATCH")
+        etag_if_match = request.headers.get("If-Match")
 
         registries_out_of_sync = etag_in_mongo != etag_if_match
         if not registries_out_of_sync:
@@ -225,7 +225,7 @@ class PostsResource(Resource):
 
         request_etag_match_elastic = etag_if_match == etag_in_elastic
         if request_etag_match_elastic:
-            request.environ["HTTP_IF_MATCH"] = etag_in_mongo
+            request.headers["If-Match"] = etag_in_mongo
 
 
 class PostPackageService:

@@ -2,7 +2,7 @@ Feature: Items operations
 
 	@auth
     Scenario: List empty items
-        Given empty "items"
+        Given empty tenant aware "items"
         When we get "/items"
         Then we get list with 0 items
 
@@ -19,7 +19,7 @@ Feature: Items operations
         [{"username": "foo", "email": "foo@bar.com", "is_active": true, "role": "#roles._id#", "password": "barbar"}]
         """
         When we find for "liveblog_users" the id as "user_foo" by "where={"username": "foo"}"
-        Given empty "blogs"
+        Given empty tenant aware "blogs"
         When we post to "blogs"
         """
         [{"blog_preferences": {"theme": "forest", "language": "fr"}, "title": "Test Blog", "members": [{"user": "#user_foo#"}]}]
@@ -52,7 +52,7 @@ Feature: Items operations
         [{"username": "foo", "email": "foo@bar.com", "is_active": true, "role": "#roles._id#", "password": "barbar"}]
         """
         When we find for "liveblog_users" the id as "user_foo" by "where={"username": "foo"}"
-        Given empty "blogs"
+        Given empty tenant aware "blogs"
         When we post to "blogs"
         """
         [{"blog_preferences": {"theme": "forest", "language": "fr"}, "title": "Test Blog", "members": [{"user": "#user_foo#"}]}]
@@ -84,13 +84,13 @@ Feature: Items operations
         [{"username": "foo", "email": "foo@bar.com", "is_active": true, "role": "#roles._id#", "password": "barbar"}]
         """
         When we find for "liveblog_users" the id as "user_foo" by "where={"username": "foo"}"
-        Given empty "blogs"
+        Given empty tenant aware "blogs"
         When we post to "blogs"
         """
         [{"blog_preferences": {"theme": "forest", "language": "fr"}, "title": "Test Blog", "members": [{"user": "#user_foo#"}]}]
         """
         When we login as user "foo" with password "barbar"
-        Given empty "items"
+        Given empty tenant aware "items"
         When we post to "items"
         """
         [{"text": "test item", "blog": "#blogs._id#"}]
@@ -110,13 +110,13 @@ Feature: Items operations
         [{"username": "foo", "email": "foo@bar.com", "is_active": true, "role": "#roles._id#", "password": "barbar"}]
         """
         When we find for "liveblog_users" the id as "user_foo" by "where={"username": "foo"}"
-        Given empty "blogs"
+        Given empty tenant aware "blogs"
         When we post to "blogs"
         """
         [{"blog_preferences": {"theme": "forest", "language": "fr"}, "title": "Test Blog", "members": [{"user": "#user_foo#"}]}]
         """
         When we login as user "foo" with password "barbar"
-        Given empty "items"
+        Given empty tenant aware "items"
         When we post to "items"
         """
         [{"text": "first item", "blog": "#blogs._id#"}]
@@ -138,8 +138,8 @@ Feature: Items operations
     @auth
     Scenario: Create items without permissions
     	Given system themes
-        Given empty "items"
-        When we login as user "foo" with password "bar"
+        Given empty tenant aware "items"
+        When we login as user "foo" with password "barbar"
         """
         {"user_type": "user", "email": "foo.bar@foobar.org"}
         """
@@ -196,7 +196,13 @@ Feature: Items operations
 
         # Tenant 2 cannot delete Tenant 1's item
         When we attempt to delete "/items/#tenant1_item_id#"
-        Then we get error 404
+        Then we get response code 204
+
+        # The owner still has it
+        When we login as tenant user "tenant1_admin"
+        When we get "/items/#tenant1_item_id#"
+        Then we get OK response
+        When we login as tenant user "tenant2_admin"
 
         # Tenant 2 cannot access Tenant 1's blog items via blog endpoint
         When we get "/blogs/#tenant1_blog_id#/items"

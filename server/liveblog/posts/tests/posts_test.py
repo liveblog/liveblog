@@ -1161,7 +1161,7 @@ class PostsModuleTestCase(TenantAwareTestCase):
         for service_name in ("blog_posts", "client_blog_posts"):
             service = get_resource_service(service_name)
             docs = [
-                self.app.data.find_one("archive", req=None, _id=post_id)
+                self.app.data.mongo.find_one_raw("archive", _id=post_id)
                 for post_id in main_refs_by_post
             ]
 
@@ -1182,7 +1182,7 @@ class PostsModuleTestCase(TenantAwareTestCase):
             self.assertEqual(returned_refs["urn:test:post-empty-main"], [])
 
             for post_id, refs in main_refs_by_post.items():
-                stored = self.app.data.find_one("archive", req=None, _id=post_id)
+                stored = self.app.data.mongo.find_one_raw("archive", _id=post_id)
                 self.assertIsNotNone(stored, (service_name, post_id))
                 self.assertEqual(stored["groups"][1]["refs"], refs)
 

@@ -160,6 +160,10 @@ class PrepopulateService(BaseService):
             )
 
     def create(self, docs, **kwargs):
+        # The config can leave testing mode after `init_app` registered the endpoint.
+        if not app.config.get("SUPERDESK_TESTING"):
+            flask.abort(404)
+
         from superdesk.tests import use_snapshot
 
         use_snapshot(superdesk.app, "prepopulate")(self._create)(docs)

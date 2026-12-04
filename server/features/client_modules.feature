@@ -88,7 +88,7 @@ Feature: Client modules operations
         """
         [{"title": "test_blog_comment", "users_can_comment": "enabled", "blog_preferences": {"theme": "classic", "language": "en"}}]
         """
-        Given empty "client_items"
+        Given empty tenant aware "client_items"
         When we post to "/client_items"
         """
         [

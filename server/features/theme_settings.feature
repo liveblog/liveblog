@@ -101,7 +101,7 @@ Feature: Theme Settings (Tenant Customizations)
         Given system themes
         When we post to "themes"
         """
-        [{"name": "style-theme", "extends": "classic", "supportStylesSettings": true, "styleOptions": [{"name": "colors", "options": [{"property": "primary", "default": "#000000"}, {"property": "secondary", "default": "#ffffff"}]}, {"name": "fonts", "options": [{"property": "heading", "default": "Arial"}]}]}]
+        [{"name": "style-theme", "extends": "classic", "supportStylesSettings": true, "styleOptions": [{"name": "colors", "cssSelector": ".colors", "options": [{"property": "primary", "default": "#000000"}, {"property": "secondary", "default": "#ffffff"}]}, {"name": "fonts", "cssSelector": ".fonts", "options": [{"property": "heading", "default": "Arial"}]}]}]
         """
         Then we get OK response
 

@@ -5,7 +5,7 @@ Feature: Themes operations
         Given a tenant "Tenant A"
         And a user "user_a" for current tenant
         When we login as tenant user "user_a"
-        Given empty "themes"
+        Given empty tenant aware "themes"
         When we get "/themes"
         Then we get list with 0 items
 
@@ -15,7 +15,7 @@ Feature: Themes operations
         Given a tenant "Tenant A"
         And a user "user_a" for current tenant
         When we login as tenant user "user_a"
-        Given empty "themes"
+        Given empty tenant aware "themes"
         When we post to "themes"
         """
         [{"name": "forest"}]
@@ -54,7 +54,7 @@ Feature: Themes operations
         {"_items": [{"key": "theme", "value": "classic"}]}
         """
 
-        Given empty "themes"
+        Given empty tenant aware "themes"
         When we post to "themes"
         """
         [{"name": "forest-theme", "version": "1.0.1"}, {"name": "ocean-theme", "version": "2.0.1"}]
@@ -103,7 +103,7 @@ Feature: Themes operations
         And a user "user_b" for current tenant
 
         When we login as tenant user "user_a"
-        Given empty "themes"
+        Given empty tenant aware "themes"
         When we post to "themes"
         """
         [{"name": "tenant-a-theme"}]
@@ -139,7 +139,7 @@ Feature: Themes operations
         And a user "user_b" for current tenant
 
         When we login as tenant user "user_a"
-        Given empty "themes"
+        Given empty tenant aware "themes"
         When we post to "themes"
         """
         [{"name": "tenant-a-private"}]
@@ -159,7 +159,7 @@ Feature: Themes operations
         And a user "user_b" for current tenant
 
         When we login as tenant user "user_a"
-        Given empty "themes"
+        Given empty tenant aware "themes"
         When we post to "themes"
         """
         [{"name": "tenant-a-deletable"}]
@@ -169,7 +169,15 @@ Feature: Themes operations
 
         When we login as tenant user "user_b"
         When we attempt to delete "/themes/#theme_a_id#"
-        Then we get error 404
+        Then we get response code 204
+
+        # The owner still has it
+        When we login as tenant user "user_a"
+        When we get "/themes/#theme_a_id#"
+        Then we get existing resource
+        """
+        {"name": "tenant-a-deletable"}
+        """
 
     @auth
     Scenario: Tenant cannot update another tenant's theme
@@ -179,7 +187,7 @@ Feature: Themes operations
         And a user "user_b" for current tenant
 
         When we login as tenant user "user_a"
-        Given empty "themes"
+        Given empty tenant aware "themes"
         When we post to "themes"
         """
         [{"name": "tenant-a-editable", "label": "Original Label"}]
@@ -219,7 +227,7 @@ Feature: Themes operations
         And a user "user_b" for current tenant
 
         When we login as tenant user "user_a"
-        Given empty "themes"
+        Given empty tenant aware "themes"
         When we post to "themes"
         """
         [{"name": "company-theme", "label": "Tenant A Theme"}]
@@ -267,7 +275,7 @@ Feature: Themes operations
         [{"key": "theme", "value": "classic"}]
         """
 
-        Given empty "themes"
+        Given empty tenant aware "themes"
         When we post to "themes"
         """
         [{"name": "parent-theme", "version": "1.0.1"}, {"name": "child-theme", "version": "1.0.1", "extends": "parent-theme"}]
@@ -322,7 +330,7 @@ Feature: Themes operations
         Given a tenant "Tenant A"
         And a user "user_a" for current tenant
         When we login as tenant user "user_a"
-        Given empty "themes"
+        Given empty tenant aware "themes"
         When we post to "themes"
         """
         [{"name": "custom-theme", "options": [{"name": "postsPerPage", "default": "10"}, {"name": "postOrder", "default": "editorial"}]}]
@@ -354,7 +362,7 @@ Feature: Themes operations
         And a user "user_b" for current tenant
 
         When we login as tenant user "user_a"
-        Given empty "themes"
+        Given empty tenant aware "themes"
         When we post to "themes"
         """
         [{"name": "shared-theme", "options": [{"name": "postsPerPage", "default": "10"}]}]
@@ -404,7 +412,7 @@ Feature: Themes operations
         And a user "user_a" for current tenant
         When we login as tenant user "user_a"
 
-        Given empty "themes"
+        Given empty tenant aware "themes"
         When we post to "themes"
         """
         [{"name": "unique-theme", "label": "First Theme"}]

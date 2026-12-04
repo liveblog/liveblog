@@ -46,7 +46,7 @@ Feature: Settings operations
         [{"username": "foo", "email": "foo@bar.com", "is_active": true, "role": "#roles._id#", "password": "barbar"}]
         """
         When we find for "liveblog_users" the id as "user_foo" by "where={"username": "foo"}"
-        Given empty "blogs"
+        Given empty tenant aware "blogs"
         When we post to "blogs"
         """
         [{"blog_preferences": {"theme": "forest", "language": "fr"}, "title": "abc", "original_creator": "#user_foo#"}]
