@@ -28,7 +28,7 @@ CORE_APPS = [
     "superdesk.server_config",
     "apps.client_config",
     "superdesk.attachments",
-    "superdesk.upload",
+    "liveblog.upload",
     "superdesk.download",
     "superdesk.sequences",
     "superdesk.notification",
