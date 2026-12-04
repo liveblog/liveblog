@@ -171,7 +171,7 @@ class InstanceSettingsService(BaseService):
 
 
 @instance_settings_blueprint.route("/api/instance_settings/current", methods=["GET"])
-def get_instance_settings():
+async def get_instance_settings():
     """
     Returns the instance settings for the current subscription level.
 

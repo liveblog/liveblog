@@ -2,26 +2,11 @@ from bson import ObjectId
 import json
 import pytest
 from unittest.mock import MagicMock, patch
-from flask import Flask
+from superdesk.tests import AsyncQuartTestCase
 from liveblog.bandwidth.bandwidth import (
     BandwidthService,
     bandwidth_blueprint,
 )
-
-
-@pytest.fixture
-def app():
-    app = Flask(__name__)
-    app.config["SERVER_NAME"] = "localhost"
-    app.config["APPLICATION_NAME"] = "TestApp"
-    app.config["ADMINS"] = ["admin@test.com"]
-    app.register_blueprint(bandwidth_blueprint)
-    return app
-
-
-@pytest.fixture
-def client(app):
-    return app.test_client()
 
 
 @pytest.fixture
@@ -72,24 +57,36 @@ def test_compute_new_bandwidth_usage(bandwidth_service):
     bandwidth_service.send_email_if_bandwidth_exceeded.assert_called_once_with(2048)
 
 
-def test_get_instance_bandwidth(client, app):
-    """Test the get_instance_bandwidth API endpoint."""
-    with patch(
-        "liveblog.bandwidth.bandwidth.get_resource_service"
-    ) as mock_get_resource_service:
-        mock_bandwidth_service = MagicMock()
-        mock_get_resource_service.return_value = mock_bandwidth_service
-        mock_bandwidth_service.get_current_bandwidth.return_value = {
-            "bandwidthUsage": 1024**3
-        }
-        app.features = MagicMock()
-        app.features.is_bandwidth_limit_enabled = MagicMock(return_value=True)
-        app.features.get_feature_limit = MagicMock(return_value=2)
+class InstanceBandwidthEndpointTest(AsyncQuartTestCase):
+    app_config = {
+        "SERVER_NAME": "localhost",
+        "APPLICATION_NAME": "TestApp",
+        "ADMINS": ["admin@test.com"],
+    }
 
-        response = client.get("/api/bandwidth/current")
-        data = json.loads(response.data)
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
+        self.app.register_blueprint(bandwidth_blueprint)
 
-        assert response.status_code == 200
-        assert data["bandwidthUsageGB"] == 1.0
-        assert data["percentageUsed"] == 50.0
-        assert data["bandwidthLimit"] is True
+    async def test_get_instance_bandwidth(self):
+        app = self.app
+        client = app.test_client()
+        with patch(
+            "liveblog.bandwidth.bandwidth.get_resource_service"
+        ) as mock_get_resource_service:
+            mock_bandwidth_service = MagicMock()
+            mock_get_resource_service.return_value = mock_bandwidth_service
+            mock_bandwidth_service.get_current_bandwidth.return_value = {
+                "bandwidthUsage": 1024**3
+            }
+            app.features = MagicMock()
+            app.features.is_bandwidth_limit_enabled = MagicMock(return_value=True)
+            app.features.get_feature_limit = MagicMock(return_value=2)
+
+            response = await client.get("/api/bandwidth/current")
+            data = json.loads(await response.get_data())
+
+            assert response.status_code == 200
+            assert data["bandwidthUsageGB"] == 1.0
+            assert data["percentageUsed"] == 50.0
+            assert data["bandwidthLimit"] is True

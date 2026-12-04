@@ -9,11 +9,10 @@ import requests
 from google_auth_oauthlib.flow import Flow
 
 from flask import current_app as app
-from flask import make_response, request
 from flask_cors import CORS
 
 from superdesk import get_resource_service
-from superdesk.flask import Blueprint
+from superdesk.flask import Blueprint, request
 
 from liveblog.core.constants import YOUTUBE_CREDENTIALS, YOUTUBE_SECRETS
 from liveblog.blogs.utils import is_s3_storage_enabled
@@ -70,7 +69,7 @@ def bytes2string(value):
 
 
 @video_upload_blueprint.route("/api/video_upload/token", methods=["GET"])
-def get_token():
+async def get_token():
     global_serv = get_resource_service("global_preferences").get_global_prefs()
     credentials = global_serv.get(YT_CREDENTIALS)
 
@@ -101,7 +100,8 @@ async def get_refresh_token():
     if not await app.auth.authorized([], "global_preferences", "POST"):
         return app.auth.authenticate()
 
-    secrets = request.files.get("secretsFile", None)
+    files = await request.files
+    secrets = files.get("secretsFile", None)
     if secrets is None:
         return api_error("Please provide your youtube credentials", 400)
 
@@ -128,13 +128,13 @@ async def get_refresh_token():
         prompt="consent", access_type="offline", include_granted_scopes="true"
     )
 
-    return make_response(auth_url, 200)
+    return auth_url, 200
 
 
 @video_upload_blueprint.route(
     "/api/video_upload/oauth2callback", methods=["GET", "POST"]
 )
-def oauth2callback():
+async def oauth2callback():
     global_prefs = get_resource_service("global_preferences").get_global_prefs()
     yt_data = global_prefs.get(YT_KEY, None)
 

@@ -2,17 +2,6 @@
 liveblog/billing/tests/webhook_test.py::CheckoutCompletedWebhookTest::test_payment_checkout_activates_time_limited_plan
 liveblog/billing/tests/webhook_test.py::CheckoutCompletedWebhookTest::test_session_retrieve_failure_returns_error_so_stripe_retries
 liveblog/billing/tests/webhook_test.py::CheckoutCompletedWebhookTest::test_subscription_checkout_is_ignored
-liveblog/themes/tests/theme_upload_test.py::ThemeUploadTestCase::test_absolute_zip_entry_is_rejected
-liveblog/themes/tests/theme_upload_test.py::ThemeUploadTestCase::test_admin_can_upload_and_download_theme
-liveblog/themes/tests/theme_upload_test.py::ThemeUploadTestCase::test_create_privilege_allows_upload_only
-liveblog/themes/tests/theme_upload_test.py::ThemeUploadTestCase::test_invalid_theme_name_param_gets_400
-liveblog/themes/tests/theme_upload_test.py::ThemeUploadTestCase::test_preflight_request_is_not_rejected
-liveblog/themes/tests/theme_upload_test.py::ThemeUploadTestCase::test_requests_without_token_get_401
-liveblog/themes/tests/theme_upload_test.py::ThemeUploadTestCase::test_style_inside_theme_directory_is_stored
-liveblog/themes/tests/theme_upload_test.py::ThemeUploadTestCase::test_style_outside_theme_directory_is_not_stored
-liveblog/themes/tests/theme_upload_test.py::ThemeUploadTestCase::test_theme_name_must_be_a_single_path_segment
-liveblog/themes/tests/theme_upload_test.py::ThemeUploadTestCase::test_user_without_privilege_gets_403
-liveblog/themes/tests/theme_upload_test.py::ThemeUploadTestCase::test_zip_entry_outside_theme_directory_is_rejected
 
 # sync context managers: the test enters app_context() or test_request_context() with `with`; Quart's are async (convert the test to async)
 liveblog/billing/tests/gate_test.py::BillingGateUnitTest::test_blocks_mutating_request_for_unpaid_tenant
@@ -24,10 +13,8 @@ liveblog/billing/tests/service_test.py::StripeSyncTest::test_sync_returns_unchan
 liveblog/billing/tests/service_test.py::StripeSyncTest::test_sync_returns_unchanged_when_secret_key_missing
 liveblog/billing/tests/service_test.py::StripeSyncTest::test_sync_updates_past_due_subscription
 liveblog/billing/tests/service_test.py::StripeSyncTest::test_sync_updates_trialing_subscription
-liveblog/instance_settings/tests/features_service_test.py::test_current_sub_level_hydrates_request_context_before_fallback
 
 # test client not awaited: Quart test client calls return coroutines, so the response is never fetched (convert the test to async)
-liveblog/bandwidth/tests/bandwidth_service_test.py::test_get_instance_bandwidth
 liveblog/billing/tests/gate_test.py::BillingIntegrationTestCase::test_billing_endpoint_creates_missing_stripe_customer_lazily
 liveblog/billing/tests/gate_test.py::BillingIntegrationTestCase::test_checkout_creates_session_for_tenant_with_terms_acceptance
 liveblog/billing/tests/gate_test.py::BillingIntegrationTestCase::test_checkout_rejects_archived_price
@@ -40,7 +27,6 @@ liveblog/billing/tests/gate_test.py::BillingIntegrationTestCase::test_non_eve_wr
 liveblog/billing/tests/gate_test.py::BillingIntegrationTestCase::test_status_keeps_extend_with_stored_price_when_stripe_fails
 liveblog/billing/tests/gate_test.py::BillingIntegrationTestCase::test_status_redirects_to_pricing_when_no_extend_price
 liveblog/billing/tests/gate_test.py::BillingIntegrationTestCase::test_status_returns_resolved_extend_price
-liveblog/instance_settings/tests/instance_settings_test.py::test_current_endpoint_returns_auth_sentinel_without_user
 
 # config set in sync setUp: core's asyncSetUp restores the class config after setUp ran and drops the change (move it to async setUp)
 liveblog/billing/tests/service_test.py::TenantSubscriptionPersistenceTest::test_creates_customer_and_persists_customer_id
@@ -52,11 +38,3 @@ liveblog/migration/tests/migrate_tenancy_test.py::MigrateTenancyTestCase::test_e
 
 # archive lookups are media-only: the test reads its posts back with `app.data.find_one("archive")`, and Liveblog's `archive` service `find_one` only returns media types, so it gets None (test defect, not async, needs its own fix)
 liveblog/posts/tests/posts_test.py::PostsModuleTestCase::test_enrich_blog_posts_keeps_posts_with_unresolved_refs
-
-# core find_and_modify: client_poll_vote calls `polls.find_and_modify(query=...)` with a string `_id`; core's BaseService hands the query to the backend as `filter=`, which is not converted to an ObjectId, so nothing matches and the view answers 422 (product code has to pass an ObjectId, Elastic and Mongo PR)
-liveblog/client_modules/client_modules_test.py::ClientModuleTestCase::test_client_poll_vote
-
-# sync view response: liveblog/items/items.py calls `make_response(body, status)`, and Quart's `make_response` takes a single argument (product code, views PR)
-liveblog/items/tests/items_test.py::ItemsTest::test_invalid_content
-liveblog/items/tests/items_test.py::ItemsTest::test_d_drag_and_drop
-liveblog/items/tests/items_test.py::ItemsTest::test_drag_and_drop_base64

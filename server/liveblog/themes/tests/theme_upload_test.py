@@ -8,6 +8,7 @@ from io import BytesIO
 from unittest.mock import MagicMock, patch
 
 from bson import ObjectId
+from werkzeug.datastructures import FileStorage
 
 import liveblog.blogs as blogapp
 import liveblog.tenants as tenants_app
@@ -32,7 +33,8 @@ def make_theme_zip(theme_json, extra_files=None, root="lb-theme-test"):
 
 
 class ThemeUploadTestCase(TestCase):
-    def setUp(self):
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
         if "upload_theme" not in self.app.blueprints:
             themeapp.init_app(self.app)
         if "blogs" not in self.app.config["DOMAIN"]:
@@ -65,7 +67,7 @@ class ThemeUploadTestCase(TestCase):
         self.creator_token = self.login("theme_creator", "user", {"themes_create": 1})
         self.plain_token = self.login("theme_plain", "user", {})
 
-    def login(self, username, user_type, privileges=None):
+    def login(self, username, user_type, privileges=None, tenant_id=None):
         user = {
             "username": username,
             "password": "test_password",
@@ -74,7 +76,7 @@ class ThemeUploadTestCase(TestCase):
             "is_enabled": True,
             "needs_activation": False,
             "user_type": user_type,
-            "tenant_id": self.tenant_id,
+            "tenant_id": tenant_id or self.tenant_id,
         }
         if privileges is not None:
             role_ids = get_resource_service("roles").post(
@@ -90,14 +92,25 @@ class ThemeUploadTestCase(TestCase):
         return token
 
     def basic_auth(self, token):
-        return {"Authorization": b"basic " + b64encode(token.encode("ascii") + b":")}
+        credentials = b64encode(token.encode("ascii") + b":").decode("ascii")
+        return {"Authorization": "basic " + credentials}
 
-    def upload(self, archive, headers=None):
-        return self.client.post(
+    async def request(self, method, url, **kwargs):
+        # A fresh app context per request, so the test's `flask.g` is not reused.
+        async with self.app.app_context():
+            response = await self.client.open(url, method=method, **kwargs)
+            response.body = await response.get_data()
+        return response
+
+    async def get(self, url, **kwargs):
+        return await self.request("GET", url, **kwargs)
+
+    async def upload(self, archive, headers=None):
+        return await self.request(
+            "POST",
             "/api/theme-upload",
-            data={"media": (archive, "theme.zip")},
+            files={"media": FileStorage(archive, filename="theme.zip")},
             headers=headers or {},
-            content_type="multipart/form-data",
         )
 
     def list_tree(self):
@@ -107,18 +120,20 @@ class ThemeUploadTestCase(TestCase):
                 found.add(os.path.relpath(os.path.join(root, name), self.tmp_root))
         return found
 
-    def test_requests_without_token_get_401(self):
+    async def test_requests_without_token_get_401(self):
         archive = make_theme_zip({"name": "no-token-theme"})
-        self.assertEqual(self.upload(archive).status_code, 401)
+        self.assertEqual((await self.upload(archive)).status_code, 401)
         self.assertEqual(
-            self.client.get("/api/theme-redeploy/classic").status_code, 401
+            (await self.get("/api/theme-redeploy/classic")).status_code, 401
         )
         self.assertEqual(
-            self.client.get("/api/theme-download/classic").status_code, 401
+            (await self.get("/api/theme-download/classic")).status_code, 401
         )
         self.assertEqual(
-            self.client.get(
-                "/api/theme-download/classic", headers={"Authorization": "invalid"}
+            (
+                await self.get(
+                    "/api/theme-download/classic", headers={"Authorization": "invalid"}
+                )
             ).status_code,
             401,
         )
@@ -126,74 +141,76 @@ class ThemeUploadTestCase(TestCase):
             os.path.exists(os.path.join(self.upload_dir, "no-token-theme"))
         )
 
-    def test_preflight_request_is_not_rejected(self):
-        response = self.client.open("/api/theme-upload", method="OPTIONS")
+    async def test_preflight_request_is_not_rejected(self):
+        response = await self.request("OPTIONS", "/api/theme-upload")
         self.assertNotIn(response.status_code, (401, 403))
 
-    def test_user_without_privilege_gets_403(self):
+    async def test_user_without_privilege_gets_403(self):
         headers = {"Authorization": self.plain_token}
         archive = make_theme_zip({"name": "plain-user-theme"})
-        self.assertEqual(self.upload(archive, headers).status_code, 403)
+        self.assertEqual((await self.upload(archive, headers)).status_code, 403)
         self.assertEqual(
-            self.client.get("/api/theme-redeploy/classic", headers=headers).status_code,
+            (
+                await self.get("/api/theme-redeploy/classic", headers=headers)
+            ).status_code,
             403,
         )
         self.assertEqual(
-            self.client.get("/api/theme-download/classic", headers=headers).status_code,
+            (
+                await self.get("/api/theme-download/classic", headers=headers)
+            ).status_code,
             403,
         )
         self.assertFalse(
             os.path.exists(os.path.join(self.upload_dir, "plain-user-theme"))
         )
 
-    def test_create_privilege_allows_upload_only(self):
+    async def test_create_privilege_allows_upload_only(self):
         headers = {"Authorization": self.creator_token}
         archive = make_theme_zip({"name": "creator-theme", "version": "1.0.0"})
-        response = self.upload(archive, headers)
-        self.assertEqual(response.status_code, 200, response.get_data())
+        response = await self.upload(archive, headers)
+        self.assertEqual(response.status_code, 200, response.body)
         self.assertTrue(
             os.path.isfile(os.path.join(self.upload_dir, "creator-theme", "theme.json"))
         )
         self.assertEqual(
-            self.client.get(
-                "/api/theme-redeploy/creator-theme", headers=headers
+            (
+                await self.get("/api/theme-redeploy/creator-theme", headers=headers)
             ).status_code,
             403,
         )
         self.assertEqual(
-            self.client.get(
-                "/api/theme-download/creator-theme", headers=headers
+            (
+                await self.get("/api/theme-download/creator-theme", headers=headers)
             ).status_code,
             403,
         )
 
-    def test_admin_can_upload_and_download_theme(self):
+    async def test_admin_can_upload_and_download_theme(self):
         headers = self.basic_auth(self.admin_token)
         archive = make_theme_zip({"name": "admin-theme", "version": "2.0.0"})
-        response = self.upload(archive, headers)
-        self.assertEqual(response.status_code, 200, response.get_data())
-        self.assertEqual(
-            json.loads(response.get_data())["theme"]["name"], "admin-theme"
-        )
+        response = await self.upload(archive, headers)
+        self.assertEqual(response.status_code, 200, response.body)
+        self.assertEqual(json.loads(response.body)["theme"]["name"], "admin-theme")
         self.assertIsNotNone(
             get_resource_service("themes").find_one(req=None, name="admin-theme")
         )
 
-        response = self.client.get("/api/theme-download/admin-theme", headers=headers)
+        response = await self.get("/api/theme-download/admin-theme", headers=headers)
         self.assertEqual(response.status_code, 200)
-        with zipfile.ZipFile(BytesIO(response.get_data())) as zf:
+        with zipfile.ZipFile(BytesIO(response.body)) as zf:
             self.assertIn("lb-theme-admin-theme-2.0.0/theme.json", zf.namelist())
 
-    def test_theme_name_must_be_a_single_path_segment(self):
+    async def test_theme_name_must_be_a_single_path_segment(self):
         headers = {"Authorization": self.admin_token}
         before = self.list_tree()
         for name in ("../outside", "nested/name", "a\\b", "..", ".", "", "/abs"):
             archive = make_theme_zip({"name": name})
-            response = self.upload(archive, headers)
+            response = await self.upload(archive, headers)
             self.assertEqual(response.status_code, 400, name)
         self.assertEqual(self.list_tree(), before)
 
-    def test_zip_entry_outside_theme_directory_is_rejected(self):
+    async def test_zip_entry_outside_theme_directory_is_rejected(self):
         headers = {"Authorization": self.admin_token}
         before = self.list_tree()
         entries = (
@@ -202,11 +219,11 @@ class ThemeUploadTestCase(TestCase):
         )
         for entry in entries:
             archive = make_theme_zip({"name": "entry-theme"}, {entry: "content"})
-            response = self.upload(archive, headers)
+            response = await self.upload(archive, headers)
             self.assertEqual(response.status_code, 400, entry)
         self.assertEqual(self.list_tree(), before)
 
-    def test_absolute_zip_entry_is_rejected(self):
+    async def test_absolute_zip_entry_is_rejected(self):
         headers = {"Authorization": self.admin_token}
         before = self.list_tree()
         target = os.path.join(self.tmp_root, "absolute.txt")
@@ -215,49 +232,94 @@ class ThemeUploadTestCase(TestCase):
             zf.writestr("theme.json", json.dumps({"name": "abs-theme"}))
             zf.writestr(target, "content")
         buffer.seek(0)
-        self.assertEqual(self.upload(buffer, headers).status_code, 400)
+        self.assertEqual((await self.upload(buffer, headers)).status_code, 400)
         self.assertEqual(self.list_tree(), before)
 
-    def test_invalid_theme_name_param_gets_400(self):
+    async def test_invalid_theme_name_param_gets_400(self):
         headers = {"Authorization": self.admin_token}
         for name in ("a..b", "a\\b", ".."):
             for route in ("theme-redeploy", "theme-download"):
-                response = self.client.get(
+                response = await self.get(
                     "/api/{}/{}".format(route, name), headers=headers
                 )
                 self.assertEqual(response.status_code, 400, (route, name))
 
-    def test_style_outside_theme_directory_is_not_stored(self):
+    async def test_style_outside_theme_directory_is_not_stored(self):
         marker = os.path.join(self.tmp_root, "a", "b", "marker.txt")
         with open(marker, "w") as f:
             f.write("MARKER-CONTENT")
         archive = make_theme_zip(
             {"name": "style-theme", "styles": ["../../marker.txt", marker]}
         )
-        response = self.upload(archive, {"Authorization": self.admin_token})
-        self.assertEqual(response.status_code, 200, response.get_data())
-        self.assertNotIn(b"MARKER-CONTENT", response.get_data())
+        response = await self.upload(archive, {"Authorization": self.admin_token})
+        self.assertEqual(response.status_code, 200, response.body)
+        self.assertNotIn(b"MARKER-CONTENT", response.body)
 
         theme = get_resource_service("themes").find_one(req=None, name="style-theme")
         self.assertEqual(theme["files"]["styles"], {})
         self.assertNotIn("MARKER-CONTENT", json.dumps(theme, default=str))
 
-        listing = self.client.get(
+        listing = await self.get(
             "/api/themes", headers={"Authorization": self.admin_token}
         )
         self.assertEqual(listing.status_code, 200)
-        self.assertIn(b"style-theme", listing.get_data())
-        self.assertNotIn(b"MARKER-CONTENT", listing.get_data())
+        self.assertIn(b"style-theme", listing.body)
+        self.assertNotIn(b"MARKER-CONTENT", listing.body)
 
-    def test_style_inside_theme_directory_is_stored(self):
+    async def test_style_inside_theme_directory_is_stored(self):
         archive = make_theme_zip(
             {"name": "styled-theme", "styles": ["css/main.css"]},
             {"lb-theme-test/css/main.css": "body { color: red; }"},
         )
-        response = self.upload(archive, {"Authorization": self.admin_token})
-        self.assertEqual(response.status_code, 200, response.get_data())
+        response = await self.upload(archive, {"Authorization": self.admin_token})
+        self.assertEqual(response.status_code, 200, response.body)
 
         theme = get_resource_service("themes").find_one(req=None, name="styled-theme")
         self.assertEqual(
             list(theme["files"]["styles"].values()), ["body { color: red; }"]
         )
+
+    async def test_authorization_header_is_required_on_every_request(self):
+        headers = {"Authorization": self.admin_token}
+        archive = make_theme_zip({"name": "header-theme"})
+        self.assertEqual((await self.upload(archive, headers)).status_code, 200)
+        self.assertEqual(
+            (
+                await self.get("/api/theme-download/header-theme", headers=headers)
+            ).status_code,
+            200,
+        )
+
+        archive = make_theme_zip({"name": "headerless-theme"})
+        self.assertEqual((await self.upload(archive)).status_code, 401)
+        for route in ("theme-download", "theme-redeploy"):
+            response = await self.get("/api/{}/header-theme".format(route))
+            self.assertEqual(response.status_code, 401, route)
+        self.assertFalse(
+            os.path.exists(os.path.join(self.upload_dir, "headerless-theme"))
+        )
+
+    async def test_theme_of_another_tenant_is_not_served(self):
+        self.app.config["PROPAGATE_EXCEPTIONS"] = False
+        other_tenant_id = setup_tenant_for_test(self.app, "Other Tenant")
+        other_token = self.login(
+            "other_admin", "administrator", tenant_id=other_tenant_id
+        )
+        archive = make_theme_zip({"name": "tenant-theme", "version": "1.0.0"})
+        response = await self.upload(archive, {"Authorization": self.admin_token})
+        self.assertEqual(response.status_code, 200, response.body)
+        self.assertEqual(
+            json.loads(response.body)["theme"]["tenant_id"], str(self.tenant_id)
+        )
+
+        response = await self.get(
+            "/api/theme-download/tenant-theme",
+            headers={"Authorization": self.admin_token},
+        )
+        self.assertEqual(response.status_code, 200)
+
+        response = await self.get(
+            "/api/theme-download/tenant-theme", headers={"Authorization": other_token}
+        )
+        self.assertNotIn(response.status_code, (200, 401, 403))
+        self.assertNotEqual(response.headers.get("Content-Type"), "application/zip")

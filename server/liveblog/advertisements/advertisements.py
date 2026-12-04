@@ -73,7 +73,7 @@ class AdvertisementsService(TenantAwareService):
 
 
 @advertisements_blueprint.route("/api/advertisements/<blog_id>/<output>/")
-def get_advertisements(blog_id, output):
+async def get_advertisements(blog_id, output):
     """
     Returns the list of advertisements for a given output id.
     Used by the default theme's client-side ads-manager.js for ad refresh.

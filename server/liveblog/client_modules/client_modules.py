@@ -6,7 +6,7 @@ from copy import deepcopy
 from bson import ObjectId
 from eve.utils import config, date_to_str
 from flask_cors import CORS
-from flask import Blueprint, request
+from flask import Blueprint
 from flask import current_app as app
 from werkzeug.datastructures import MultiDict
 from superdesk import get_resource_service
@@ -16,6 +16,7 @@ from superdesk.default_settings import strtobool
 from superdesk.resource import Resource
 from superdesk.services import BaseService
 from superdesk.errors import SuperdeskApiError
+from superdesk.flask import request
 from superdesk.users.users import UsersResource
 from superdesk.metadata.utils import item_url
 from liveblog.tenancy.context import tenant_context_from_blog
@@ -621,8 +622,8 @@ def _check_for_unknown_params(request, whitelist, allow_filtering=True):
 
 
 @blog_posts_blueprint.route("/api/client_item_comments/", methods=["POST"])
-def create_amp_comment():
-    data = request.values
+async def create_amp_comment():
+    data = await request.values
     check_comment_length(data["text"])
 
     blog = get_resource_service("client_blogs").find_one(
@@ -666,7 +667,7 @@ def create_amp_comment():
 
 
 @blog_posts_blueprint.route("/api/v2/client_blogs/<blog_id>/posts", methods=["GET"])
-def get_blog_posts(blog_id):
+async def get_blog_posts(blog_id):
     blog = Blog(blog_id)
     kwargs = {}
 
@@ -713,7 +714,7 @@ def get_blog_posts(blog_id):
 
 
 @voting_blueprint.route("/api/client_poll_vote/<poll_id>", methods=["POST"])
-def client_poll_vote(poll_id):
+async def client_poll_vote(poll_id):
     """
     Handles the voting action for a poll.
 
@@ -733,7 +734,7 @@ def client_poll_vote(poll_id):
     **TODO:**
     * Add rate limiter decorator on endpoint
     """
-    data = request.json
+    data = await request.get_json()
     option_selected = data.get("option_selected", None)
     if option_selected is None:
         return api_error("Please select a voting option.", 400)
@@ -753,7 +754,7 @@ def client_poll_vote(poll_id):
     with tenant_context_from_blog(poll):
         polls = get_resource_service("polls")
         result = polls.find_and_modify(
-            query={"_id": poll_id, "poll_body.answers.option": option_selected},
+            query={"_id": poll["_id"], "poll_body.answers.option": option_selected},
             update={"$inc": {"poll_body.answers.$.votes": 1}},
             new=True,
         )

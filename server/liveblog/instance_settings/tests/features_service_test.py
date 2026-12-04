@@ -1,6 +1,6 @@
 import pytest
-from flask import Flask
 from unittest.mock import MagicMock, patch
+from superdesk.tests import AsyncQuartTestCase
 from ..features_service import FeaturesService
 
 
@@ -73,24 +73,25 @@ def test_current_sub_level_uses_tenant_subscription_level(service):
         assert service.current_sub_level() == "team"
 
 
-def test_current_sub_level_hydrates_request_context_before_fallback(service):
-    """Custom Flask routes can resolve tenant level from the auth token."""
+class CurrentSubLevelRequestContextTest(AsyncQuartTestCase):
+    async def test_current_sub_level_hydrates_request_context_before_fallback(self):
+        service = FeaturesService(MagicMock(), MagicMock())
+        async with self.app.test_request_context(
+            "/", headers={"Authorization": "Bearer token-1"}
+        ):
+            with patch("liveblog.tenancy.get_tenant") as get_tenant, patch(
+                "liveblog.auth.token_auth.get_authenticated_user_from_context"
+            ) as get_user, patch(
+                "liveblog.auth.token_auth.get_request_auth_token"
+            ) as get_token, patch(
+                "liveblog.auth.token_auth.hydrate_request_context_from_token"
+            ) as hydrate:
+                get_tenant.side_effect = [None, {"subscription_level": "team"}]
+                get_user.return_value = None
+                get_token.return_value = "token-1"
 
-    flask_app = Flask(__name__)
-    with flask_app.test_request_context(headers={"Authorization": "Bearer token-1"}):
-        with patch("liveblog.tenancy.get_tenant") as get_tenant, patch(
-            "liveblog.auth.token_auth.get_authenticated_user_from_context"
-        ) as get_user, patch(
-            "liveblog.auth.token_auth.get_request_auth_token"
-        ) as get_token, patch(
-            "liveblog.auth.token_auth.hydrate_request_context_from_token"
-        ) as hydrate:
-            get_tenant.side_effect = [None, {"subscription_level": "team"}]
-            get_user.return_value = None
-            get_token.return_value = "token-1"
-
-            assert service.current_sub_level() == "team"
-            hydrate.assert_called_once_with("token-1", touch_session=False)
+                assert service.current_sub_level() == "team"
+                hydrate.assert_called_once_with("token-1", touch_session=False)
 
 
 def test_is_enabled_with_network_subscription_level(service):

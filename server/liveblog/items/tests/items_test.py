@@ -2,9 +2,9 @@
 import json
 import flask
 import datetime
-from base64 import b64encode
+from base64 import b64decode, b64encode
 from bson import ObjectId
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from liveblog.tests.base import TestCase
 from superdesk import get_resource_service
@@ -150,17 +150,65 @@ class ItemsTest(TestCase):
         )
         self.assertEqual(response.status_code, 401)
 
+    async def test_uploaded_picture_belongs_to_the_uploader_tenant(self):
+        uploads = {}
+        for name in ("alpha", "bravo"):
+            tenant_id = setup_tenant_for_test(self.app, name)
+            user_id = self.app.data.insert(
+                "users",
+                [
+                    {
+                        "username": "uploader-" + name,
+                        "email": "uploader-{}@test.com".format(name),
+                        "tenant_id": tenant_id,
+                        "user_type": "administrator",
+                    }
+                ],
+            )[0]
+            token = "items-token-" + name
+            self.app.data.insert(
+                "auth", [{"user": user_id, "token": token, "_updated": utcnow()}]
+            )
+            credentials = b64encode((token + ":").encode("ascii")).decode("ascii")
+            # A fresh app context per request, so the test's `flask.g` is not reused.
+            async with self.app.app_context():
+                response = await self.client.post(
+                    "/api/archive/draganddrop/",
+                    data=json.dumps({"image_url": self.img_png}),
+                    headers={
+                        "content-type": "application/json",
+                        "Authorization": "basic " + credentials,
+                    },
+                )
+                body = await response.get_data()
+            self.assertEqual(response.status_code, 201, body)
+            uploads[tenant_id] = json.loads(body)["_id"]
+
+        archive = self.app.data.mongo.pymongo("archive").db["archive"]
+        for tenant_id, item_id in uploads.items():
+            self.assertEqual(archive.find_one({"_id": item_id})["tenant_id"], tenant_id)
+
+    def downloaded(self, content, content_type):
+        """Stand in for the download of the image url, so the test needs no network."""
+        response = MagicMock()
+        response.iter_content.return_value = [content]
+        response.headers = {"content-type": content_type}
+        return patch("liveblog.items.items.requests.get", return_value=response)
+
     async def test_d_drag_and_drop(self):
         headers = self.headers
+        image = b64decode(self.img_png.split(",", 1)[1])
         async with self.app.test_request_context("drag_and_drop", method="POST"):
-            response = await self.client.post(
-                "/api/archive/draganddrop/",
-                data=json.dumps(
-                    {"image_url": self.img_regular, "mimetype": "image/jpeg"}
-                ),
-                headers=headers,
-            )
+            with self.downloaded(image, "image/png") as download:
+                response = await self.client.post(
+                    "/api/archive/draganddrop/",
+                    data=json.dumps(
+                        {"image_url": self.img_regular, "mimetype": "image/jpeg"}
+                    ),
+                    headers=headers,
+                )
 
+            download.assert_called_once_with(self.img_regular, timeout=5)
             self.assertEqual(response.status_code, 201)
             self.assertIsNotNone(await response.get_data(), True)
 
@@ -189,12 +237,16 @@ class ItemsTest(TestCase):
         img_url = "https://www.sourcefabric.org/"
         headers = self.headers
         async with self.app.test_request_context("drag_and_drop", method="POST"):
-            response = await self.client.post(
-                "/api/archive/draganddrop/",
-                data=json.dumps({"image_url": img_url, "mimetype": "image/jpeg"}),
-                headers=headers,
-            )
+            with self.downloaded(b"<html></html>", "text/html"):
+                response = await self.client.post(
+                    "/api/archive/draganddrop/",
+                    data=json.dumps({"image_url": img_url, "mimetype": "image/jpeg"}),
+                    headers=headers,
+                )
             self.assertEqual(response.status_code, 406)
+            self.assertEqual(
+                await response.get_data(), b"Invalid content_type text/html"
+            )
 
 
 class ClientModuleTest(TestCase):
