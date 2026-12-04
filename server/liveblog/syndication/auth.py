@@ -1,5 +1,5 @@
 from eve.auth import BasicAuth
-from flask import abort, request
+from flask import abort, g, request
 from superdesk import get_resource_service
 from superdesk.resource import Resource
 from liveblog.tenancy.context import system_context
@@ -38,6 +38,10 @@ class SyndicationTokenAuth(BasicAuth):
 class ConsumerApiKeyAuth(SyndicationTokenAuth):
     resource_name = "consumers"
     token_field = "api_key"
+
+    def check_auth(self, auth_token, allowed_roles, resource, method):
+        g.consumer = super().check_auth(auth_token, allowed_roles, resource, method)
+        return g.consumer
 
 
 class ConsumerBlogTokenAuth(SyndicationTokenAuth):

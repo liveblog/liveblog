@@ -28,7 +28,7 @@ export interface RequestOptions {
     // credentials (e.g. a user created within the test). Omit for anonymous.
     as?: PersonaName | Credentials;
     timeout?: number;
-    // The `_etag` of the document, which the API requires on PATCH.
+    // Eve rejects PATCH and DELETE on most resources without the current _etag.
     ifMatch?: string;
 }
 
@@ -75,8 +75,8 @@ export class ApiClient {
         return this.send('patch', path, data, options);
     }
 
-    async delete<T = unknown>(path: string, options: RequestOptions = {}): Promise<ApiResponse<T>> {
-        return this.send('delete', path, undefined, options);
+    async delete<T = unknown>(path: string, data?: unknown, options: RequestOptions = {}): Promise<ApiResponse<T>> {
+        return this.send('delete', path, data, options);
     }
 
     async prepopulate(profile = 'test'): Promise<void> {
