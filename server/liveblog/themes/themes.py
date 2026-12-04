@@ -66,6 +66,7 @@ CONTENT_TYPES = {
 STEPS = {"ampTheme": 2, "seoTheme": 2, "default": 1}
 
 THEMES_MAX_RESULTS = 50
+THEME_NAME_TAKEN = "A theme with the given name ({}) already exists!"
 
 upload_theme_blueprint = superdesk.Blueprint("upload_theme", __name__)
 download_theme_blueprint = superdesk.Blueprint("download_theme", __name__)
@@ -235,6 +236,10 @@ class UnknownTheme(Exception):
     pass
 
 
+def _as_object_id(tenant_id):
+    return ObjectId(tenant_id) if isinstance(tenant_id, str) else tenant_id
+
+
 class ThemesService(TenantAwareService, BaseService):
     def _visible_tenant_id(self):
         """
@@ -326,6 +331,54 @@ class ThemesService(TenantAwareService, BaseService):
 
         return self.backend.find_one(
             self.datasource, req=None, name=parent_name, **{"$or": visible}
+        )
+
+    def _themes_named(self, name):
+        """Every stored theme called `name`, whatever its tenant."""
+        return list(self.backend.find(self.datasource, {"name": name}))
+
+    def is_theme_name_taken(self, name):
+        """
+        True when the caller cannot use `name` for its own theme: it is a bundled
+        theme, or a theme of another tenant or a system theme is stored under it.
+
+        Theme files are stored by name only (upload directory, S3, compiled
+        templates), so a name has a single owner across the instance. System
+        operations (CLI commands) may update any owner's theme.
+        """
+        if self.is_local_theme(name):
+            return True
+        if self.is_system_request():
+            return False
+        tenant_id = _as_object_id(get_tenant_id(required=True))
+        return any(
+            _as_object_id(theme.get("tenant_id")) != tenant_id
+            for theme in self._themes_named(name)
+        )
+
+    def _check_name_available(self, name):
+        if self.is_theme_name_taken(name):
+            raise SuperdeskApiError.badRequestError(
+                message=THEME_NAME_TAKEN.format(name)
+            )
+
+    def _find_theme_of_any_tenant(self, name):
+        """
+        The stored theme called `name` for system operations, which have no tenant
+        to scope the lookup. Data stored before names were unique can hold several:
+        a tenant's theme is preferred over a tenantless copy, then the most recently
+        updated one, whose files are the ones on disk.
+        """
+        themes = self._themes_named(name)
+        if not themes:
+            return None
+        return max(
+            themes,
+            key=lambda theme: (
+                theme.get("tenant_id") is not None,
+                theme.get("_updated") is not None,
+                theme.get("_updated") or 0,
+            ),
         )
 
     def _validate_extends(self, docs):
@@ -801,12 +854,19 @@ class ThemesService(TenantAwareService, BaseService):
             theme["tenant_id"] = None
             previous_theme = self.find_one(req=None, name=theme_name)
         else:
-            # User-uploaded themes belong to current tenant
             tenant_id = get_tenant_id(required=False)
+            if tenant_id is None:
+                # `register_local_themes` re-registers every uploaded theme on disk
+                # when S3 is off. It must update the stored theme and keep its tenant,
+                # not create a tenantless copy that every tenant would see.
+                previous_theme = self._find_theme_of_any_tenant(theme_name)
+                if previous_theme:
+                    tenant_id = previous_theme.get("tenant_id")
+            else:
+                previous_theme = self.find_one(
+                    req=None, name=theme_name, tenant_id=tenant_id
+                )
             theme["tenant_id"] = tenant_id
-            previous_theme = self.find_one(
-                req=None, name=theme_name, tenant_id=tenant_id
-            )
 
         if previous_theme:
             self._save_theme_settings(theme, previous_theme)
@@ -967,6 +1027,10 @@ class ThemesService(TenantAwareService, BaseService):
 
         self._validate_extends(docs)
 
+        if not self.is_system_request():
+            for doc in docs:
+                self._check_name_available(doc.get("name"))
+
         super().on_create(docs)
 
     def _check_tenant_write(self, original, changes, replacing=False):
@@ -1005,10 +1069,16 @@ class ThemesService(TenantAwareService, BaseService):
                 message="System themes cannot be modified"
             )
 
+    def _check_rename(self, changes, original):
+        name = changes.get("name", original.get("name"))
+        if name != original.get("name"):
+            self._check_name_available(name)
+
     def on_replace(self, document, original):
         if not self.is_system_request():
             document.setdefault("tenant_id", original.get("tenant_id"))
         self._check_tenant_write(original, document, replacing=True)
+        self._check_rename(document, original)
         self._validate_extends([document])
         super().on_replace(document, original)
 
@@ -1025,6 +1095,7 @@ class ThemesService(TenantAwareService, BaseService):
         to theme_settings by the `liveblog:migrate_tenancy` command.
         """
         self._check_tenant_write(original, updates)
+        self._check_rename(updates, original)
 
         if "extends" in updates:
             self._validate_extends([{**original, **updates}])
@@ -1153,9 +1224,9 @@ def redeploy_a_theme(theme_name):
     themes_service = get_resource_service("themes")
     theme = themes_service.find_one(req=None, name=theme_name)
     if not theme:
-        error_message = 'Themes: "{}" this theme is not registered.'.format(theme_name)
-        logger.info(error_message)
-        raise UnknownTheme(error_message)
+        raise SuperdeskApiError.notFoundError(
+            'Themes: "{}" this theme is not registered.'.format(theme_name)
+        )
     assets = themes_service.get_local_themes_packages()
     theme, files = next(
         (theme, files) for theme, files in assets if theme["name"] == theme_name
@@ -1174,9 +1245,9 @@ def download_a_theme(theme_name):
     themes = get_resource_service("themes")
     theme = themes.find_one(req=None, name=theme_name)
     if not theme:
-        error_message = 'Themes: "{}" this theme is not registered.'.format(theme_name)
-        logger.info(error_message)
-        raise UnknownTheme(error_message)
+        raise SuperdeskApiError.notFoundError(
+            'Themes: "{}" this theme is not registered.'.format(theme_name)
+        )
 
     zip_folder = "lb-theme-{}-{}".format(theme_name, theme.get("version", "master"))
 
@@ -1242,18 +1313,10 @@ def register_a_theme(zip_archive):
                 400,
             )
 
-        # Check if uploaded theme with the given name already exists.
-        if theme_name in system_themes:
-            return (
-                json.dumps(
-                    {
-                        "error": "A theme with the given name ({}) already exists!".format(
-                            theme_name
-                        )
-                    }
-                ),
-                400,
-            )
+        # Checked before extracting anything: files are stored by theme name, so
+        # writing them would overwrite the files of the theme's owner.
+        if themes_service.is_theme_name_taken(theme_name):
+            return json.dumps({"error": THEME_NAME_TAKEN.format(theme_name)}), 400
 
         # Check dependencies.
         extends = theme_json.get("extends")
