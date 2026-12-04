@@ -121,8 +121,6 @@ class S3PublishTestCase(MockedS3Mixin, TenantAwareTestCase):
         self.enterContext(
             patch.object(self.app, "blog_cache", MagicMock(), create=True)
         )
-        # It calls core's `add_activity`, a coroutine function, without awaiting it.
-        self.enterContext(patch("liveblog.blogs.blogs.notify_members"))
         with patch.object(self.app.features, "is_limit_reached", return_value=False):
             blog_id = blogs.post(
                 [

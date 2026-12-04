@@ -15,7 +15,6 @@ from bson.objectid import ObjectId
 from flask import current_app as app
 from flask import g
 from liveblog.common import get_user
-from liveblog.tenancy.celery import run_coroutine
 from superdesk import get_resource_service
 from superdesk.activity import add_activity
 from superdesk.emails import send_email
@@ -29,13 +28,13 @@ from superdesk.services import BaseService
 logger = logging.getLogger("superdesk")
 
 
-def notify_the_owner(doc, origin):
+async def notify_the_owner(doc, origin):
     if not get_user():
         logger.info("there is no logged in user so no membership is allowed")
     else:
         blog = get_resource_service("blogs").find_one(req=None, _id=doc.get("blog"))
         owner = blog.get("original_creator")
-        add_activity(
+        await add_activity(
             "liveblog:request",
             "one user requested liveblog membership",
             resource=None,
@@ -43,10 +42,10 @@ def notify_the_owner(doc, origin):
             item_slugline=blog.get("title"),
             notify=[owner],
         )
-        send_email_to_owner(doc, owner, origin)
+        await send_email_to_owner(doc, owner, origin)
 
 
-def send_email_to_owner(doc, owner, origin):
+async def send_email_to_owner(doc, owner, origin):
     blog = get_resource_service("blogs").find_one(req=None, _id=doc.get("blog"))
     user_doc = get_resource_service("liveblog_users").find_one(req=None, _id=owner)
 
@@ -54,7 +53,7 @@ def send_email_to_owner(doc, owner, origin):
         recipients = [user_doc["email"]]
         username = g.user.get("display_name") or g.user.get("username")
         url = "{}/#/liveblog/settings/{}".format(origin, doc["_id"])
-        run_coroutine(_send_request_email(blog["title"], url, username, recipients))
+        await _send_request_email(blog["title"], url, username, recipients)
 
 
 async def _send_request_email(title, url, username, recipients):
@@ -129,13 +128,23 @@ class MembershipService(BaseService):
                 )
         super().on_create(docs)
 
+    async def on_created_async(self, docs):
+        # Core's activity log is async, so the owner is notified only for writes
+        # through the async service path, which the REST API uses.
+        for doc in docs:
+            # Already stored: a failed notification must not stop the rest of the write.
+            try:
+                await notify_the_owner(doc, app.config["CLIENT_URL"])
+            except Exception:
+                logger.exception(
+                    'Could not notify the owner of blog "{}"'.format(doc.get("blog"))
+                )
+
     def on_created(self, docs):
         for doc in docs:
             push_notification(
                 self.notification_key, created=1, request_id=str(doc.get("_id"))
             )
-            # and members with emails
-            notify_the_owner(doc, app.config["CLIENT_URL"])
 
 
 class MemberListResource(Resource):
