@@ -23,6 +23,8 @@ env:
   WEB_CONCURRENCY: 3
   WEB_TIMEOUT: 8
   SUPERDESK_TESTING: true
+  # The e2e suite creates tenants through POST /api/register.
+  REGISTRATION_ENABLED: true
   MARKETPLACE: true
   SYNDICATION: true
   # The lowest cost bcrypt accepts. Every e2e test reseeds the users and logs

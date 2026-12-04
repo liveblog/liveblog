@@ -7,6 +7,8 @@ and automatically creates a tenant for them using real HTTP → Service → DB f
 
 import json
 import uuid
+from unittest.mock import patch
+
 from bson import ObjectId
 
 from superdesk.tests import TestCase
@@ -43,6 +45,10 @@ class RegistrationEndpointTestCase(TestCase):
         self.setup_test_case()
 
         self.client = self.app.test_client()
+
+        config_patch = patch.dict(self.app.config, {"REGISTRATION_ENABLED": True})
+        config_patch.start()
+        self.addCleanup(config_patch.stop)
 
         # Use unique identifiers to avoid test conflicts
         unique_id = str(uuid.uuid4())[:8]
@@ -86,6 +92,34 @@ class RegistrationEndpointTestCase(TestCase):
         self.assertIsNotNone(tenant)
         self.assertEqual(tenant["subscription_level"], "solo")
         self.assertEqual(tenant["owner_user_id"], ObjectId(data["user_id"]))
+
+    def assert_registration_refused(self):
+        tenants_before = get_resource_service("tenants").find({}).count()
+
+        response = self.client.post(
+            "/api/register",
+            data=json.dumps(self.valid_registration_data),
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(json.loads(response.data)["_status"], "ERR")
+        self.assertIsNone(
+            get_resource_service("users").find_one(
+                req=None, username=self.valid_registration_data["username"]
+            )
+        )
+        self.assertEqual(
+            get_resource_service("tenants").find({}).count(), tenants_before
+        )
+
+    def test_registration_disabled_returns_404_and_creates_nothing(self):
+        self.app.config["REGISTRATION_ENABLED"] = False
+        self.assert_registration_refused()
+
+    def test_registration_without_the_setting_returns_404(self):
+        del self.app.config["REGISTRATION_ENABLED"]
+        self.assert_registration_refused()
 
     def test_registration_records_terms_acceptance(self):
         before = utcnow().replace(microsecond=0)

@@ -76,6 +76,9 @@ fi
 # pointed at the right backend even when PORT isn't 5000 (e.g. on macOS).
 export PORT
 export SUPERDESK_URL="http://localhost:$PORT/api"
+# Production defaults to sign-up off; the local stack keeps it on so the
+# register page and the e2e suite work. REGISTRATION_ENABLED=false in .env wins.
+export REGISTRATION_ENABLED="${REGISTRATION_ENABLED:-true}"
 export SUPERDESK_WS_URL="ws://localhost:$WSPORT"
 
 API_URL="http://localhost:$PORT/api/"
