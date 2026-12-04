@@ -23,7 +23,7 @@ from superdesk.resource import Resource
 
 from liveblog.archive.schema import item_schema
 from liveblog.auth.token_auth import LiveBlogTokenAuth
-from liveblog.common import get_user, update_dates_for
+from liveblog.common import RequestPathLinksMixin, get_user, update_dates_for
 from liveblog.tenancy.service import TenantAwareArchiveService
 from liveblog.tenancy.filters import tenant_elastic_filter, combine_elastic_filters
 
@@ -166,7 +166,7 @@ class BlogItemsResource(Resource):
     privileges = {"GET": "posts"}
 
 
-class BlogItemsService(TenantAwareArchiveService):
+class BlogItemsService(RequestPathLinksMixin, TenantAwareArchiveService):
     def get(self, req, lookup):
         if lookup.get("blog_id"):
             blog_id = ObjectId(lookup["blog_id"])

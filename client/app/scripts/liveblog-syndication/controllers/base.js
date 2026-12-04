@@ -16,7 +16,7 @@ export default function baseController($scope, api, notify, $route) {
 
     $scope.criteria = {
         max_results: $scope.pageLimit,
-        sort: '[("_created", 1)]',
+        sort: '[("_created", 1), ("_id", 1)]',
         page: getPageValue($route),
     };
 

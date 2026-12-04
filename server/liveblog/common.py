@@ -1,8 +1,21 @@
 import flask
+from eve.methods.common import resource_link
 from superdesk.utc import utcnow
 from superdesk.celery_app import update_key
 import unittest
 from superdesk.errors import SuperdeskApiError, SuperdeskError
+
+
+class RequestPathLinksMixin:
+    """For a resource whose url has converters, Eve 2 uses the raw url rule as
+    the base of each listed item's self link; this uses the request path."""
+
+    def on_fetched(self, docs):
+        super().on_fetched(docs)
+        base = resource_link()
+        for doc in docs["_items"]:
+            if "_links" in doc:
+                doc["_links"]["self"]["href"] = "{}/{}".format(base, doc["_id"])
 
 
 def get_user(required=False):

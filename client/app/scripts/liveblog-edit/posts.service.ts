@@ -26,11 +26,7 @@ const postsService = (api, $q, _userList, session) => {
         }
 
         if (filters?.authors?.length > 0) {
-            filter.and.push({
-                or: {
-                    filters: filters.authors.map((author) => ({ term: { original_creator: author } })),
-                },
-            });
+            filter.and.push({ terms: { original_creator: filters.authors } });
         }
 
         const range = {};
@@ -155,12 +151,16 @@ const postsService = (api, $q, _userList, session) => {
         }
 
         if (angular.isDefined(filters.noSyndication)) {
+            // Posts that did not arrive through syndication, plus unpublished posts whether syndicated or not.
             postsCriteria.source.query.filtered.filter.and.push({
-                missing: { field: 'syndication_in' },
+                bool: {
+                    should: [
+                        { bool: { must_not: { exists: { field: 'syndication_in' } } } },
+                        { exists: { field: 'unpublished_date' } },
+                    ],
+                    minimum_should_match: 1,
+                },
             });
-            postsCriteria.source.query.filtered.filter.or = [{
-                exists: { field: 'unpublished_date' },
-            }];
         }
 
         return retrievePosts(blogId, postsCriteria);
