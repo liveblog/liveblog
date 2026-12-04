@@ -1,13 +1,7 @@
-"""
-The embed publish task renders the embed page through the async `embed()` and
-hands the HTML to the media storage, in eager mode inside a request and on a
-worker process.
-"""
 import asyncio
 import contextvars
 import threading
 from datetime import timedelta
-from unittest.mock import patch
 
 import flask
 from bson import ObjectId
@@ -19,9 +13,10 @@ from liveblog.blogs.embeds import embed_blueprint
 from liveblog.blogs.tasks import publish_blog_embed_on_s3
 from liveblog.tenancy.context import system_context
 from liveblog.tests.base import TestCase
+from liveblog.tests.mocked_s3 import MEDIA_PREFIX, MockedS3Mixin
 
 
-class EmbedPublishTestCase(TestCase):
+class EmbedPublishTestCase(MockedS3Mixin, TestCase):
     @classmethod
     async def asyncSetUpClass(cls):
         await super().asyncSetUpClass()
@@ -93,28 +88,20 @@ class EmbedPublishTestCase(TestCase):
             ],
         )
 
-        # No S3 here: the storage call is where the published HTML is checked.
-        for target in (
-            patch("liveblog.blogs.tasks.check_media_storage"),
-            patch("superdesk.upload.url_for_media", return_value="//cdn/index.html"),
-            patch.object(self.app.media, "put", return_value="file-id"),
-        ):
-            mock = target.start()
-            self.addCleanup(target.stop)
-        self.media_put = mock
-
-    def published_html(self):
-        (stream,), kwargs = self.media_put.call_args
-        self.assertEqual(kwargs["filename"], f"blogs/{self.blog_id}/index.html")
-        return stream.getvalue().decode("utf-8")
+        self.use_mocked_s3()
 
     def assertPublished(self, result):
+        key = f"blogs/{self.blog_id}/index.html"
+        url = f"{MEDIA_PREFIX}/{key}"
         public_url, public_urls = result
-        self.assertEqual(public_url, "//cdn/index.html")
-        self.assertEqual(public_urls["theme"], {"default": "//cdn/index.html"})
-        self.assertIn("PUBLISHED-POST-TEXT", self.published_html())
+        self.assertEqual(public_url, url)
+        self.assertEqual(public_urls["theme"], {"default": url})
+        self.assertEqual(self.s3_keys(), [key])
+        html, content_type = self.s3_object(key)
+        self.assertEqual(content_type, "text/html")
+        self.assertIn("PUBLISHED-POST-TEXT", html)
         blog = self.app.data.mongo.find_one_raw("blogs", _id=self.blog_id)
-        self.assertEqual(blog["public_url"], "//cdn/index.html")
+        self.assertEqual(blog["public_url"], url)
 
     async def test_eager_publish_in_request(self):
         async with self.app.test_request_context("/"):

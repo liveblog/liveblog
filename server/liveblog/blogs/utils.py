@@ -8,12 +8,13 @@ from superdesk.notification import push_notification
 
 from .app_settings import BLOGSLIST_ASSETS_DIR
 from .exceptions import MediaStorageUnsupportedForBlogPublishing
+from .storage import LiveblogAmazonMediaStorage
 
 logger = logging.getLogger("superdesk")
 
 
 def is_s3_storage_enabled():
-    return type(app.media).__name__ == "AmazonMediaStorage"
+    return isinstance(app.media, LiveblogAmazonMediaStorage)
 
 
 def check_media_storage():

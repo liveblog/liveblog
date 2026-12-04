@@ -42,6 +42,15 @@ from superdesk.factory import get_app as superdesk_app
 from superdesk.default_settings import celery_queue as instance_prefix
 
 
+def get_media_storage_class(config):
+    """Liveblog's S3 storage when a bucket is configured, else None for core's default (GridFS)."""
+    if config.get("AMAZON_CONTAINER_NAME"):
+        from liveblog.blogs.storage import LiveblogAmazonMediaStorage
+
+        return LiveblogAmazonMediaStorage
+    return None
+
+
 def get_app(config=None):
     """App factory.
 
@@ -57,11 +66,7 @@ def get_app(config=None):
         if key.isupper():
             config.setdefault(key, getattr(settings, key))
 
-    media_storage = None
-    if config.get("AMAZON_CONTAINER_NAME"):
-        from superdesk.storage.amazon_media_storage import AmazonMediaStorage
-
-        media_storage = AmazonMediaStorage
+    media_storage = get_media_storage_class(config)
 
     config["DOMAIN"] = {}
     config["SENTRY_CONFIG"] = {"release": __version__}
