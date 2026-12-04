@@ -149,15 +149,18 @@ class CheckoutCompletedWebhookTest(SuperdeskTestCase):
             for lb_app in [tenants, billing]:
                 lb_app.init_app(self.app)
 
-    def setUp(self):
-        super().setUp()
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
         self.setup_test_case()
-        self.app.config.update(
+        config = patch.dict(
+            self.app.config,
             {
                 "STRIPE_SECRET_KEY": "sk_test_123",
                 "STRIPE_WEBHOOK_SECRET": "whsec_test_123",
-            }
+            },
         )
+        config.start()
+        self.addCleanup(config.stop)
         self.client = self.app.test_client()
         self.tenant_id = ObjectId(
             get_resource_service("tenants").post(
@@ -198,9 +201,9 @@ class CheckoutCompletedWebhookTest(SuperdeskTestCase):
             },
         }
 
-    def _post_event(self, event):
+    async def _post_event(self, event):
         with patch.object(stripe.Webhook, "construct_event", return_value=event):
-            return self.client.post(
+            return await self.client.post(
                 "/api/billing/webhook",
                 data=json.dumps(event),
                 headers={"Stripe-Signature": "t=1,v1=test"},
@@ -209,13 +212,13 @@ class CheckoutCompletedWebhookTest(SuperdeskTestCase):
     def _get_tenant(self):
         return get_resource_service("tenants").find_one(req=None, _id=self.tenant_id)
 
-    def test_payment_checkout_activates_time_limited_plan(self):
+    async def test_payment_checkout_activates_time_limited_plan(self):
         with patch.object(
             stripe.checkout.Session,
             "retrieve",
             return_value=self._expanded_session(),
         ) as mock_retrieve:
-            response = self._post_event(self._checkout_event())
+            response = await self._post_event(self._checkout_event())
 
         self.assertEqual(response.status_code, 200)
         mock_retrieve.assert_called_once_with(
@@ -230,22 +233,22 @@ class CheckoutCompletedWebhookTest(SuperdeskTestCase):
             datetime.timedelta(minutes=1),
         )
 
-    def test_session_retrieve_failure_returns_error_so_stripe_retries(self):
+    async def test_session_retrieve_failure_returns_error_so_stripe_retries(self):
         with patch.object(
             stripe.checkout.Session,
             "retrieve",
             side_effect=stripe.error.APIConnectionError("Network down"),
         ):
-            response = self._post_event(self._checkout_event())
+            response = await self._post_event(self._checkout_event())
 
         self.assertEqual(response.status_code, 500)
         tenant = self._get_tenant()
         self.assertIsNone(tenant.get("plan_price_id"))
         self.assertIsNone(tenant.get("plan_expires_at"))
 
-    def test_subscription_checkout_is_ignored(self):
+    async def test_subscription_checkout_is_ignored(self):
         with patch.object(stripe.checkout.Session, "retrieve") as mock_retrieve:
-            response = self._post_event(self._checkout_event(mode="subscription"))
+            response = await self._post_event(self._checkout_event(mode="subscription"))
 
         self.assertEqual(response.status_code, 200)
         mock_retrieve.assert_not_called()

@@ -7,7 +7,8 @@ to the billing service for processing.
 import stripe
 import logging
 
-from flask import request, current_app as app
+from flask import current_app as app
+from superdesk.flask import request
 
 from liveblog.utils.api import api_error, api_response
 from . import service
@@ -122,7 +123,7 @@ EVENT_HANDLERS = {
 }
 
 
-def handle_webhook():
+async def handle_webhook():
     """Receive and process Stripe webhook events."""
     stripe.api_key = app.config.get("STRIPE_SECRET_KEY")
     webhook_secret = app.config.get("STRIPE_WEBHOOK_SECRET")
@@ -130,7 +131,7 @@ def handle_webhook():
         logger.error("STRIPE_WEBHOOK_SECRET not configured")
         return api_error("Webhook not configured", 500)
 
-    payload = request.get_data()
+    payload = await request.get_data()
     sig_header = request.headers.get("Stripe-Signature")
 
     try:

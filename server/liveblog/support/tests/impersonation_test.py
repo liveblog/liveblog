@@ -198,13 +198,16 @@ class SupportImpersonationTestCase(TestCase):
             ],
         )
 
+    # A fresh app context per request, so the test's `flask.g` is not reused.
     async def get(self, url, token=None):
         headers = {"Authorization": token} if token else {}
-        return await self.client.get(url, headers=headers)
+        async with self.app.app_context():
+            return await self.client.get(url, headers=headers)
 
     async def post(self, url, token=None, data=None):
         headers = {"Authorization": token} if token else {}
-        return await self.client.post(url, headers=headers, json=data or {})
+        async with self.app.app_context():
+            return await self.client.post(url, headers=headers, json=data or {})
 
     async def impersonate(self, user_id, token=SUPPORT_TOKEN):
         return await self.post(
@@ -232,6 +235,28 @@ class SupportImpersonationTestCase(TestCase):
         for method, url in urls:
             response = await self.get(url) if method == "GET" else await self.post(url)
             self.assertEqual(response.status_code, 403, url)
+
+    async def test_endpoints_reject_bad_token(self):
+        urls = [
+            ("GET", "/api/support/tenants"),
+            ("GET", "/api/support/tenants/{}".format(self.tenant_a_id)),
+            ("GET", "/api/support/tenants/{}/users".format(self.tenant_a_id)),
+            ("POST", "/api/support/impersonate"),
+        ]
+        for method, url in urls:
+            response = (
+                await self.get(url, token="not-a-token")
+                if method == "GET"
+                else await self.post(url, token="not-a-token")
+            )
+            self.assertEqual(response.status_code, 403, url)
+
+    async def test_anonymous_request_after_support_request_is_rejected(self):
+        response = await self.get("/api/support/tenants", token=SUPPORT_TOKEN)
+        self.assertEqual(response.status_code, 200)
+
+        response = await self.get("/api/support/tenants")
+        self.assertEqual(response.status_code, 403)
 
     async def test_endpoints_reject_non_support(self):
         urls = [

@@ -2,10 +2,11 @@ import logging
 
 from bson import ObjectId
 from quart.views import MethodView
-from flask import Blueprint, abort, request
+from flask import Blueprint, abort
 from flask import current_app as app
 from flask_cors import CORS
 from superdesk import get_resource_service
+from superdesk.flask import request
 from superdesk.notification import push_notification
 from superdesk.resource import Resource
 from liveblog.tenancy.service import TenantAwareService
@@ -257,7 +258,7 @@ class SyndicationWebhook(MethodView):
         self.posts_service = get_resource_service("posts")
         self.in_service = get_resource_service("syndication_in")
 
-    def dispatch_request(self, *args, **kwargs):
+    async def dispatch_request(self, *args, **kwargs):
         """
         Overrides the default dispatch to perform initial validation.
 
@@ -299,14 +300,14 @@ class SyndicationWebhook(MethodView):
                 "Updates should not be sent for a blog which is not open", 409
             )
 
-        self.request_data = data = request.get_json(silent=True) or {}
+        self.request_data = data = await request.get_json(silent=True) or {}
         if not all(key in data for key in ("items", "post")):
             return api_error("Bad Request", 400)
 
         # Derive tenant from the target blog so that posts are created
         # under the correct tenant — same pattern as create_amp_comment.
         with tenant_context_from_blog(self.blog):
-            return super().dispatch_request(*args, **kwargs)
+            return await super().dispatch_request(*args, **kwargs)
 
     def _notify(self, post, **kwargs):
         notification_data = {"posts": [post]}
