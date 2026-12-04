@@ -10,9 +10,9 @@
         <div
             class="alert alert-info alert--margin-left"
             role="alert">
-            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <button type="button" class="close" data-dismiss="alert" aria-label="{{ 'Close' | translate }}">
                 <i class="icon-close-small"></i>
-            </button>Ready to be a Live Blog market member? <a target="_blank" href="https://docs.google.com/a/sourcefabric.org/forms/d/1qI_odolTm9ik8ka0UbFxCKCtWJMMOMVgvWi6DUN3J7c/edit">Register here</a> and become part of unique marketplace for live content. <a target="_blank" href="https://wiki.sourcefabric.org/x/hYBzAw">Learn more</a> about how to manage and promote your live coverage.
+            </button><span translate>Ready to be a Live Blog market member? <a target="_blank" href="https://docs.google.com/a/sourcefabric.org/forms/d/1qI_odolTm9ik8ka0UbFxCKCtWJMMOMVgvWi6DUN3J7c/edit">Register here</a> and become part of unique marketplace for live content. <a target="_blank" href="https://wiki.sourcefabric.org/x/hYBzAw">Learn more</a> about how to manage and promote your live coverage.</span>
         </div>
         <div sd-pagination data-items="blogs" data-limit="pageLimit"></div>
     </header>
@@ -35,9 +35,9 @@
             <div class="content">
                 <h3>{{currentMarketer.name}}</h3>
                 <dl>
-                    <dt ng-if="currentMarketer.phone">Tel:</dt>
+                    <dt ng-if="currentMarketer.phone" translate>Tel:</dt>
                     <dd ng-if="currentMarketer.phone">{{currentMarketer.phone}}</dd>
-                    <dt ng-if="currentMarketer.email">Email:</dt>
+                    <dt ng-if="currentMarketer.email" translate>Email:</dt>
                     <dd ng-if="currentMarketer.email">
                         <a href="mailto:{{currentMarketer.email}}">{{currentMarketer.email}}</a>
                     </dd>
@@ -53,12 +53,12 @@
             <div
                 lb-blogs-list
                 class="blogs-list"
-                title="Forthcoming Blogs"
+                title="{{ 'Forthcoming Blogs' | translate }}"
                 blogs="forthcomingBlogs"></div>
             <div
                 lb-blogs-list
                 class="blogs-list"
-                title="Current Blogs"
+                title="{{ 'Current Blogs' | translate }}"
                 blogs="blogs"></div>
         </div>
     </div>

@@ -14,7 +14,7 @@
         class="modal__body"
         style="min-height: 300px;"
         ng-if="producers._items.length > 0">
-        <span class="label label--simple label--no-padding">Choose Producer</span>
+        <span class="label label--simple label--no-padding" translate>Choose Producer</span>
         <div class="select-producer">
             <select
                 ng-class="{'full': !producerBlogs._items}"
@@ -44,11 +44,11 @@
                 ng-class="{checked: blog.checked}">
                 <h4>{{blog.title}}</h4>
                 <dl class="panel-definition-list">
-                    <dt class="panel-definition-list__term">Producer:</dt>
+                    <dt class="panel-definition-list__term" translate>Producer:</dt>
                     <dd class="panel-definition-list__definition">{{currentProducer.name}}</dd>
                 </dl>
                 <dl class="panel-definition-list">
-                    <dt class="panel-definition-list__term">Autopublish</dt>
+                    <dt class="panel-definition-list__term" translate>Autopublish</dt>
                     <dd class="panel-definition-list__definition">
                         <span
                             sd-switch
@@ -75,7 +75,7 @@
             type="button"
             ng-click="attach()"
             ng-disabled="hasChanged"
-            translate>{{actionName}}</button>
+            >{{ actionName | translate }}</button>
         <button
             ng-if="producers._items.length === 0"
             class="btn btn-default"

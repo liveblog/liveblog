@@ -6,7 +6,7 @@ const { BUILD_HTML } = require('./constants');
  * From: https://github.com/uncompiled/amp-bootstrap-example/
  */
 const ampValidate = () => {
-  amphtmlValidator.getInstance().then((validator) => {
+  return amphtmlValidator.getInstance().then((validator) => {
     var input = fs.readFileSync(BUILD_HTML, 'utf8');
     var result = validator.validateString(input);
     (result.status === 'PASS' ? console.info : console.error)(BUILD_HTML + ": " + result.status);

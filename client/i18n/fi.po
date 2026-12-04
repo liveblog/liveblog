@@ -1,0 +1,3288 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: liveblog\n"
+"Language: fi\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: app/scripts/liveblog-marketplace/views/marketplace-switch.ng1
+msgctxt "blog"
+msgid "Private"
+msgstr "Yksityinen"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+#: app/scripts/liveblog-marketplace/views/blog-preview-modal.ng1
+msgctxt "button"
+msgid "Preview"
+msgstr "Esikatselu"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgctxt "comments"
+msgid "Disabled"
+msgstr "Ei käytössä"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgctxt "comments"
+msgid "Enabled"
+msgstr "Käytössä"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgctxt "comments"
+msgid "Unset"
+msgstr "Ei asetettu"
+
+#. Clears the post editor and starts a new empty post
+#: app/scripts/liveblog-edit/views/main.ng1
+msgctxt "editor"
+msgid "Reset"
+msgstr "Tyhjennä"
+
+#: app/scripts/liveblog-edit/views/ads-remote.ng1
+msgctxt "field"
+msgid "Embed"
+msgstr "Upotus"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgctxt "heading"
+msgid "Preview"
+msgstr "Esikatselu"
+
+#. Name of a goal scorer in a match scorecard
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgctxt "scorer"
+msgid "Name"
+msgstr "Nimi"
+
+#: app/scripts/liveblog-syndication/views/syndication-switch.ng1
+msgctxt "syndication"
+msgid "Disabled"
+msgstr "Ei käytössä"
+
+#: app/scripts/liveblog-syndication/views/syndication-switch.ng1
+msgctxt "syndication"
+msgid "Enabled"
+msgstr "Käytössä"
+
+#: app/scripts/liveblog-freetypes/views/list.ng1
+msgid "&nbsp;All used tags must be closed."
+msgstr "&nbsp;Kaikki käytetyt HTML-tagit on suljettava."
+
+#: app/scripts/liveblog-freetypes/views/list.ng1
+msgid "&nbsp;Do not use the DOCTYPE, BODY and HEAD tags."
+msgstr "&nbsp;Älä käytä DOCTYPE-, BODY- ja HEAD-tageja."
+
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "&nbsp;Updated"
+msgstr "&nbsp;Päivitetty"
+
+#: app/scripts/liveblog-freetypes/views/list.ng1
+msgid "* Must contain at least one variable."
+msgstr "* Mallissa on oltava vähintään yksi muuttuja."
+
+#: app/scripts/liveblog-syndication/views/consumer-edit-form.ng1
+#: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
+msgid "* mandatory fields"
+msgstr "* pakolliset kentät"
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "+ Add Option"
+msgstr "+ Lisää vaihtoehto"
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "/ {{interval}}"
+msgstr "/ {{interval}}"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "1. Archive an active blog or"
+msgstr "1. Arkistoi aktiivinen blogi tai"
+
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "1. Remove an existing theme or"
+msgstr "1. Poista olemassa oleva teema tai"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "1. Unassign a team member from one of your active blogs or"
+msgstr "1. Poista tiimin jäsen jostakin aktiivisesta blogistasi tai"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "2. Subscribe to a bigger plan."
+msgstr "2. Vaihda suurempaan pakettiin."
+
+#: app/scripts/liveblog-marketplace/views/blog-preview-modal.ng1
+msgid "<b>Note:</b> Before embedding this Live Blog on your website or publishing it elsewhere, please make sure that you first have a legal agreement with the respective blog owner. You can contact the news organisation responsible for this blog via email. When you click on the marketer's name on the left side of the menu, you will find the necessary email address."
+msgstr "<b>Huomaa:</b> Ennen kuin upotat tämän blogin sivustollesi tai julkaiset sen muualla, varmista, että sinulla on sopimus blogin omistajan kanssa. Voit ottaa yhteyttä blogista vastaavaan uutisorganisaatioon sähköpostitse. Sähköpostiosoite löytyy, kun valitset tarjoajan nimen valikon vasemmasta reunasta."
+
+#. Keep the HTML tags and the {{ }} expressions unchanged, translate only the words around them.
+#: app/template/core/menu/notifications/views/notifications.html
+msgid "<b>{{:: notification.user_name }}</b> added you as a member of <i><a ng-href=\"#/liveblog/edit/{{ notification.item }}?panel=editor\" title=\"{{:: notification.data.item_slugline }}\">{{:: notification.data.item_slugline }}</a></i>"
+msgstr "<b>{{:: notification.user_name }}</b> lisäsi sinut jäseneksi blogiin <i><a ng-href=\"#/liveblog/edit/{{ notification.item }}?panel=editor\" title=\"{{:: notification.data.item_slugline }}\">{{:: notification.data.item_slugline }}</a></i>"
+
+#. Keep the HTML tags and the {{ }} expressions unchanged, translate only the words around them.
+#: app/template/core/menu/notifications/views/notifications.html
+msgid "<b>{{:: notification.user_name }}</b> commented on <i><a ng-href=\"#/authoring/{{ notification.item }}?_id={{ notification.item }}&amp;comments={{ notification.data.comment_id }}\" title=\"{{ notification.item_slugline }}\">{{ :: notification.item_slugline }}</a></i>:"
+msgstr "<b>{{:: notification.user_name }}</b> kommentoi kohdetta <i><a ng-href=\"#/authoring/{{ notification.item }}?_id={{ notification.item }}&amp;comments={{ notification.data.comment_id }}\" title=\"{{ notification.item_slugline }}\">{{ :: notification.item_slugline }}</a></i>:"
+
+#. Keep the HTML tags and the {{ }} expressions unchanged, translate only the words around them.
+#: app/template/core/menu/notifications/views/notifications.html
+msgid "<b>{{:: notification.user_name }}</b> mentioned you in <i><a title=\"{{ notification.item_slugline }}\" ng-click=\"openArticle(notification)\">{{ :: notification.item_slugline }}</a></i>:"
+msgstr "<b>{{:: notification.user_name }}</b> mainitsi sinut kohteessa <i><a title=\"{{ notification.item_slugline }}\" ng-click=\"openArticle(notification)\">{{ :: notification.item_slugline }}</a></i>:"
+
+#. Keep the HTML tags and the {{ }} expressions unchanged, translate only the words around them.
+#: app/template/core/menu/notifications/views/notifications.html
+msgid "<b>{{:: notification.user_name }}</b> requested access to <i><a ng-href=\"#/liveblog/settings/{{ notification.item }}?tab=team\" title=\"{{:: notification.data.item_slugline }}\">{{:: notification.data.item_slugline }}</a></i>"
+msgstr "<b>{{:: notification.user_name }}</b> pyysi käyttöoikeutta blogiin <i><a ng-href=\"#/liveblog/settings/{{ notification.item }}?tab=team\" title=\"{{:: notification.data.item_slugline }}\">{{:: notification.data.item_slugline }}</a></i>"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "<i class=\"icon-star\"></i>"
+msgstr "<i class=\"icon-star\"></i>"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "<span class=\"hideMobile\">Save</span> draft"
+msgstr "<span class=\"hideMobile\">Tallenna</span> luonnos"
+
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "<span data-name=\"noOfBlogs\">{{$count}}</span> blog"
+msgid_plural "<span data-name='noOfBlogs'>{{$count}}</span> blogs"
+msgstr[0] "<span data-name=\"noOfBlogs\">{{$count}}</span> blogi"
+msgstr[1] "<span data-name='noOfBlogs'>{{$count}}</span> blogia"
+
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "<strong>{{first}}</strong> and <strong>{{second}}</strong> are working on this post."
+msgstr "<strong>{{first}}</strong> ja <strong>{{second}}</strong> muokkaavat tätä julkaisua."
+
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "<strong>{{first}}</strong>, <strong>{{second}}</strong> and {{$count}} other are working on this post."
+msgid_plural "<strong>{{first}}</strong>, <strong>{{second}}</strong> and {{$count}} others are working on this post."
+msgstr[0] "<strong>{{first}}</strong>, <strong>{{second}}</strong> ja {{$count}} muu käyttäjä muokkaavat tätä julkaisua."
+msgstr[1] "<strong>{{first}}</strong>, <strong>{{second}}</strong> ja {{$count}} muuta käyttäjää muokkaavat tätä julkaisua."
+
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "<strong>{{name}}</strong> is working on this post."
+msgstr "<strong>{{name}}</strong> muokkaa tätä julkaisua."
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+msgid "A request has already been sent"
+msgstr "Pyyntö on jo lähetetty"
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "A required block type {{type}} is empty"
+msgstr "Pakollinen lohkotyyppi {{type}} on tyhjä"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "ACCEPT"
+msgstr "HYVÄKSY"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "ADD PEOPLE"
+msgstr "LISÄÄ HENKILÖITÄ"
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "ANSWERS:"
+msgstr "VASTAUKSET:"
+
+#: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
+#: app/scripts/liveblog-syndication/views/producer-list.ng1
+msgid "API URL"
+msgstr "API-osoite"
+
+#: app/scripts/liveblog-syndication/directives/consumer-list.js
+msgid "API key updated."
+msgstr "API-avain päivitetty."
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+msgid "ATTENTION: If you proceed with this action the blog will be removed permanently. This cannot be undone later. Do you want to remove the blog?"
+msgid_plural "ATTENTION: If you proceed with this action the {{$count}} blogs will be removed permanently. This cannot be undone later. Do you want to remove the blogs?"
+msgstr[0] "HUOMIO: Jos jatkat, blogi poistetaan pysyvästi. Toimintoa ei voi perua. Haluatko poistaa blogin?"
+msgstr[1] "HUOMIO: Jos jatkat, {{$count}} blogia poistetaan pysyvästi. Toimintoa ei voi perua. Haluatko poistaa blogit?"
+
+#: app/index.html
+msgid "About"
+msgstr "Tietoja"
+
+#: app/template/core/menu/views/menu.html
+msgid "About Live Blog"
+msgstr "Tietoja Live Blogista"
+
+#: app/scripts/liveblog-advertising/views/main.ng1
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+#: app/scripts/liveblog-syndication/views/ingest-panel-dropdown.ng1
+msgid "Actions"
+msgstr "Toiminnot"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Activate"
+msgstr "Aktivoi"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Activate Blog"
+msgstr "Aktivoi blogi"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Activate user"
+msgstr "Aktivoi käyttäjä"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
+msgid "Active"
+msgstr "Aktiivinen"
+
+#: app/scripts/liveblog-bloglist/controllers/constants.ts
+msgid "Active blogs"
+msgstr "Aktiiviset blogit"
+
+#: app/scripts/index.js
+msgid "Active subscription required. Please subscribe to continue using LiveBlog."
+msgstr "Voimassa oleva tilaus vaaditaan. Tilaa LiveBlog, jotta voit jatkaa sen käyttöä."
+
+#: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
+msgid "Add"
+msgstr "Lisää"
+
+#: app/scripts/liveblog-advertising/views/advert-modal.ng1
+msgid "Add Advert"
+msgstr "Lisää mainos"
+
+#: app/scripts/sir-trevor-blocks/image-block.js
+#: app/scripts/sir-trevor-blocks/video-block.js
+msgid "Add a description"
+msgstr "Lisää kuvaus"
+
+#: app/scripts/sir-trevor-blocks/video-block.js
+msgid "Add author"
+msgstr "Lisää tekijä"
+
+#: app/scripts/sir-trevor-blocks/image-block.js
+msgid "Add author / photographer"
+msgstr "Lisää tekijä / kuvaaja"
+
+#: app/scripts/liveblog-advertising/views/collection-modal.ng1
+msgid "Add collection"
+msgstr "Lisää kokoelma"
+
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+msgid "Add output"
+msgstr "Lisää jakelukanava"
+
+#: app/scripts/sir-trevor-blocks/video-block.js
+msgid "Add title"
+msgstr "Lisää otsikko"
+
+#: app/template/core/menu/views/menu.html
+msgid "Admin tools"
+msgstr "Ylläpitotyökalut"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Administrator"
+msgstr "Ylläpitäjä"
+
+#: app/scripts/liveblog-themes/views/theme-settings-modal.ng1
+msgid "Advanced settings"
+msgstr "Lisäasetukset"
+
+#: app/scripts/liveblog-advertising/views/advert-modal.ng1
+msgid "Advert Name"
+msgstr "Mainoksen nimi"
+
+#: app/scripts/liveblog-advertising/controllers/advertising.js
+msgid "Advert saved successfully"
+msgstr "Mainos tallennettu"
+
+#: app/scripts/liveblog-edit/views/ads-local.ng1
+msgid "Advertisement Local"
+msgstr "Paikallinen mainos"
+
+#: app/scripts/liveblog-edit/views/ads-remote.ng1
+msgid "Advertisement Remote:"
+msgstr "Ulkoinen mainos:"
+
+#: app/scripts/liveblog-advertising/controllers/advertising.js
+msgid "Advertisements loaded"
+msgstr "Mainokset ladattu"
+
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+msgid "Advertising collection"
+msgstr "Mainoskokoelma"
+
+#: app/scripts/liveblog-advertising/activities.js
+msgid "Advertising manager"
+msgstr "Mainonnan hallinta"
+
+#: app/scripts/liveblog-advertising/views/main.ng1
+msgid "Adverts"
+msgstr "Mainokset"
+
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+msgid "Adverts frequency"
+msgstr "Mainosten tiheys"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "All"
+msgstr "Kaikki"
+
+#: app/template/core/menu/notifications/views/notifications.html
+msgid "All good so far."
+msgstr "Kaikki on toistaiseksi kunnossa."
+
+#: i18n/core-strings.txt
+msgid "All user types"
+msgstr "Kaikki käyttäjätyypit"
+
+#: app/scripts/liveblog-settings/views/general.ng1
+msgid "Allows users to apply multiple tags to posts"
+msgstr "Käyttäjät voivat lisätä julkaisuihin useita avainsanoja"
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Already have an account?"
+msgstr "Onko sinulla jo tili?"
+
+#: app/scripts/liveblog-syndication/directives/producer-edit.js
+msgid "An error has occurred. Please try again later."
+msgstr "Tapahtui virhe. Yritä myöhemmin uudelleen."
+
+#: app/scripts/liveblog-syndication/directives/ingest-panel.js
+msgid "An error has occurred. Please verify your API key."
+msgstr "Tapahtui virhe. Tarkista API-avain."
+
+#: app/scripts/liveblog-themes/module.js
+msgid "An error occurred. {{error}}"
+msgstr "Tapahtui virhe. {{error}}"
+
+#: app/scripts/liveblog-analytics/views/view-analytics.ng1
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Analytics"
+msgstr "Analytiikka"
+
+#: app/scripts/liveblog-syndication/views/consumer-list.ng1
+msgid "Api key"
+msgstr "API-avain"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Archive"
+msgstr "Arkistoi"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Archive Blog"
+msgstr "Arkistoi blogi"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
+msgid "Archived"
+msgstr "Arkistoitu"
+
+#: app/scripts/liveblog-bloglist/controllers/constants.ts
+msgid "Archived blogs"
+msgstr "Arkistoidut blogit"
+
+#: app/scripts/sir-trevor-blocks/video-block.js
+msgid "Are you sure to update the credentials?"
+msgstr "Haluatko varmasti päivittää tunnistetiedot?"
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+msgid "Are you sure you want to delete the blog?"
+msgid_plural "Are you sure you want to delete the blogs?"
+msgstr[0] "Haluatko varmasti poistaa blogin?"
+msgstr[1] "Haluatko varmasti poistaa blogit?"
+
+#: app/scripts/liveblog-edit/directives/post.js
+#: app/scripts/liveblog-syndication/directives/incoming-syndication.js
+msgid "Are you sure you want to delete the post?"
+msgstr "Haluatko varmasti poistaa julkaisun?"
+
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "Are you sure you want to delete this blog?"
+msgstr "Haluatko varmasti poistaa tämän blogin?"
+
+#: app/scripts/liveblog-edit/directives/output-modal.js
+msgid "Are you sure you want to remove the background image?"
+msgstr "Haluatko varmasti poistaa taustakuvan?"
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "Are you sure you want to remove the blog image?"
+msgstr "Haluatko varmasti poistaa blogin kuvan?"
+
+#: app/scripts/liveblog-edit/directives/freetype-image.js
+msgid "Are you sure you want to remove the image?"
+msgstr "Haluatko varmasti poistaa kuvan?"
+
+#: app/scripts/liveblog-edit/directives/output-modal.js
+msgid "Are you sure you want to remove the logo image?"
+msgstr "Haluatko varmasti poistaa logokuvan?"
+
+#: app/scripts/liveblog-advertising/controllers/advertising.js
+msgid "Are you sure you want to remove this advert?"
+msgstr "Haluatko varmasti poistaa tämän mainoksen?"
+
+#: app/scripts/liveblog-advertising/controllers/advertising.js
+msgid "Are you sure you want to remove this collection?"
+msgstr "Haluatko varmasti poistaa tämän kokoelman?"
+
+#: app/scripts/liveblog-syndication/directives/consumer-list.js
+msgid "Are you sure you want to remove this consumer?"
+msgstr "Haluatko varmasti poistaa tämän vastaanottajan?"
+
+#: app/scripts/liveblog-freetypes/module.js
+msgid "Are you sure you want to remove this free type?"
+msgstr "Haluatko varmasti poistaa tämän vapaan tyypin?"
+
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "Are you sure you want to remove this output channel?"
+msgstr "Haluatko varmasti poistaa tämän jakelukanavan?"
+
+#: app/scripts/liveblog-syndication/directives/producer-list.js
+msgid "Are you sure you want to remove this producer?"
+msgstr "Haluatko varmasti poistaa tämän tuottajan?"
+
+#: app/scripts/liveblog-themes/module.js
+msgid "Are you sure you want to remove this theme?"
+msgstr "Haluatko varmasti poistaa tämän teeman?"
+
+#: app/scripts/liveblog-edit/directives/output-modal.js
+msgid "Ascending"
+msgstr "Nouseva"
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "Ask A Question..."
+msgstr "Kirjoita kysymys..."
+
+#: app/scripts/liveblog-advertising/views/collection-modal.ng1
+msgid "Assign adverts to collection"
+msgstr "Lisää mainoksia kokoelmaan"
+
+#: app/scripts/liveblog-syndication/directives/attach-syndicated-blogs-modal.js
+msgid "Attach"
+msgstr "Liitä"
+
+#: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
+msgid "Attach Syndicated blog"
+msgstr "Liitä syndikoitu blogi"
+
+#: app/scripts/liveblog-syndication/views/ingest-panel.ng1
+msgid "Attach a blog from one of your producers to receive its posts here. You can review each post before publishing it, or turn on autopublish to send them straight to your timeline."
+msgstr "Liitä blogi joltakin tuottajaltasi, niin sen julkaisut saapuvat tänne. Voit tarkistaa jokaisen julkaisun ennen sen julkaisemista tai ottaa automaattisen julkaisemisen käyttöön, jolloin julkaisut siirtyvät suoraan aikajanalle."
+
+#: app/scripts/liveblog-syndication/directives/attach-syndicated-blogs-modal.js
+msgid "Attach/Detach"
+msgstr "Liitä/irrota"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Author"
+msgstr "Tekijä"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Author info"
+msgstr "Tekijän tiedot"
+
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "Author:"
+msgstr "Tekijä:"
+
+#: i18n/core-strings.txt
+msgid "Authors only"
+msgstr "Vain tekijät"
+
+#: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
+#: app/scripts/liveblog-syndication/views/ingest-panel-dropdown.ng1
+msgid "Autopublish"
+msgstr "Julkaise automaattisesti"
+
+#: app/scripts/liveblog-syndication/views/incoming-syndication.ng1
+#: app/scripts/liveblog-syndication/views/ingest-panel.ng1
+msgid "Autopublish:"
+msgstr "Julkaise automaattisesti:"
+
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Away Score"
+msgstr "Vierasjoukkueen maalit"
+
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Away Scorers"
+msgstr "Vierasjoukkueen maalintekijät"
+
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Away Team"
+msgstr "Vierasjoukkue"
+
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Away logo"
+msgstr "Vierasjoukkueen logo"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Back"
+msgstr "Takaisin"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Back to blog authoring"
+msgstr "Takaisin blogin muokkaukseen"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Back to edit"
+msgstr "Takaisin editoriin"
+
+#: app/index.html
+msgid "Back to the classic look"
+msgstr "Palaa perinteiseen ulkoasuun"
+
+#: i18n/core-strings.txt
+msgid "Back to users list"
+msgstr "Takaisin käyttäjälistaan"
+
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+msgid "Background color"
+msgstr "Taustaväri"
+
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Background image"
+msgstr "Taustakuva"
+
+#: app/scripts/liveblog-edit/views/ads-remote.ng1
+msgid "Be aware that Advertisement Remote is not yet supported in Liveblog AMP Theme."
+msgstr "Huomaa, että Liveblog AMP -teema ei vielä tue ulkoisia mainoksia."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "Be aware that the Liveblog 3 AMP theme does not yet support all Live Blog features and post types."
+msgstr "Huomaa, että Liveblog 3 AMP -teema ei vielä tue kaikkia Live Blogin ominaisuuksia ja julkaisutyyppejä."
+
+#: app/template/core/menu/views/menu.html
+msgid "Beta"
+msgstr "Beta"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Billing status"
+msgstr "Laskutuksen tila"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Biography"
+msgstr "Esittely"
+
+#: app/scripts/liveblog-edit/module.js
+msgid "Blog Analytics"
+msgstr "Blogin analytiikka"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Blog Author"
+msgstr "Blogin tekijä"
+
+#: app/scripts/liveblog-edit/module.js
+msgid "Blog Editor"
+msgstr "Blogin muokkaus"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Blog ID"
+msgstr "Blogin tunnus"
+
+#: app/scripts/liveblog-bloglist/index.js
+msgid "Blog List"
+msgstr "Blogilista"
+
+#: app/scripts/liveblog-edit/module.js
+msgid "Blog Settings"
+msgstr "Blogin asetukset"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Blog Status"
+msgstr "Blogin tila"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Blog description"
+msgstr "Blogin kuvaus"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Blog image"
+msgstr "Blogin kuva"
+
+#: app/scripts/liveblog-bloglist/directives/plain-image.js
+msgid "Blog image is big, upload can take some time!"
+msgstr "Blogin kuva on suuri, joten sen lataaminen voi kestää jonkin aikaa."
+
+#: app/scripts/liveblog-bloglist/directives/plain-image.js
+msgid "Blog image is bigger than {{size}} MB"
+msgstr "Blogin kuva on yli {{size}} Mt"
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+msgid "Blog is active now"
+msgstr "Blogi on nyt aktiivinen"
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+msgid "Blog moved to archived"
+msgstr "Blogi arkistoitu"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Blog owner:"
+msgstr "Blogin omistaja:"
+
+#: app/scripts/liveblog-analytics/views/view-list.ng1
+msgid "Blog referrer URL"
+msgstr "Viittaavan sivun URL-osoite"
+
+#. Label of the section with the button that deletes the whole blog
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Blog removal"
+msgstr "Blogin poistaminen"
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+msgid "Blog removed"
+msgstr "Blogi poistettu"
+
+#: app/scripts/liveblog-edit/directives/output-modal.js
+msgid "Blog saved"
+msgstr "Blogi tallennettu"
+
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "Blog settings saved"
+msgstr "Blogin asetukset tallennettu"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Blog title"
+msgstr "Blogin otsikko"
+
+#: app/scripts/liveblog-edit/module.js
+msgid "Blog was not found, sorry."
+msgstr "Blogia ei löydy."
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+msgid "Blog will be deleted"
+msgstr "Blogi poistetaan"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Blogs"
+msgstr "Blogit"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Blogs show the time remaining before deletion. After that time, they will be permanently deleted."
+msgstr "Blogien kohdalla näkyy aika, joka on jäljellä ennen poistoa. Sen jälkeen ne poistetaan pysyvästi."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Blogs you archive will show up here."
+msgstr "Arkistoimasi blogit näkyvät täällä."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Blogs you delete stay here until they are permanently removed."
+msgstr "Poistamasi blogit pysyvät täällä, kunnes ne poistetaan pysyvästi."
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Byline"
+msgstr "Byline"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "CHANGE OWNER"
+msgstr "VAIHDA OMISTAJA"
+
+#: app/index.html
+msgid "CLOSE"
+msgstr "SULJE"
+
+#: app/scripts/liveblog-advertising/controllers/advertising.js
+msgid "Can't remove collection"
+msgstr "Kokoelmaa ei voi poistaa"
+
+#: app/scripts/liveblog-freetypes/module.js
+msgid "Can't remove free type"
+msgstr "Vapaata tyyppiä ei voi poistaa"
+
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "Can't remove output"
+msgstr "Jakelukanavaa ei voi poistaa"
+
+#: app/scripts/liveblog-advertising/views/advert-modal.ng1
+#: app/scripts/liveblog-advertising/views/collection-modal.ng1
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/filter-by-member.ng1
+#: app/scripts/liveblog-edit/views/main.ng1
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-freetypes/views/list.ng1
+#: app/scripts/liveblog-settings/views/general.ng1
+#: app/scripts/liveblog-settings/views/instance-settings.ng1
+#: app/scripts/liveblog-syndication/views/consumer-edit-form.ng1
+#: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
+#: app/scripts/liveblog-themes/views/list.ng1
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Cancel"
+msgstr "Peruuta"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Cancel and exit reordering mode"
+msgstr "Peruuta ja poistu järjestyksen muokkauksesta"
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "Cancel anytime"
+msgstr "Voit peruuttaa tilauksen milloin tahansa"
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Cannot reach the server. Please try again later."
+msgstr "Palvelimeen ei saada yhteyttä. Yritä myöhemmin uudelleen."
+
+#: app/scripts/liveblog-marketplace/views/search-panel.ng1
+msgid "Categories"
+msgstr "Kategoriat"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Category"
+msgstr "Kategoria"
+
+#: app/scripts/liveblog-marketplace/views/blogs-list.ng1
+msgid "Category:"
+msgstr "Kategoria:"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Change"
+msgstr "Vaihda"
+
+#: app/scripts/liveblog-syndication/views/consumer-edit-form.ng1
+#: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Change Photo"
+msgstr "Vaihda kuva"
+
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "Change order"
+msgstr "Muuta järjestystä"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Change password"
+msgstr "Vaihda salasana"
+
+#: app/scripts/liveblog-syndication/views/consumer-list-item.ng1
+#: app/scripts/liveblog-syndication/views/producer-list-item.ng1
+msgid "Check API status"
+msgstr "Tarkista API:n tila"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Check the spelling or try a different search."
+msgstr "Tarkista kirjoitusasu tai kokeile toista hakua."
+
+#: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
+msgid "Choose Producer"
+msgstr "Valitse tuottaja"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Choose new owner"
+msgstr "Valitse uusi omistaja"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Choose post type"
+msgstr "Valitse julkaisutyyppi"
+
+#. Link that empties the user search box in the owner picker
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Clear"
+msgstr "Tyhjennä"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Clear search"
+msgstr "Tyhjennä haku"
+
+#: i18n/core-strings.txt
+msgid "Clear sessions"
+msgstr "Tyhjennä istunnot"
+
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "Click to place the item here"
+msgstr "Sijoita kohde tähän napsauttamalla"
+
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "Click to place the post here"
+msgstr "Sijoita julkaisu tähän napsauttamalla"
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+msgid "Click to request access"
+msgstr "Pyydä käyttöoikeutta napsauttamalla"
+
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "Click to show all items"
+msgstr "Näytä kaikki kohteet napsauttamalla"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-common/components/modal/buttons/close.tsx
+#: app/scripts/liveblog-freetypes/views/list.ng1
+#: app/scripts/liveblog-marketplace/views/blog-preview-modal.ng1
+#: app/scripts/liveblog-marketplace/views/marketplace.ng1
+#: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "Close"
+msgstr "Sulje"
+
+#: app/scripts/liveblog-edit/components/inactivity.modal.tsx
+msgid "Close Without Saving"
+msgstr "Sulje tallentamatta"
+
+#: app/scripts/liveblog-advertising/views/collection-modal.ng1
+msgid "Collection Name"
+msgstr "Kokoelman nimi"
+
+#: app/scripts/liveblog-advertising/controllers/advertising.js
+msgid "Collection saved successfully"
+msgstr "Kokoelma tallennettu"
+
+#: app/scripts/liveblog-advertising/views/main.ng1
+msgid "Collections"
+msgstr "Kokoelmat"
+
+#: app/scripts/liveblog-advertising/controllers/advertising.js
+msgid "Collections loaded"
+msgstr "Kokoelmat ladattu"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Coming soon"
+msgstr "Tulossa pian"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Comments"
+msgstr "Kommentit"
+
+#: i18n/core-strings.txt
+msgid "Confirm"
+msgstr "Vahvista"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Confirm new password"
+msgstr "Vahvista uusi salasana"
+
+#: app/scripts/index.js
+msgid "Connected to Notification Server!"
+msgstr "Yhteys ilmoituspalvelimeen muodostettu"
+
+#: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
+#: app/scripts/liveblog-syndication/views/producer-list.ng1
+msgid "Consumer API key"
+msgstr "Vastaanottajan API-avain"
+
+#: app/scripts/liveblog-syndication/directives/consumer-edit.js
+msgid "Consumer saved."
+msgstr "Vastaanottaja tallennettu."
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-syndication/controllers/syndication.js
+msgid "Consumers"
+msgstr "Vastaanottajat"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Consumers Settings"
+msgstr "Vastaanottajien asetukset"
+
+#: app/scripts/liveblog-syndication/views/consumer-list.ng1
+#: app/scripts/liveblog-syndication/views/producer-list.ng1
+msgid "Contact"
+msgstr "Yhteyshenkilö"
+
+#: app/index.html app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Contact Support"
+msgstr "Ota yhteyttä tukeen"
+
+#: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
+msgid "Contact {{number}}"
+msgstr "Yhteyshenkilö {{number}}"
+
+#: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
+msgid "Contacts"
+msgstr "Yhteyshenkilöt"
+
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "Contribution submitted"
+msgstr "Ehdotus lähetetty"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Contributions"
+msgstr "Ehdotukset"
+
+#: app/scripts/liveblog-syndication/directives/copy-to-clipboard.js
+msgid "Copy to clipboard"
+msgstr "Kopioi leikepöydälle"
+
+#: app/index.html
+msgid ""
+"Copyright (c) 2014 - 2026 Sourcefabric z.u. and <a href=\"https://github.com/liveblog/liveblog/graphs/contributors\" target=\"_blank\">contributors</a>.<br>\n"
+"                    Live Blog is released under the <a href=\"https://github.com/liveblog/liveblog/blob/master/LICENSE\" target=\"_blank\">open source license AGPLv3</a>."
+msgstr ""
+"Copyright (c) 2014 - 2026 Sourcefabric z.u. ja <a href=\"https://github.com/liveblog/liveblog/graphs/contributors\" target=\"_blank\">muut kehittäjät</a>.<br>\n"
+"                    Live Blog on julkaistu <a href=\"https://github.com/liveblog/liveblog/blob/master/LICENSE\" target=\"_blank\">avoimen lähdekoodin AGPLv3-lisenssillä</a>."
+
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "Copyright:"
+msgstr "Tekijänoikeus:"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Could not load tenant details."
+msgstr "Asiakastilin tietojen lataaminen ei onnistunut."
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Could not load tenants."
+msgstr "Asiakastilien lataaminen ei onnistunut."
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Could not load the users of this tenant."
+msgstr "Asiakastilin käyttäjien lataaminen ei onnistunut."
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Coverage end"
+msgstr "Seurannan loppu"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Coverage end time"
+msgstr "Seurannan loppuaika"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Coverage start"
+msgstr "Seurannan alku"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Coverage start time"
+msgstr "Seurannan alkuaika"
+
+#: app/scripts/liveblog-advertising/views/main.ng1
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Create"
+msgstr "Luo"
+
+#: app/scripts/liveblog-freetypes/views/list.ng1
+msgid "Create Free Type"
+msgstr "Luo vapaa tyyppi"
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Create account"
+msgstr "Luo tili"
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+#: app/scripts/liveblog-registration/login-screen.html
+msgid "Create an account"
+msgstr "Luo tili"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Create blog"
+msgstr "Luo blogi"
+
+#: app/scripts/liveblog-advertising/views/main.ng1
+msgid "Create new"
+msgstr "Luo uusi"
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "Create poll"
+msgstr "Luo äänestys"
+
+#: i18n/core-strings.txt
+msgid "Create user"
+msgstr "Luo käyttäjä"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Create your first live blog to start covering events in real time."
+msgstr "Luo ensimmäinen blogisi ja ala seurata tapahtumia reaaliajassa."
+
+#: i18n/core-strings.txt
+msgid "Created"
+msgstr "Luotu"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Created {{created}}, updated {{updated}}."
+msgstr "Luotu {{created}}, päivitetty {{updated}}."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Created:"
+msgstr "Luotu:"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Created: {{date}}"
+msgstr "Luotu: {{date}}"
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Creating account..."
+msgstr "Luodaan tiliä..."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Creating new blog"
+msgstr "Luodaan uutta blogia"
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "Credit"
+msgstr "Lähde"
+
+#: app/scripts/liveblog-marketplace/views/marketplace.ng1
+msgid "Current Blogs"
+msgstr "Käynnissä olevat blogit"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Current password"
+msgstr "Nykyinen salasana"
+
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "Currently another user is editing this post. Do you still want to proceed?"
+msgid_plural "Currently other users are editing this post. Do you still want to proceed?"
+msgstr[0] "Toinen käyttäjä muokkaa parhaillaan tätä julkaisua. Haluatko silti jatkaa?"
+msgstr[1] "Muut käyttäjät muokkaavat parhaillaan tätä julkaisua. Haluatko silti jatkaa?"
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "DAYS:"
+msgstr "PÄIVÄT:"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Deactivate user"
+msgstr "Deaktivoi käyttäjä"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Default"
+msgstr "Oletus"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Default Desk"
+msgstr "Oletusryhmä"
+
+#: app/scripts/liveblog-settings/views/general.ng1
+msgid "Default Embed Height"
+msgstr "Upotuksen oletuskorkeus"
+
+#: app/scripts/liveblog-settings/views/general.ng1
+msgid "Default Theme"
+msgstr "Oletusteema"
+
+#: app/scripts/liveblog-themes/module.js
+msgid "Default theme saved"
+msgstr "Oletusteema tallennettu"
+
+#: app/scripts/liveblog-advertising/views/main.ng1
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-freetypes/views/list.ng1
+msgid "Delete"
+msgstr "Poista"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Delete Permanently"
+msgstr "Poista pysyvästi"
+
+#: app/scripts/liveblog-syndication/views/producer-list-item.ng1
+msgid "Delete producer"
+msgstr "Poista tuottaja"
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "Delete?"
+msgstr "Poistetaanko?"
+
+#: app/scripts/liveblog-bloglist/controllers/constants.ts
+msgid "Deleted blogs"
+msgstr "Poistetut blogit"
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "Deleted blogs are removed permanently after {{$count}} day."
+msgid_plural "Deleted blogs are removed permanently after {{$count}} days."
+msgstr[0] "Poistetut blogit poistetaan pysyvästi {{$count}} päivän kuluttua."
+msgstr[1] "Poistetut blogit poistetaan pysyvästi {{$count}} päivän kuluttua."
+
+#: app/index.html
+msgid "Deliver Real News in Real Time"
+msgstr "Oikeita uutisia reaaliajassa"
+
+#: app/scripts/liveblog-edit/directives/output-modal.js
+msgid "Descending"
+msgstr "Laskeva"
+
+#: app/scripts/liveblog-syndication/directives/attach-syndicated-blogs-modal.js
+msgid "Detach"
+msgstr "Irrota"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Details"
+msgstr "Tiedot"
+
+#: app/scripts/liveblog-syndication/views/syndication-switch.ng1
+msgid "Disable Syndication"
+msgstr "Poista syndikointi käytöstä"
+
+#: app/scripts/liveblog-syndication/views/consumer-list-item.ng1
+msgid "Disable consumer"
+msgstr "Poista vastaanottaja käytöstä"
+
+#: i18n/core-strings.txt
+msgid "Disable user"
+msgstr "Poista käyttäjä käytöstä"
+
+#: i18n/core-strings.txt
+msgid "Disabled"
+msgstr "Ei käytössä"
+
+#: app/scripts/index.js
+msgid "Disconnected from Notification Server, attempting to reconnect ..."
+msgstr "Yhteys ilmoituspalvelimeen katkesi, yhdistetään uudelleen ..."
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Do you want to reset the password for user {{name}}?"
+msgstr "Haluatko nollata käyttäjän {{name}} salasanan?"
+
+#: app/scripts/liveblog-analytics/views/view-analytics.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-themes/views/theme-settings-modal.ng1
+msgid "Done"
+msgstr "Valmis"
+
+#: app/scripts/liveblog-analytics/views/view-analytics.ng1
+msgid "Download CSV"
+msgstr "Lataa CSV-tiedosto"
+
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "Draft saved"
+msgstr "Luonnos tallennettu"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Drafts"
+msgstr "Luonnokset"
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "Drag {{block}} here"
+msgstr "Vedä lohko {{block}} tähän"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/freetype-image.ng1
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+msgid "Drop it here"
+msgstr "Pudota tähän"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "EDIT"
+msgstr "MUOKKAA"
+
+#: app/scripts/liveblog-advertising/views/main.ng1
+#: app/scripts/liveblog-edit/views/post.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-freetypes/views/list.ng1
+#: app/scripts/liveblog-syndication/views/incoming-syndication.ng1
+msgid "Edit"
+msgstr "Muokkaa"
+
+#: app/scripts/liveblog-advertising/views/advert-modal.ng1
+msgid "Edit Advert"
+msgstr "Muokkaa mainosta"
+
+#: app/scripts/liveblog-advertising/views/main.ng1
+msgid "Edit Collection"
+msgstr "Muokkaa kokoelmaa"
+
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+msgid "Edit output"
+msgstr "Muokkaa jakelukanavaa"
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "Edit poll"
+msgstr "Muokkaa äänestystä"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Editor"
+msgstr "Editori"
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx i18n/core-strings.txt
+msgid "Email"
+msgstr "Sähköposti"
+
+#: app/scripts/liveblog-marketplace/views/marketplace.ng1
+msgid "Email:"
+msgstr "Sähköposti:"
+
+#: app/scripts/sir-trevor-blocks/embed-block.js
+msgid "Embed"
+msgstr "Upotus"
+
+#: app/scripts/liveblog-edit/views/output-embed-code-modal.ng1
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Embed code"
+msgstr "Upotuskoodi"
+
+#: app/scripts/liveblog-edit/views/output-embed-code-modal.ng1
+msgid "Embed code for <strong>{{name}}</strong> output channel"
+msgstr "Jakelukanavan <strong>{{name}}</strong> upotuskoodi"
+
+#: app/scripts/liveblog-marketplace/views/blog-preview-modal.ng1
+msgid "Embed code:"
+msgstr "Upotuskoodi:"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Embed height"
+msgstr "Upotuksen korkeus"
+
+#: app/scripts/liveblog-analytics/views/view-analytics.ng1
+msgid "Embeds"
+msgstr "Upotukset"
+
+#: app/scripts/liveblog-syndication/views/syndication-switch.ng1
+msgid "Enable Syndication"
+msgstr "Ota syndikointi käyttöön"
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-view.tsx
+msgid "Ends {{time}}"
+msgstr "Päättyy {{time}}"
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "Enter a link"
+msgstr "Anna linkki"
+
+#. Button label: extend (renew) the subscription plan that has expired. Not "continue".
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Extend"
+msgstr "Jatka pakettia"
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Extend your plan to continue."
+msgstr "Jatka pakettia, niin voit jatkaa käyttöä."
+
+#: app/scripts/liveblog-syndication/controllers/base.js
+#: app/scripts/liveblog-syndication/directives/consumer-edit.js
+#: app/scripts/liveblog-syndication/directives/consumer-list.js
+msgid "Fatal error!"
+msgstr "Vakava virhe"
+
+#: app/template/core/menu/views/menu.html
+msgid "Feedback"
+msgstr "Palaute"
+
+#: app/template/core/menu/views/menu.html
+msgid "Feedback/Suggestions"
+msgstr "Palaute/ehdotukset"
+
+#: app/scripts/liveblog-marketplace/views/search-panel.ng1
+msgid "Filter Marketers"
+msgstr "Suodata tarjoajia"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Filter by tenant, organization, or user email"
+msgstr "Suodata asiakastilin, organisaation tai käyttäjän sähköpostiosoitteen mukaan"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Filter by user"
+msgstr "Suodata käyttäjän mukaan"
+
+#: app/scripts/liveblog-analytics/views/view-list.ng1
+msgid "Filter referrers"
+msgstr "Suodata viittaavia sivuja"
+
+#: app/scripts/liveblog-marketplace/views/marketplace.ng1
+msgid "Filters"
+msgstr "Suodattimet"
+
+#: i18n/core-strings.txt
+msgid "Find your colleagues"
+msgstr "Etsi kollegasi"
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "First name"
+msgstr "Etunimi"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Fluid height"
+msgstr "Joustava korkeus"
+
+#: app/scripts/liveblog-registration/login-screen.html
+msgid "Forgot password?"
+msgstr "Unohditko salasanasi?"
+
+#: app/scripts/liveblog-marketplace/views/marketplace.ng1
+msgid "Forthcoming Blogs"
+msgstr "Tulevat blogit"
+
+#: app/scripts/liveblog-freetypes/views/list.ng1
+msgid "Free Type Template"
+msgstr "Vapaan tyypin malli"
+
+#: app/scripts/liveblog-freetypes/views/list.ng1
+msgid "Free Type Title"
+msgstr "Vapaan tyypin otsikko"
+
+#: app/scripts/liveblog-freetypes/module.js
+msgid "Free types loaded"
+msgstr "Vapaat tyypit ladattu"
+
+#: app/scripts/liveblog-freetypes/module.js
+#: app/scripts/liveblog-freetypes/views/list.ng1
+msgid "Free types manager"
+msgstr "Vapaiden tyyppien hallinta"
+
+#: app/scripts/liveblog-freetypes/module.js
+msgid "Free types titles must be unique"
+msgstr "Vapaiden tyyppien otsikoiden on oltava yksilöllisiä"
+
+#: i18n/core-strings.txt
+msgid "Full name"
+msgstr "Koko nimi"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-syndication/views/consumer-edit-form.ng1
+#: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
+msgid "General"
+msgstr "Yleinen"
+
+#: app/scripts/liveblog-settings/module.js
+msgid "General Settings"
+msgstr "Yleiset asetukset"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "General info"
+msgstr "Yleiset tiedot"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Get blog list embed"
+msgstr "Hae blogilistan upotuskoodi"
+
+#: app/index.html
+msgid "Get in touch with us via direct email <a href=\"mailto:liveblog@sourcefabric.org\" target=\"_top\">liveblog@sourcefabric.org</a>"
+msgstr "Ota meihin yhteyttä suoraan sähköpostitse: <a href=\"mailto:liveblog@sourcefabric.org\" target=\"_top\">liveblog@sourcefabric.org</a>"
+
+#: app/scripts/liveblog-settings/views/general.ng1
+msgid "Global Tags"
+msgstr "Yleiset avainsanat"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "HIGHLIGHT <span>POST</span>"
+msgstr "KOROSTA <span>JULKAISU</span>"
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "HOURS:"
+msgstr "TUNNIT:"
+
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Halftime results"
+msgstr "Puoliajan tulos"
+
+#: app/index.html
+msgid "Help"
+msgstr "Ohje"
+
+#: app/index.html
+msgid "Helpdesk"
+msgstr "Asiakastuki"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Highlight"
+msgstr "Korosta"
+
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "Highlight post"
+msgstr "Korosta julkaisu"
+
+#: app/scripts/liveblog-analytics/views/view-list.ng1
+msgid "Hit count"
+msgstr "Latauskerrat"
+
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Home Score"
+msgstr "Kotijoukkueen maalit"
+
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Home Scorers"
+msgstr "Kotijoukkueen maalintekijät"
+
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Home Team"
+msgstr "Kotijoukkue"
+
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Home logo"
+msgstr "Kotijoukkueen logo"
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "I agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>."
+msgstr "Hyväksyn <terms>käyttöehdot</terms> ja <privacy>tietosuojakäytännön</privacy>."
+
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "If checked the last scorecard will be loaded when choosing a new one"
+msgstr "Kun tämä on valittuna, edellinen tulostaulu ladataan, kun valitset uuden"
+
+#: app/scripts/liveblog-edit/views/ads-local.ng1
+#: app/scripts/sir-trevor-blocks/image-block.js
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "Image"
+msgstr "Kuva"
+
+#: app/scripts/sir-trevor-blocks/image-block.js
+msgid "Image bigger than {{size}} MB"
+msgstr "Kuva on yli {{size}} Mt"
+
+#: app/scripts/liveblog-edit/views/freetype-image.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Image has not been set so far"
+msgstr "Kuvaa ei ole vielä asetettu"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Impersonate"
+msgstr "Kirjaudu käyttäjänä"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Impersonate owner"
+msgstr "Kirjaudu omistajana"
+
+#: app/scripts/liveblog-impersonation/ImpersonationBanner.tsx
+msgid "Impersonating {{name}}"
+msgstr "Kirjautuneena käyttäjänä {{name}}"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Impersonation failed."
+msgstr "Kirjautuminen toisena käyttäjänä ei onnistunut."
+
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "Important note:"
+msgstr "Tärkeää:"
+
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "In order to be able to upload videos to YouTube directly from Live Blog you need to provide your credentials file. Follow <a target=\"_blank\" href=\"{{link}}\">this guide</a> to generate yours."
+msgstr "Jotta voit ladata videoita YouTubeen suoraan Live Blogista, tarvitset tunnistetietotiedoston. Luo se <a target=\"_blank\" href=\"{{link}}\">tämän ohjeen</a> mukaan."
+
+#. user account status in the user list
+#: i18n/core-strings.txt
+msgid "Inactive"
+msgstr "Ei aktiivinen"
+
+#: app/scripts/liveblog-edit/components/inactivity.modal.tsx
+msgid "Inactivity Alert"
+msgstr "Toimettomuusvaroitus"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+#: app/scripts/liveblog-syndication/views/incoming-syndication.ng1
+#: app/scripts/liveblog-syndication/views/ingest-panel.ng1
+msgid "Ingest"
+msgstr "Saapuvat"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Insights"
+msgstr "Tunnusluvut"
+
+#: app/scripts/liveblog-settings/module.js
+#: app/scripts/liveblog-settings/views/instance-settings.ng1
+msgid "Instance Settings"
+msgstr "Instanssin asetukset"
+
+#: app/scripts/liveblog-settings/controllers/instance-settings.ts
+msgid "Instance settings saved successfully."
+msgstr "Instanssin asetukset tallennettu."
+
+#: app/scripts/liveblog-settings/controllers/instance-settings.ts
+msgid "Invalid JSON format. Please correct and try again."
+msgstr "JSON-muoto ei kelpaa. Korjaa se ja yritä uudelleen."
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Invalid format. Only Alphanumerics are allowed."
+msgstr "Muoto ei kelpaa. Vain kirjaimet ja numerot ovat sallittuja."
+
+#: app/scripts/liveblog-edit/views/freetype-link.ng1
+msgid "Invalid url!"
+msgstr "Virheellinen URL-osoite"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Jabber Identifier (JID)"
+msgstr "Jabber-tunnus (JID)"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Job Title"
+msgstr "Titteli"
+
+#: app/scripts/liveblog-marketplace/views/marketplace-switch.ng1
+msgid "Keep private"
+msgstr "Pidä yksityisenä"
+
+#: app/scripts/liveblog-edit/components/inactivity.modal.tsx
+msgid "Keep working on it"
+msgstr "Jatka muokkaamista"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-settings/views/general.ng1
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Language"
+msgstr "Kieli"
+
+#: app/scripts/liveblog-marketplace/views/search-panel.ng1
+msgid "Languages"
+msgstr "Kielet"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Last activity"
+msgstr "Viimeisin toiminta"
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Last name"
+msgstr "Sukunimi"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Last posted:"
+msgstr "Viimeksi julkaistu:"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Last updated:"
+msgstr "Viimeksi päivitetty:"
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "Limited-time offer: ends {{date}}"
+msgstr "Tarjous voimassa rajoitetun ajan, päättyy {{date}}"
+
+#: app/scripts/liveblog-edit/views/ads-local.ng1
+msgid "Link"
+msgstr "Linkki"
+
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "List of blogs using theme"
+msgstr "Teemaa käyttävät blogit"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Live"
+msgstr "Live"
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "LiveBlog is in read-only mode until billing is updated."
+msgstr "LiveBlog on vain luku -tilassa, kunnes laskutustiedot päivitetään."
+
+#: app/scripts/liveblog-settings/module.js
+msgid "Liveblog Settings"
+msgstr "Liveblogin asetukset"
+
+#: app/scripts/sir-trevor-blocks/image-block.js
+msgid "Liveblog can not access the link to the file you have dropped. This can have several reasons: the link could be expired or only be accessible from your network. Please try downloading the file and then uploading it instead of dragging & dropping"
+msgstr "Liveblog ei pääse pudottamasi tiedoston linkkiin. Syitä voi olla useita: linkki voi olla vanhentunut tai käytettävissä vain omasta verkostasi. Tallenna tiedosto ensin tietokoneellesi ja lataa se sitten palvelimelle vetämisen ja pudottamisen sijaan"
+
+#: app/scripts/liveblog-ui-refresh/UiRefreshBanner.tsx
+msgid "Liveblog has a new look"
+msgstr "Liveblogilla on uusi ulkoasu"
+
+#: app/scripts/liveblog-advertising/views/main.ng1
+msgid "Loading adverts..."
+msgstr "Ladataan mainoksia..."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Loading blogs..."
+msgstr "Ladataan blogeja..."
+
+#: app/scripts/liveblog-advertising/views/main.ng1
+msgid "Loading collections..."
+msgstr "Ladataan kokoelmia..."
+
+#: app/scripts/liveblog-edit/views/settings-consumer-list.ng1
+#: app/scripts/liveblog-syndication/views/consumer-list-item.ng1
+#: app/scripts/liveblog-syndication/views/producer-list-item.ng1
+#: app/template/core/menu/notifications/views/notifications.html
+msgid "Loading..."
+msgstr "Ladataan..."
+
+#: app/scripts/liveblog-registration/login-screen.html
+msgid "Log In"
+msgstr "Kirjaudu sisään"
+
+#: app/scripts/liveblog-registration/login-screen.html
+msgid "Log In with Google"
+msgstr "Kirjaudu sisään Googlella"
+
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+msgid "Logo Image"
+msgstr "Logokuva"
+
+#: app/index.html
+msgid "Looking for help or support?"
+msgstr "Tarvitsetko apua tai tukea?"
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "MINUTES:"
+msgstr "MINUUTIT:"
+
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "MORE ITEM"
+msgid_plural "MORE ITEMS"
+msgstr[0] "MUU KOHDE"
+msgstr[1] "MUUTA KOHDETTA"
+
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Main Page Url"
+msgstr "Pääsivun URL-osoite"
+
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "Make default"
+msgstr "Aseta oletukseksi"
+
+#. "Authorized Redirect URI" is a field name in Google Console: keep it in English.
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "Make sure that Authorized Redirect URI in Google Console project is set to {{uri}}"
+msgstr "Varmista, että Google Console -projektin Authorized Redirect URI -asetuksen arvo on {{uri}}"
+
+#: app/scripts/liveblog-settings/views/general.ng1
+msgid "Makes blog's default embed height responsive by default"
+msgstr "Blogin upotuksen korkeus on oletuksena responsiivinen"
+
+#: app/scripts/liveblog-marketplace/views/marketplace-switch.ng1
+msgid "Market"
+msgstr "Markkinapaikka"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Market:"
+msgstr "Markkinapaikka:"
+
+#: app/scripts/liveblog-marketplace/views/marketplace-switch.ng1
+msgid "Marketed"
+msgstr "Markkinapaikalla"
+
+#: app/scripts/liveblog-marketplace/views/blogs-list.ng1
+msgid "Marketer:"
+msgstr "Tarjoaja:"
+
+#: app/scripts/liveblog-marketplace/views/search-panel.ng1
+msgid "Marketers"
+msgstr "Tarjoajat"
+
+#: app/scripts/liveblog-marketplace/index.js
+msgid "Marketplace"
+msgstr "Markkinapaikka"
+
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Match info"
+msgstr "Ottelun tiedot"
+
+#: app/scripts/sir-trevor-blocks/image-block.js
+msgid "Max. amount of 300 characters is reached"
+msgstr "Enimmäispituus 300 merkkiä on saavutettu"
+
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+msgid "Minimum frequency of 4."
+msgstr "Vähintään 4."
+
+#. Minute of a goal in a match scorecard
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Minute"
+msgstr "Minuutti"
+
+#: app/scripts/liveblog-settings/components/tagsManager.tsx
+msgid "Modifying an existing tag won't change the posts that have been already tagged."
+msgstr "Olemassa olevan avainsanan muokkaaminen ei muuta julkaisuja, joihin avainsana on jo lisätty."
+
+#: app/scripts/liveblog-settings/views/general.ng1
+msgid "Multiple tags selection"
+msgstr "Useiden avainsanojen valinta"
+
+#: i18n/core-strings.txt
+msgid "My Profile"
+msgstr "Oma profiili"
+
+#: app/scripts/liveblog-edit/views/settings-consumer-list.ng1
+#: app/scripts/liveblog-syndication/views/consumer-list.ng1
+#: app/scripts/liveblog-syndication/views/producer-list.ng1
+msgid "Name"
+msgstr "Nimi"
+
+#: app/scripts/liveblog-edit/views/freetype-text.ng1
+msgid "Needs to be number!"
+msgstr "Arvon on oltava luku"
+
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "New Theme"
+msgstr "Uusi teema"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "New password"
+msgstr "Uusi salasana"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Next"
+msgstr "Seuraava"
+
+#: app/scripts/liveblog-advertising/views/main.ng1
+msgid "No Adverts for now"
+msgstr "Ei vielä mainoksia"
+
+#: app/scripts/liveblog-advertising/views/main.ng1
+msgid "No Collections for now"
+msgstr "Ei vielä kokoelmia"
+
+#: app/scripts/liveblog-freetypes/views/list.ng1
+msgid "No Free Types for now"
+msgstr "Ei vielä vapaita tyyppejä"
+
+#: app/scripts/liveblog-advertising/views/main.ng1
+msgid "No ads in this collection"
+msgstr "Kokoelmassa ei ole mainoksia"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "No archived blogs"
+msgstr "Ei arkistoituja blogeja"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "No blogs found."
+msgstr "Blogeja ei löytynyt."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "No blogs match \"{{ searchQuery }}\""
+msgstr "Haulla ”{{ searchQuery }}” ei löytynyt blogeja"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "No blogs yet"
+msgstr "Ei vielä blogeja"
+
+#: app/scripts/liveblog-edit/views/settings-consumer-list.ng1
+msgid "No consumers registered."
+msgstr "Vastaanottajia ei ole rekisteröity."
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "No contributions from the selected users"
+msgstr "Valituilta käyttäjiltä ei ole ehdotuksia"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "No deleted blogs"
+msgstr "Ei poistettuja blogeja"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "No members in the blog team"
+msgstr "Blogin tiimissä ei ole jäseniä"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "No outputs for now"
+msgstr "Ei vielä jakelukanavia"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "No owner assigned"
+msgstr "Omistajaa ei ole määritetty"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "No posts yet"
+msgstr "Ei vielä julkaisuja"
+
+#: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
+msgid "No producers have been found"
+msgstr "Tuottajia ei löytynyt"
+
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "No restriction"
+msgstr "Ei rajoitusta"
+
+#: app/scripts/liveblog-registration/login-screen.html
+msgid "No server response so far.<br>Let me try again."
+msgstr "Palvelin ei ole vielä vastannut.<br>Yritetään uudelleen."
+
+#: app/scripts/liveblog-syndication/views/ingest-panel.ng1
+msgid "No syndicated blogs yet"
+msgstr "Ei vielä syndikoituja blogeja"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "No tenants found"
+msgstr "Asiakastilejä ei löytynyt"
+
+#: app/template/superdesk-override/apps/desks/views/user-select.html
+msgid "No users found"
+msgstr "Käyttäjiä ei löytynyt"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "No. of Posts:"
+msgstr "Julkaisujen määrä:"
+
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "No. of blogs using theme:"
+msgstr "Teemaa käyttävien blogien määrä:"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Normal"
+msgstr "Normaali"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Normal, fixed height"
+msgstr "Normaali, kiinteä korkeus"
+
+#: app/scripts/liveblog-ui-refresh/UiRefreshBanner.tsx
+msgid "Not now"
+msgstr "Ei nyt"
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "Note: The poll time elapsed so it cannot be updated."
+msgstr "Huomaa: äänestysaika on päättynyt, joten äänestystä ei voi enää päivittää."
+
+#: app/template/core/menu/notifications/views/notifications.html
+msgid "Notifications"
+msgstr "Ilmoitukset"
+
+#. Autopublish switch state
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-syndication/views/incoming-syndication.ng1
+#: app/scripts/liveblog-syndication/views/ingest-panel.ng1
+msgid "OFF"
+msgstr "POIS"
+
+#: app/scripts/liveblog-edit/views/output-embed-code-modal.ng1
+msgid "OK"
+msgstr "OK"
+
+#. Autopublish switch state
+#: app/scripts/liveblog-syndication/views/incoming-syndication.ng1
+#: app/scripts/liveblog-syndication/views/ingest-panel.ng1
+msgid "ON"
+msgstr "PÄÄLLÄ"
+
+#: app/scripts/liveblog-edit/views/freetype-image.ng1
+#: app/scripts/liveblog-edit/views/freetype-text.ng1
+msgid "One of these is required!"
+msgstr "Vähintään yksi näistä on pakollinen"
+
+#. user list filter: users online now
+#: i18n/core-strings.txt
+msgid "Online"
+msgstr "Verkossa"
+
+#: app/scripts/liveblog-registration/login-screen.html
+msgid "Oops! Invalid Username or Password.<br>Please try again."
+msgstr "Käyttäjänimi tai salasana on väärä.<br>Yritä uudelleen."
+
+#: app/scripts/liveblog-syndication/views/consumer-list-item.ng1
+#: app/scripts/liveblog-syndication/views/producer-list-item.ng1
+msgid "Oops! There are no items."
+msgstr "Kohteita ei löytynyt."
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "Option {{number}}"
+msgstr "Vaihtoehto {{number}}"
+
+#: app/scripts/liveblog-themes/views/theme-settings-modal.ng1
+msgid "Options are loading..."
+msgstr "Ladataan asetuksia..."
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "Or paste URL here"
+msgstr "Tai liitä URL-osoite tähän"
+
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+msgid "Order"
+msgstr "Järjestys"
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Organization name"
+msgstr "Organisaation nimi"
+
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+msgid "Output Name"
+msgstr "Jakelukanavan nimi"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Output channels"
+msgstr "Jakelukanavat"
+
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "Output channels loaded"
+msgstr "Jakelukanavat ladattu"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Output channels loading..."
+msgstr "Ladataan jakelukanavia..."
+
+#: app/scripts/liveblog-edit/directives/output-modal.js
+msgid "Output saved successfully"
+msgstr "Jakelukanava tallennettu"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Owner"
+msgstr "Omistaja"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "PENDING"
+msgstr "ODOTTAA"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "PIN <span>POST</span>"
+msgstr "KIINNITÄ <span>JULKAISU</span>"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "PRIVATE"
+msgstr "YKSITYINEN"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "PUBLIC"
+msgstr "JULKINEN"
+
+#: i18n/core-strings.txt
+msgid "Page Size:"
+msgstr "Sivun koko:"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Pageviews"
+msgstr "Sivunäytöt"
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Password"
+msgstr "Salasana"
+
+#. user account status in the user list
+#: i18n/core-strings.txt
+msgid "Pending"
+msgstr "Odottaa"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "Pin"
+msgstr "Kiinnitä"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Plan & billing"
+msgstr "Paketti ja laskutus"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Plan expires"
+msgstr "Paketti vanhenee"
+
+#: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
+msgid "Please add a producer in the syndication menu"
+msgstr "Lisää tuottaja syndikointivalikossa"
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Please contact support to activate your account."
+msgstr "Ota yhteyttä tukeen, jotta tilisi voidaan aktivoida."
+
+#: app/scripts/liveblog-advertising/views/main.ng1
+msgid "Please disable your adblocker in order to work with the advertising manager and refresh the page."
+msgstr "Poista mainosten esto käytöstä ja päivitä sivu, jotta voit käyttää mainonnan hallintaa."
+
+#: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
+msgid "Please enter a valid email"
+msgstr "Anna kelvollinen sähköpostiosoite"
+
+#: app/scripts/liveblog-freetypes/views/list.ng1
+msgid "Please feel free to contact our support if you have questions."
+msgstr "Jos sinulla on kysyttävää, ota yhteyttä tukeemme."
+
+#: app/scripts/liveblog-registration/login-screen.html
+msgid "Please log in again."
+msgstr "Kirjaudu sisään uudestaan."
+
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+msgid "Please note: If you change the theme assigned to your output channel, it will also change the respective output channel URL."
+msgstr "Huomaa: jos vaihdat jakelukanavan teeman, myös jakelukanavan URL-osoite muuttuu."
+
+#: app/scripts/liveblog-edit/components/dateTimePicker/index.tsx
+msgid "Please provide a valid date and time (in future)"
+msgstr "Anna kelvollinen päivämäärä ja kellonaika (tulevaisuudessa)"
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "Please wait..."
+msgstr "Odota..."
+
+#: app/scripts/sir-trevor-blocks/poll-block.js
+msgid "Poll"
+msgstr "Äänestys"
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-view.tsx
+msgid "Poll Closed"
+msgstr "Äänestys on päättynyt"
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "Poll length:"
+msgstr "Kesto:"
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "Position"
+msgstr "Sijainti"
+
+#: app/scripts/liveblog-edit/directives/post.js
+msgid "Post cannot be deleted. Someone else is editing this post."
+msgstr "Julkaisua ei voi poistaa. Joku muu muokkaa sitä parhaillaan."
+
+#: app/scripts/liveblog-edit/directives/post.js
+msgid "Post published"
+msgstr "Julkaisu julkaistu"
+
+#: app/scripts/liveblog-edit/directives/posts-list.js
+msgid "Post removed"
+msgstr "Julkaisu poistettu"
+
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "Post saved"
+msgstr "Julkaisu tallennettu"
+
+#: app/scripts/liveblog-edit/directives/post.js
+msgid "Post saved as contribution"
+msgstr "Julkaisu tallennettu ehdotukseksi"
+
+#: app/scripts/liveblog-edit/directives/post.js
+msgid "Post was highlighted"
+msgstr "Julkaisu korostettiin"
+
+#: app/scripts/liveblog-edit/directives/post.js
+msgid "Post was pinned"
+msgstr "Julkaisu kiinnitettiin"
+
+#: app/scripts/liveblog-edit/directives/post.js
+msgid "Post was un-highlighted"
+msgstr "Julkaisun korostus poistettiin"
+
+#: app/scripts/liveblog-edit/directives/post.js
+msgid "Post was unpinned"
+msgstr "Julkaisun kiinnitys poistettiin"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Posts limit"
+msgstr "Julkaisujen enimmäismäärä"
+
+#: app/scripts/liveblog-freetypes/views/list.ng1
+msgid ""
+"Posts of type \"free\" will allow you to create post types combining text, image and embeds. A free type is composed of a `name` and a `template`. A template consists of normal html which supports variable injections and manipulation. Variables are easily defined with the prefix of a dollar sign as in this sample: `$party_name`. Find the complete documentation and sample posts on our Wiki page:\n"
+"            <a href=\"https://sofab.atlassian.net/l/cp/Qo8ShATE\" target=\"_blank\">\n"
+"                Post Types Technical Documentation.\n"
+"            </a>"
+msgstr ""
+"Julkaisuilla, joiden tyyppi on ”free”, voit luoda julkaisutyyppejä, joissa yhdistyvät teksti, kuvat ja upotukset. Vapaa tyyppi koostuu nimestä (`name`) ja mallista (`template`). Malli on tavallista HTML:ää, johon voi lisätä muuttujia ja jossa niitä voi käsitellä. Muuttuja määritetään dollarimerkillä, kuten tässä esimerkissä: `$party_name`. Täydelliset ohjeet ja esimerkkijulkaisut ovat wikisivullamme:\n"
+"            <a href=\"https://sofab.atlassian.net/l/cp/Qo8ShATE\" target=\"_blank\">\n"
+"                Julkaisutyyppien tekninen dokumentaatio.\n"
+"            </a>"
+
+#: app/template/core/menu/views/menu.html
+msgid "Powered by Superdesk technology"
+msgstr "Perustuu Superdesk-teknologiaan"
+
+#: app/scripts/liveblog-settings/controllers/general-settings.ts
+msgid "Private"
+msgstr "Yksityinen"
+
+#: app/scripts/liveblog-marketplace/views/blog-preview-modal.ng1
+msgid "Producer Blog:"
+msgstr "Tuottajan blogi:"
+
+#: app/scripts/liveblog-syndication/directives/producer-edit.js
+msgid "Producer saved."
+msgstr "Tuottaja tallennettu."
+
+#: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
+#: app/scripts/liveblog-syndication/views/incoming-syndication.ng1
+#: app/scripts/liveblog-syndication/views/ingest-panel.ng1
+msgid "Producer:"
+msgstr "Tuottaja:"
+
+#: app/scripts/liveblog-syndication/controllers/syndication.js
+msgid "Producers"
+msgstr "Tuottajat"
+
+#: app/template/core/menu/notifications/views/notifications.html
+msgid "Profile"
+msgstr "Profiili"
+
+#: app/scripts/liveblog-settings/controllers/general-settings.ts
+msgid "Public"
+msgstr "Julkinen"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+#: app/scripts/liveblog-edit/views/post.ng1
+#: app/scripts/liveblog-syndication/views/incoming-syndication.ng1
+msgid "Publish"
+msgstr "Julkaise"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Publish on:"
+msgstr "Julkaistaan:"
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "QUESTION:"
+msgstr "KYSYMYS:"
+
+#: app/scripts/liveblog-settings/views/general.ng1
+msgid "Quotation Marks Language"
+msgstr "Lainausmerkkien kieli"
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "Quote"
+msgstr "Sitaatti"
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "RESET POLL"
+msgstr "NOLLAA ÄÄNESTYS"
+
+#: app/scripts/liveblog-marketplace/views/marketplace.ng1
+msgid "Ready to be a Live Blog market member? <a target=\"_blank\" href=\"https://docs.google.com/a/sourcefabric.org/forms/d/1qI_odolTm9ik8ka0UbFxCKCtWJMMOMVgvWi6DUN3J7c/edit\">Register here</a> and become part of unique marketplace for live content. <a target=\"_blank\" href=\"https://wiki.sourcefabric.org/x/hYBzAw\">Learn more</a> about how to manage and promote your live coverage."
+msgstr "Haluatko mukaan Live Blogin markkinapaikalle? <a target=\"_blank\" href=\"https://docs.google.com/a/sourcefabric.org/forms/d/1qI_odolTm9ik8ka0UbFxCKCtWJMMOMVgvWi6DUN3J7c/edit\">Rekisteröidy tästä</a> ja liity ainutlaatuiseen live-sisältöjen markkinapaikkaan. <a target=\"_blank\" href=\"https://wiki.sourcefabric.org/x/hYBzAw\">Lue lisää</a> siitä, miten voit hallita ja markkinoida seurantojasi."
+
+#: app/scripts/liveblog-syndication/views/consumer-list-item.ng1
+msgid "Refresh api key"
+msgstr "Luo uusi API-avain"
+
+#: app/index.html
+msgid "Released on {{date}}"
+msgstr "Julkaistu {{date}}"
+
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Remember last scorecard"
+msgstr "Muista edellinen tulostaulu"
+
+#: app/scripts/liveblog-advertising/views/main.ng1
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/freetype-image.ng1
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+#: app/scripts/liveblog-edit/views/post.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
+#: app/scripts/liveblog-syndication/views/incoming-syndication.ng1
+#: app/scripts/liveblog-syndication/views/ingest-panel-dropdown.ng1
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "Remove"
+msgstr "Poista"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Remove blog"
+msgstr "Poista blogi"
+
+#: app/scripts/liveblog-advertising/views/main.ng1
+msgid "Remove collection"
+msgstr "Poista kokoelma"
+
+#: app/scripts/liveblog-edit/directives/post.js
+msgid "Removing post..."
+msgstr "Poistetaan julkaisua..."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Request Access"
+msgstr "Pyydä käyttöoikeutta"
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+msgid "Request sent"
+msgstr "Pyyntö lähetetty"
+
+#: app/scripts/liveblog-edit/views/freetype-text.ng1
+#: app/scripts/liveblog-freetypes/views/list.ng1
+msgid "Required"
+msgstr "Pakollinen"
+
+#: app/scripts/liveblog-themes/components/stylesTab/reset-styles-portal.tsx
+msgid "Reset Styles"
+msgstr "Palauta oletustyylit"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Reset password"
+msgstr "Nollaa salasana"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Responsive"
+msgstr "Responsiivinen"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Role"
+msgstr "Rooli"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "SCHEDULE <span>POST</span>"
+msgstr "AJASTA <span>JULKAISU</span>"
+
+#: app/scripts/liveblog-edit/module.js
+msgid "SCHEDULED FOR"
+msgstr "AJASTETTU"
+
+#: app/template/core/menu/notifications/views/notifications.html
+msgid "SIGN OUT"
+msgstr "KIRJAUDU ULOS"
+
+#: app/scripts/liveblog-advertising/views/advert-modal.ng1
+#: app/scripts/liveblog-advertising/views/collection-modal.ng1
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-freetypes/views/list.ng1
+#: app/scripts/liveblog-settings/views/general.ng1
+#: app/scripts/liveblog-settings/views/instance-settings.ng1
+#: app/scripts/liveblog-syndication/views/consumer-edit-form.ng1
+#: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
+#: app/scripts/liveblog-themes/views/theme-settings-modal.ng1
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Save"
+msgstr "Tallenna"
+
+#: app/scripts/liveblog-edit/components/inactivity.modal.tsx
+msgid "Save and Close"
+msgstr "Tallenna ja sulje"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Save password"
+msgstr "Tallenna salasana"
+
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "Saved credentials. Redirecting..."
+msgstr "Tunnistetiedot tallennettu. Ohjataan eteenpäin..."
+
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "Saving blog settings"
+msgstr "Tallennetaan blogin asetuksia"
+
+#: app/scripts/liveblog-themes/module.js
+msgid "Saving changes"
+msgstr "Tallennetaan muutoksia"
+
+#: app/scripts/liveblog-freetypes/module.js
+msgid "Saving did not work, please try again later!"
+msgstr "Tallennus ei onnistunut. Yritä myöhemmin uudelleen."
+
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "Saving draft"
+msgstr "Tallennetaan luonnosta"
+
+#: app/scripts/liveblog-settings/controllers/instance-settings.ts
+msgid "Saving instance settings"
+msgstr "Tallennetaan instanssin asetuksia"
+
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "Saving post..."
+msgstr "Tallennetaan julkaisua..."
+
+#: app/scripts/liveblog-settings/controllers/general-settings.ts
+msgid "Saving settings"
+msgstr "Tallennetaan asetuksia"
+
+#: app/scripts/liveblog-settings/controllers/general-settings.ts
+msgid "Saving settings failed. Please try again later"
+msgstr "Asetusten tallennus ei onnistunut. Yritä myöhemmin uudelleen"
+
+#: app/scripts/liveblog-common/notify/notify.ts
+msgid "Saving..."
+msgstr "Tallennetaan..."
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Schedule Post"
+msgstr "Ajasta julkaisu"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Scheduled"
+msgstr "Ajastetut"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Scheduled Posts"
+msgstr "Ajastetut julkaisut"
+
+#: app/scripts/liveblog-edit/directives/posts-list.js
+msgid "Scheduled post has been published"
+msgstr "Ajastettu julkaisu on julkaistu"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Schema Timezone Offset"
+msgstr "Skeeman aikavyöhykkeen poikkeama"
+
+#: i18n/core-strings.txt
+msgid "Search"
+msgstr "Hae"
+
+#: app/template/superdesk-override/apps/desks/views/user-select.html
+msgid "Searching..."
+msgstr "Haetaan..."
+
+#: app/scripts/liveblog-registration/login-screen.html
+msgid "Secure login"
+msgstr "Turvallinen kirjautuminen"
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "See other <plans>pricing plans</plans>"
+msgstr "Katso muut <plans>paketit</plans>"
+
+#: app/scripts/liveblog-freetypes/views/list.ng1
+msgid "See the technical documentation for further details"
+msgstr "Lisätietoja on teknisessä dokumentaatiossa"
+
+#: app/scripts/liveblog-edit/views/filter-by-member.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Select"
+msgstr "Valitse"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Select a tenant"
+msgstr "Valitse asiakastili"
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "Select from folder"
+msgstr "Valitse kansiosta"
+
+#: app/scripts/liveblog-edit/views/filter-by-member.ng1
+msgid "Select users"
+msgstr "Valitse käyttäjät"
+
+#: app/scripts/liveblog-syndication/directives/copy-to-clipboard.js
+msgid "Selection successfully copied to clipboard"
+msgstr "Valinta kopioitu leikepöydälle"
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+msgid "Sending request"
+msgstr "Lähetetään pyyntöä"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+#: app/scripts/liveblog-edit/views/settings-consumer-list.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-marketplace/views/blog-preview-modal.ng1
+#: app/scripts/liveblog-settings/directives/lbSettingsView.ts
+#: app/scripts/liveblog-themes/views/list.ng1
+#: app/template/core/menu/views/menu.html
+msgid "Settings"
+msgstr "Asetukset"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Settings for {{name}}"
+msgstr "Asetukset: {{name}}"
+
+#: app/scripts/liveblog-settings/controllers/general-settings.ts
+msgid "Settings saved successfully"
+msgstr "Asetukset tallennettu"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Show all"
+msgstr "Näytä kaikki"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Show highlights"
+msgstr "Näytä korostetut"
+
+#: app/scripts/liveblog-marketplace/views/marketplace-switch.ng1
+msgid "Show in market"
+msgstr "Näytä markkinapaikalla"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Show output channel embed code"
+msgstr "Näytä jakelukanavan upotuskoodi"
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Sign in"
+msgstr "Kirjaudu sisään"
+
+#: app/scripts/liveblog-registration/login-screen.html
+msgid "Sign in as a different user."
+msgstr "Kirjaudu sisään eri käyttäjänä."
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Sign-Off"
+msgstr "Nimikirjaimet"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Slack Username"
+msgstr "Slack-käyttäjänimi"
+
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "Something went wrong with scorers status. Please try again later"
+msgstr "Maalintekijöiden tilan käsittelyssä tapahtui virhe. Yritä myöhemmin uudelleen"
+
+#: app/scripts/liveblog-edit/directives/posts-list.js
+msgid "Something went wrong. Please reload and try again later"
+msgstr "Jokin meni vikaan. Päivitä sivu ja yritä myöhemmin uudelleen"
+
+#: app/scripts/liveblog-advertising/controllers/advertising.js
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+#: app/scripts/liveblog-edit/directives/output-modal.js
+#: app/scripts/liveblog-edit/directives/post.js
+msgid "Something went wrong. Please try again later"
+msgstr "Jokin meni vikaan. Yritä myöhemmin uudelleen"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "Sorry"
+msgstr "Valitettavasti"
+
+#: app/scripts/liveblog-bloglist/directives/plain-image.js
+msgid "Sorry, but blog image must be at least {{width}}x{{height}} pixels big!"
+msgstr "Blogin kuvan on oltava vähintään {{width}}x{{height}} pikseliä."
+
+#: app/scripts/liveblog-bloglist/directives/plain-image.js
+msgid "Sorry, but blog image must be smaller than {{width}}x{{height}} pixels!"
+msgstr "Blogin kuvan on oltava pienempi kuin {{width}}x{{height}} pikseliä."
+
+#: app/scripts/liveblog-registration/login-screen.html
+msgid "Sorry, but can't reach the server now.<br>Please try again later."
+msgstr "Palvelimeen ei saada juuri nyt yhteyttä.<br>Yritä myöhemmin uudelleen."
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Sorry, but this is not the current password."
+msgstr "Tämä ei ole nykyinen salasana."
+
+#: app/scripts/liveblog-registration/login-screen.html
+msgid "Sorry, but your account has been suspended."
+msgstr "Tilisi on jäädytetty."
+
+#: app/scripts/liveblog-registration/login-screen.html
+msgid "Sorry, user not found."
+msgstr "Käyttäjää ei löydy."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid ""
+"Sorry, you are not allowed to access this blog.<br>\n"
+"                Ask the blog owner to add you to the team."
+msgstr ""
+"Sinulla ei ole käyttöoikeutta tähän blogiin.<br>\n"
+"                Pyydä blogin omistajaa lisäämään sinut tiimiin."
+
+#: app/index.html
+msgid "Sourcefabric's <a href=\"https://www.sourcefabric.org/en/liveblog/\" target=\"_blank\">Live Blog</a> is an open source web app that enables journalists to provide immediate and ongoing coverage on rapidly evolving news events. Live Blog is powered by the <a href=\"http://www.superdesk.org/\" target=\"_blank\">Superdesk platform</a> and developed with love."
+msgstr "Sourcefabricin <a href=\"https://www.sourcefabric.org/en/liveblog/\" target=\"_blank\">Live Blog</a> on avoimen lähdekoodin verkkosovellus, jonka avulla toimittajat voivat seurata nopeasti kehittyviä uutistapahtumia välittömästi ja jatkuvasti. Live Blog perustuu <a href=\"http://www.superdesk.org/\" target=\"_blank\">Superdesk-alustaan</a>, ja se on kehitetty rakkaudella."
+
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "Sources:"
+msgstr "Lähdekoodi:"
+
+#: app/scripts/liveblog-marketplace/views/blogs-list.ng1
+msgid "Start date:"
+msgstr "Alkamispäivä:"
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Start your Liveblog in seconds."
+msgstr "Aloita Liveblogin käyttö sekunneissa."
+
+#: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
+msgid "Status"
+msgstr "Tila"
+
+#: app/scripts/liveblog-impersonation/ImpersonationBanner.tsx
+msgid "Stop impersonating"
+msgstr "Palaa omaan tiliin"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Stripe customer"
+msgstr "Stripe-asiakas"
+
+#: app/scripts/liveblog-edit/views/output-embed-code-modal.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Stylesheet"
+msgstr "Tyylitiedosto"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Submit"
+msgstr "Lähetä"
+
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "Submitting contribution"
+msgstr "Lähetetään ehdotusta"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+#: app/template/core/menu/notifications/views/notifications.html
+msgid "Subscription"
+msgstr "Tilaus"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Subscription active"
+msgstr "Tilaus on voimassa"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Subscription canceled"
+msgstr "Tilaus peruttu"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Subscription expired"
+msgstr "Tilaus on vanhentunut"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Subscription past due"
+msgstr "Tilauksen maksu on erääntynyt"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Subscription status unknown"
+msgstr "Tilauksen tila tuntematon"
+
+#: app/template/core/menu/views/menu.html
+msgid "Switch to feature preview"
+msgstr "Ota uudet ominaisuudet käyttöön"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Syndicatable"
+msgstr "Syndikoitavissa"
+
+#: app/scripts/liveblog-edit/directives/posts-list.js
+msgid "Syndicated post removed by the producer"
+msgstr "Tuottaja poisti syndikoidun julkaisun"
+
+#: app/scripts/liveblog-syndication/activities.js
+#: app/scripts/liveblog-syndication/views/syndication-switch.ng1
+msgid "Syndication"
+msgstr "Syndikointi"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Syndication engine use it to filter content that is sent to this consumer"
+msgstr "Syndikointi suodattaa näiden avulla sisällön, joka lähetetään tälle vastaanottajalle"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Syndication:"
+msgstr "Syndikointi:"
+
+#. Abbreviation of Timeline, shown on a narrow sidebar button
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "TL"
+msgstr "AJ"
+
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+msgid "Tags"
+msgstr "Avainsanat"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Tags to filter content"
+msgstr "Avainsanat sisällön suodattamiseen"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "Tags:"
+msgstr "Avainsanat:"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Team"
+msgstr "Tiimi"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Team members"
+msgstr "Tiimin jäsenet"
+
+#: app/scripts/liveblog-marketplace/views/marketplace.ng1
+msgid "Tel:"
+msgstr "Puhelin:"
+
+#: app/scripts/liveblog-freetypes/module.js
+msgid "Template must contain at least one variable! Check the documentation for further information"
+msgstr "Mallissa on oltava vähintään yksi muuttuja. Lisätietoja on dokumentaatiossa"
+
+#: app/scripts/liveblog-settings/module.js
+msgid "Tenants"
+msgstr "Asiakastilit"
+
+#: app/scripts/liveblog-edit/views/ads-local.ng1
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "Text"
+msgstr "Teksti"
+
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "The blog will be deleted"
+msgstr "Blogi poistetaan"
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "The blog will be moved to the <b>Deleted Blogs</b> tab."
+msgid_plural "The blogs will be moved to the <b>Deleted Blogs</b> tab."
+msgstr[0] "Blogi siirretään <b>Poistetut blogit</b> -välilehdelle."
+msgstr[1] "Blogit siirretään <b>Poistetut blogit</b> -välilehdelle."
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "The confirmation does not match the new password yet."
+msgstr "Vahvistus ei vielä vastaa uutta salasanaa."
+
+#: app/scripts/liveblog-edit/components/inactivity.modal.tsx
+msgid "The current post has been inactive in the editor for some time so the warning message of being edited by you has been removed. Please be careful about saving the post as the work from other users in this post could get overwritten."
+msgstr "Julkaisua ei ole muokattu editorissa vähään aikaan, joten ilmoitus siitä, että muokkaat sitä, on poistettu. Ole tarkkana tallentaessasi julkaisua, sillä muiden käyttäjien tähän julkaisuun tekemät muutokset voivat korvautua."
+
+#: app/scripts/sir-trevor-blocks/video-block.js
+msgid "The direct video upload requires a connection to YouTube"
+msgstr "Videon lataaminen suoraan vaatii yhteyden YouTubeen"
+
+#: app/scripts/sir-trevor-blocks/image-block.js
+msgid "The image is being uploaded, please stand by. It may take a while as the file is bigger than {{size}} MB."
+msgstr "Kuvaa ladataan palvelimelle. Tämä voi kestää hetken, koska tiedosto on yli {{size}} Mt."
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "The owner account could not be loaded"
+msgstr "Omistajan tilin lataaminen ei onnistunut"
+
+#: app/scripts/liveblog-syndication/views/producer-list-item.ng1
+msgid "The producer did not accept the API key"
+msgstr "Tuottaja ei hyväksynyt API-avainta"
+
+#: app/scripts/liveblog-syndication/directives/consumer-edit.js
+#: app/scripts/liveblog-syndication/directives/producer-edit.js
+msgid "The selected field value is not unique."
+msgstr "Valittu kentän arvo ei ole yksilöllinen."
+
+#: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
+msgid "The selected producer hasn't made any blogs available for syndication yet."
+msgstr "Valittu tuottaja ei ole vielä asettanut blogeja syndikoitaviksi."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Theme"
+msgstr "Teema"
+
+#: app/scripts/liveblog-themes/module.js
+msgid "Theme \"{{name}}\" removed."
+msgstr "Teema ”{{name}}” poistettu."
+
+#: app/scripts/liveblog-themes/module.js
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "Theme Manager"
+msgstr "Teemojen hallinta"
+
+#: app/scripts/liveblog-themes/views/theme-settings-modal.ng1
+msgid "Theme Settings"
+msgstr "Teeman asetukset"
+
+#: app/scripts/liveblog-themes/module.js
+msgid "Theme redeployed."
+msgstr "Teema asennettu uudelleen."
+
+#: app/scripts/liveblog-themes/module.js
+msgid "Theme uploaded and added"
+msgstr "Teema ladattu palvelimelle ja lisätty"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Theme:"
+msgstr "Teema:"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "There are no posts yet for this blog!"
+msgstr "Blogissa ei ole vielä julkaisuja."
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "There aren't any comments."
+msgstr "Kommentteja ei ole."
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "There aren't any scheduled posts."
+msgstr "Ajastettuja julkaisuja ei ole."
+
+#: app/scripts/liveblog-advertising/controllers/advertising.js
+msgid "There has been a problem while trying to remove the advertisement"
+msgstr "Mainoksen poistaminen ei onnistunut"
+
+#: app/scripts/liveblog-edit/blog.service.js
+msgid "There has been an error while generating the embed for the current blog. Please try with another theme and contact our Support Team and provide this error: \"{{error}}\". The embed generation has fallen back to the Default SEO theme for the current blog."
+msgstr "Tämän blogin upotuksen luomisessa tapahtui virhe. Kokeile toista teemaa ja ota yhteyttä tukeemme. Kerro tämä virheilmoitus: ”{{error}}”. Blogin upotus luodaan nyt Default SEO -teemalla."
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "There is no contribution yet."
+msgstr "Ehdotuksia ei ole vielä."
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "There was a problem loading the contents of the document"
+msgstr "Asiakirjan sisällön lataaminen ei onnistunut"
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+#: app/scripts/liveblog-edit/directives/freetype-image.js
+#: app/scripts/liveblog-edit/directives/output-modal.js
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "There was a problem with your upload"
+msgstr "Tiedoston lataaminen palvelimelle ei onnistunut"
+
+#: app/scripts/liveblog-advertising/controllers/advertising.js
+msgid "There was an error getting the advertisements"
+msgstr "Mainosten hakeminen ei onnistunut"
+
+#: app/scripts/liveblog-edit/directives/output-modal.js
+msgid "There was an error getting the collections"
+msgstr "Kokoelmien hakeminen ei onnistunut"
+
+#: app/scripts/liveblog-freetypes/module.js
+msgid "There was an error getting the free type"
+msgstr "Vapaan tyypin hakeminen ei onnistunut"
+
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "There was an error getting the output channels"
+msgstr "Jakelukanavien hakeminen ei onnistunut"
+
+#: app/scripts/liveblog-edit/directives/output-modal.js
+msgid "There was an error getting the themes"
+msgstr "Teemojen hakeminen ei onnistunut"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "This blog is closed!"
+msgstr "Tämä blogi on arkistoitu."
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "This blog is going to be deleted!"
+msgstr "Tämä blogi poistetaan!"
+
+#: app/scripts/liveblog-syndication/views/consumer-edit-form.ng1
+#: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
+#: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "This field is required."
+msgstr "Tämä kenttä on pakollinen."
+
+#: app/scripts/liveblog-freetypes/module.js
+msgid "This free type template is currently used in an active live blog.<br/>If you change or alter it, you may not be able to edit this kind of free types anymore.<br/>Are you sure you want to rename, change or remove it?"
+msgstr "Tätä vapaan tyypin mallia käytetään aktiivisessa blogissa.<br/>Jos muutat sitä, et ehkä voi enää muokata tämän tyypin julkaisuja.<br/>Haluatko varmasti nimetä mallin uudelleen, muuttaa sitä tai poistaa sen?"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "This tenant has no owner assigned"
+msgstr "Asiakastilille ei ole määritetty omistajaa"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "This tenant has no users"
+msgstr "Asiakastilillä ei ole käyttäjiä"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "This user has not been activated yet"
+msgstr "Käyttäjää ei ole vielä aktivoitu"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "This user is inactive"
+msgstr "Käyttäjä ei ole aktiivinen"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "This will override the theme level setting"
+msgstr "Tämä ohittaa teeman asetuksen"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Timeline"
+msgstr "Aikajana"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "To add or edit the content please <a ng-href=\"#/liveblog/settings/{{id}}\">change the blog status</a> to \"Active\"."
+msgstr "Jos haluat lisätä tai muokata sisältöä, <a ng-href=\"#/liveblog/settings/{{id}}\">vaihda blogin tilaksi</a> Aktiivinen."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "To archive a blog, go to blog settings and change the blog status from “active” to “archived.”"
+msgstr "Jos haluat arkistoida blogin, avaa blogin asetukset ja valitse blogin tilaksi Arkistoitu."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "To be deleted:"
+msgstr "Poistetaan:"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "To create one, start to compose your post and click on the \"Save draft\" button. You will be able to re-open it later in the editor."
+msgstr "Voit luoda luonnoksen kirjoittamalla julkaisun ja valitsemalla Tallenna luonnos. Voit avata sen myöhemmin uudelleen editorissa."
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "To create one, start to compose your post and click on the \"Submit\" button. You will be able to re-open it later in the editor."
+msgstr "Voit luoda ehdotuksen kirjoittamalla julkaisun ja valitsemalla Lähetä. Voit avata sen myöhemmin uudelleen editorissa."
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "To learn how to setup and use ESI, click <a href=\"https://liveblog.pro/en/how-to-use-live-blogs-seo-features/\" target=\"_blank\">here.</a>"
+msgstr "Lue ESI:n käyttöönotosta ja käytöstä <a href=\"https://liveblog.pro/en/how-to-use-live-blogs-seo-features/\" target=\"_blank\">täältä.</a>"
+
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "To remove a theme from your Live Blog instance, click on the burger menu on the top left and open the Theme Manager. You can now delete a theme by clicking on the “Remove” button."
+msgstr "Jos haluat poistaa teeman Live Blog -instanssistasi, avaa vasemman yläkulman valikko ja valitse Teemojen hallinta. Voit sitten poistaa teeman valitsemalla Poista."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "To unassign a team member from this blog, simply move your mouse above the below users and click on the X."
+msgstr "Jos haluat poistaa tiimin jäsenen tästä blogista, vie hiiren osoitin alla olevan käyttäjän päälle ja valitse X."
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Too many active blogs"
+msgstr "Liian monta aktiivista blogia"
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-view.tsx
+msgid "Total Votes: {{count}}"
+msgstr "Ääniä yhteensä: {{count}}"
+
+#: app/scripts/liveblog-ui-refresh/UiRefreshBanner.tsx
+msgid "Try it"
+msgstr "Kokeile"
+
+#: app/index.html
+msgid "Try the new look"
+msgstr "Kokeile uutta ulkoasua"
+
+#: app/scripts/liveblog-ui-refresh/UiRefreshBanner.tsx
+msgid "Try the refreshed interface. You can switch back any time from the Help menu."
+msgstr "Kokeile uudistettua käyttöliittymää. Voit palata vanhaan milloin tahansa Ohje-valikosta."
+
+#: app/scripts/liveblog-registration/login-screen.html
+msgid "Trying to reconnect...<br>Please wait."
+msgstr "Yritetään muodostaa yhteys uudelleen...<br>Odota."
+
+#: app/template/core/menu/views/menu.html
+msgid "Turn off feature preview"
+msgstr "Poista uudet ominaisuudet käytöstä"
+
+#: app/scripts/liveblog-edit/components/tagsSelector.tsx
+msgid "Type in or select from the dropdown"
+msgstr "Kirjoita tai valitse luettelosta"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Un-highlight"
+msgstr "Poista korostus"
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Unable to extend your plan. Please try again or contact support."
+msgstr "Paketin jatkaminen ei onnistunut. Yritä uudelleen tai ota yhteyttä tukeen."
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Unable to open billing portal. Please try again."
+msgstr "Laskutusportaalin avaaminen ei onnistunut. Yritä uudelleen."
+
+#: app/scripts/liveblog-settings/controllers/general-settings.ts
+msgid "Unlisted"
+msgstr "Listaamaton"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "Unpin"
+msgstr "Poista kiinnitys"
+
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "Unpublish and save in contributions"
+msgstr "Peru julkaiseminen ja tallenna ehdotuksiin"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Update"
+msgstr "Päivitä"
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Update Billing"
+msgstr "Päivitä laskutustiedot"
+
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "Upload"
+msgstr "Lataa"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Upload Image"
+msgstr "Lataa kuva"
+
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "Upload your YouTube credentials (beta)"
+msgstr "Lataa YouTube-tunnistetiedot (beta)"
+
+#: app/scripts/liveblog-themes/module.js
+msgid "Uploading the theme, please wait..."
+msgstr "Teemaa ladataan palvelimelle..."
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Usage"
+msgstr "Käyttö"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Use this to set the timezone offset in the dates generated in the LiveBlogPosting schema."
+msgstr "Määrittää aikavyöhykkeen poikkeaman LiveBlogPosting-skeemaan luotaville päivämäärille."
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Used as author for LiveBlogPosting schema. More info <a href=\"https://schema.org/author\" target=\"_blank\">here</a>."
+msgstr "Käytetään LiveBlogPosting-skeeman tekijänä (author). Lisätietoja <a href=\"https://schema.org/author\" target=\"_blank\">täällä</a>."
+
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Used as mainEntityOfPage url for LiveBlogPosting schema. More info <a href=\"https://schema.org/LiveBlogPosting\" target=\"_blank\">here</a>."
+msgstr "Käytetään LiveBlogPosting-skeeman mainEntityOfPage-osoitteena. Lisätietoja <a href=\"https://schema.org/LiveBlogPosting\" target=\"_blank\">täällä</a>."
+
+#: app/index.html
+msgid "User Manual"
+msgstr "Käyttöopas"
+
+#: i18n/core-strings.txt
+msgid "User management"
+msgstr "Käyttäjien hallinta"
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx i18n/core-strings.txt
+msgid "Username"
+msgstr "Käyttäjänimi"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Users"
+msgstr "Käyttäjät"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Users Can Comment"
+msgstr "Käyttäjät voivat kommentoida"
+
+#: i18n/core-strings.txt
+msgid "Users Profile"
+msgstr "Käyttäjäprofiili"
+
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "Version:"
+msgstr "Versio:"
+
+#: app/scripts/sir-trevor-blocks/locale.js
+#: app/scripts/sir-trevor-blocks/video-block.js
+msgid "Video"
+msgstr "Video"
+
+#: app/scripts/liveblog-edit/components/itemEmbedFacebook.tsx
+#: app/scripts/liveblog-edit/components/itemEmbedInstagram.tsx
+msgid "View post on {{provider}}"
+msgstr "Näytä julkaisu palvelussa {{provider}}"
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-view.tsx
+msgid "Votes: {{count}}"
+msgstr "Ääniä: {{count}}"
+
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "Wait! Deleting old posts"
+msgstr "Odota, poistetaan vanhoja julkaisuja"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-freetypes/views/list.ng1
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "Want to upgrade to a plan more suitable to your needs? Email us at <a href=\"{{mailto}}\">upgrade@liveblog.pro</a> and tell us when and how we can best contact you to take your order."
+msgstr "Haluatko vaihtaa tarpeisiisi paremmin sopivaan pakettiin? Lähetä sähköpostia osoitteeseen <a href=\"{{mailto}}\">upgrade@liveblog.pro</a> ja kerro, milloin ja miten tavoitamme sinut parhaiten tilauksen tekemistä varten."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Warning: You have used {{ bandwidthPercentage }}% of your allocated bandwidth. Please contact your admin."
+msgstr "Varoitus: Olet käyttänyt {{ bandwidthPercentage }} % paketin kaistanleveydestä. Ota yhteyttä ylläpitäjään."
+
+#: app/scripts/liveblog-syndication/views/consumer-edit-form.ng1
+#: app/scripts/liveblog-syndication/views/consumer-list.ng1
+msgid "Webhook URL"
+msgstr "Webhook-osoite"
+
+#: app/scripts/liveblog-syndication/views/consumer-list-item.ng1
+#: app/scripts/liveblog-syndication/views/producer-list-item.ng1
+msgid "Webhook URL unreachable"
+msgstr "Webhook-osoitteeseen ei saada yhteyttä"
+
+#: app/scripts/liveblog-syndication/views/consumer-list-item.ng1
+#: app/scripts/liveblog-syndication/views/producer-list-item.ng1
+msgid "Webhook URL up & running"
+msgstr "Webhook-osoite toimii"
+
+#: app/scripts/liveblog-syndication/directives/consumer-list.js
+msgid "When refreshing the API key, please be aware that syndication will fail, until the new key has been copied to the consumer instance! Are you sure you want to refresh the API key?"
+msgstr "Kun luot uuden API-avaimen, syndikointi ei toimi ennen kuin uusi avain on kopioitu vastaanottajan instanssiin. Haluatko varmasti luoda uuden API-avaimen?"
+
+#: app/scripts/sir-trevor-blocks/index.js
+msgid "Write here (or press Ctrl+Shift+V to paste unformatted text)..."
+msgstr "Kirjoita tähän (tai liitä muotoilematon teksti painamalla Ctrl+Vaihto+V)..."
+
+#: app/scripts/liveblog-settings/components/tagsManager.tsx
+msgid "Write your tags and hit ENTER or TAB key"
+msgstr "Kirjoita avainsanat ja paina Enter- tai Sarkain-näppäintä"
+
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "You and <strong>{{name}}</strong> are working on this post."
+msgstr "Sinä ja <strong>{{name}}</strong> muokkaatte tätä julkaisua."
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+msgid "You are already member of this blog's team"
+msgstr "Olet jo tämän blogin tiimin jäsen"
+
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "You are working on this post."
+msgstr "Muokkaat tätä julkaisua."
+
+#: app/scripts/liveblog-themes/views/theme-settings-modal.ng1
+msgid "You did not enter a number"
+msgstr "Et antanut lukua"
+
+#: app/scripts/liveblog-advertising/controllers/advertising.js
+msgid "You do not have enough permissions to remove this advertisement"
+msgstr "Sinulla ei ole oikeutta poistaa tätä mainosta"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "You don't have any draft yet."
+msgstr "Sinulla ei ole vielä luonnoksia."
+
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "You have content in the editor. You will lose it if you continue without saving it before."
+msgstr "Editorissa on sisältöä. Menetät sen, jos jatkat tallentamatta."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "You have reached the maximum number of active blogs on your Live Blog plan. You can either:"
+msgstr "Olet saavuttanut Live Blog -pakettisi aktiivisten blogien enimmäismäärän. Voit tehdä jommankumman:"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "You have reached the maximum number of team members for this blog. You can either:"
+msgstr "Olet saavuttanut tämän blogin tiimin jäsenten enimmäismäärän. Voit tehdä jommankumman:"
+
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "You have reached the maximum number of themes on your Live Blog plan. You can either:"
+msgstr "Olet saavuttanut Live Blog -pakettisi teemojen enimmäismäärän. Voit tehdä jommankumman:"
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "You have the following errors:"
+msgstr "Korjaa seuraavat virheet:"
+
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "You have unsaved settings. Are you sure you want to leave the page?"
+msgstr "Asetuksia ei ole tallennettu. Haluatko varmasti poistua sivulta?"
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "You must have a block of type {{type}}"
+msgstr "Lisää vähintään yksi lohko tyyppiä {{type}}"
+
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "You want to customize a Live Blog theme? All you need is someone in your team with frontend development skills, a download of the <a href=\"https://github.com/liveblog/generator-liveblog-theme\" target=\"_blank\">theme generator</a> and with a good read of our <a href=\"https://sofab.atlassian.net/wiki/spaces/LIVEBLOG/pages/9667641534/Live+Blog+themes\" target=\"_blank\">documentation in the Wiki</a> - you can easily introduce a theme extension matching the exact needs of your organisation."
+msgstr "Haluatko mukauttaa Live Blogin teemaa? Tarvitset vain tiimiisi jonkun, jolla on front end -kehitystaitoja, ladatun <a href=\"https://github.com/liveblog/generator-liveblog-theme\" target=\"_blank\">teemageneraattorin</a> ja perehtymisen <a href=\"https://sofab.atlassian.net/wiki/spaces/LIVEBLOG/pages/9667641534/Live+Blog+themes\" target=\"_blank\">wikissä olevaan dokumentaatioomme</a>. Sen jälkeen voit helposti luoda teemalaajennuksen, joka vastaa juuri organisaatiosi tarpeita."
+
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "You will lose the oldest post as posts limit exceeds. Are you sure to continue?<br/><input type=\"checkbox\" ng-model=\"preventDialog\" id=\"prevent_dialog\"> Prevent additional dialogs!"
+msgstr "Vanhin julkaisu poistuu, koska julkaisujen enimmäismäärä ylittyy. Haluatko varmasti jatkaa?<br/><input type=\"checkbox\" ng-model=\"preventDialog\" id=\"prevent_dialog\"> Älä näytä tätä ilmoitusta uudelleen"
+
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "You will lose the oldest posts beyond set limit. Are you sure to continue?"
+msgstr "Asetetun enimmäismäärän ylittävät vanhimmat julkaisut poistuvat. Haluatko varmasti jatkaa?"
+
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "You, <strong>{{name}}</strong> and {{$count}} other are working on this post."
+msgid_plural "You, <strong>{{name}}</strong> and {{$count}} others are working on this post."
+msgstr[0] "Sinä, <strong>{{name}}</strong> ja {{$count}} muu käyttäjä muokkaatte tätä julkaisua."
+msgstr[1] "Sinä, <strong>{{name}}</strong> ja {{$count}} muuta käyttäjää muokkaatte tätä julkaisua."
+
+#: app/scripts/liveblog-settings/views/general.ng1
+msgid "YouTube privacy status"
+msgstr "YouTube-tietosuojatila"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Your Slack user name without the leading @"
+msgstr "Slack-käyttäjänimesi ilman @-merkkiä alussa"
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Your plan has expired."
+msgstr "Pakettisi on vanhentunut."
+
+#: app/scripts/liveblog-registration/login-screen.html
+msgid "Your session has expired."
+msgstr "Istuntosi on vanhentunut."
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Your subscription is inactive."
+msgstr "Tilauksesi ei ole voimassa."
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Your subscription needs attention."
+msgstr "Tilauksesi vaatii toimenpiteitä."
+
+#: app/scripts/liveblog-freetypes/views/list.ng1
+msgid ""
+"Your subscription plan does not include Custom Free Types Manager. To enable this feature\n"
+"                please subscribe to a bigger plan."
+msgstr ""
+"Tilaamasi paketti ei sisällä vapaiden tyyppien hallintaa. Jos haluat ottaa ominaisuuden käyttöön,\n"
+"                vaihda suurempaan pakettiin."
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "active"
+msgstr "aktiivinen"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "blog list embed"
+msgstr "blogilistan upotuskoodi"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "by {{user}}"
+msgstr "tekijä: {{user}}"
+
+#. character counter after a number, as in "12 characters"
+#: i18n/core-strings.txt
+msgid "characters"
+msgstr "merkkiä"
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "close"
+msgstr "sulje"
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "day"
+msgstr "päivä"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "disabled"
+msgstr "ei käytössä"
+
+#: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "email"
+msgstr "sähköposti"
+
+#: app/template/core/menu/views/menu.html
+msgid "feature preview"
+msgstr "uusien ominaisuuksien esikatselu"
+
+#: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "first name"
+msgstr "etunimi"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "full name"
+msgstr "koko nimi"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "inactive"
+msgstr "ei aktiivinen"
+
+#: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "last name"
+msgstr "sukunimi"
+
+#: app/scripts/liveblog-edit/views/posts-list.ng1
+#: app/scripts/liveblog-freetypes/views/list.ng1
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+#: app/scripts/liveblog-settings/views/general.ng1
+#: app/scripts/liveblog-settings/views/instance-settings.ng1
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "loading"
+msgstr "ladataan"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "member since"
+msgstr "jäsenyys alkoi"
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "month"
+msgstr "kuukausi"
+
+#. Hint after a form field label (e.g. "Name") when it is already used. Not a sentence.
+#: app/scripts/liveblog-advertising/ads-util.service.js
+msgid "must be unique"
+msgstr "on oltava yksilöllinen"
+
+#: app/scripts/liveblog-syndication/views/consumer-edit-form.ng1
+#: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
+msgid "name"
+msgstr "nimi"
+
+#. pagination, as in "1-20 of 45"
+#: i18n/core-strings.txt
+msgid "of"
+msgstr "/"
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "one-time"
+msgstr "kertamaksu"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/freetype-image.ng1
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+msgid "or Select from computer"
+msgstr "tai valitse tietokoneelta"
+
+#: app/scripts/liveblog-registration/login-screen.html
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "password"
+msgstr "salasana"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "pending activation"
+msgstr "odottaa aktivointia"
+
+#: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
+msgid "phone"
+msgstr "puhelin"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "phone number"
+msgstr "puhelinnumero"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "please provide a valid email address"
+msgstr "anna kelvollinen sähköpostiosoite"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "please use only letters (a-z), numbers (0-9), hyphens (-), underscores (_), apostrophes (') and periods (.)"
+msgstr "käytä vain kirjaimia (a-z), numeroita (0-9), yhdysmerkkejä (-), alaviivoja (_), heittomerkkejä (') ja pisteitä (.)"
+
+#: app/scripts/sir-trevor-blocks/index.js
+msgid "quote"
+msgstr "sitaatti"
+
+#. Hint after a form field label (e.g. "Name") when it is empty. Not a sentence.
+#: app/scripts/liveblog-advertising/ads-util.service.js
+msgid "required"
+msgstr "pakollinen"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "sorry, a user with this email already exists"
+msgstr "tällä sähköpostiosoitteella on jo käyttäjä"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "sorry, this username is already taken."
+msgstr "käyttäjänimi on jo käytössä."
+
+#: app/template/core/menu/views/menu.html
+msgid "stable"
+msgstr "vakaa"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "switch to grid view"
+msgstr "vaihda ruudukkonäkymään"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "switch to list view"
+msgstr "vaihda listanäkymään"
+
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "unavailable"
+msgstr "ei saatavilla"
+
+#: app/scripts/liveblog-impersonation/ImpersonationBanner.tsx
+msgid "unknown user"
+msgstr "tuntematon käyttäjä"
+
+#: app/scripts/sir-trevor-blocks/embed-block.js
+msgid "url or embed code"
+msgstr "URL-osoite tai upotuskoodi"
+
+#: app/scripts/liveblog-registration/login-screen.html
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "username"
+msgstr "käyttäjänimi"
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "week"
+msgstr "viikko"
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "year"
+msgstr "vuosi"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "{{$count}} PINNED POST"
+msgid_plural "{{$count}} PINNED POSTS"
+msgstr[0] "{{$count}} KIINNITETTY JULKAISU"
+msgstr[1] "{{$count}} KIINNITETTYÄ JULKAISUA"
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "{{$count}} day"
+msgid_plural "{{$count}} days"
+msgstr[0] "{{$count}} päivä"
+msgstr[1] "{{$count}} päivää"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "{{$count}} item selected"
+msgid_plural "{{$count}} items selected"
+msgstr[0] "{{$count}} kohde valittu"
+msgstr[1] "{{$count}} kohdetta valittu"
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "{{$count}} month"
+msgid_plural "{{$count}} months"
+msgstr[0] "{{$count}} kuukausi"
+msgstr[1] "{{$count}} kuukautta"
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "{{$count}} week"
+msgid_plural "{{$count}} weeks"
+msgstr[0] "{{$count}} viikko"
+msgstr[1] "{{$count}} viikkoa"
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "{{$count}} year"
+msgid_plural "{{$count}} years"
+msgstr[0] "{{$count}} vuosi"
+msgstr[1] "{{$count}} vuotta"
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "{{$count}}-day access, extend anytime from your dashboard"
+msgid_plural "{{$count}}-day access, extend anytime from your dashboard"
+msgstr[0] "{{$count}} päivän käyttöoikeus, jatka milloin tahansa hallintapaneelista"
+msgstr[1] "{{$count}} päivän käyttöoikeus, jatka milloin tahansa hallintapaneelista"
+
+#: app/scripts/liveblog-syndication/directives/producer-list.js
+msgid "{{name}} is not reachable"
+msgstr "{{name}} ei ole tavoitettavissa"
+
+#: app/scripts/liveblog-syndication/directives/consumer-list.js
+msgid "{{name}} is offline"
+msgstr "{{name}} ei ole käytettävissä"
+
+#: app/scripts/liveblog-syndication/directives/consumer-list.js
+#: app/scripts/liveblog-syndication/directives/producer-list.js
+msgid "{{name}} is online"
+msgstr "{{name}} on käytettävissä"
+
+#: app/scripts/liveblog-syndication/directives/producer-list.js
+msgid "{{name}} key is invalid"
+msgstr "Kohteen {{name}} avain ei kelpaa"
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "{{name}} must not be empty"
+msgstr "Kenttä {{name}} ei voi olla tyhjä"
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-view.tsx
+msgid "{{percent}}%"
+msgstr "{{percent}} %"
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "{{percent}}% OFF"
+msgstr "Alennus {{percent}} %"
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "{{price}} / {{interval}}"
+msgstr "{{price}} / {{interval}}"
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "{{type}} block is invalid"
+msgstr "Lohko {{type}} ei kelpaa"

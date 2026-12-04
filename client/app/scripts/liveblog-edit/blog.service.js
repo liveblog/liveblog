@@ -10,6 +10,7 @@
 
 import {EventNames} from '../liveblog-common/constants';
 import Storage from '../liveblog-common/storage';
+import {t} from 'liveblog-common/i18n';
 
 blogService.$inject = ['api', '$q', '$rootScope', 'config', 'notify'];
 
@@ -85,10 +86,12 @@ export default function blogService(api, $q, $rootScope, config, notify) {
             if (isMessageAlreadyShown)
                 return;
 
-            const errorMessage = `There has been an error while generating the embed for the
-                current blog. Please try with another theme and contact our Support Team
-                and provide this error: "${eventData.error}". The embed generation has fallen
-                back to the Default SEO theme for the current blog.`;
+            /* eslint-disable max-len */
+            const errorMessage = t(
+                'There has been an error while generating the embed for the current blog. Please try with another theme and contact our Support Team and provide this error: "{{error}}". The embed generation has fallen back to the Default SEO theme for the current blog.',
+                {error: eventData.error}
+            );
+            /* eslint-enable max-len */
 
             notify.error(errorMessage, 30000);
             Storage.write(storeKey, '1', expiry);

@@ -93,6 +93,12 @@ function renderPosts(api_response) {
   var renderedPosts = [] // temporary store
     , posts = api_response._items;
 
+  const isLiveUpdate = Boolean(api_response.requestOpts.fromDate);
+  const isOldestFirst = window.LB.settings.postOrder === 'ascending';
+  // Oldest first with pages still to load: appending now would put the new post
+  // above older ones, so the last page brings it. Sticky posts are not paged.
+  const deferNewPosts = isLiveUpdate && isOldestFirst && !isLoadMoreHidden();
+
   for (var i = 0; i < posts.length; i++) {
     var post = posts[i];
 
@@ -114,6 +120,9 @@ function renderPosts(api_response) {
 
       continue;
     }
+    if (deferNewPosts && !post.sticky) {
+      continue;
+    }
     renderedPosts.push({ html: rendered, data: post }); // create operation
   }
 
@@ -122,7 +131,11 @@ function renderPosts(api_response) {
   }
 
   els.emptyMessage.classList.toggle('mod--displaynone', Boolean(renderedPosts.length));
-  addPosts(renderedPosts, api_response.requestOpts.fromDate ? 'afterbegin' : 'beforeend');
+  addPosts(
+    renderedPosts,
+    isLiveUpdate && !isOldestFirst ? 'afterbegin' : 'beforeend',
+    isLiveUpdate ? 'afterbegin' : 'beforeend'
+  );
 
   setTimeout(function() {
     loadEmbeds();
@@ -137,14 +150,15 @@ function renderPosts(api_response) {
  * This way we don't have to mess with two stacks of posts.
  * @param {collection} posts - an array of object html, data for posts.
  * @param {string} position - afterbegin or beforeend
+ * @param {string} stickyPosition - afterbegin or beforeend, for sticky posts
  */
-function addPosts(posts, position) {
+function addPosts(posts, position, stickyPosition = position) {
 
   const timelineNormal = posts.reduce((html, post) => post.data.sticky ? '' : html.concat(post.html), '');
   const timelineSticky = posts.reduce((html, post) => post.data.sticky ? html.concat(post.html) : '', '');
 
   els.timelineNormal.insertAdjacentHTML(position, timelineNormal);
-  els.timelineSticky.insertAdjacentHTML(position, timelineSticky);
+  els.timelineSticky.insertAdjacentHTML(stickyPosition, timelineSticky);
   els.timelineSticky.classList.remove('sticky--empty');
 
   checkPending();
@@ -360,6 +374,13 @@ function hideLoadMore(hide) {
   if (els.loadMore) {
     els.loadMore.classList.toggle('mod--hide', hide);
   }
+}
+
+/**
+ * True when there are no more pages to load, or the button was never rendered.
+ */
+function isLoadMoreHidden() {
+  return !els.loadMore || els.loadMore.classList.contains('mod--hide');
 }
 
 /**

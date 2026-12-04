@@ -22,12 +22,12 @@
                 <span ng-if="blog.producer_blog_title">{{blog.producer_blog_title}}</span>
             </h4>
             <dl class="panel-definition-list">
-                <dt class="panel-definition-list__term">Producer:</dt>
+                <dt class="panel-definition-list__term" translate>Producer:</dt>
                 <dd class="panel-definition-list__definition">{{blog.producer_name}}</dd>
-                <dt class="panel-definition-list__term">Autopublish:</dt>
+                <dt class="panel-definition-list__term" translate>Autopublish:</dt>
                 <dd class="panel-definition-list__definition">
-                    <div ng-if="!blog.auto_publish" class="state-label state-draft state-label--no-float">OFF</div>
-                    <div ng-if="blog.auto_publish" class="state-label state-published state-label--no-float">ON</div>
+                    <div ng-if="!blog.auto_publish" class="state-label state-draft state-label--no-float" translate translate-comment="Autopublish switch state">OFF</div>
+                    <div ng-if="blog.auto_publish" class="state-label state-published state-label--no-float" translate translate-comment="Autopublish switch state">ON</div>
                 </dd>
             </dl>
             <span

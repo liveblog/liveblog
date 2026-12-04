@@ -1,3 +1,5 @@
+import {t} from 'liveblog-common/i18n';
+import {defineLazyTexts} from './locale';
 import {guessProvider} from '../liveblog-edit/embed/helpers';
 import {getYoutubeID} from './video-block';
 import InputChangeTracker from './helpers/input-change-tracker';
@@ -158,12 +160,11 @@ const suppressEmbedLoadError = (fn) => {
 
 
 export default function embedBlockFactory(SirTrevor, config) {
-    return SirTrevor.Block.extend({
+    const Block = SirTrevor.Block.extend({
         type: 'embed',
         data: {},
-        title: () => 'Embed',
+        title: () => t('Embed'),
         icon_name: 'embed',
-        embedPlaceholder: window.gettext('url or embed code'),
 
         editorHTML: function() {
             return [
@@ -452,4 +453,10 @@ export default function embedBlockFactory(SirTrevor, config) {
             return meta;
         },
     });
+
+    defineLazyTexts(Block, {
+        embedPlaceholder: () => t('url or embed code'),
+    });
+
+    return Block;
 }

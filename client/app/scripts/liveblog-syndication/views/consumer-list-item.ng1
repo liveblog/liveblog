@@ -15,14 +15,14 @@
         <div class="email">
             <i
                 class="icon-close-small webhook-status off"
-                title="Webhook URL unreachable"
+                title="{{ 'Webhook URL unreachable' | translate }}"
                 ng-hide="consumer.webhook_enabled"></i>
             <i
                 class="icon-ok webhook-status on"
-                title="Webhook URL up & running"
+                title="{{ 'Webhook URL up & running' | translate }}"
                 ng-show="consumer.webhook_enabled"></i>
             <a
-                title="Check API status"
+                title="{{ 'Check API status' | translate }}"
                 ng-href=""
                 ng-click="checkOnlineStatus($event, consumer)">
                 <i class="icon-refresh true"></i>
@@ -33,7 +33,7 @@
             <span id="api-key-{{$index}}">{{ consumer.api_key }}</span>
             <span>
                 <a
-                    title="Refresh api key"
+                    title="{{ 'Refresh api key' | translate }}"
                     ng-href=""
                     ng-click="updateApiKey($event, consumer)"
                     class="ng-scope refresh-api-key">
@@ -49,13 +49,13 @@
         <ul class="item-functions">
             <li class="item-field">
                 <a 
-                    title="Disable consumer" 
+                    title="{{ 'Disable consumer' | translate }}" 
                     ng-href=""
                     ng-click="disable($event, consumer)"
                     ng-if=":: !activity.dropdown" 
                     class="ng-scope delete-consumer">
                     <i class="icon-trash true"></i>
-                    <span class="ng-binding">Disable consumer</span>
+                    <span class="ng-binding" translate>Disable consumer</span>
                 </a>
             </li>
         </ul>

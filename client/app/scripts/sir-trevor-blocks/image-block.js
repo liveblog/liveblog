@@ -1,3 +1,5 @@
+import {t} from 'liveblog-common/i18n';
+import {defineLazyTexts} from './locale';
 import handlePlaceholder from './handle-placeholder';
 import InputChangeTracker from './helpers/input-change-tracker';
 
@@ -17,16 +19,14 @@ AddContentBtns.prototype.show = function() {
 };
 
 export default function imageBlock(SirTrevor, config) {
-    return SirTrevor.Block.extend({
+    const Block = SirTrevor.Block.extend({
         type: 'image',
         title: function() {
-            return 'Image';
+            return t('Image');
         },
         droppable: true,
         uploadable: true,
         icon_name: 'image',
-        descriptionPlaceholder: window.gettext('Add a description'),
-        authorPlaceholder: window.gettext('Add author / photographer'),
         loadData: function(data) {
             const self = this;
             let fileUrl = '';
@@ -55,7 +55,7 @@ export default function imageBlock(SirTrevor, config) {
                 class: 'alert alert-error',
                 role: 'alert',
                 style: 'display: none',
-            }).html(window.gettext('Max. amount of 300 characters is reached')));
+            }).html(t('Max. amount of 300 characters is reached')));
 
             this.$editor.append($('<div>', {
                 name: 'credit',
@@ -86,9 +86,10 @@ export default function imageBlock(SirTrevor, config) {
                     class: 'alert alert-warning',
                     role: 'alert',
                 })
-                    .html(window.gettext(
-                        'The image is being uploaded, please stand by. ' +
-                    'It may take a while as the file is bigger than ' + maxFileSize + 'MB.'
+                    .html(t(
+                        // eslint-disable-next-line max-len
+                        'The image is being uploaded, please stand by. It may take a while as the file is bigger than {{size}} MB.',
+                        {size: maxFileSize}
                     )));
                 window.setTimeout(() => {
                     self.$editor.find('[name="size-warning"]').css('display', 'none');
@@ -173,13 +174,10 @@ export default function imageBlock(SirTrevor, config) {
                     .catch((err) => {
                         addContentBtns.show();
                         this.addMessage(window.i18n.t('blocks:image:remote_upload_error'));
-                        this.addMessage(gettext(`
-                            Liveblog can not access the link to the file you have dropped.
-                            This can have several reasons -
-                            the link could be expired or only be accessible from your network.
-                            Please try downloading the file and then uploading it
-                            instead of dragging & dropping
-                        `));
+                        this.addMessage(t(
+                            // eslint-disable-next-line max-len
+                            'Liveblog can not access the link to the file you have dropped. This can have several reasons: the link could be expired or only be accessible from your network. Please try downloading the file and then uploading it instead of dragging & dropping'
+                        ));
                         this.ready();
                     });
             }
@@ -200,7 +198,7 @@ export default function imageBlock(SirTrevor, config) {
 
             if (file.size > config.maxContentLength) {
                 const maxContentLengthMB = config.maxContentLength / 1024 / 1024;
-                const message = `Image bigger than ${maxContentLengthMB}MB`;
+                const message = t('Image bigger than {{size}} MB', {size: maxContentLengthMB});
 
                 this.addMessage(message);
                 this.ready();
@@ -281,4 +279,11 @@ export default function imageBlock(SirTrevor, config) {
             return this.retrieveData();
         },
     });
+
+    defineLazyTexts(Block, {
+        descriptionPlaceholder: () => t('Add a description'),
+        authorPlaceholder: () => t('Add author / photographer'),
+    });
+
+    return Block;
 }
