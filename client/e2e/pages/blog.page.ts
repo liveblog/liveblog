@@ -37,6 +37,10 @@ export class BlogPage extends BasePage {
         await this.page.locator('.panel--contribution').waitFor();
     }
 
+    contributionsUnreadCount(): Locator {
+        return this.page.getByTitle('Contributions').locator('.notification-counter');
+    }
+
     contributionPosts(): Locator {
         return this.page.locator('.panel--contribution lb-post');
     }
@@ -87,8 +91,32 @@ export class BlogPage extends BasePage {
         return this.page.locator('.panel--contribution button[ng-click="openSyndBlogsModal()"]');
     }
 
+    ingestUnreadCount(): Locator {
+        return this.page.getByTitle('Ingest').locator('.notification-counter');
+    }
+
     syndicatedBlogItems(): Locator {
         return this.page.locator('.syndicated-blogs-list .blog-item');
+    }
+
+    // The incoming list loads when the panel opens and only refreshes on a later notification.
+    async openIncomingSyndication(producerBlogTitle: string): Promise<void> {
+        await this.syndicatedBlogItems().filter({ hasText: producerBlogTitle }).click();
+        await this.incomingSyndicationPanel().getByRole('heading', { name: producerBlogTitle }).waitFor();
+    }
+
+    private incomingSyndicationPanel(): Locator {
+        return this.page.locator('.panel__incoming-syndication');
+    }
+
+    incomingSyndicatedPosts(): Locator {
+        return this.incomingSyndicationPanel().locator('ul.posts > li');
+    }
+
+    async publishIncomingPost(text: string): Promise<void> {
+        const post = this.incomingSyndicatedPosts().filter({ hasText: text });
+        await post.hover();
+        await post.locator('a[ng-click="publish(post)"]').click();
     }
 
     async attachSyndicatedBlog(
