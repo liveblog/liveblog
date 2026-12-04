@@ -9,14 +9,12 @@
 # at https://www.sourcefabric.org/superdesk/license
 import logging
 
-from eve.io.mongo import MongoJSONEncoder
-from flask import json
 from superdesk.flask import Blueprint
 from superdesk.resource import Resource
 from superdesk.services import BaseService
 
 from .app_settings import BLOGSLIST_ASSETS_DIR
-from .embeds import render_bloglist_embed
+from .embeds import render_bloglist_embed, tojson
 from .tasks import publish_bloglist_embed_on_s3
 
 logger = logging.getLogger("superdesk")
@@ -29,8 +27,8 @@ bloglist_assets_blueprint = Blueprint(
 
 
 @bloglist_blueprint.route("/blogslist_embed")
-def blogslist_embed(api_host=None, assets_root=None):
-    return render_bloglist_embed(api_host=api_host, assets_root=assets_root)
+async def blogslist_embed(api_host=None, assets_root=None):
+    return await render_bloglist_embed(api_host=api_host, assets_root=assets_root)
 
 
 class BlogsListResource(Resource):
@@ -48,7 +46,4 @@ class BlogsListService(BaseService):
         publish_bloglist_embed_on_s3()
 
 
-@bloglist_blueprint.app_template_filter("tojson")
-def tojson(obj):
-    #  TODO: remove duplicate template filters.
-    return json.dumps(obj, cls=MongoJSONEncoder)
+bloglist_blueprint.add_app_template_filter(tojson, "tojson")

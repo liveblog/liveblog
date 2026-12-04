@@ -18,10 +18,10 @@ from bs4 import BeautifulSoup
 from bson.json_util import dumps as bson_dumps
 from eve.io.mongo import MongoJSONEncoder
 from flask import current_app as app
-from flask import json, render_template, request, url_for
+from flask import request, url_for
 from superdesk import get_resource_service
 from superdesk.errors import SuperdeskApiError
-from superdesk.flask import Blueprint
+from superdesk.flask import Blueprint, render_template
 from liveblog.blogs.blog import Blog
 from liveblog.themes.template.utils import get_theme_template
 from liveblog.themes.template.loaders import CompiledThemeTemplateLoader
@@ -106,7 +106,7 @@ def collect_theme_assets(theme, assets=None, template=None, parents=[]):
     return assets, template
 
 
-def render_bloglist_embed(api_host=None, assets_root=None):
+async def render_bloglist_embed(api_host=None, assets_root=None):
     compiled_api_host = "{}://{}/".format(
         app.config["URL_PROTOCOL"], app.config["SERVER_NAME"]
     )
@@ -126,24 +126,24 @@ def render_bloglist_embed(api_host=None, assets_root=None):
         "assets": assets,
         "assets_root": assets_root,
     }
-    return render_template("blog-list-embed.html", **scope)
+    return await render_template("blog-list-embed.html", **scope)
 
 
 @embed_blueprint.route("/embed/<blog_id>", defaults={"theme": None, "output": None})
 @embed_blueprint.route("/embed/<blog_id>/<output>", defaults={"theme": None})
 @embed_blueprint.route("/embed/<blog_id>/theme/<theme>", defaults={"output": None})
 @embed_blueprint.route("/embed/<blog_id>/<output>/theme/<theme>/")
-def embed(blog_id, theme=None, output=None, api_host=None):
+async def embed(blog_id, theme=None, output=None, api_host=None):
     api_host = api_host or request.url_root
     blog = get_resource_service("client_blogs").find_one(req=None, _id=blog_id)
     if not blog:
         return "blog not found", 404
 
     with tenant_context_from_blog(blog):
-        return _embed(blog, blog_id, theme, output, api_host)
+        return await _embed(blog, blog_id, theme, output, api_host)
 
 
-def _embed(blog, blog_id, theme, output, api_host):
+async def _embed(blog, blog_id, theme, output, api_host):
     from liveblog.themes import UnknownTheme
 
     # adding import here to avoid circular references
@@ -333,10 +333,10 @@ def _embed(blog, blog_id, theme, output, api_host):
 
     blog_archived = blog["blog_status"] == "closed"
     if blog_archived and not app.features.is_enabled("archived_blogs_available"):
-        scope["template"] = render_template("blog-unavailable.html", **scope)
+        scope["template"] = await render_template("blog-unavailable.html", **scope)
         scope["assets"]["scripts"] = []
 
-    response_content = render_template(embed_template, **scope)
+    response_content = await render_template(embed_template, **scope)
 
     # TODO: move to somewhere else to simplify this method
     if is_amp and output and theme.get("supportAdsInjection", False):
@@ -383,7 +383,7 @@ def _embed(blog, blog_id, theme, output, api_host):
 
 
 @embed_blueprint.route("/embed/iframe/<blog_id>")
-def embed_iframe(blog_id):
+async def embed_iframe(blog_id):
     blog = get_resource_service("client_blogs").find_one(req=None, _id=blog_id)
     if not blog:
         return "blog not found", 404
@@ -396,13 +396,13 @@ def embed_iframe(blog_id):
             return "theme not found", 404
         theme_settings_service = get_resource_service("theme_settings")
         settings = theme_settings_service.get_settings_for_blog(blog, theme_name)
-        return render_template(
+        return await render_template(
             "embed_iframe.html", blog=blog, theme=theme, settings=settings
         )
 
 
 @embed_blueprint.route("/embed/<blog_id>/overview")
-def embed_overview(blog_id, api_host=None):
+async def embed_overview(blog_id, api_host=None):
     """
     Show a theme with all the available themes in different iframes
     """
@@ -411,7 +411,7 @@ def embed_overview(blog_id, api_host=None):
     themes = get_resource_service("themes").get_local_themes_packages()
     blog["_id"] = str(blog["_id"])
     scope = {"blog": blog, "themes": [t[0] for t in themes]}
-    return render_template("iframe-for-every-themes.html", **scope)
+    return await render_template("iframe-for-every-themes.html", **scope)
 
 
 @embed_blueprint.app_template_filter("tojson")
