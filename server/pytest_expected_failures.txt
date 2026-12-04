@@ -121,15 +121,7 @@ liveblog/tenancy/tests/worker_context_test.py::WorkerContextTestCase::test_embed
 liveblog/tenancy/tests/worker_context_test.py::WorkerContextTestCase::test_embed_task_skips_untenanted_outputs
 liveblog/posts/tests/posts_test.py::PostsModuleTestCase::test_update_scheduled_post_blog_data_on_created
 liveblog/posts/tests/posts_test.py::PostsModuleTestCase::test_update_scheduled_post_blog_data_on_updated
-
-# core find_one_raw, then Celery core task class: the test reads the stored post with `app.data.find_one_raw`, and core passes `_id` positionally to Eve's `find_one_raw(resource, **lookup)` (core defect in sync and async `find_one_raw`, Elastic and Mongo PR); past that, `notify_scheduled_post` is a task on core's default class and returns a coroutine when called directly (product code, Celery PR)
 liveblog/tenancy/tests/worker_context_test.py::WorkerContextTestCase::test_scheduled_post_embed_update_carries_the_tenant
-
-# core find_one_raw in product code: liveblog/blogs/embeds.py (embed routes) and liveblog/client_modules/client_modules.py (reader comments) call `app.data.find_one_raw`, and core passes `_id` positionally to Eve's `find_one_raw(resource, **lookup)`, which raises TypeError (core defect in sync and async `find_one_raw`, Elastic and Mongo PR or views PR)
-liveblog/themes/tests/themes_test.py::ThemesTestCase::test_embed_gathering
-liveblog/themes/tests/themes_test.py::ThemesTestCase::test_is_amp
-liveblog/themes/tests/themes_test.py::ThemesTestCase::test_is_seo
-liveblog/client_modules/client_modules_test.py::ClientModuleTestCase::test_a_on_create_comment
 
 # Elasticsearch 8 response shape: the test compares `hits.total` from a raw search with an int; Elasticsearch 8 returns `{"value": n, "relation": "eq"}` (test update, Elastic and Mongo PR)
 liveblog/migration/tests/migrate_tenancy_test.py::MigrateTenancyTestCase::test_elastic_documents_carry_the_tenant

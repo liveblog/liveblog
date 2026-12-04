@@ -221,7 +221,7 @@ class WorkerContextTestCase(TestCase):
                 }
             ],
         )[0]
-        published_date = self.app.data.find_one_raw("archive", post_id)[
+        published_date = self.app.data.mongo.find_one_raw("archive", _id=post_id)[
             "published_date"
         ]
 

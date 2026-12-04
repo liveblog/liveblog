@@ -340,7 +340,9 @@ def _comment_groups(doc, blog):
     ]
     item_id = refs[0].get("residRef") if len(refs) == 1 else None
     item = (
-        app.data.find_one_raw("archive", item_id) if isinstance(item_id, str) else None
+        app.data.mongo.find_one_raw("archive", _id=item_id)
+        if isinstance(item_id, str)
+        else None
     )
     if (
         not item
