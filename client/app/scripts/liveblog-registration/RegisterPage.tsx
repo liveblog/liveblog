@@ -1,7 +1,10 @@
 import React from 'react';
+import { t } from '../liveblog-common/i18n';
+import { renderTags } from '../liveblog-common/i18n/react';
 import { IPlanInfo, PlanInfoPanel } from './PlanInfoPanel';
 import { apiGet, apiPost, ApiError } from '../liveblog-common/api';
 import { formatToken, setSession, setIdentity } from '../liveblog-common/session';
+import { initConversions, rememberCheckoutValue, trackSignup } from '../liveblog-billing/conversions';
 
 interface IFormState {
     firstName: string;
@@ -14,6 +17,7 @@ interface IFormState {
 
 interface IState {
     form: IFormState;
+    termsAccepted: boolean;
     globalError: string | null;
     submitting: boolean;
     focusedField: string | null;
@@ -29,6 +33,9 @@ const INITIAL_FORM: IFormState = {
     email: '',
     password: '',
 };
+
+const TERMS_OF_USE_URL = 'https://liveblog.pro/en/termsofuse/';
+const PRIVACY_POLICY_URL = 'https://www.sourcefabric.org/about/policies#sourcefabricprivacyanddatapolicy';
 
 const styles: {[key: string]: React.CSSProperties} = {
     card: {
@@ -99,6 +106,24 @@ const styles: {[key: string]: React.CSSProperties} = {
         fontSize: 13,
         marginBottom: 16,
     },
+    terms: {
+        display: 'flex',
+        alignItems: 'flex-start',
+        gap: 8,
+        fontSize: 13,
+        lineHeight: '18px',
+        color: '#374151',
+        cursor: 'pointer',
+    },
+    termsCheckbox: {
+        margin: '2px 0 0',
+        flexShrink: 0,
+        cursor: 'pointer',
+    },
+    termsLink: {
+        color: '#1eb06c',
+        fontWeight: 500,
+    },
     submitBtn: {
         width: '100%',
         height: 42,
@@ -142,6 +167,7 @@ const styles: {[key: string]: React.CSSProperties} = {
 export class RegisterPage extends React.Component<{}, IState> {
     state: IState = {
         form: { ...INITIAL_FORM },
+        termsAccepted: false,
         globalError: null,
         submitting: false,
         focusedField: null,
@@ -161,14 +187,20 @@ export class RegisterPage extends React.Component<{}, IState> {
                     }
                 })
                 .catch(() => undefined);
-            return;
         }
 
         apiGet('/billing/config', { anonymous: true })
             .then((config) => {
-                if (config && config.billing_required && config.pricing_url) {
-                    window.location.href = config.pricing_url;
+                if (!config) {
+                    return;
                 }
+
+                if (!priceId && config.billing_required && config.pricing_url) {
+                    window.location.href = config.pricing_url;
+                    return;
+                }
+
+                initConversions(config.conversions);
             })
             .catch(() => undefined);
     }
@@ -197,6 +229,16 @@ export class RegisterPage extends React.Component<{}, IState> {
 
             return { form: { ...prev.form, ...updated } };
         });
+    }
+
+    private goToCheckout(url: string) {
+        const { planInfo } = this.state;
+
+        if (planInfo) {
+            rememberCheckoutValue(planInfo.price.amount, planInfo.price.currency);
+        }
+
+        window.location.href = url;
     }
 
     private startSession = async(username: string, password: string) => {
@@ -233,7 +275,7 @@ export class RegisterPage extends React.Component<{}, IState> {
                 });
 
                 if (checkout.url) {
-                    window.location.href = checkout.url;
+                    this.goToCheckout(checkout.url);
                     return;
                 }
             } catch (error) {
@@ -259,15 +301,22 @@ export class RegisterPage extends React.Component<{}, IState> {
 
     private handleSubmit = async(e: React.FormEvent) => {
         e.preventDefault();
+
+        const { form, termsAccepted } = this.state;
+
+        if (!termsAccepted) {
+            return;
+        }
+
         this.setState({ submitting: true, globalError: null });
 
-        const { form } = this.state;
-        const payload: Record<string, string> = {
+        const payload: Record<string, string | boolean> = {
             first_name: form.firstName,
             last_name: form.lastName,
             username: form.username,
             email: form.email,
             password: form.password,
+            terms_accepted: termsAccepted,
         };
 
         if (form.organizationName.trim()) {
@@ -276,12 +325,13 @@ export class RegisterPage extends React.Component<{}, IState> {
 
         try {
             await apiPost('/register', payload, { anonymous: true });
+            trackSignup();
             await this.startSession(form.username, form.password);
         } catch (error) {
             this.setState({
                 globalError: error instanceof ApiError
                     ? error.message
-                    : 'Cannot reach the server. Please try again later.',
+                    : t('Cannot reach the server. Please try again later.'),
                 submitting: false,
             });
         }
@@ -296,7 +346,8 @@ export class RegisterPage extends React.Component<{}, IState> {
     }
 
     private renderForm() {
-        const { form, globalError, submitting, planInfo } = this.state;
+        const { form, termsAccepted, globalError, submitting, planInfo } = this.state;
+        const submitDisabled = submitting || !termsAccepted;
         const cardStyle = planInfo
             ? { ...styles.card, boxShadow: 'none', borderRadius: 0, maxWidth: 'none', margin: 0 }
             : styles.card;
@@ -310,9 +361,9 @@ export class RegisterPage extends React.Component<{}, IState> {
                     style={styles.logo}
                 />
 
-                <div style={styles.heading}>Create an account</div>
+                <div style={styles.heading}>{t('Create an account')}</div>
                 <div style={styles.subheading}>
-                    Start your Liveblog in seconds.
+                    {t('Start your Liveblog in seconds.')}
                 </div>
 
                 <form onSubmit={this.handleSubmit} noValidate>
@@ -325,7 +376,7 @@ export class RegisterPage extends React.Component<{}, IState> {
                             <div key={name} style={styles.field}>
                                 <label style={styles.label} htmlFor={name}>
                                     {name === 'firstName'
-                                        ? 'First name' : 'Last name'}
+                                        ? t('First name') : t('Last name')}
                                 </label>
                                 <input
                                     id={name}
@@ -349,14 +400,14 @@ export class RegisterPage extends React.Component<{}, IState> {
                     {([
                         {
                             name: 'organizationName',
-                            label: 'Organization name',
+                            label: t('Organization name'),
                             type: 'text',
                         },
-                        { name: 'email', label: 'Email', type: 'email' },
-                        { name: 'username', label: 'Username', type: 'text' },
+                        { name: 'email', label: t('Email'), type: 'email' },
+                        { name: 'username', label: t('Username'), type: 'text' },
                         {
                             name: 'password',
-                            label: 'Password',
+                            label: t('Password'),
                             type: 'password',
                         },
                     ] as Array<{
@@ -389,10 +440,53 @@ export class RegisterPage extends React.Component<{}, IState> {
                         </div>
                     ))}
 
+                    <label style={styles.terms} htmlFor="termsAccepted">
+                        <input
+                            id="termsAccepted"
+                            name="termsAccepted"
+                            type="checkbox"
+                            checked={termsAccepted}
+                            onChange={(e) => this.setState({
+                                termsAccepted: e.target.checked,
+                            })}
+                            style={styles.termsCheckbox}
+                        />
+                        <span>
+                            {renderTags(
+                                t(
+                                    // eslint-disable-next-line max-len
+                                    'I agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>.'
+                                ),
+                                {
+                                    terms: (text) => (
+                                        <a
+                                            href={TERMS_OF_USE_URL}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            style={styles.termsLink}
+                                        >
+                                            {text}
+                                        </a>
+                                    ),
+                                    privacy: (text) => (
+                                        <a
+                                            href={PRIVACY_POLICY_URL}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            style={styles.termsLink}
+                                        >
+                                            {text}
+                                        </a>
+                                    ),
+                                }
+                            )}
+                        </span>
+                    </label>
+
                     <button
                         type="submit"
-                        disabled={submitting}
-                        style={submitting
+                        disabled={submitDisabled}
+                        style={submitDisabled
                             ? {
                                 ...styles.submitBtn,
                                 ...styles.submitBtnDisabled,
@@ -400,13 +494,13 @@ export class RegisterPage extends React.Component<{}, IState> {
                             : styles.submitBtn}
                     >
                         {submitting
-                            ? 'Creating account...' : 'Create account'}
+                            ? t('Creating account...') : t('Create account')}
                     </button>
                 </form>
 
                 <div style={styles.footer}>
-                    Already have an account?
-                    <a href="/" style={styles.loginLink}>Sign in</a>
+                    {t('Already have an account?')}
+                    <a href="/" style={styles.loginLink}>{t('Sign in')}</a>
                 </div>
             </div>
         );

@@ -1,9 +1,9 @@
 import listViewTpl from 'scripts/liveblog-freetypes/views/list.ng1';
+import {t} from 'liveblog-common/i18n';
 
 LiveblogFreetypesController.$inject = [
     'api',
     'notify',
-    'gettext',
     '$q',
     'modal',
     'privileges',
@@ -14,7 +14,6 @@ LiveblogFreetypesController.$inject = [
 function LiveblogFreetypesController(
     api,
     notify,
-    gettext,
     $q,
     modal,
     privileges,
@@ -50,10 +49,10 @@ function LiveblogFreetypesController(
             });
             self.freetypes = data._items;
             if (!silent) {
-                notify.info('Free types loaded');
+                notify.info(t('Free types loaded'));
             }
         }, (data) => {
-            notify.error(gettext('There was an error getting the free type'));
+            notify.error(t('There was an error getting the free type'));
         });
     }
 
@@ -89,10 +88,10 @@ function LiveblogFreetypesController(
             });
         },
         handleSaveError: function(data) {
-            let errorMsg = gettext('Saving did not work, please try again later!');
+            let errorMsg = t('Saving did not work, please try again later!');
 
             if (data.data._issues.template) {
-                errorMsg = gettext(data.data._issues.template);
+                errorMsg = data.data._issues.template;
             }
             notify.error(errorMsg, 10000);
         },
@@ -104,7 +103,7 @@ function LiveblogFreetypesController(
 
             if (!patt.test(template)) {
                 valid = false;
-                notify.error(gettext(
+                notify.error(t(
                     'Template must contain at least one variable! Check the documentation for further information'
                 ), 10000);
             }
@@ -122,7 +121,7 @@ function LiveblogFreetypesController(
             });
             if (!unique) {
                 valid = false;
-                notify.error(gettext('Free types titles must be unique'), 10000);
+                notify.error(t('Free types titles must be unique'), 10000);
             }
             return valid;
         },
@@ -163,9 +162,11 @@ function LiveblogFreetypesController(
                 if (!freetype) {
                     resolve();
                 } else if (freetype.isUsed) {
-                    modal.confirm(gettext(`This free type template is currently used in an active live blog.<br/>
-                        If you change or alter it, you may not be able to edit this kind of free types anymore.<br/>
-                        Are you sure you want to rename, change or remove it?`)).then(() => {
+                    /* eslint-disable max-len */
+                    modal.confirm(t(
+                        'This free type template is currently used in an active live blog.<br/>If you change or alter it, you may not be able to edit this kind of free types anymore.<br/>Are you sure you want to rename, change or remove it?'
+                    )).then(() => {
+                    /* eslint-enable max-len */
                         resolve();
                     }, () => {
                         reject();
@@ -177,11 +178,11 @@ function LiveblogFreetypesController(
         },
         removeFreetype: function(freetype, $index) {
             self.checkItemIsUsed(freetype).then(() => {
-                modal.confirm(gettext('Are you sure you want to remove this free type?')).then(() => {
+                modal.confirm(t('Are you sure you want to remove this free type?')).then(() => {
                     api.freetypes.remove(freetype).then((data) => {
                         self.freetypes.splice($index, 1);
                     }, (data) => {
-                        notify.error(gettext('Can\'t remove free type'));
+                        notify.error(t('Can\'t remove free type'));
                     });
                 });
             });

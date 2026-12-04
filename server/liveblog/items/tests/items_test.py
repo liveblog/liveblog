@@ -2,11 +2,13 @@
 import json
 import flask
 import datetime
+from base64 import b64encode
 from bson import ObjectId
 from unittest.mock import patch
 
 from superdesk.tests import TestCase
 from superdesk import get_resource_service
+from superdesk.utc import utcnow
 
 from liveblog.common import run_once
 from liveblog import items, tenants, liveblog_users
@@ -29,6 +31,7 @@ foo = Foo()
 class ItemsTest(TestCase):
     def setUp(self):
         if not foo.setup_call:
+            tenants.init_app(self.app)
             items.init_app(self.app)
             test_config = {
                 "LIVEBLOG_DEBUG": True,
@@ -40,6 +43,8 @@ class ItemsTest(TestCase):
             self.archive_service = get_resource_service("archive")
             self.items_service = get_resource_service("items")
             self.app.register_blueprint(drag_and_drop_blueprint)
+
+        self.headers = self.login_headers()
 
         self.img_regular = "\
             https://raw.githubusercontent.com/liveblog/liveblog/master/client/app/images/lb-logo-about.png"
@@ -111,8 +116,40 @@ class ItemsTest(TestCase):
             CoVjGtLdxbMgK/zsCwMDRi5YrhsnaJcRQrHzkNrW1l0MXKNQeCy95rsXLDUeNK3EqsfOIQ8/0DLVWAeku9Du1rK6ehE1BfnNoavcwn7L3\
             tZO9eARIRLW4RvQA0+6DNwTHW6QAAAABJRU5ErkJggg=="
 
+    def login_headers(self):
+        """Headers of a logged-in tenant administrator: the upload needs a user."""
+        tenant_id = setup_tenant_for_test(self.app)
+        user_id = self.app.data.insert(
+            "users",
+            [
+                {
+                    "username": "uploader",
+                    "email": "uploader@test.com",
+                    "tenant_id": tenant_id,
+                    "user_type": "administrator",
+                }
+            ],
+        )[0]
+        token = "items-test-token"
+        self.app.data.insert(
+            "auth", [{"user": user_id, "token": token, "_updated": utcnow()}]
+        )
+        credentials = b64encode((token + ":").encode("ascii")).decode("ascii")
+        return {
+            "content-type": "application/json",
+            "Authorization": "basic " + credentials,
+        }
+
+    def test_drag_and_drop_requires_login(self):
+        response = self.client.post(
+            "/api/archive/draganddrop/",
+            data=json.dumps({"image_url": self.img_jpeg, "mimetype": "image/jpeg"}),
+            headers={"content-type": "application/json"},
+        )
+        self.assertEqual(response.status_code, 401)
+
     def test_d_drag_and_drop(self):
-        headers = {"content-type": "application/json"}
+        headers = self.headers
         with self.app.test_request_context("drag_and_drop", method="POST"):
             response = self.client.post(
                 "/api/archive/draganddrop/",
@@ -126,7 +163,7 @@ class ItemsTest(TestCase):
             self.assertIsNotNone(response.data, True)
 
     def test_drag_and_drop_base64(self):
-        headers = {"content-type": "application/json"}
+        headers = self.headers
         with self.app.test_request_context("drag_and_drop", method="POST"):
             # test with jpeg base64 image
             response = self.client.post(
@@ -148,7 +185,7 @@ class ItemsTest(TestCase):
 
     def test_invalid_content(self):
         img_url = "https://www.sourcefabric.org/"
-        headers = {"content-type": "application/json"}
+        headers = self.headers
         with self.app.test_request_context("drag_and_drop", method="POST"):
             response = self.client.post(
                 "/api/archive/draganddrop/",

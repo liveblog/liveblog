@@ -3,6 +3,8 @@ import ReactDOM from 'react-dom';
 import Select from 'react-select';
 import _ from 'lodash';
 import type { ActionMeta } from 'react-select/src/types';
+import { t } from '../../liveblog-common/i18n';
+import { useLanguage } from '../../liveblog-common/i18n/react';
 import { selectStyles } from '../../liveblog-common/react-select-styles';
 
 interface IProps {
@@ -13,6 +15,8 @@ interface IProps {
 }
 
 const TagsSelector: React.FunctionComponent<IProps> = (props) => {
+    useLanguage();
+
     const options = _.map(props.tags, (x) => ({ label: x, value: x }));
     const selectedTags = _.map(props.selectedTags, (x) => ({ label: x, value: x }));
 
@@ -22,7 +26,7 @@ const TagsSelector: React.FunctionComponent<IProps> = (props) => {
                 className="react__tags__selector"
                 styles={selectStyles}
                 isMulti={props.isMulti}
-                placeholder="Type in or select from the dropdown"
+                placeholder={t('Type in or select from the dropdown')}
                 onChange={(value: any, _action: ActionMeta) => {
                     if (props.isMulti) {
                         return props.onChange(_.map(value, (x) => x.value));

@@ -1,0 +1,3304 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: liveblog\n"
+"Language: cs_CZ\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
+
+#: app/scripts/liveblog-marketplace/views/marketplace-switch.ng1
+msgctxt "blog"
+msgid "Private"
+msgstr "Soukromý"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+#: app/scripts/liveblog-marketplace/views/blog-preview-modal.ng1
+msgctxt "button"
+msgid "Preview"
+msgstr "Náhled"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgctxt "comments"
+msgid "Disabled"
+msgstr "Zakázáno"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgctxt "comments"
+msgid "Enabled"
+msgstr "Povoleno"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgctxt "comments"
+msgid "Unset"
+msgstr "Nenastaveno"
+
+#. Clears the post editor and starts a new empty post
+#: app/scripts/liveblog-edit/views/main.ng1
+msgctxt "editor"
+msgid "Reset"
+msgstr "Resetovat"
+
+#: app/scripts/liveblog-edit/views/ads-remote.ng1
+msgctxt "field"
+msgid "Embed"
+msgstr "Kód pro vložení"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgctxt "heading"
+msgid "Preview"
+msgstr "Náhled"
+
+#. Name of a goal scorer in a match scorecard
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgctxt "scorer"
+msgid "Name"
+msgstr "Jméno"
+
+#: app/scripts/liveblog-syndication/views/syndication-switch.ng1
+msgctxt "syndication"
+msgid "Disabled"
+msgstr "Zakázáno"
+
+#: app/scripts/liveblog-syndication/views/syndication-switch.ng1
+msgctxt "syndication"
+msgid "Enabled"
+msgstr "Povoleno"
+
+#: app/scripts/liveblog-freetypes/views/list.ng1
+msgid "&nbsp;All used tags must be closed."
+msgstr "&nbsp;Všechny použité tagy musí být uzavřené."
+
+#: app/scripts/liveblog-freetypes/views/list.ng1
+msgid "&nbsp;Do not use the DOCTYPE, BODY and HEAD tags."
+msgstr "&nbsp;Nepoužívejte tagy DOCTYPE, BODY a HEAD."
+
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "&nbsp;Updated"
+msgstr "&nbsp;Aktualizováno"
+
+#: app/scripts/liveblog-freetypes/views/list.ng1
+msgid "* Must contain at least one variable."
+msgstr "* Musí obsahovat alespoň jednu proměnnou."
+
+#: app/scripts/liveblog-syndication/views/consumer-edit-form.ng1
+#: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
+msgid "* mandatory fields"
+msgstr "* povinná pole"
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "+ Add Option"
+msgstr "+ Přidat možnost"
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "/ {{interval}}"
+msgstr "/ {{interval}}"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "1. Archive an active blog or"
+msgstr "1. archivovat aktivní blog, nebo"
+
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "1. Remove an existing theme or"
+msgstr "1. odstranit některou ze stávajících šablon, nebo"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "1. Unassign a team member from one of your active blogs or"
+msgstr "1. odebrat člena týmu z některého z aktivních blogů, nebo"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "2. Subscribe to a bigger plan."
+msgstr "2. přejít na vyšší tarif."
+
+#: app/scripts/liveblog-marketplace/views/blog-preview-modal.ng1
+msgid "<b>Note:</b> Before embedding this Live Blog on your website or publishing it elsewhere, please make sure that you first have a legal agreement with the respective blog owner. You can contact the news organisation responsible for this blog via email. When you click on the marketer's name on the left side of the menu, you will find the necessary email address."
+msgstr "<b>Poznámka:</b> Než tento blog vložíte na svůj web nebo ho publikujete jinde, ujistěte se, že máte s jeho vlastníkem uzavřenou právní dohodu. Zpravodajskou organizaci, která za blog odpovídá, můžete kontaktovat e-mailem. Potřebnou e-mailovou adresu najdete, když v nabídce vlevo kliknete na jméno nabízejícího."
+
+#. Keep the HTML tags and the {{ }} expressions unchanged, translate only the words around them.
+#: app/template/core/menu/notifications/views/notifications.html
+msgid "<b>{{:: notification.user_name }}</b> added you as a member of <i><a ng-href=\"#/liveblog/edit/{{ notification.item }}?panel=editor\" title=\"{{:: notification.data.item_slugline }}\">{{:: notification.data.item_slugline }}</a></i>"
+msgstr "<b>{{:: notification.user_name }}</b> vás přidává do týmu blogu <i><a ng-href=\"#/liveblog/edit/{{ notification.item }}?panel=editor\" title=\"{{:: notification.data.item_slugline }}\">{{:: notification.data.item_slugline }}</a></i>"
+
+#. Keep the HTML tags and the {{ }} expressions unchanged, translate only the words around them.
+#: app/template/core/menu/notifications/views/notifications.html
+msgid "<b>{{:: notification.user_name }}</b> commented on <i><a ng-href=\"#/authoring/{{ notification.item }}?_id={{ notification.item }}&amp;comments={{ notification.data.comment_id }}\" title=\"{{ notification.item_slugline }}\">{{ :: notification.item_slugline }}</a></i>:"
+msgstr "<b>{{:: notification.user_name }}</b> přidává komentář k položce <i><a ng-href=\"#/authoring/{{ notification.item }}?_id={{ notification.item }}&amp;comments={{ notification.data.comment_id }}\" title=\"{{ notification.item_slugline }}\">{{ :: notification.item_slugline }}</a></i>:"
+
+#. Keep the HTML tags and the {{ }} expressions unchanged, translate only the words around them.
+#: app/template/core/menu/notifications/views/notifications.html
+msgid "<b>{{:: notification.user_name }}</b> mentioned you in <i><a title=\"{{ notification.item_slugline }}\" ng-click=\"openArticle(notification)\">{{ :: notification.item_slugline }}</a></i>:"
+msgstr "<b>{{:: notification.user_name }}</b> vás zmiňuje v položce <i><a title=\"{{ notification.item_slugline }}\" ng-click=\"openArticle(notification)\">{{ :: notification.item_slugline }}</a></i>:"
+
+#. Keep the HTML tags and the {{ }} expressions unchanged, translate only the words around them.
+#: app/template/core/menu/notifications/views/notifications.html
+msgid "<b>{{:: notification.user_name }}</b> requested access to <i><a ng-href=\"#/liveblog/settings/{{ notification.item }}?tab=team\" title=\"{{:: notification.data.item_slugline }}\">{{:: notification.data.item_slugline }}</a></i>"
+msgstr "<b>{{:: notification.user_name }}</b> žádá o přístup k blogu <i><a ng-href=\"#/liveblog/settings/{{ notification.item }}?tab=team\" title=\"{{:: notification.data.item_slugline }}\">{{:: notification.data.item_slugline }}</a></i>"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "<i class=\"icon-star\"></i>"
+msgstr "<i class=\"icon-star\"></i>"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "<span class=\"hideMobile\">Save</span> draft"
+msgstr "<span class=\"hideMobile\">Uložit</span> koncept"
+
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "<span data-name=\"noOfBlogs\">{{$count}}</span> blog"
+msgid_plural "<span data-name='noOfBlogs'>{{$count}}</span> blogs"
+msgstr[0] "<span data-name=\"noOfBlogs\">{{$count}}</span> blog"
+msgstr[1] "<span data-name='noOfBlogs'>{{$count}}</span> blogy"
+msgstr[2] "<span data-name='noOfBlogs'>{{$count}}</span> blogů"
+
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "<strong>{{first}}</strong> and <strong>{{second}}</strong> are working on this post."
+msgstr "Na tomto příspěvku pracují <strong>{{first}}</strong> a <strong>{{second}}</strong>."
+
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "<strong>{{first}}</strong>, <strong>{{second}}</strong> and {{$count}} other are working on this post."
+msgid_plural "<strong>{{first}}</strong>, <strong>{{second}}</strong> and {{$count}} others are working on this post."
+msgstr[0] "Na tomto příspěvku pracují <strong>{{first}}</strong>, <strong>{{second}}</strong> a {{$count}} další uživatel."
+msgstr[1] "Na tomto příspěvku pracují <strong>{{first}}</strong>, <strong>{{second}}</strong> a {{$count}} další uživatelé."
+msgstr[2] "Na tomto příspěvku pracují <strong>{{first}}</strong>, <strong>{{second}}</strong> a {{$count}} dalších uživatelů."
+
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "<strong>{{name}}</strong> is working on this post."
+msgstr "Na tomto příspěvku pracuje <strong>{{name}}</strong>."
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+msgid "A request has already been sent"
+msgstr "Žádost už je odeslaná."
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "A required block type {{type}} is empty"
+msgstr "Povinný blok typu {{type}} je prázdný."
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "ACCEPT"
+msgstr "PŘIJMOUT"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "ADD PEOPLE"
+msgstr "PŘIDAT ČLENY"
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "ANSWERS:"
+msgstr "ODPOVĚDI:"
+
+#: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
+#: app/scripts/liveblog-syndication/views/producer-list.ng1
+msgid "API URL"
+msgstr "Adresa URL API"
+
+#: app/scripts/liveblog-syndication/directives/consumer-list.js
+msgid "API key updated."
+msgstr "Klíč API je aktualizovaný."
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+msgid "ATTENTION: If you proceed with this action the blog will be removed permanently. This cannot be undone later. Do you want to remove the blog?"
+msgid_plural "ATTENTION: If you proceed with this action the {{$count}} blogs will be removed permanently. This cannot be undone later. Do you want to remove the blogs?"
+msgstr[0] "POZOR: Pokud budete pokračovat, blog se trvale odstraní. Tuto akci nejde vrátit zpět. Chcete blog odstranit?"
+msgstr[1] "POZOR: Pokud budete pokračovat, {{$count}} blogy se trvale odstraní. Tuto akci nejde vrátit zpět. Chcete blogy odstranit?"
+msgstr[2] "POZOR: Pokud budete pokračovat, {{$count}} blogů se trvale odstraní. Tuto akci nejde vrátit zpět. Chcete blogy odstranit?"
+
+#: app/index.html
+msgid "About"
+msgstr "O aplikaci"
+
+#: app/template/core/menu/views/menu.html
+msgid "About Live Blog"
+msgstr "O službě Live Blog"
+
+#: app/scripts/liveblog-advertising/views/main.ng1
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+#: app/scripts/liveblog-syndication/views/ingest-panel-dropdown.ng1
+msgid "Actions"
+msgstr "Akce"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Activate"
+msgstr "Aktivovat"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Activate Blog"
+msgstr "Aktivovat blog"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Activate user"
+msgstr "Aktivovat uživatele"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
+msgid "Active"
+msgstr "Aktivní"
+
+#: app/scripts/liveblog-bloglist/controllers/constants.ts
+msgid "Active blogs"
+msgstr "Aktivní blogy"
+
+#: app/scripts/index.js
+msgid "Active subscription required. Please subscribe to continue using LiveBlog."
+msgstr "Je potřeba aktivní předplatné. Pokud chcete aplikaci LiveBlog dál používat, sjednejte si prosím předplatné."
+
+#: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
+msgid "Add"
+msgstr "Přidat"
+
+#: app/scripts/liveblog-advertising/views/advert-modal.ng1
+msgid "Add Advert"
+msgstr "Přidat reklamu"
+
+#: app/scripts/sir-trevor-blocks/image-block.js
+#: app/scripts/sir-trevor-blocks/video-block.js
+msgid "Add a description"
+msgstr "Přidejte popis"
+
+#: app/scripts/sir-trevor-blocks/video-block.js
+msgid "Add author"
+msgstr "Přidejte autora"
+
+#: app/scripts/sir-trevor-blocks/image-block.js
+msgid "Add author / photographer"
+msgstr "Přidejte autora / fotografa"
+
+#: app/scripts/liveblog-advertising/views/collection-modal.ng1
+msgid "Add collection"
+msgstr "Přidat sadu reklam"
+
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+msgid "Add output"
+msgstr "Přidat výstup"
+
+#: app/scripts/sir-trevor-blocks/video-block.js
+msgid "Add title"
+msgstr "Přidejte název"
+
+#: app/template/core/menu/views/menu.html
+msgid "Admin tools"
+msgstr "Nástroje pro správu"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Administrator"
+msgstr "Správce"
+
+#: app/scripts/liveblog-themes/views/theme-settings-modal.ng1
+msgid "Advanced settings"
+msgstr "Pokročilá nastavení"
+
+#: app/scripts/liveblog-advertising/views/advert-modal.ng1
+msgid "Advert Name"
+msgstr "Název reklamy"
+
+#: app/scripts/liveblog-advertising/controllers/advertising.js
+msgid "Advert saved successfully"
+msgstr "Reklama je uložená."
+
+#: app/scripts/liveblog-edit/views/ads-local.ng1
+msgid "Advertisement Local"
+msgstr "Reklama (místní)"
+
+#: app/scripts/liveblog-edit/views/ads-remote.ng1
+msgid "Advertisement Remote:"
+msgstr "Reklama (externí):"
+
+#: app/scripts/liveblog-advertising/controllers/advertising.js
+msgid "Advertisements loaded"
+msgstr "Reklamy jsou načtené."
+
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+msgid "Advertising collection"
+msgstr "Sada reklam"
+
+#: app/scripts/liveblog-advertising/activities.js
+msgid "Advertising manager"
+msgstr "Správa reklam"
+
+#: app/scripts/liveblog-advertising/views/main.ng1
+msgid "Adverts"
+msgstr "Reklamy"
+
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+msgid "Adverts frequency"
+msgstr "Četnost reklam"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "All"
+msgstr "Vše"
+
+#: app/template/core/menu/notifications/views/notifications.html
+msgid "All good so far."
+msgstr "Zatím je vše v pořádku."
+
+#: i18n/core-strings.txt
+msgid "All user types"
+msgstr "Všechny typy uživatelů"
+
+#: app/scripts/liveblog-settings/views/general.ng1
+msgid "Allows users to apply multiple tags to posts"
+msgstr "Umožňuje uživatelům přidávat k příspěvkům více štítků."
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Already have an account?"
+msgstr "Už máte účet?"
+
+#: app/scripts/liveblog-syndication/directives/producer-edit.js
+msgid "An error has occurred. Please try again later."
+msgstr "Došlo k chybě. Zkuste to prosím později znovu."
+
+#: app/scripts/liveblog-syndication/directives/ingest-panel.js
+msgid "An error has occurred. Please verify your API key."
+msgstr "Došlo k chybě. Zkontrolujte prosím klíč API."
+
+#: app/scripts/liveblog-themes/module.js
+msgid "An error occurred. {{error}}"
+msgstr "Došlo k chybě. {{error}}"
+
+#: app/scripts/liveblog-analytics/views/view-analytics.ng1
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Analytics"
+msgstr "Statistiky"
+
+#: app/scripts/liveblog-syndication/views/consumer-list.ng1
+msgid "Api key"
+msgstr "Klíč API"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Archive"
+msgstr "Archivovat"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Archive Blog"
+msgstr "Archivovat blog"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
+msgid "Archived"
+msgstr "Archivovaný"
+
+#: app/scripts/liveblog-bloglist/controllers/constants.ts
+msgid "Archived blogs"
+msgstr "Archivované blogy"
+
+#: app/scripts/sir-trevor-blocks/video-block.js
+msgid "Are you sure to update the credentials?"
+msgstr "Opravdu chcete aktualizovat přihlašovací údaje?"
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+msgid "Are you sure you want to delete the blog?"
+msgid_plural "Are you sure you want to delete the blogs?"
+msgstr[0] "Opravdu chcete blog smazat?"
+msgstr[1] "Opravdu chcete blogy smazat?"
+msgstr[2] "Opravdu chcete blogy smazat?"
+
+#: app/scripts/liveblog-edit/directives/post.js
+#: app/scripts/liveblog-syndication/directives/incoming-syndication.js
+msgid "Are you sure you want to delete the post?"
+msgstr "Opravdu chcete příspěvek smazat?"
+
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "Are you sure you want to delete this blog?"
+msgstr "Opravdu chcete tento blog smazat?"
+
+#: app/scripts/liveblog-edit/directives/output-modal.js
+msgid "Are you sure you want to remove the background image?"
+msgstr "Opravdu chcete odstranit obrázek na pozadí?"
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "Are you sure you want to remove the blog image?"
+msgstr "Opravdu chcete odstranit obrázek blogu?"
+
+#: app/scripts/liveblog-edit/directives/freetype-image.js
+msgid "Are you sure you want to remove the image?"
+msgstr "Opravdu chcete odstranit obrázek?"
+
+#: app/scripts/liveblog-edit/directives/output-modal.js
+msgid "Are you sure you want to remove the logo image?"
+msgstr "Opravdu chcete odstranit logo?"
+
+#: app/scripts/liveblog-advertising/controllers/advertising.js
+msgid "Are you sure you want to remove this advert?"
+msgstr "Opravdu chcete tuto reklamu odstranit?"
+
+#: app/scripts/liveblog-advertising/controllers/advertising.js
+msgid "Are you sure you want to remove this collection?"
+msgstr "Opravdu chcete tuto sadu reklam odstranit?"
+
+#: app/scripts/liveblog-syndication/directives/consumer-list.js
+msgid "Are you sure you want to remove this consumer?"
+msgstr "Opravdu chcete tohoto odběratele odstranit?"
+
+#: app/scripts/liveblog-freetypes/module.js
+msgid "Are you sure you want to remove this free type?"
+msgstr "Opravdu chcete tento vlastní typ odstranit?"
+
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "Are you sure you want to remove this output channel?"
+msgstr "Opravdu chcete tento výstupní kanál odstranit?"
+
+#: app/scripts/liveblog-syndication/directives/producer-list.js
+msgid "Are you sure you want to remove this producer?"
+msgstr "Opravdu chcete tohoto poskytovatele odstranit?"
+
+#: app/scripts/liveblog-themes/module.js
+msgid "Are you sure you want to remove this theme?"
+msgstr "Opravdu chcete tuto šablonu odstranit?"
+
+#: app/scripts/liveblog-edit/directives/output-modal.js
+msgid "Ascending"
+msgstr "Vzestupně"
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "Ask A Question..."
+msgstr "Zadejte otázku..."
+
+#: app/scripts/liveblog-advertising/views/collection-modal.ng1
+msgid "Assign adverts to collection"
+msgstr "Přiřaďte reklamy do sady"
+
+#: app/scripts/liveblog-syndication/directives/attach-syndicated-blogs-modal.js
+msgid "Attach"
+msgstr "Připojit"
+
+#: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
+msgid "Attach Syndicated blog"
+msgstr "Připojit syndikovaný blog"
+
+#: app/scripts/liveblog-syndication/views/ingest-panel.ng1
+msgid "Attach a blog from one of your producers to receive its posts here. You can review each post before publishing it, or turn on autopublish to send them straight to your timeline."
+msgstr "Připojte blog některého z poskytovatelů a jeho příspěvky budou přicházet sem. Každý příspěvek můžete před publikováním zkontrolovat, nebo zapnout automatické publikování a posílat je rovnou na časovou osu."
+
+#: app/scripts/liveblog-syndication/directives/attach-syndicated-blogs-modal.js
+msgid "Attach/Detach"
+msgstr "Připojit/odpojit"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Author"
+msgstr "Autor"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Author info"
+msgstr "Informace o autorovi"
+
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "Author:"
+msgstr "Autor:"
+
+#: i18n/core-strings.txt
+msgid "Authors only"
+msgstr "Jen autoři"
+
+#: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
+#: app/scripts/liveblog-syndication/views/ingest-panel-dropdown.ng1
+msgid "Autopublish"
+msgstr "Automatické publikování"
+
+#: app/scripts/liveblog-syndication/views/incoming-syndication.ng1
+#: app/scripts/liveblog-syndication/views/ingest-panel.ng1
+msgid "Autopublish:"
+msgstr "Automatické publikování:"
+
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Away Score"
+msgstr "Skóre hostů"
+
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Away Scorers"
+msgstr "Střelci hostů"
+
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Away Team"
+msgstr "Hostující tým"
+
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Away logo"
+msgstr "Logo hostů"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Back"
+msgstr "Zpět"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Back to blog authoring"
+msgstr "Zpět k úpravám blogu"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Back to edit"
+msgstr "Zpět do editoru"
+
+#: app/index.html
+msgid "Back to the classic look"
+msgstr "Zpět ke klasickému vzhledu"
+
+#: i18n/core-strings.txt
+msgid "Back to users list"
+msgstr "Zpět na seznam uživatelů"
+
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+msgid "Background color"
+msgstr "Barva pozadí"
+
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Background image"
+msgstr "Obrázek na pozadí"
+
+#: app/scripts/liveblog-edit/views/ads-remote.ng1
+msgid "Be aware that Advertisement Remote is not yet supported in Liveblog AMP Theme."
+msgstr "Mějte na paměti, že šablona Liveblog AMP zatím nepodporuje externí reklamy."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "Be aware that the Liveblog 3 AMP theme does not yet support all Live Blog features and post types."
+msgstr "Mějte na paměti, že šablona AMP Liveblog 3 zatím nepodporuje všechny funkce a typy příspěvků služby Live Blog."
+
+#: app/template/core/menu/views/menu.html
+msgid "Beta"
+msgstr "Beta"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Billing status"
+msgstr "Stav plateb"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Biography"
+msgstr "Životopis"
+
+#: app/scripts/liveblog-edit/module.js
+msgid "Blog Analytics"
+msgstr "Statistiky blogu"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Blog Author"
+msgstr "Autor blogu"
+
+#: app/scripts/liveblog-edit/module.js
+msgid "Blog Editor"
+msgstr "Editor blogu"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Blog ID"
+msgstr "ID blogu"
+
+#: app/scripts/liveblog-bloglist/index.js
+msgid "Blog List"
+msgstr "Seznam blogů"
+
+#: app/scripts/liveblog-edit/module.js
+msgid "Blog Settings"
+msgstr "Nastavení blogu"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Blog Status"
+msgstr "Stav blogu"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Blog description"
+msgstr "Popis blogu"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Blog image"
+msgstr "Obrázek blogu"
+
+#: app/scripts/liveblog-bloglist/directives/plain-image.js
+msgid "Blog image is big, upload can take some time!"
+msgstr "Obrázek blogu je velký, nahrávání může chvíli trvat."
+
+#: app/scripts/liveblog-bloglist/directives/plain-image.js
+msgid "Blog image is bigger than {{size}} MB"
+msgstr "Obrázek blogu je větší než {{size}} MB."
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+msgid "Blog is active now"
+msgstr "Blog je teď aktivní."
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+msgid "Blog moved to archived"
+msgstr "Blog je archivovaný."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Blog owner:"
+msgstr "Vlastník blogu:"
+
+#: app/scripts/liveblog-analytics/views/view-list.ng1
+msgid "Blog referrer URL"
+msgstr "Adresa URL odkazující stránky"
+
+#. Label of the section with the button that deletes the whole blog
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Blog removal"
+msgstr "Odstranění blogu"
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+msgid "Blog removed"
+msgstr "Blog je odstraněný."
+
+#: app/scripts/liveblog-edit/directives/output-modal.js
+msgid "Blog saved"
+msgstr "Blog je uložený."
+
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "Blog settings saved"
+msgstr "Nastavení blogu je uložené."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Blog title"
+msgstr "Název blogu"
+
+#: app/scripts/liveblog-edit/module.js
+msgid "Blog was not found, sorry."
+msgstr "Blog se nepovedlo najít."
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+msgid "Blog will be deleted"
+msgstr "Blog bude smazaný."
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Blogs"
+msgstr "Blogy"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Blogs show the time remaining before deletion. After that time, they will be permanently deleted."
+msgstr "U blogů se zobrazuje zbývající čas do smazání. Po jeho uplynutí se blogy trvale smažou."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Blogs you archive will show up here."
+msgstr "Tady se zobrazí archivované blogy."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Blogs you delete stay here until they are permanently removed."
+msgstr "Smazané blogy tu zůstanou, dokud se trvale neodstraní."
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Byline"
+msgstr "Podpis autora"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "CHANGE OWNER"
+msgstr "ZMĚNIT VLASTNÍKA"
+
+#: app/index.html
+msgid "CLOSE"
+msgstr "ZAVŘÍT"
+
+#: app/scripts/liveblog-advertising/controllers/advertising.js
+msgid "Can't remove collection"
+msgstr "Sadu reklam nejde odstranit."
+
+#: app/scripts/liveblog-freetypes/module.js
+msgid "Can't remove free type"
+msgstr "Vlastní typ nejde odstranit."
+
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "Can't remove output"
+msgstr "Výstup nejde odstranit."
+
+#: app/scripts/liveblog-advertising/views/advert-modal.ng1
+#: app/scripts/liveblog-advertising/views/collection-modal.ng1
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/filter-by-member.ng1
+#: app/scripts/liveblog-edit/views/main.ng1
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-freetypes/views/list.ng1
+#: app/scripts/liveblog-settings/views/general.ng1
+#: app/scripts/liveblog-settings/views/instance-settings.ng1
+#: app/scripts/liveblog-syndication/views/consumer-edit-form.ng1
+#: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
+#: app/scripts/liveblog-themes/views/list.ng1
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Cancel"
+msgstr "Zrušit"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Cancel and exit reordering mode"
+msgstr "Zrušit a ukončit režim řazení"
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "Cancel anytime"
+msgstr "Zrušit můžete kdykoli"
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Cannot reach the server. Please try again later."
+msgstr "Server není dostupný. Zkuste to prosím později znovu."
+
+#: app/scripts/liveblog-marketplace/views/search-panel.ng1
+msgid "Categories"
+msgstr "Kategorie"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Category"
+msgstr "Kategorie"
+
+#: app/scripts/liveblog-marketplace/views/blogs-list.ng1
+msgid "Category:"
+msgstr "Kategorie:"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Change"
+msgstr "Změnit"
+
+#: app/scripts/liveblog-syndication/views/consumer-edit-form.ng1
+#: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Change Photo"
+msgstr "Změnit fotku"
+
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "Change order"
+msgstr "Změnit pořadí"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Change password"
+msgstr "Změnit heslo"
+
+#: app/scripts/liveblog-syndication/views/consumer-list-item.ng1
+#: app/scripts/liveblog-syndication/views/producer-list-item.ng1
+msgid "Check API status"
+msgstr "Zkontrolovat stav API"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Check the spelling or try a different search."
+msgstr "Zkontrolujte pravopis nebo zkuste hledat jinak."
+
+#: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
+msgid "Choose Producer"
+msgstr "Vybrat poskytovatele"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Choose new owner"
+msgstr "Vyberte nového vlastníka"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Choose post type"
+msgstr "Vybrat typ příspěvku"
+
+#. Link that empties the user search box in the owner picker
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Clear"
+msgstr "Vymazat"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Clear search"
+msgstr "Vymazat hledání"
+
+#: i18n/core-strings.txt
+msgid "Clear sessions"
+msgstr "Ukončit relace"
+
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "Click to place the item here"
+msgstr "Kliknutím umístíte položku sem"
+
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "Click to place the post here"
+msgstr "Kliknutím umístíte příspěvek sem"
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+msgid "Click to request access"
+msgstr "Kliknutím požádáte o přístup"
+
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "Click to show all items"
+msgstr "Kliknutím zobrazíte všechny položky"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-common/components/modal/buttons/close.tsx
+#: app/scripts/liveblog-freetypes/views/list.ng1
+#: app/scripts/liveblog-marketplace/views/blog-preview-modal.ng1
+#: app/scripts/liveblog-marketplace/views/marketplace.ng1
+#: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "Close"
+msgstr "Zavřít"
+
+#: app/scripts/liveblog-edit/components/inactivity.modal.tsx
+msgid "Close Without Saving"
+msgstr "Zavřít bez uložení"
+
+#: app/scripts/liveblog-advertising/views/collection-modal.ng1
+msgid "Collection Name"
+msgstr "Název sady"
+
+#: app/scripts/liveblog-advertising/controllers/advertising.js
+msgid "Collection saved successfully"
+msgstr "Sada je uložená."
+
+#: app/scripts/liveblog-advertising/views/main.ng1
+msgid "Collections"
+msgstr "Sady reklam"
+
+#: app/scripts/liveblog-advertising/controllers/advertising.js
+msgid "Collections loaded"
+msgstr "Sady reklam jsou načtené."
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Coming soon"
+msgstr "Připravujeme"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Comments"
+msgstr "Komentáře"
+
+#: i18n/core-strings.txt
+msgid "Confirm"
+msgstr "Potvrdit"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Confirm new password"
+msgstr "Potvrzení nového hesla"
+
+#: app/scripts/index.js
+msgid "Connected to Notification Server!"
+msgstr "Připojeno k serveru oznámení"
+
+#: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
+#: app/scripts/liveblog-syndication/views/producer-list.ng1
+msgid "Consumer API key"
+msgstr "Klíč API odběratele"
+
+#: app/scripts/liveblog-syndication/directives/consumer-edit.js
+msgid "Consumer saved."
+msgstr "Odběratel je uložený."
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-syndication/controllers/syndication.js
+msgid "Consumers"
+msgstr "Odběratelé"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Consumers Settings"
+msgstr "Nastavení odběratelů"
+
+#: app/scripts/liveblog-syndication/views/consumer-list.ng1
+#: app/scripts/liveblog-syndication/views/producer-list.ng1
+msgid "Contact"
+msgstr "Kontakt"
+
+#: app/index.html app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Contact Support"
+msgstr "Kontaktovat podporu"
+
+#: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
+msgid "Contact {{number}}"
+msgstr "Kontakt {{number}}"
+
+#: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
+msgid "Contacts"
+msgstr "Kontakty"
+
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "Contribution submitted"
+msgstr "Návrh je odeslaný ke schválení."
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Contributions"
+msgstr "Návrhy"
+
+#: app/scripts/liveblog-syndication/directives/copy-to-clipboard.js
+msgid "Copy to clipboard"
+msgstr "Zkopírovat do schránky"
+
+#: app/index.html
+msgid ""
+"Copyright (c) 2014 - 2026 Sourcefabric z.u. and <a href=\"https://github.com/liveblog/liveblog/graphs/contributors\" target=\"_blank\">contributors</a>.<br>\n"
+"                    Live Blog is released under the <a href=\"https://github.com/liveblog/liveblog/blob/master/LICENSE\" target=\"_blank\">open source license AGPLv3</a>."
+msgstr ""
+"Copyright (c) 2014 - 2026 Sourcefabric z.u. a <a href=\"https://github.com/liveblog/liveblog/graphs/contributors\" target=\"_blank\">přispěvatelé</a>.<br>\n"
+"                    Live Blog je vydaný pod <a href=\"https://github.com/liveblog/liveblog/blob/master/LICENSE\" target=\"_blank\">open source licencí AGPLv3</a>."
+
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "Copyright:"
+msgstr "Autorská práva:"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Could not load tenant details."
+msgstr "Podrobnosti tenantu se nepovedlo načíst."
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Could not load tenants."
+msgstr "Tenanty se nepovedlo načíst."
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Could not load the users of this tenant."
+msgstr "Uživatele tohoto tenantu se nepovedlo načíst."
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Coverage end"
+msgstr "Konec zpravodajství"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Coverage end time"
+msgstr "Čas konce zpravodajství"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Coverage start"
+msgstr "Začátek zpravodajství"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Coverage start time"
+msgstr "Čas začátku zpravodajství"
+
+#: app/scripts/liveblog-advertising/views/main.ng1
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Create"
+msgstr "Vytvořit"
+
+#: app/scripts/liveblog-freetypes/views/list.ng1
+msgid "Create Free Type"
+msgstr "Vytvořit vlastní typ"
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Create account"
+msgstr "Vytvořit účet"
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+#: app/scripts/liveblog-registration/login-screen.html
+msgid "Create an account"
+msgstr "Vytvořit účet"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Create blog"
+msgstr "Vytvořit blog"
+
+#: app/scripts/liveblog-advertising/views/main.ng1
+msgid "Create new"
+msgstr "Vytvořit"
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "Create poll"
+msgstr "Vytvořit anketu"
+
+#: i18n/core-strings.txt
+msgid "Create user"
+msgstr "Vytvořit uživatele"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Create your first live blog to start covering events in real time."
+msgstr "Vytvořte svůj první blog a začněte zpravodajství přinášet živě."
+
+#: i18n/core-strings.txt
+msgid "Created"
+msgstr "Vytvořeno"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Created {{created}}, updated {{updated}}."
+msgstr "Vytvořeno {{created}}, aktualizováno {{updated}}."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Created:"
+msgstr "Vytvořeno:"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Created: {{date}}"
+msgstr "Vytvořeno: {{date}}"
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Creating account..."
+msgstr "Vytváří se účet..."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Creating new blog"
+msgstr "Vytváří se nový blog"
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "Credit"
+msgstr "Autor"
+
+#: app/scripts/liveblog-marketplace/views/marketplace.ng1
+msgid "Current Blogs"
+msgstr "Aktuální blogy"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Current password"
+msgstr "Současné heslo"
+
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "Currently another user is editing this post. Do you still want to proceed?"
+msgid_plural "Currently other users are editing this post. Do you still want to proceed?"
+msgstr[0] "Na tomto příspěvku teď pracuje jiný uživatel. Chcete přesto pokračovat?"
+msgstr[1] "Na tomto příspěvku teď pracují jiní uživatelé. Chcete přesto pokračovat?"
+msgstr[2] "Na tomto příspěvku teď pracují jiní uživatelé. Chcete přesto pokračovat?"
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "DAYS:"
+msgstr "DNY:"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Deactivate user"
+msgstr "Deaktivovat uživatele"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Default"
+msgstr "Výchozí"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Default Desk"
+msgstr "Výchozí oddělení"
+
+#: app/scripts/liveblog-settings/views/general.ng1
+msgid "Default Embed Height"
+msgstr "Výchozí výška vložení"
+
+#: app/scripts/liveblog-settings/views/general.ng1
+msgid "Default Theme"
+msgstr "Výchozí šablona"
+
+#: app/scripts/liveblog-themes/module.js
+msgid "Default theme saved"
+msgstr "Výchozí šablona je uložená."
+
+#: app/scripts/liveblog-advertising/views/main.ng1
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-freetypes/views/list.ng1
+msgid "Delete"
+msgstr "Smazat"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Delete Permanently"
+msgstr "Trvale smazat"
+
+#: app/scripts/liveblog-syndication/views/producer-list-item.ng1
+msgid "Delete producer"
+msgstr "Smazat poskytovatele"
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "Delete?"
+msgstr "Smazat?"
+
+#: app/scripts/liveblog-bloglist/controllers/constants.ts
+msgid "Deleted blogs"
+msgstr "Smazané blogy"
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "Deleted blogs are removed permanently after {{$count}} day."
+msgid_plural "Deleted blogs are removed permanently after {{$count}} days."
+msgstr[0] "Smazané blogy se trvale odstraní po {{$count}} dni."
+msgstr[1] "Smazané blogy se trvale odstraní po {{$count}} dnech."
+msgstr[2] "Smazané blogy se trvale odstraní po {{$count}} dnech."
+
+#: app/index.html
+msgid "Deliver Real News in Real Time"
+msgstr "Skutečné zprávy v reálném čase"
+
+#: app/scripts/liveblog-edit/directives/output-modal.js
+msgid "Descending"
+msgstr "Sestupně"
+
+#: app/scripts/liveblog-syndication/directives/attach-syndicated-blogs-modal.js
+msgid "Detach"
+msgstr "Odpojit"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Details"
+msgstr "Podrobnosti"
+
+#: app/scripts/liveblog-syndication/views/syndication-switch.ng1
+msgid "Disable Syndication"
+msgstr "Vypnout syndikaci"
+
+#: app/scripts/liveblog-syndication/views/consumer-list-item.ng1
+msgid "Disable consumer"
+msgstr "Deaktivovat odběratele"
+
+#: i18n/core-strings.txt
+msgid "Disable user"
+msgstr "Deaktivovat uživatele"
+
+#: i18n/core-strings.txt
+msgid "Disabled"
+msgstr "Zakázáno"
+
+#: app/scripts/index.js
+msgid "Disconnected from Notification Server, attempting to reconnect ..."
+msgstr "Spojení se serverem oznámení se přerušilo, probíhá pokus o opětovné připojení..."
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Do you want to reset the password for user {{name}}?"
+msgstr "Chcete obnovit heslo uživatele {{name}}?"
+
+#: app/scripts/liveblog-analytics/views/view-analytics.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-themes/views/theme-settings-modal.ng1
+msgid "Done"
+msgstr "Hotovo"
+
+#: app/scripts/liveblog-analytics/views/view-analytics.ng1
+msgid "Download CSV"
+msgstr "Stáhnout CSV"
+
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "Draft saved"
+msgstr "Koncept je uložený."
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Drafts"
+msgstr "Koncepty"
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "Drag {{block}} here"
+msgstr "Přetáhněte sem blok {{block}}"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/freetype-image.ng1
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+msgid "Drop it here"
+msgstr "Přetáhněte sem"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "EDIT"
+msgstr "UPRAVIT"
+
+#: app/scripts/liveblog-advertising/views/main.ng1
+#: app/scripts/liveblog-edit/views/post.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-freetypes/views/list.ng1
+#: app/scripts/liveblog-syndication/views/incoming-syndication.ng1
+msgid "Edit"
+msgstr "Upravit"
+
+#: app/scripts/liveblog-advertising/views/advert-modal.ng1
+msgid "Edit Advert"
+msgstr "Upravit reklamu"
+
+#: app/scripts/liveblog-advertising/views/main.ng1
+msgid "Edit Collection"
+msgstr "Upravit sadu reklam"
+
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+msgid "Edit output"
+msgstr "Upravit výstup"
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "Edit poll"
+msgstr "Upravit anketu"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Editor"
+msgstr "Editor"
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx i18n/core-strings.txt
+msgid "Email"
+msgstr "E-mail"
+
+#: app/scripts/liveblog-marketplace/views/marketplace.ng1
+msgid "Email:"
+msgstr "E-mail:"
+
+#: app/scripts/sir-trevor-blocks/embed-block.js
+msgid "Embed"
+msgstr "Vložený obsah"
+
+#: app/scripts/liveblog-edit/views/output-embed-code-modal.ng1
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Embed code"
+msgstr "Kód pro vložení"
+
+#: app/scripts/liveblog-edit/views/output-embed-code-modal.ng1
+msgid "Embed code for <strong>{{name}}</strong> output channel"
+msgstr "Kód pro vložení výstupního kanálu <strong>{{name}}</strong>"
+
+#: app/scripts/liveblog-marketplace/views/blog-preview-modal.ng1
+msgid "Embed code:"
+msgstr "Kód pro vložení:"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Embed height"
+msgstr "Výška vložení"
+
+#: app/scripts/liveblog-analytics/views/view-analytics.ng1
+msgid "Embeds"
+msgstr "Místa vložení"
+
+#: app/scripts/liveblog-syndication/views/syndication-switch.ng1
+msgid "Enable Syndication"
+msgstr "Zapnout syndikaci"
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-view.tsx
+msgid "Ends {{time}}"
+msgstr "Končí {{time}}"
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "Enter a link"
+msgstr "Zadejte odkaz"
+
+#. Button label: extend (renew) the subscription plan that has expired. Not "continue".
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Extend"
+msgstr "Prodloužit"
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Extend your plan to continue."
+msgstr "Pokud chcete pokračovat, prodlužte si tarif."
+
+#: app/scripts/liveblog-syndication/controllers/base.js
+#: app/scripts/liveblog-syndication/directives/consumer-edit.js
+#: app/scripts/liveblog-syndication/directives/consumer-list.js
+msgid "Fatal error!"
+msgstr "Závažná chyba"
+
+#: app/template/core/menu/views/menu.html
+msgid "Feedback"
+msgstr "Zpětná vazba"
+
+#: app/template/core/menu/views/menu.html
+msgid "Feedback/Suggestions"
+msgstr "Zpětná vazba a návrhy"
+
+#: app/scripts/liveblog-marketplace/views/search-panel.ng1
+msgid "Filter Marketers"
+msgstr "Filtrovat nabízející"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Filter by tenant, organization, or user email"
+msgstr "Filtrovat podle tenantu, organizace nebo e-mailu uživatele"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Filter by user"
+msgstr "Filtrovat podle uživatele"
+
+#: app/scripts/liveblog-analytics/views/view-list.ng1
+msgid "Filter referrers"
+msgstr "Filtrovat odkazující stránky"
+
+#: app/scripts/liveblog-marketplace/views/marketplace.ng1
+msgid "Filters"
+msgstr "Filtry"
+
+#: i18n/core-strings.txt
+msgid "Find your colleagues"
+msgstr "Vyhledejte kolegy"
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "First name"
+msgstr "Jméno"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Fluid height"
+msgstr "Proměnlivá výška"
+
+#: app/scripts/liveblog-registration/login-screen.html
+msgid "Forgot password?"
+msgstr "Zapomněli jste heslo?"
+
+#: app/scripts/liveblog-marketplace/views/marketplace.ng1
+msgid "Forthcoming Blogs"
+msgstr "Připravované blogy"
+
+#: app/scripts/liveblog-freetypes/views/list.ng1
+msgid "Free Type Template"
+msgstr "Předloha vlastního typu"
+
+#: app/scripts/liveblog-freetypes/views/list.ng1
+msgid "Free Type Title"
+msgstr "Název vlastního typu"
+
+#: app/scripts/liveblog-freetypes/module.js
+msgid "Free types loaded"
+msgstr "Vlastní typy jsou načtené."
+
+#: app/scripts/liveblog-freetypes/module.js
+#: app/scripts/liveblog-freetypes/views/list.ng1
+msgid "Free types manager"
+msgstr "Vlastní typy příspěvků"
+
+#: app/scripts/liveblog-freetypes/module.js
+msgid "Free types titles must be unique"
+msgstr "Názvy vlastních typů musí být jedinečné."
+
+#: i18n/core-strings.txt
+msgid "Full name"
+msgstr "Celé jméno"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-syndication/views/consumer-edit-form.ng1
+#: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
+msgid "General"
+msgstr "Obecné"
+
+#: app/scripts/liveblog-settings/module.js
+msgid "General Settings"
+msgstr "Obecná nastavení"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "General info"
+msgstr "Obecné informace"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Get blog list embed"
+msgstr "Kód pro vložení seznamu blogů"
+
+#: app/index.html
+msgid "Get in touch with us via direct email <a href=\"mailto:liveblog@sourcefabric.org\" target=\"_top\">liveblog@sourcefabric.org</a>"
+msgstr "Napište nám přímo na e-mail <a href=\"mailto:liveblog@sourcefabric.org\" target=\"_top\">liveblog@sourcefabric.org</a>"
+
+#: app/scripts/liveblog-settings/views/general.ng1
+msgid "Global Tags"
+msgstr "Globální štítky"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "HIGHLIGHT <span>POST</span>"
+msgstr "ZVÝRAZNIT <span>PŘÍSPĚVEK</span>"
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "HOURS:"
+msgstr "HODINY:"
+
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Halftime results"
+msgstr "Výsledek poločasu"
+
+#: app/index.html
+msgid "Help"
+msgstr "Nápověda"
+
+#: app/index.html
+msgid "Helpdesk"
+msgstr "Helpdesk"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Highlight"
+msgstr "Zvýraznit"
+
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "Highlight post"
+msgstr "Zvýraznit příspěvek"
+
+#: app/scripts/liveblog-analytics/views/view-list.ng1
+msgid "Hit count"
+msgstr "Počet zobrazení"
+
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Home Score"
+msgstr "Skóre domácích"
+
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Home Scorers"
+msgstr "Střelci domácích"
+
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Home Team"
+msgstr "Domácí tým"
+
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Home logo"
+msgstr "Logo domácích"
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "I agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>."
+msgstr "Souhlasím s <terms>podmínkami použití</terms> a <privacy>zásadami ochrany osobních údajů</privacy>."
+
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "If checked the last scorecard will be loaded when choosing a new one"
+msgstr "Pokud je políčko zaškrtnuté, při výběru nového výsledku zápasu se načte ten poslední."
+
+#: app/scripts/liveblog-edit/views/ads-local.ng1
+#: app/scripts/sir-trevor-blocks/image-block.js
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "Image"
+msgstr "Obrázek"
+
+#: app/scripts/sir-trevor-blocks/image-block.js
+msgid "Image bigger than {{size}} MB"
+msgstr "Obrázek je větší než {{size}} MB."
+
+#: app/scripts/liveblog-edit/views/freetype-image.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Image has not been set so far"
+msgstr "Obrázek zatím není nastavený."
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Impersonate"
+msgstr "Přihlásit se jako"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Impersonate owner"
+msgstr "Přihlásit se jako vlastník"
+
+#: app/scripts/liveblog-impersonation/ImpersonationBanner.tsx
+msgid "Impersonating {{name}}"
+msgstr "Přihlášeno jako {{name}}"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Impersonation failed."
+msgstr "Přihlášení jako jiný uživatel se nepovedlo."
+
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "Important note:"
+msgstr "Důležité:"
+
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "In order to be able to upload videos to YouTube directly from Live Blog you need to provide your credentials file. Follow <a target=\"_blank\" href=\"{{link}}\">this guide</a> to generate yours."
+msgstr "Abyste mohli nahrávat videa na YouTube přímo z aplikace Live Blog, musíte zadat soubor s přihlašovacími údaji. Vytvoříte si ho podle <a target=\"_blank\" href=\"{{link}}\">tohoto návodu</a>."
+
+#. user account status in the user list
+#: i18n/core-strings.txt
+msgid "Inactive"
+msgstr "Neaktivní"
+
+#: app/scripts/liveblog-edit/components/inactivity.modal.tsx
+msgid "Inactivity Alert"
+msgstr "Upozornění na nečinnost"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+#: app/scripts/liveblog-syndication/views/incoming-syndication.ng1
+#: app/scripts/liveblog-syndication/views/ingest-panel.ng1
+msgid "Ingest"
+msgstr "Příchozí"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Insights"
+msgstr "Přehledy"
+
+#: app/scripts/liveblog-settings/module.js
+#: app/scripts/liveblog-settings/views/instance-settings.ng1
+msgid "Instance Settings"
+msgstr "Nastavení instance"
+
+#: app/scripts/liveblog-settings/controllers/instance-settings.ts
+msgid "Instance settings saved successfully."
+msgstr "Nastavení instance je uložené."
+
+#: app/scripts/liveblog-settings/controllers/instance-settings.ts
+msgid "Invalid JSON format. Please correct and try again."
+msgstr "Neplatný formát JSON. Opravte ho a zkuste to znovu."
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Invalid format. Only Alphanumerics are allowed."
+msgstr "Neplatný formát. Povolená jsou jen písmena a číslice."
+
+#: app/scripts/liveblog-edit/views/freetype-link.ng1
+msgid "Invalid url!"
+msgstr "Neplatná adresa URL."
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Jabber Identifier (JID)"
+msgstr "Identifikátor Jabber (JID)"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Job Title"
+msgstr "Pracovní pozice"
+
+#: app/scripts/liveblog-marketplace/views/marketplace-switch.ng1
+msgid "Keep private"
+msgstr "Ponechat soukromý"
+
+#: app/scripts/liveblog-edit/components/inactivity.modal.tsx
+msgid "Keep working on it"
+msgstr "Pokračovat v práci"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-settings/views/general.ng1
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Language"
+msgstr "Jazyk"
+
+#: app/scripts/liveblog-marketplace/views/search-panel.ng1
+msgid "Languages"
+msgstr "Jazyky"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Last activity"
+msgstr "Poslední aktivita"
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Last name"
+msgstr "Příjmení"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Last posted:"
+msgstr "Naposledy publikováno:"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Last updated:"
+msgstr "Naposledy aktualizováno:"
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "Limited-time offer: ends {{date}}"
+msgstr "Časově omezená nabídka. Konec: {{date}}"
+
+#: app/scripts/liveblog-edit/views/ads-local.ng1
+msgid "Link"
+msgstr "Odkaz"
+
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "List of blogs using theme"
+msgstr "Seznam blogů, které šablonu používají"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Live"
+msgstr "Živě"
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "LiveBlog is in read-only mode until billing is updated."
+msgstr "Aplikace LiveBlog je do aktualizace platebních údajů v režimu jen pro čtení."
+
+#: app/scripts/liveblog-settings/module.js
+msgid "Liveblog Settings"
+msgstr "Nastavení aplikace Liveblog"
+
+#: app/scripts/sir-trevor-blocks/image-block.js
+msgid "Liveblog can not access the link to the file you have dropped. This can have several reasons: the link could be expired or only be accessible from your network. Please try downloading the file and then uploading it instead of dragging & dropping"
+msgstr "Liveblog nemá přístup k odkazu na přetažený soubor. Může to mít několik důvodů: platnost odkazu mohla vypršet nebo je odkaz dostupný jen z vaší sítě. Zkuste prosím soubor stáhnout a potom ho nahrát, místo abyste ho přetahovali."
+
+#: app/scripts/liveblog-ui-refresh/UiRefreshBanner.tsx
+msgid "Liveblog has a new look"
+msgstr "Liveblog má nový vzhled"
+
+#: app/scripts/liveblog-advertising/views/main.ng1
+msgid "Loading adverts..."
+msgstr "Načítají se reklamy..."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Loading blogs..."
+msgstr "Načítají se blogy..."
+
+#: app/scripts/liveblog-advertising/views/main.ng1
+msgid "Loading collections..."
+msgstr "Načítají se sady reklam..."
+
+#: app/scripts/liveblog-edit/views/settings-consumer-list.ng1
+#: app/scripts/liveblog-syndication/views/consumer-list-item.ng1
+#: app/scripts/liveblog-syndication/views/producer-list-item.ng1
+#: app/template/core/menu/notifications/views/notifications.html
+msgid "Loading..."
+msgstr "Načítání..."
+
+#: app/scripts/liveblog-registration/login-screen.html
+msgid "Log In"
+msgstr "Přihlásit se"
+
+#: app/scripts/liveblog-registration/login-screen.html
+msgid "Log In with Google"
+msgstr "Přihlásit se přes Google"
+
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+msgid "Logo Image"
+msgstr "Logo"
+
+#: app/index.html
+msgid "Looking for help or support?"
+msgstr "Hledáte nápovědu nebo podporu?"
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "MINUTES:"
+msgstr "MINUTY:"
+
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "MORE ITEM"
+msgid_plural "MORE ITEMS"
+msgstr[0] "DALŠÍ POLOŽKA"
+msgstr[1] "DALŠÍ POLOŽKY"
+msgstr[2] "DALŠÍCH POLOŽEK"
+
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Main Page Url"
+msgstr "Adresa URL hlavní stránky"
+
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "Make default"
+msgstr "Nastavit jako výchozí"
+
+#. "Authorized Redirect URI" is a field name in Google Console: keep it in English.
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "Make sure that Authorized Redirect URI in Google Console project is set to {{uri}}"
+msgstr "Ujistěte se, že hodnota Authorized Redirect URI v projektu Google Console je nastavená na {{uri}}"
+
+#: app/scripts/liveblog-settings/views/general.ng1
+msgid "Makes blog's default embed height responsive by default"
+msgstr "Nastaví výchozí výšku vložení blogu jako responzivní."
+
+#: app/scripts/liveblog-marketplace/views/marketplace-switch.ng1
+msgid "Market"
+msgstr "Tržiště"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Market:"
+msgstr "Tržiště:"
+
+#: app/scripts/liveblog-marketplace/views/marketplace-switch.ng1
+msgid "Marketed"
+msgstr "Na tržišti"
+
+#: app/scripts/liveblog-marketplace/views/blogs-list.ng1
+msgid "Marketer:"
+msgstr "Nabízející:"
+
+#: app/scripts/liveblog-marketplace/views/search-panel.ng1
+msgid "Marketers"
+msgstr "Nabízející"
+
+#: app/scripts/liveblog-marketplace/index.js
+msgid "Marketplace"
+msgstr "Tržiště"
+
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Match info"
+msgstr "Informace o zápase"
+
+#: app/scripts/sir-trevor-blocks/image-block.js
+msgid "Max. amount of 300 characters is reached"
+msgstr "Je dosažený maximální počet 300 znaků."
+
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+msgid "Minimum frequency of 4."
+msgstr "Minimální četnost je 4."
+
+#. Minute of a goal in a match scorecard
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Minute"
+msgstr "Minuta"
+
+#: app/scripts/liveblog-settings/components/tagsManager.tsx
+msgid "Modifying an existing tag won't change the posts that have been already tagged."
+msgstr "Úprava existujícího štítku nezmění příspěvky, které už jsou tímto štítkem označené."
+
+#: app/scripts/liveblog-settings/views/general.ng1
+msgid "Multiple tags selection"
+msgstr "Výběr více štítků"
+
+#: i18n/core-strings.txt
+msgid "My Profile"
+msgstr "Můj profil"
+
+#: app/scripts/liveblog-edit/views/settings-consumer-list.ng1
+#: app/scripts/liveblog-syndication/views/consumer-list.ng1
+#: app/scripts/liveblog-syndication/views/producer-list.ng1
+msgid "Name"
+msgstr "Název"
+
+#: app/scripts/liveblog-edit/views/freetype-text.ng1
+msgid "Needs to be number!"
+msgstr "Hodnota musí být číslo."
+
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "New Theme"
+msgstr "Nová šablona"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "New password"
+msgstr "Nové heslo"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Next"
+msgstr "Další"
+
+#: app/scripts/liveblog-advertising/views/main.ng1
+msgid "No Adverts for now"
+msgstr "Zatím žádné reklamy"
+
+#: app/scripts/liveblog-advertising/views/main.ng1
+msgid "No Collections for now"
+msgstr "Zatím žádné sady reklam"
+
+#: app/scripts/liveblog-freetypes/views/list.ng1
+msgid "No Free Types for now"
+msgstr "Zatím žádné vlastní typy"
+
+#: app/scripts/liveblog-advertising/views/main.ng1
+msgid "No ads in this collection"
+msgstr "V této sadě nejsou žádné reklamy."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "No archived blogs"
+msgstr "Žádné archivované blogy"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "No blogs found."
+msgstr "Nenašly se žádné blogy."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "No blogs match \"{{ searchQuery }}\""
+msgstr "Hledání „{{ searchQuery }}“ neodpovídá žádný blog"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "No blogs yet"
+msgstr "Zatím žádné blogy"
+
+#: app/scripts/liveblog-edit/views/settings-consumer-list.ng1
+msgid "No consumers registered."
+msgstr "Nejsou registrovaní žádní odběratelé."
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "No contributions from the selected users"
+msgstr "Od vybraných uživatelů nejsou žádné návrhy."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "No deleted blogs"
+msgstr "Žádné smazané blogy"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "No members in the blog team"
+msgstr "Tým blogu nemá žádné členy."
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "No outputs for now"
+msgstr "Zatím žádné výstupy"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "No owner assigned"
+msgstr "Není přiřazený žádný vlastník."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "No posts yet"
+msgstr "Zatím žádné příspěvky"
+
+#: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
+msgid "No producers have been found"
+msgstr "Nenašli se žádní poskytovatelé."
+
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "No restriction"
+msgstr "Bez omezení"
+
+#: app/scripts/liveblog-registration/login-screen.html
+msgid "No server response so far.<br>Let me try again."
+msgstr "Server zatím neodpověděl.<br>Zkusíme to znovu."
+
+#: app/scripts/liveblog-syndication/views/ingest-panel.ng1
+msgid "No syndicated blogs yet"
+msgstr "Zatím žádné syndikované blogy"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "No tenants found"
+msgstr "Nenašly se žádné tenanty."
+
+#: app/template/superdesk-override/apps/desks/views/user-select.html
+msgid "No users found"
+msgstr "Nenašli se žádní uživatelé."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "No. of Posts:"
+msgstr "Počet příspěvků:"
+
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "No. of blogs using theme:"
+msgstr "Počet blogů, které šablonu používají:"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Normal"
+msgstr "Normální"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Normal, fixed height"
+msgstr "Normální, pevná výška"
+
+#: app/scripts/liveblog-ui-refresh/UiRefreshBanner.tsx
+msgid "Not now"
+msgstr "Teď ne"
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "Note: The poll time elapsed so it cannot be updated."
+msgstr "Poznámka: Čas ankety vypršel, takže ji už nejde upravit."
+
+#: app/template/core/menu/notifications/views/notifications.html
+msgid "Notifications"
+msgstr "Oznámení"
+
+#. Autopublish switch state
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-syndication/views/incoming-syndication.ng1
+#: app/scripts/liveblog-syndication/views/ingest-panel.ng1
+msgid "OFF"
+msgstr "VYPNUTO"
+
+#: app/scripts/liveblog-edit/views/output-embed-code-modal.ng1
+msgid "OK"
+msgstr "OK"
+
+#. Autopublish switch state
+#: app/scripts/liveblog-syndication/views/incoming-syndication.ng1
+#: app/scripts/liveblog-syndication/views/ingest-panel.ng1
+msgid "ON"
+msgstr "ZAPNUTO"
+
+#: app/scripts/liveblog-edit/views/freetype-image.ng1
+#: app/scripts/liveblog-edit/views/freetype-text.ng1
+msgid "One of these is required!"
+msgstr "Jedno z těchto polí je povinné."
+
+#. user list filter: users online now
+#: i18n/core-strings.txt
+msgid "Online"
+msgstr "Online"
+
+#: app/scripts/liveblog-registration/login-screen.html
+msgid "Oops! Invalid Username or Password.<br>Please try again."
+msgstr "Neplatné uživatelské jméno nebo heslo.<br>Zkuste to prosím znovu."
+
+#: app/scripts/liveblog-syndication/views/consumer-list-item.ng1
+#: app/scripts/liveblog-syndication/views/producer-list-item.ng1
+msgid "Oops! There are no items."
+msgstr "Nejsou tu žádné položky."
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "Option {{number}}"
+msgstr "Možnost {{number}}"
+
+#: app/scripts/liveblog-themes/views/theme-settings-modal.ng1
+msgid "Options are loading..."
+msgstr "Načítají se možnosti..."
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "Or paste URL here"
+msgstr "Nebo sem vložte adresu URL"
+
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+msgid "Order"
+msgstr "Řazení"
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Organization name"
+msgstr "Název organizace"
+
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+msgid "Output Name"
+msgstr "Název výstupu"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Output channels"
+msgstr "Výstupní kanály"
+
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "Output channels loaded"
+msgstr "Výstupní kanály jsou načtené."
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Output channels loading..."
+msgstr "Načítají se výstupní kanály..."
+
+#: app/scripts/liveblog-edit/directives/output-modal.js
+msgid "Output saved successfully"
+msgstr "Výstup je uložený."
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Owner"
+msgstr "Vlastník"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "PENDING"
+msgstr "ČEKAJÍCÍ"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "PIN <span>POST</span>"
+msgstr "PŘIPNOUT <span>PŘÍSPĚVEK</span>"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "PRIVATE"
+msgstr "SOUKROMÝ"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "PUBLIC"
+msgstr "VEŘEJNÝ"
+
+#: i18n/core-strings.txt
+msgid "Page Size:"
+msgstr "Velikost stránky:"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Pageviews"
+msgstr "Zobrazení stránek"
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Password"
+msgstr "Heslo"
+
+#. user account status in the user list
+#: i18n/core-strings.txt
+msgid "Pending"
+msgstr "Čekající"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "Pin"
+msgstr "Připnout"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Plan & billing"
+msgstr "Tarif a fakturace"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Plan expires"
+msgstr "Konec platnosti tarifu"
+
+#: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
+msgid "Please add a producer in the syndication menu"
+msgstr "Přidejte prosím poskytovatele v nabídce syndikace."
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Please contact support to activate your account."
+msgstr "Pokud chcete účet aktivovat, kontaktujte prosím podporu."
+
+#: app/scripts/liveblog-advertising/views/main.ng1
+msgid "Please disable your adblocker in order to work with the advertising manager and refresh the page."
+msgstr "Pokud chcete pracovat se správou reklam, vypněte prosím blokování reklam a obnovte stránku."
+
+#: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
+msgid "Please enter a valid email"
+msgstr "Zadejte prosím platný e-mail."
+
+#: app/scripts/liveblog-freetypes/views/list.ng1
+msgid "Please feel free to contact our support if you have questions."
+msgstr "Pokud máte otázky, obraťte se na naši podporu."
+
+#: app/scripts/liveblog-registration/login-screen.html
+msgid "Please log in again."
+msgstr "Přihlaste se prosím znovu."
+
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+msgid "Please note: If you change the theme assigned to your output channel, it will also change the respective output channel URL."
+msgstr "Poznámka: Když výstupnímu kanálu změníte šablonu, změní se i jeho adresa URL."
+
+#: app/scripts/liveblog-edit/components/dateTimePicker/index.tsx
+msgid "Please provide a valid date and time (in future)"
+msgstr "Zadejte prosím platné datum a čas (v budoucnosti)."
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "Please wait..."
+msgstr "Čekejte prosím..."
+
+#: app/scripts/sir-trevor-blocks/poll-block.js
+msgid "Poll"
+msgstr "Anketa"
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-view.tsx
+msgid "Poll Closed"
+msgstr "Anketa je uzavřená."
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "Poll length:"
+msgstr "Délka ankety:"
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "Position"
+msgstr "Pozice"
+
+#: app/scripts/liveblog-edit/directives/post.js
+msgid "Post cannot be deleted. Someone else is editing this post."
+msgstr "Příspěvek nejde smazat. Upravuje ho někdo jiný."
+
+#: app/scripts/liveblog-edit/directives/post.js
+msgid "Post published"
+msgstr "Příspěvek je publikovaný."
+
+#: app/scripts/liveblog-edit/directives/posts-list.js
+msgid "Post removed"
+msgstr "Příspěvek je odstraněný."
+
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "Post saved"
+msgstr "Příspěvek je uložený."
+
+#: app/scripts/liveblog-edit/directives/post.js
+msgid "Post saved as contribution"
+msgstr "Příspěvek je uložený jako návrh."
+
+#: app/scripts/liveblog-edit/directives/post.js
+msgid "Post was highlighted"
+msgstr "Příspěvek je zvýrazněný."
+
+#: app/scripts/liveblog-edit/directives/post.js
+msgid "Post was pinned"
+msgstr "Příspěvek je připnutý."
+
+#: app/scripts/liveblog-edit/directives/post.js
+msgid "Post was un-highlighted"
+msgstr "Zvýraznění příspěvku je zrušené."
+
+#: app/scripts/liveblog-edit/directives/post.js
+msgid "Post was unpinned"
+msgstr "Příspěvek je odepnutý."
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Posts limit"
+msgstr "Limit příspěvků"
+
+#: app/scripts/liveblog-freetypes/views/list.ng1
+msgid ""
+"Posts of type \"free\" will allow you to create post types combining text, image and embeds. A free type is composed of a `name` and a `template`. A template consists of normal html which supports variable injections and manipulation. Variables are easily defined with the prefix of a dollar sign as in this sample: `$party_name`. Find the complete documentation and sample posts on our Wiki page:\n"
+"            <a href=\"https://sofab.atlassian.net/l/cp/Qo8ShATE\" target=\"_blank\">\n"
+"                Post Types Technical Documentation.\n"
+"            </a>"
+msgstr ""
+"Příspěvky vlastního typu („free“) umožňují vytvářet typy příspěvků, které kombinují text, obrázky a vložený obsah. Vlastní typ se skládá z názvu (`name`) a předlohy (`template`). Předloha je běžné HTML, které podporuje vkládání proměnných a práci s nimi. Proměnné se jednoduše definují předponou se znakem dolaru, jako v tomto příkladu: `$party_name`. Úplnou dokumentaci a ukázkové příspěvky najdete na naší wiki:\n"
+"            <a href=\"https://sofab.atlassian.net/l/cp/Qo8ShATE\" target=\"_blank\">\n"
+"                Technická dokumentace k typům příspěvků.\n"
+"            </a>"
+
+#: app/template/core/menu/views/menu.html
+msgid "Powered by Superdesk technology"
+msgstr "Využívá technologii Superdesk"
+
+#: app/scripts/liveblog-settings/controllers/general-settings.ts
+msgid "Private"
+msgstr "Soukromé"
+
+#: app/scripts/liveblog-marketplace/views/blog-preview-modal.ng1
+msgid "Producer Blog:"
+msgstr "Blog poskytovatele:"
+
+#: app/scripts/liveblog-syndication/directives/producer-edit.js
+msgid "Producer saved."
+msgstr "Poskytovatel je uložený."
+
+#: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
+#: app/scripts/liveblog-syndication/views/incoming-syndication.ng1
+#: app/scripts/liveblog-syndication/views/ingest-panel.ng1
+msgid "Producer:"
+msgstr "Poskytovatel:"
+
+#: app/scripts/liveblog-syndication/controllers/syndication.js
+msgid "Producers"
+msgstr "Poskytovatelé"
+
+#: app/template/core/menu/notifications/views/notifications.html
+msgid "Profile"
+msgstr "Profil"
+
+#: app/scripts/liveblog-settings/controllers/general-settings.ts
+msgid "Public"
+msgstr "Veřejné"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+#: app/scripts/liveblog-edit/views/post.ng1
+#: app/scripts/liveblog-syndication/views/incoming-syndication.ng1
+msgid "Publish"
+msgstr "Publikovat"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Publish on:"
+msgstr "Datum publikování:"
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "QUESTION:"
+msgstr "OTÁZKA:"
+
+#: app/scripts/liveblog-settings/views/general.ng1
+msgid "Quotation Marks Language"
+msgstr "Jazyk uvozovek"
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "Quote"
+msgstr "Citace"
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
+msgid "RESET POLL"
+msgstr "RESETOVAT ANKETU"
+
+#: app/scripts/liveblog-marketplace/views/marketplace.ng1
+msgid "Ready to be a Live Blog market member? <a target=\"_blank\" href=\"https://docs.google.com/a/sourcefabric.org/forms/d/1qI_odolTm9ik8ka0UbFxCKCtWJMMOMVgvWi6DUN3J7c/edit\">Register here</a> and become part of unique marketplace for live content. <a target=\"_blank\" href=\"https://wiki.sourcefabric.org/x/hYBzAw\">Learn more</a> about how to manage and promote your live coverage."
+msgstr "Chcete se zapojit do tržiště služby Live Blog? <a target=\"_blank\" href=\"https://docs.google.com/a/sourcefabric.org/forms/d/1qI_odolTm9ik8ka0UbFxCKCtWJMMOMVgvWi6DUN3J7c/edit\">Zaregistrujte se tady</a> a staňte se součástí jedinečného tržiště živého obsahu. <a target=\"_blank\" href=\"https://wiki.sourcefabric.org/x/hYBzAw\">Přečtěte si víc</a> o tom, jak své živé zpravodajství spravovat a propagovat."
+
+#: app/scripts/liveblog-syndication/views/consumer-list-item.ng1
+msgid "Refresh api key"
+msgstr "Obnovit klíč API"
+
+#: app/index.html
+msgid "Released on {{date}}"
+msgstr "Datum vydání: {{date}}"
+
+#: app/scripts/liveblog-edit/views/scorecards.ng1
+msgid "Remember last scorecard"
+msgstr "Pamatovat si poslední výsledek zápasu"
+
+#: app/scripts/liveblog-advertising/views/main.ng1
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/freetype-image.ng1
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+#: app/scripts/liveblog-edit/views/post.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
+#: app/scripts/liveblog-syndication/views/incoming-syndication.ng1
+#: app/scripts/liveblog-syndication/views/ingest-panel-dropdown.ng1
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "Remove"
+msgstr "Odstranit"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Remove blog"
+msgstr "Odstranit blog"
+
+#: app/scripts/liveblog-advertising/views/main.ng1
+msgid "Remove collection"
+msgstr "Odstranit sadu reklam"
+
+#: app/scripts/liveblog-edit/directives/post.js
+msgid "Removing post..."
+msgstr "Odstraňuje se příspěvek..."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Request Access"
+msgstr "Požádat o přístup"
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+msgid "Request sent"
+msgstr "Žádost je odeslaná."
+
+#: app/scripts/liveblog-edit/views/freetype-text.ng1
+#: app/scripts/liveblog-freetypes/views/list.ng1
+msgid "Required"
+msgstr "Povinné"
+
+#: app/scripts/liveblog-themes/components/stylesTab/reset-styles-portal.tsx
+msgid "Reset Styles"
+msgstr "Obnovit výchozí styly"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Reset password"
+msgstr "Obnovit heslo"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Responsive"
+msgstr "Responzivní"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Role"
+msgstr "Role"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "SCHEDULE <span>POST</span>"
+msgstr "NAPLÁNOVAT <span>PŘÍSPĚVEK</span>"
+
+#: app/scripts/liveblog-edit/module.js
+msgid "SCHEDULED FOR"
+msgstr "NAPLÁNOVÁNO NA"
+
+#: app/template/core/menu/notifications/views/notifications.html
+msgid "SIGN OUT"
+msgstr "ODHLÁSIT SE"
+
+#: app/scripts/liveblog-advertising/views/advert-modal.ng1
+#: app/scripts/liveblog-advertising/views/collection-modal.ng1
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-freetypes/views/list.ng1
+#: app/scripts/liveblog-settings/views/general.ng1
+#: app/scripts/liveblog-settings/views/instance-settings.ng1
+#: app/scripts/liveblog-syndication/views/consumer-edit-form.ng1
+#: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
+#: app/scripts/liveblog-themes/views/theme-settings-modal.ng1
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Save"
+msgstr "Uložit"
+
+#: app/scripts/liveblog-edit/components/inactivity.modal.tsx
+msgid "Save and Close"
+msgstr "Uložit a zavřít"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Save password"
+msgstr "Uložit heslo"
+
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "Saved credentials. Redirecting..."
+msgstr "Přihlašovací údaje jsou uložené. Přesměrování..."
+
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "Saving blog settings"
+msgstr "Ukládá se nastavení blogu"
+
+#: app/scripts/liveblog-themes/module.js
+msgid "Saving changes"
+msgstr "Ukládají se změny"
+
+#: app/scripts/liveblog-freetypes/module.js
+msgid "Saving did not work, please try again later!"
+msgstr "Uložení se nepovedlo. Zkuste to prosím později znovu."
+
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "Saving draft"
+msgstr "Ukládá se koncept"
+
+#: app/scripts/liveblog-settings/controllers/instance-settings.ts
+msgid "Saving instance settings"
+msgstr "Ukládá se nastavení instance"
+
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "Saving post..."
+msgstr "Ukládá se příspěvek..."
+
+#: app/scripts/liveblog-settings/controllers/general-settings.ts
+msgid "Saving settings"
+msgstr "Ukládá se nastavení"
+
+#: app/scripts/liveblog-settings/controllers/general-settings.ts
+msgid "Saving settings failed. Please try again later"
+msgstr "Uložení nastavení se nepovedlo. Zkuste to prosím později znovu."
+
+#: app/scripts/liveblog-common/notify/notify.ts
+msgid "Saving..."
+msgstr "Ukládání..."
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Schedule Post"
+msgstr "Naplánovat příspěvek"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Scheduled"
+msgstr "Naplánované"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Scheduled Posts"
+msgstr "Naplánované příspěvky"
+
+#: app/scripts/liveblog-edit/directives/posts-list.js
+msgid "Scheduled post has been published"
+msgstr "Naplánovaný příspěvek je publikovaný."
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Schema Timezone Offset"
+msgstr "Posun časového pásma ve schématu"
+
+#: i18n/core-strings.txt
+msgid "Search"
+msgstr "Hledat"
+
+#: app/template/superdesk-override/apps/desks/views/user-select.html
+msgid "Searching..."
+msgstr "Hledání..."
+
+#: app/scripts/liveblog-registration/login-screen.html
+msgid "Secure login"
+msgstr "Zabezpečené přihlášení"
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "See other <plans>pricing plans</plans>"
+msgstr "Zobrazit další <plans>tarify</plans>"
+
+#: app/scripts/liveblog-freetypes/views/list.ng1
+msgid "See the technical documentation for further details"
+msgstr "Další podrobnosti najdete v technické dokumentaci."
+
+#: app/scripts/liveblog-edit/views/filter-by-member.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Select"
+msgstr "Vybrat"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Select a tenant"
+msgstr "Vyberte tenant"
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "Select from folder"
+msgstr "Vybrat ze složky"
+
+#: app/scripts/liveblog-edit/views/filter-by-member.ng1
+msgid "Select users"
+msgstr "Vybrat uživatele"
+
+#: app/scripts/liveblog-syndication/directives/copy-to-clipboard.js
+msgid "Selection successfully copied to clipboard"
+msgstr "Výběr je zkopírovaný do schránky."
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+msgid "Sending request"
+msgstr "Odesílá se žádost"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+#: app/scripts/liveblog-edit/views/settings-consumer-list.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-marketplace/views/blog-preview-modal.ng1
+#: app/scripts/liveblog-settings/directives/lbSettingsView.ts
+#: app/scripts/liveblog-themes/views/list.ng1
+#: app/template/core/menu/views/menu.html
+msgid "Settings"
+msgstr "Nastavení"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Settings for {{name}}"
+msgstr "Nastavení odběratele {{name}}"
+
+#: app/scripts/liveblog-settings/controllers/general-settings.ts
+msgid "Settings saved successfully"
+msgstr "Nastavení je uložené."
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Show all"
+msgstr "Zobrazit vše"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Show highlights"
+msgstr "Zobrazit zvýrazněné"
+
+#: app/scripts/liveblog-marketplace/views/marketplace-switch.ng1
+msgid "Show in market"
+msgstr "Zobrazit na tržišti"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Show output channel embed code"
+msgstr "Zobrazit kód pro vložení výstupního kanálu"
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Sign in"
+msgstr "Přihlásit se"
+
+#: app/scripts/liveblog-registration/login-screen.html
+msgid "Sign in as a different user."
+msgstr "Přihlásit se jako jiný uživatel."
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Sign-Off"
+msgstr "Značka"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Slack Username"
+msgstr "Uživatelské jméno ve Slacku"
+
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "Something went wrong with scorers status. Please try again later"
+msgstr "Při zpracování stavu střelců se něco nepovedlo. Zkuste to prosím později znovu."
+
+#: app/scripts/liveblog-edit/directives/posts-list.js
+msgid "Something went wrong. Please reload and try again later"
+msgstr "Něco se nepovedlo. Obnovte prosím stránku a zkuste to později znovu."
+
+#: app/scripts/liveblog-advertising/controllers/advertising.js
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+#: app/scripts/liveblog-edit/directives/output-modal.js
+#: app/scripts/liveblog-edit/directives/post.js
+msgid "Something went wrong. Please try again later"
+msgstr "Něco se nepovedlo. Zkuste to prosím později znovu."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "Sorry"
+msgstr "Je nám líto"
+
+#: app/scripts/liveblog-bloglist/directives/plain-image.js
+msgid "Sorry, but blog image must be at least {{width}}x{{height}} pixels big!"
+msgstr "Je nám líto, ale obrázek blogu musí mít alespoň {{width}} x {{height}} px."
+
+#: app/scripts/liveblog-bloglist/directives/plain-image.js
+msgid "Sorry, but blog image must be smaller than {{width}}x{{height}} pixels!"
+msgstr "Je nám líto, ale obrázek blogu musí být menší než {{width}} x {{height}} px."
+
+#: app/scripts/liveblog-registration/login-screen.html
+msgid "Sorry, but can't reach the server now.<br>Please try again later."
+msgstr "Je nám líto, ale server teď není dostupný.<br>Zkuste to prosím později znovu."
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Sorry, but this is not the current password."
+msgstr "Je nám líto, ale toto není současné heslo."
+
+#: app/scripts/liveblog-registration/login-screen.html
+msgid "Sorry, but your account has been suspended."
+msgstr "Je nám líto, ale váš účet je pozastavený."
+
+#: app/scripts/liveblog-registration/login-screen.html
+msgid "Sorry, user not found."
+msgstr "Je nám líto, ale uživatel se nenašel."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid ""
+"Sorry, you are not allowed to access this blog.<br>\n"
+"                Ask the blog owner to add you to the team."
+msgstr ""
+"Je nám líto, ale k tomuto blogu nemáte přístup.<br>\n"
+"                Požádejte vlastníka blogu o přidání do týmu."
+
+#: app/index.html
+msgid "Sourcefabric's <a href=\"https://www.sourcefabric.org/en/liveblog/\" target=\"_blank\">Live Blog</a> is an open source web app that enables journalists to provide immediate and ongoing coverage on rapidly evolving news events. Live Blog is powered by the <a href=\"http://www.superdesk.org/\" target=\"_blank\">Superdesk platform</a> and developed with love."
+msgstr "<a href=\"https://www.sourcefabric.org/en/liveblog/\" target=\"_blank\">Live Blog</a> od společnosti Sourcefabric je webová aplikace s otevřeným zdrojovým kódem, se kterou mohou novináři okamžitě a průběžně informovat o rychle se vyvíjejících událostech. Live Blog běží na <a href=\"http://www.superdesk.org/\" target=\"_blank\">platformě Superdesk</a> a vyvíjíme ho s láskou."
+
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "Sources:"
+msgstr "Zdrojový kód:"
+
+#: app/scripts/liveblog-marketplace/views/blogs-list.ng1
+msgid "Start date:"
+msgstr "Datum začátku:"
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Start your Liveblog in seconds."
+msgstr "Založte si Liveblog během pár sekund."
+
+#: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
+msgid "Status"
+msgstr "Stav"
+
+#: app/scripts/liveblog-impersonation/ImpersonationBanner.tsx
+msgid "Stop impersonating"
+msgstr "Zpět na vlastní účet"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Stripe customer"
+msgstr "Zákazník ve Stripe"
+
+#: app/scripts/liveblog-edit/views/output-embed-code-modal.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Stylesheet"
+msgstr "Soubor stylů (CSS)"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Submit"
+msgstr "Odeslat"
+
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "Submitting contribution"
+msgstr "Odesílá se návrh"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+#: app/template/core/menu/notifications/views/notifications.html
+msgid "Subscription"
+msgstr "Předplatné"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Subscription active"
+msgstr "Předplatné: aktivní"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Subscription canceled"
+msgstr "Předplatné: zrušeno"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Subscription expired"
+msgstr "Předplatné: vypršelo"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Subscription past due"
+msgstr "Předplatné: po splatnosti"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Subscription status unknown"
+msgstr "Předplatné: neznámý stav"
+
+#: app/template/core/menu/views/menu.html
+msgid "Switch to feature preview"
+msgstr "Přepnout na zkušební verzi"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Syndicatable"
+msgstr "Lze syndikovat"
+
+#: app/scripts/liveblog-edit/directives/posts-list.js
+msgid "Syndicated post removed by the producer"
+msgstr "Poskytovatel odstranil syndikovaný příspěvek."
+
+#: app/scripts/liveblog-syndication/activities.js
+#: app/scripts/liveblog-syndication/views/syndication-switch.ng1
+msgid "Syndication"
+msgstr "Syndikace"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Syndication engine use it to filter content that is sent to this consumer"
+msgstr "Syndikace podle nich filtruje obsah, který se tomuto odběrateli posílá."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Syndication:"
+msgstr "Syndikace:"
+
+#. Abbreviation of Timeline, shown on a narrow sidebar button
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "TL"
+msgstr "Osa"
+
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+msgid "Tags"
+msgstr "Štítky"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Tags to filter content"
+msgstr "Štítky pro filtrování obsahu"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "Tags:"
+msgstr "Štítky:"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Team"
+msgstr "Tým"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Team members"
+msgstr "Členové týmu"
+
+#: app/scripts/liveblog-marketplace/views/marketplace.ng1
+msgid "Tel:"
+msgstr "Tel.:"
+
+#: app/scripts/liveblog-freetypes/module.js
+msgid "Template must contain at least one variable! Check the documentation for further information"
+msgstr "Předloha musí obsahovat alespoň jednu proměnnou. Další informace najdete v dokumentaci."
+
+#: app/scripts/liveblog-settings/module.js
+msgid "Tenants"
+msgstr "Tenanty"
+
+#: app/scripts/liveblog-edit/views/ads-local.ng1
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "Text"
+msgstr "Text"
+
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "The blog will be deleted"
+msgstr "Blog bude smazaný."
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "The blog will be moved to the <b>Deleted Blogs</b> tab."
+msgid_plural "The blogs will be moved to the <b>Deleted Blogs</b> tab."
+msgstr[0] "Blog se přesune na kartu <b>Smazané blogy</b>."
+msgstr[1] "Blogy se přesunou na kartu <b>Smazané blogy</b>."
+msgstr[2] "Blogy se přesunou na kartu <b>Smazané blogy</b>."
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "The confirmation does not match the new password yet."
+msgstr "Potvrzení se zatím neshoduje s novým heslem."
+
+#: app/scripts/liveblog-edit/components/inactivity.modal.tsx
+msgid "The current post has been inactive in the editor for some time so the warning message of being edited by you has been removed. Please be careful about saving the post as the work from other users in this post could get overwritten."
+msgstr "Aktuální příspěvek byl v editoru nějakou dobu neaktivní, a proto se odstranilo upozornění, že ho upravujete. Při ukládání příspěvku dávejte pozor, mohla by se přepsat práce ostatních uživatelů na tomto příspěvku."
+
+#: app/scripts/sir-trevor-blocks/video-block.js
+msgid "The direct video upload requires a connection to YouTube"
+msgstr "Přímé nahrávání videa vyžaduje připojení k YouTube."
+
+#: app/scripts/sir-trevor-blocks/image-block.js
+msgid "The image is being uploaded, please stand by. It may take a while as the file is bigger than {{size}} MB."
+msgstr "Obrázek se nahrává, čekejte prosím. Může to chvíli trvat, protože soubor je větší než {{size}} MB."
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "The owner account could not be loaded"
+msgstr "Účet vlastníka se nepovedlo načíst."
+
+#: app/scripts/liveblog-syndication/views/producer-list-item.ng1
+msgid "The producer did not accept the API key"
+msgstr "Poskytovatel nepřijal klíč API."
+
+#: app/scripts/liveblog-syndication/directives/consumer-edit.js
+#: app/scripts/liveblog-syndication/directives/producer-edit.js
+msgid "The selected field value is not unique."
+msgstr "Vybraná hodnota pole není jedinečná."
+
+#: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
+msgid "The selected producer hasn't made any blogs available for syndication yet."
+msgstr "Vybraný poskytovatel zatím nezpřístupnil žádné blogy pro syndikaci."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Theme"
+msgstr "Šablona"
+
+#: app/scripts/liveblog-themes/module.js
+msgid "Theme \"{{name}}\" removed."
+msgstr "Šablona „{{name}}“ je odstraněná."
+
+#: app/scripts/liveblog-themes/module.js
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "Theme Manager"
+msgstr "Správa šablon"
+
+#: app/scripts/liveblog-themes/views/theme-settings-modal.ng1
+msgid "Theme Settings"
+msgstr "Nastavení šablony"
+
+#: app/scripts/liveblog-themes/module.js
+msgid "Theme redeployed."
+msgstr "Šablona je znovu nasazená."
+
+#: app/scripts/liveblog-themes/module.js
+msgid "Theme uploaded and added"
+msgstr "Šablona je nahraná a přidaná."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Theme:"
+msgstr "Šablona:"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "There are no posts yet for this blog!"
+msgstr "Tento blog zatím nemá žádné příspěvky."
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "There aren't any comments."
+msgstr "Nejsou tu žádné komentáře."
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "There aren't any scheduled posts."
+msgstr "Nejsou tu žádné naplánované příspěvky."
+
+#: app/scripts/liveblog-advertising/controllers/advertising.js
+msgid "There has been a problem while trying to remove the advertisement"
+msgstr "Při odstraňování reklamy došlo k problému."
+
+#: app/scripts/liveblog-edit/blog.service.js
+msgid "There has been an error while generating the embed for the current blog. Please try with another theme and contact our Support Team and provide this error: \"{{error}}\". The embed generation has fallen back to the Default SEO theme for the current blog."
+msgstr "Při generování kódu pro vložení tohoto blogu došlo k chybě. Zkuste prosím jinou šablonu, kontaktujte náš tým podpory a uveďte tuto chybu: „{{error}}“. Kód pro vložení se pro tento blog náhradně vygeneroval se šablonou Default SEO."
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "There is no contribution yet."
+msgstr "Zatím tu není žádný návrh."
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "There was a problem loading the contents of the document"
+msgstr "Při načítání obsahu dokumentu došlo k problému."
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+#: app/scripts/liveblog-edit/directives/freetype-image.js
+#: app/scripts/liveblog-edit/directives/output-modal.js
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "There was a problem with your upload"
+msgstr "Při nahrávání došlo k problému."
+
+#: app/scripts/liveblog-advertising/controllers/advertising.js
+msgid "There was an error getting the advertisements"
+msgstr "Při načítání reklam došlo k chybě."
+
+#: app/scripts/liveblog-edit/directives/output-modal.js
+msgid "There was an error getting the collections"
+msgstr "Při načítání sad reklam došlo k chybě."
+
+#: app/scripts/liveblog-freetypes/module.js
+msgid "There was an error getting the free type"
+msgstr "Při načítání vlastního typu došlo k chybě."
+
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "There was an error getting the output channels"
+msgstr "Při načítání výstupních kanálů došlo k chybě."
+
+#: app/scripts/liveblog-edit/directives/output-modal.js
+msgid "There was an error getting the themes"
+msgstr "Při načítání šablon došlo k chybě."
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "This blog is closed!"
+msgstr "Tento blog je uzavřený."
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "This blog is going to be deleted!"
+msgstr "Tento blog bude smazaný."
+
+#: app/scripts/liveblog-syndication/views/consumer-edit-form.ng1
+#: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
+#: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "This field is required."
+msgstr "Toto pole je povinné."
+
+#: app/scripts/liveblog-freetypes/module.js
+msgid "This free type template is currently used in an active live blog.<br/>If you change or alter it, you may not be able to edit this kind of free types anymore.<br/>Are you sure you want to rename, change or remove it?"
+msgstr "Tuto předlohu vlastního typu teď používá aktivní blog.<br/>Pokud ji změníte nebo upravíte, možná už nepůjde příspěvky tohoto vlastního typu upravovat.<br/>Opravdu ji chcete přejmenovat, změnit nebo odstranit?"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "This tenant has no owner assigned"
+msgstr "Tento tenant nemá přiřazeného vlastníka."
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "This tenant has no users"
+msgstr "Tento tenant nemá žádné uživatele."
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "This user has not been activated yet"
+msgstr "Tento uživatel zatím není aktivovaný."
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "This user is inactive"
+msgstr "Tento uživatel je neaktivní."
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "This will override the theme level setting"
+msgstr "Toto nastavení přepíše nastavení šablony."
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Timeline"
+msgstr "Časová osa"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "To add or edit the content please <a ng-href=\"#/liveblog/settings/{{id}}\">change the blog status</a> to \"Active\"."
+msgstr "Pokud chcete obsah přidat nebo upravit, <a ng-href=\"#/liveblog/settings/{{id}}\">změňte stav blogu</a> na Aktivní."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "To archive a blog, go to blog settings and change the blog status from “active” to “archived.”"
+msgstr "Pokud chcete blog archivovat, přejděte do nastavení blogu a změňte jeho stav z Aktivní na Archivovaný."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "To be deleted:"
+msgstr "Smazání:"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "To create one, start to compose your post and click on the \"Save draft\" button. You will be able to re-open it later in the editor."
+msgstr "Začněte psát příspěvek a klikněte na tlačítko Uložit koncept. Později ho můžete znovu otevřít v editoru."
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "To create one, start to compose your post and click on the \"Submit\" button. You will be able to re-open it later in the editor."
+msgstr "Začněte psát příspěvek a klikněte na tlačítko Odeslat. Později ho můžete znovu otevřít v editoru."
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "To learn how to setup and use ESI, click <a href=\"https://liveblog.pro/en/how-to-use-live-blogs-seo-features/\" target=\"_blank\">here.</a>"
+msgstr "Informace o nastavení a používání ESI najdete <a href=\"https://liveblog.pro/en/how-to-use-live-blogs-seo-features/\" target=\"_blank\">tady.</a>"
+
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "To remove a theme from your Live Blog instance, click on the burger menu on the top left and open the Theme Manager. You can now delete a theme by clicking on the “Remove” button."
+msgstr "Pokud chcete šablonu z instance Live Blog odstranit, klikněte na nabídku vlevo nahoře a otevřete Správu šablon. Šablonu pak smažete kliknutím na tlačítko Odstranit."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "To unassign a team member from this blog, simply move your mouse above the below users and click on the X."
+msgstr "Pokud chcete člena týmu z tohoto blogu odebrat, najeďte myší na uživatele níže a klikněte na X."
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Too many active blogs"
+msgstr "Příliš mnoho aktivních blogů"
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-view.tsx
+msgid "Total Votes: {{count}}"
+msgstr "Celkový počet hlasů: {{count}}"
+
+#: app/scripts/liveblog-ui-refresh/UiRefreshBanner.tsx
+msgid "Try it"
+msgstr "Vyzkoušet"
+
+#: app/index.html
+msgid "Try the new look"
+msgstr "Vyzkoušet nový vzhled"
+
+#: app/scripts/liveblog-ui-refresh/UiRefreshBanner.tsx
+msgid "Try the refreshed interface. You can switch back any time from the Help menu."
+msgstr "Vyzkoušejte obnovené rozhraní. Zpět můžete kdykoli přepnout v nabídce Nápověda."
+
+#: app/scripts/liveblog-registration/login-screen.html
+msgid "Trying to reconnect...<br>Please wait."
+msgstr "Probíhá pokus o opětovné připojení...<br>Čekejte prosím."
+
+#: app/template/core/menu/views/menu.html
+msgid "Turn off feature preview"
+msgstr "Vypnout zkušební verzi"
+
+#: app/scripts/liveblog-edit/components/tagsSelector.tsx
+msgid "Type in or select from the dropdown"
+msgstr "Zadejte text nebo vyberte z nabídky"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Un-highlight"
+msgstr "Zrušit zvýraznění"
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Unable to extend your plan. Please try again or contact support."
+msgstr "Tarif se nepovedlo prodloužit. Zkuste to prosím znovu nebo kontaktujte podporu."
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Unable to open billing portal. Please try again."
+msgstr "Platební portál se nepovedlo otevřít. Zkuste to prosím znovu."
+
+#: app/scripts/liveblog-settings/controllers/general-settings.ts
+msgid "Unlisted"
+msgstr "Neveřejné"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "Unpin"
+msgstr "Odepnout"
+
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "Unpublish and save in contributions"
+msgstr "Zrušit publikování a uložit mezi návrhy"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "Update"
+msgstr "Aktualizovat"
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Update Billing"
+msgstr "Aktualizovat platební údaje"
+
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "Upload"
+msgstr "Nahrát"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Upload Image"
+msgstr "Nahrát obrázek"
+
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "Upload your YouTube credentials (beta)"
+msgstr "Nahrání přihlašovacích údajů k YouTube (beta)"
+
+#: app/scripts/liveblog-themes/module.js
+msgid "Uploading the theme, please wait..."
+msgstr "Nahrává se šablona, čekejte prosím..."
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Usage"
+msgstr "Využití"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Use this to set the timezone offset in the dates generated in the LiveBlogPosting schema."
+msgstr "Slouží k nastavení posunu časového pásma v datech generovaných ve schématu LiveBlogPosting."
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Used as author for LiveBlogPosting schema. More info <a href=\"https://schema.org/author\" target=\"_blank\">here</a>."
+msgstr "Používá se jako autor (author) ve schématu LiveBlogPosting. Další informace najdete <a href=\"https://schema.org/author\" target=\"_blank\">tady</a>."
+
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Used as mainEntityOfPage url for LiveBlogPosting schema. More info <a href=\"https://schema.org/LiveBlogPosting\" target=\"_blank\">here</a>."
+msgstr "Používá se jako adresa URL mainEntityOfPage ve schématu LiveBlogPosting. Další informace najdete <a href=\"https://schema.org/LiveBlogPosting\" target=\"_blank\">tady</a>."
+
+#: app/index.html
+msgid "User Manual"
+msgstr "Uživatelská příručka"
+
+#: i18n/core-strings.txt
+msgid "User management"
+msgstr "Správa uživatelů"
+
+#: app/scripts/liveblog-registration/RegisterPage.tsx i18n/core-strings.txt
+msgid "Username"
+msgstr "Uživatelské jméno"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Users"
+msgstr "Uživatelé"
+
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "Users Can Comment"
+msgstr "Komentáře čtenářů"
+
+#: i18n/core-strings.txt
+msgid "Users Profile"
+msgstr "Profil uživatele"
+
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "Version:"
+msgstr "Verze:"
+
+#: app/scripts/sir-trevor-blocks/locale.js
+#: app/scripts/sir-trevor-blocks/video-block.js
+msgid "Video"
+msgstr "Video"
+
+#: app/scripts/liveblog-edit/components/itemEmbedFacebook.tsx
+#: app/scripts/liveblog-edit/components/itemEmbedInstagram.tsx
+msgid "View post on {{provider}}"
+msgstr "Zobrazit příspěvek na síti {{provider}}"
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-view.tsx
+msgid "Votes: {{count}}"
+msgstr "Počet hlasů: {{count}}"
+
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "Wait! Deleting old posts"
+msgstr "Počkejte, mažou se staré příspěvky."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+#: app/scripts/liveblog-freetypes/views/list.ng1
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "Want to upgrade to a plan more suitable to your needs? Email us at <a href=\"{{mailto}}\">upgrade@liveblog.pro</a> and tell us when and how we can best contact you to take your order."
+msgstr "Chcete přejít na tarif, který lépe odpovídá vašim potřebám? Napište nám na <a href=\"{{mailto}}\">upgrade@liveblog.pro</a>, kdy a jak vás můžeme nejlépe kontaktovat, a my objednávku vyřídíme."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "Warning: You have used {{ bandwidthPercentage }}% of your allocated bandwidth. Please contact your admin."
+msgstr "Upozornění: Využili jste {{ bandwidthPercentage }} % přiděleného datového přenosu. Obraťte se prosím na správce."
+
+#: app/scripts/liveblog-syndication/views/consumer-edit-form.ng1
+#: app/scripts/liveblog-syndication/views/consumer-list.ng1
+msgid "Webhook URL"
+msgstr "Adresa URL webhooku"
+
+#: app/scripts/liveblog-syndication/views/consumer-list-item.ng1
+#: app/scripts/liveblog-syndication/views/producer-list-item.ng1
+msgid "Webhook URL unreachable"
+msgstr "Adresa URL webhooku není dostupná."
+
+#: app/scripts/liveblog-syndication/views/consumer-list-item.ng1
+#: app/scripts/liveblog-syndication/views/producer-list-item.ng1
+msgid "Webhook URL up & running"
+msgstr "Adresa URL webhooku funguje."
+
+#: app/scripts/liveblog-syndication/directives/consumer-list.js
+msgid "When refreshing the API key, please be aware that syndication will fail, until the new key has been copied to the consumer instance! Are you sure you want to refresh the API key?"
+msgstr "Po obnovení klíče API nebude syndikace fungovat, dokud se nový klíč nezkopíruje do instance odběratele. Opravdu chcete klíč API obnovit?"
+
+#: app/scripts/sir-trevor-blocks/index.js
+msgid "Write here (or press Ctrl+Shift+V to paste unformatted text)..."
+msgstr "Pište sem (nebo stiskněte Ctrl+Shift+V a vložte neformátovaný text)..."
+
+#: app/scripts/liveblog-settings/components/tagsManager.tsx
+msgid "Write your tags and hit ENTER or TAB key"
+msgstr "Napište štítky a stiskněte Enter nebo Tab"
+
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "You and <strong>{{name}}</strong> are working on this post."
+msgstr "Na tomto příspěvku pracujete vy a <strong>{{name}}</strong>."
+
+#: app/scripts/liveblog-bloglist/controllers/blog-list.js
+msgid "You are already member of this blog's team"
+msgstr "Už patříte do týmu tohoto blogu."
+
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "You are working on this post."
+msgstr "Na tomto příspěvku pracujete vy."
+
+#: app/scripts/liveblog-themes/views/theme-settings-modal.ng1
+msgid "You did not enter a number"
+msgstr "Nezadali jste číslo."
+
+#: app/scripts/liveblog-advertising/controllers/advertising.js
+msgid "You do not have enough permissions to remove this advertisement"
+msgstr "Nemáte oprávnění k odstranění této reklamy."
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "You don't have any draft yet."
+msgstr "Zatím nemáte žádný koncept."
+
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "You have content in the editor. You will lose it if you continue without saving it before."
+msgstr "V editoru máte obsah. Pokud budete pokračovat bez uložení, přijdete o něj."
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "You have reached the maximum number of active blogs on your Live Blog plan. You can either:"
+msgstr "Dosáhli jste maximálního počtu aktivních blogů, který tarif služby Live Blog povoluje. Můžete:"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/settings.ng1
+msgid "You have reached the maximum number of team members for this blog. You can either:"
+msgstr "Dosáhli jste maximálního počtu členů týmu tohoto blogu. Můžete:"
+
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "You have reached the maximum number of themes on your Live Blog plan. You can either:"
+msgstr "Dosáhli jste maximálního počtu šablon, který tarif služby Live Blog povoluje. Můžete:"
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "You have the following errors:"
+msgstr "Vyskytly se tyto chyby:"
+
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "You have unsaved settings. Are you sure you want to leave the page?"
+msgstr "Máte neuložená nastavení. Opravdu chcete stránku opustit?"
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "You must have a block of type {{type}}"
+msgstr "Musíte mít blok typu {{type}}"
+
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "You want to customize a Live Blog theme? All you need is someone in your team with frontend development skills, a download of the <a href=\"https://github.com/liveblog/generator-liveblog-theme\" target=\"_blank\">theme generator</a> and with a good read of our <a href=\"https://sofab.atlassian.net/wiki/spaces/LIVEBLOG/pages/9667641534/Live+Blog+themes\" target=\"_blank\">documentation in the Wiki</a> - you can easily introduce a theme extension matching the exact needs of your organisation."
+msgstr "Chcete si přizpůsobit šablonu služby Live Blog? Stačí mít v týmu někoho, kdo umí vývoj frontendu, stáhnout si <a href=\"https://github.com/liveblog/generator-liveblog-theme\" target=\"_blank\">generátor šablon</a> a pozorně si přečíst naši <a href=\"https://sofab.atlassian.net/wiki/spaces/LIVEBLOG/pages/9667641534/Live+Blog+themes\" target=\"_blank\">dokumentaci na wiki</a>. Pak snadno vytvoříte rozšíření šablony, které přesně odpovídá potřebám vaší organizace."
+
+#: app/scripts/liveblog-edit/controllers/blog-edit.js
+msgid "You will lose the oldest post as posts limit exceeds. Are you sure to continue?<br/><input type=\"checkbox\" ng-model=\"preventDialog\" id=\"prevent_dialog\"> Prevent additional dialogs!"
+msgstr "Při překročení limitu příspěvků přijdete o nejstarší příspěvek. Opravdu chcete pokračovat?<br/><input type=\"checkbox\" ng-model=\"preventDialog\" id=\"prevent_dialog\"> Tento dialog už nezobrazovat"
+
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "You will lose the oldest posts beyond set limit. Are you sure to continue?"
+msgstr "Přijdete o nejstarší příspěvky nad nastavený limit. Opravdu chcete pokračovat?"
+
+#: app/scripts/liveblog-edit/views/post.ng1
+msgid "You, <strong>{{name}}</strong> and {{$count}} other are working on this post."
+msgid_plural "You, <strong>{{name}}</strong> and {{$count}} others are working on this post."
+msgstr[0] "Na tomto příspěvku pracujete vy, <strong>{{name}}</strong> a {{$count}} další uživatel."
+msgstr[1] "Na tomto příspěvku pracujete vy, <strong>{{name}}</strong> a {{$count}} další uživatelé."
+msgstr[2] "Na tomto příspěvku pracujete vy, <strong>{{name}}</strong> a {{$count}} dalších uživatelů."
+
+#: app/scripts/liveblog-settings/views/general.ng1
+msgid "YouTube privacy status"
+msgstr "Viditelnost videí na YouTube"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "Your Slack user name without the leading @"
+msgstr "Vaše uživatelské jméno ve Slacku bez úvodního @"
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Your plan has expired."
+msgstr "Platnost tarifu vypršela."
+
+#: app/scripts/liveblog-registration/login-screen.html
+msgid "Your session has expired."
+msgstr "Platnost přihlášení vypršela."
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Your subscription is inactive."
+msgstr "Předplatné není aktivní."
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Your subscription needs attention."
+msgstr "Předplatné vyžaduje pozornost."
+
+#: app/scripts/liveblog-freetypes/views/list.ng1
+msgid ""
+"Your subscription plan does not include Custom Free Types Manager. To enable this feature\n"
+"                please subscribe to a bigger plan."
+msgstr ""
+"Váš tarif nezahrnuje správu vlastních typů příspěvků. Pokud chcete tuto funkci zapnout,\n"
+"                přejděte prosím na vyšší tarif."
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "active"
+msgstr "aktivní"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "blog list embed"
+msgstr "kód pro vložení seznamu blogů"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "by {{user}}"
+msgstr "autor: {{user}}"
+
+#. character counter after a number, as in "12 characters"
+#: i18n/core-strings.txt
+msgid "characters"
+msgstr "zn."
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "close"
+msgstr "zavřít"
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "day"
+msgstr "den"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "disabled"
+msgstr "deaktivovaný"
+
+#: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "email"
+msgstr "e-mail"
+
+#: app/template/core/menu/views/menu.html
+msgid "feature preview"
+msgstr "zkušební verze"
+
+#: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "first name"
+msgstr "jméno"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "full name"
+msgstr "celé jméno"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "inactive"
+msgstr "neaktivní"
+
+#: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "last name"
+msgstr "příjmení"
+
+#: app/scripts/liveblog-edit/views/posts-list.ng1
+#: app/scripts/liveblog-freetypes/views/list.ng1
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+#: app/scripts/liveblog-settings/views/general.ng1
+#: app/scripts/liveblog-settings/views/instance-settings.ng1
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "loading"
+msgstr "načítání"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "member since"
+msgstr "člen od"
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "month"
+msgstr "měsíc"
+
+#. Hint after a form field label (e.g. "Name") when it is already used. Not a sentence.
+#: app/scripts/liveblog-advertising/ads-util.service.js
+msgid "must be unique"
+msgstr "musí být jedinečné"
+
+#: app/scripts/liveblog-syndication/views/consumer-edit-form.ng1
+#: app/scripts/liveblog-syndication/views/producer-edit-form.ng1
+msgid "name"
+msgstr "název"
+
+#. pagination, as in "1-20 of 45"
+#: i18n/core-strings.txt
+msgid "of"
+msgstr "z"
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "one-time"
+msgstr "jednorázově"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+#: app/scripts/liveblog-edit/views/freetype-image.ng1
+#: app/scripts/liveblog-edit/views/output-modal.ng1
+msgid "or Select from computer"
+msgstr "nebo vybrat z počítače"
+
+#: app/scripts/liveblog-registration/login-screen.html
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "password"
+msgstr "heslo"
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "pending activation"
+msgstr "čeká na aktivaci"
+
+#: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
+msgid "phone"
+msgstr "telefon"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "phone number"
+msgstr "telefonní číslo"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "please provide a valid email address"
+msgstr "zadejte prosím platnou e-mailovou adresu"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "please use only letters (a-z), numbers (0-9), hyphens (-), underscores (_), apostrophes (') and periods (.)"
+msgstr "používejte jen písmena (a-z), číslice (0-9), spojovníky (-), podtržítka (_), apostrofy (') a tečky (.)"
+
+#: app/scripts/sir-trevor-blocks/index.js
+msgid "quote"
+msgstr "citace"
+
+#. Hint after a form field label (e.g. "Name") when it is empty. Not a sentence.
+#: app/scripts/liveblog-advertising/ads-util.service.js
+msgid "required"
+msgstr "povinné"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "sorry, a user with this email already exists"
+msgstr "je nám líto, ale uživatel s tímto e-mailem už existuje"
+
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "sorry, this username is already taken."
+msgstr "je nám líto, ale toto uživatelské jméno už je obsazené."
+
+#: app/template/core/menu/views/menu.html
+msgid "stable"
+msgstr "stabilní"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "switch to grid view"
+msgstr "přepnout na zobrazení mřížky"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "switch to list view"
+msgstr "přepnout na zobrazení seznamu"
+
+#: app/scripts/liveblog-themes/views/list.ng1
+msgid "unavailable"
+msgstr "není k dispozici"
+
+#: app/scripts/liveblog-impersonation/ImpersonationBanner.tsx
+msgid "unknown user"
+msgstr "neznámý uživatel"
+
+#: app/scripts/sir-trevor-blocks/embed-block.js
+msgid "url or embed code"
+msgstr "adresa URL nebo kód pro vložení"
+
+#: app/scripts/liveblog-registration/login-screen.html
+#: app/template/superdesk-override/apps/users/views/edit-form.html
+msgid "username"
+msgstr "uživatelské jméno"
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "week"
+msgstr "týden"
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "year"
+msgstr "rok"
+
+#: app/scripts/liveblog-edit/views/main.ng1
+msgid "{{$count}} PINNED POST"
+msgid_plural "{{$count}} PINNED POSTS"
+msgstr[0] "{{$count}} PŘIPNUTÝ PŘÍSPĚVEK"
+msgstr[1] "{{$count}} PŘIPNUTÉ PŘÍSPĚVKY"
+msgstr[2] "{{$count}} PŘIPNUTÝCH PŘÍSPĚVKŮ"
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "{{$count}} day"
+msgid_plural "{{$count}} days"
+msgstr[0] "{{$count}} den"
+msgstr[1] "{{$count}} dny"
+msgstr[2] "{{$count}} dní"
+
+#: app/scripts/liveblog-bloglist/views/main.ng1
+msgid "{{$count}} item selected"
+msgid_plural "{{$count}} items selected"
+msgstr[0] "{{$count}} položka vybrána"
+msgstr[1] "{{$count}} položky vybrány"
+msgstr[2] "{{$count}} položek vybráno"
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "{{$count}} month"
+msgid_plural "{{$count}} months"
+msgstr[0] "{{$count}} měsíc"
+msgstr[1] "{{$count}} měsíce"
+msgstr[2] "{{$count}} měsíců"
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "{{$count}} week"
+msgid_plural "{{$count}} weeks"
+msgstr[0] "{{$count}} týden"
+msgstr[1] "{{$count}} týdny"
+msgstr[2] "{{$count}} týdnů"
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "{{$count}} year"
+msgid_plural "{{$count}} years"
+msgstr[0] "{{$count}} rok"
+msgstr[1] "{{$count}} roky"
+msgstr[2] "{{$count}} let"
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "{{$count}}-day access, extend anytime from your dashboard"
+msgid_plural "{{$count}}-day access, extend anytime from your dashboard"
+msgstr[0] "Přístup na {{$count}} den, prodloužit ho můžete kdykoli na nástěnce"
+msgstr[1] "Přístup na {{$count}} dny, prodloužit ho můžete kdykoli na nástěnce"
+msgstr[2] "Přístup na {{$count}} dní, prodloužit ho můžete kdykoli na nástěnce"
+
+#: app/scripts/liveblog-syndication/directives/producer-list.js
+msgid "{{name}} is not reachable"
+msgstr "Poskytovatel {{name}} není dostupný."
+
+#: app/scripts/liveblog-syndication/directives/consumer-list.js
+msgid "{{name}} is offline"
+msgstr "{{name}} je offline."
+
+#: app/scripts/liveblog-syndication/directives/consumer-list.js
+#: app/scripts/liveblog-syndication/directives/producer-list.js
+msgid "{{name}} is online"
+msgstr "{{name}} je online."
+
+#: app/scripts/liveblog-syndication/directives/producer-list.js
+msgid "{{name}} key is invalid"
+msgstr "Klíč poskytovatele {{name}} je neplatný."
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "{{name}} must not be empty"
+msgstr "Pole {{name}} nesmí být prázdné."
+
+#: app/scripts/liveblog-edit/components/polls/poll-component-view.tsx
+msgid "{{percent}}%"
+msgstr "{{percent}} %"
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "{{percent}}% OFF"
+msgstr "{{percent}}% SLEVA"
+
+#: app/scripts/liveblog-registration/PlanInfoPanel.tsx
+msgid "{{price}} / {{interval}}"
+msgstr "{{price}} / {{interval}}"
+
+#: app/scripts/sir-trevor-blocks/locale.js
+msgid "{{type}} block is invalid"
+msgstr "Blok {{type}} je neplatný."

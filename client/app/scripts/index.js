@@ -1,3 +1,4 @@
+import './liveblog-ui-refresh/boot';
 import 'lb-bootstrap.scss';
 
 // Vendor CSS imported after lb-bootstrap so they appear later in the DOM.
@@ -106,8 +107,13 @@ import {getToken} from './liveblog-common/session';
 import 'liveblog-features.service';
 
 import {BillingBanner} from './liveblog-billing/BillingBanner';
+import {trackCheckoutReturn} from './liveblog-billing/conversions';
 import {ImpersonationBanner} from './liveblog-impersonation/ImpersonationBanner';
 import {isImpersonating, restoreSupportSession} from './liveblog-impersonation/impersonation';
+import {UiRefreshBanner} from './liveblog-ui-refresh/UiRefreshBanner';
+import {i18nRunBlock, i18nParamFilter} from './liveblog-common/i18n/angular';
+import {isUiRefreshEnabled, onUiRefreshChange, setUiRefreshEnabled} from './liveblog-ui-refresh/ui-refresh';
+import {t} from 'liveblog-common/i18n';
 
 const sdBillingBanner = ['notify', 'SESSION_EVENTS', function(notify, SESSION_EVENTS) {
     return {
@@ -254,8 +260,7 @@ liveblog.factory('billingInterceptor', ['$q', '$injector', function($q, $injecto
                 $timeout(() => {
                     notify.messages.length = 0;
                     notify.error(
-                        'Active subscription required. '
-                        + 'Please subscribe to continue using LiveBlog.',
+                        t('Active subscription required. Please subscribe to continue using LiveBlog.'),
                         10000
                     );
                 }, 0);
@@ -276,18 +281,21 @@ liveblog.config([
     },
 ]);
 
+liveblog.run(i18nRunBlock);
+liveblog.filter('i18nParam', i18nParamFilter);
+
 liveblog.directive('sdBillingBanner', sdBillingBanner);
 
 // body-level like sdBillingBanner, outside any privilege-gated UI, so an
 // impersonated non-admin (and even the login modal after session expiry)
 // still sees the banner and can stop impersonating
-liveblog.directive('lbImpersonationBanner', ['gettext', function(gettext) {
+liveblog.directive('lbImpersonationBanner', [function() {
     return {
         restrict: 'E',
         link: function(scope, element) {
             const mountPoint = $(element).get(0);
 
-            ReactDOM.render(React.createElement(ImpersonationBanner, {gettext: gettext}), mountPoint);
+            ReactDOM.render(React.createElement(ImpersonationBanner), mountPoint);
 
             scope.$on('$destroy', () => {
                 ReactDOM.unmountComponentAtNode(mountPoint);
@@ -312,6 +320,40 @@ liveblog.run(['$rootScope', 'SESSION_EVENTS', function($rootScope, SESSION_EVENT
     // right after broadcasting, does not trigger a restore.
     $rootScope.$on(SESSION_EVENTS.LOGOUT, () => {
         setTimeout(restoreIfSessionLost, 0);
+    });
+}]);
+
+liveblog.directive('lbUiRefreshBanner', ['SESSION_EVENTS', function(SESSION_EVENTS) {
+    return {
+        restrict: 'E',
+        link: function(scope, element) {
+            const mountPoint = $(element).get(0);
+            const render = () => {
+                const banner = getToken() ? React.createElement(UiRefreshBanner) : null;
+
+                ReactDOM.render(banner, mountPoint);
+            };
+
+            scope.$on(SESSION_EVENTS.LOGIN, render);
+            scope.$on(SESSION_EVENTS.LOGOUT, render);
+            render();
+
+            scope.$on('$destroy', () => {
+                ReactDOM.unmountComponentAtNode(mountPoint);
+            });
+        },
+    };
+}]);
+
+// backs the Help menu switch
+liveblog.run(['$rootScope', function($rootScope) {
+    $rootScope.uiRefreshEnabled = isUiRefreshEnabled();
+    $rootScope.toggleUiRefresh = () => setUiRefreshEnabled(!isUiRefreshEnabled());
+
+    onUiRefreshChange(() => {
+        $rootScope.$applyAsync(() => {
+            $rootScope.uiRefreshEnabled = isUiRefreshEnabled();
+        });
     });
 }]);
 
@@ -364,8 +406,8 @@ liveblog.directive('sdRegisterLink', ['$http', 'config', function($http, config)
     };
 }]);
 
-liveblog.run(['$rootScope', '$timeout', 'notify', 'gettext', 'session', '$http', 'config',
-    function($rootScope, $timeout, notify, gettext, session, $http, config) {
+liveblog.run(['$rootScope', '$timeout', 'notify', 'session', '$http', 'config',
+    function($rootScope, $timeout, notify, session, $http, config) {
         let alertTimeout;
         let notificationId;
 
@@ -375,7 +417,7 @@ liveblog.run(['$rootScope', '$timeout', 'notify', 'gettext', 'session', '$http',
             if (session && session.sessionId) {
                 alertTimeout = $timeout(() => {
                     notificationId = notify.error(
-                        gettext('Disconnected from Notification Server, attempting to reconnect ...'), 20000);
+                        t('Disconnected from Notification Server, attempting to reconnect ...'), 20000);
                 }, 100);
             }
         });
@@ -386,11 +428,13 @@ liveblog.run(['$rootScope', '$timeout', 'notify', 'gettext', 'session', '$http',
                 $timeout.cancel(alertTimeout);
                 alertTimeout = $timeout(() => {
                     notify.removeById(notificationId);
-                    notify.success(gettext('Connected to Notification Server!'));
+                    notify.success(t('Connected to Notification Server!'));
                 }, 100);
             }
         });
     }]);
+
+trackCheckoutReturn();
 
 const body = angular.element('body');
 

@@ -9,6 +9,8 @@ import flask
 import logging
 import stripe
 
+from urllib.parse import urlsplit, urlunsplit
+
 from flask import Blueprint, abort, request, current_app as app
 from flask_cors import CORS
 
@@ -72,6 +74,23 @@ def _get_tenant_for_request():
         return None, api_error(error, 500)
 
     return tenant, None
+
+
+def _require_terms_acceptance():
+    """Return an error response unless the tenant has a terms acceptance record.
+
+    Guards every endpoint that can lead to a purchase. Call it before
+    _get_tenant_for_request, which creates a Stripe Customer, so nothing
+    reaches Stripe for an account that has not agreed to the terms.
+    """
+    tenant = get_tenant(required=False)
+    if tenant and not tenant.get("terms_acceptance"):
+        return api_error(
+            "You must agree to the Terms of Use and the Privacy Policy "
+            "before purchasing a plan. Please contact support.",
+            403,
+        )
+    return None
 
 
 def _require_stripe():
@@ -166,9 +185,37 @@ def billing_config():
         {
             "billing_required": app.config.get("STRIPE_BILLING_REQUIRED", False),
             "pricing_url": app.config.get("STRIPE_PRICING_URL", ""),
+            "conversions": _conversions_config(),
         },
         200,
     )
+
+
+def _conversions_config():
+    """Ad conversion tags the client fires on signup and purchase, keyed by network."""
+    tag_id = app.config.get("GOOGLE_ADS_TAG_ID")
+    if not tag_id:
+        return {}
+
+    return {
+        "google_ads": {
+            "tag_id": tag_id,
+            "signup_label": app.config.get("GOOGLE_ADS_SIGNUP_LABEL", ""),
+            "purchase_label": app.config.get("GOOGLE_ADS_PURCHASE_LABEL", ""),
+        }
+    }
+
+
+def _checkout_success_url(return_url):
+    """Mark the return from a paid Checkout so the client can report the purchase.
+
+    `{CHECKOUT_SESSION_ID}` is a Stripe placeholder filled in on redirect, so it
+    must reach Stripe unencoded. Do not build this query with urlencode.
+    """
+    parts = urlsplit(return_url)
+    marker = "checkout=success&session_id={CHECKOUT_SESSION_ID}"
+    query = "&".join(part for part in (parts.query, marker) if part)
+    return urlunsplit(parts._replace(query=query))
 
 
 @billing_blueprint.route("/api/billing/status", methods=["GET"])
@@ -242,6 +289,10 @@ def create_checkout_session():
     if not price_id:
         return api_error("price_id is required", 400)
 
+    error = _require_terms_acceptance()
+    if error:
+        return error
+
     tenant, error = _get_tenant_for_request()
     if error:
         return error
@@ -275,7 +326,7 @@ def create_checkout_session():
             "customer": tenant["stripe_customer_id"],
             "mode": checkout_mode,
             "line_items": [{"price": price_id, "quantity": 1}],
-            "success_url": return_url,
+            "success_url": _checkout_success_url(return_url),
             "cancel_url": return_url,
             "allow_promotion_codes": True,
         }
@@ -323,6 +374,12 @@ def create_portal_session():
 def create_customer_session():
     """Create a Stripe Customer Session for embedded components."""
     stripe_key, error = _require_stripe()
+    if error:
+        return error
+
+    # The pricing table this session unlocks creates Checkout Sessions on
+    # Stripe's side, without going through /api/billing/checkout.
+    error = _require_terms_acceptance()
     if error:
         return error
 

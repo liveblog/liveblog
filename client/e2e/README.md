@@ -17,6 +17,7 @@ client/e2e/
     ├── auth/
     ├── blogs/
     ├── editor/
+    ├── embed/
     ├── support/
     ├── syndication/
     ├── timeline/
@@ -64,6 +65,8 @@ SUPERDESK_URL=http://localhost:5002/api E2E_BASE_URL=http://localhost:9100 npx p
 - The support tools specs (`tests/support/`) rely on the `support` user seeded by the prepopulate `test` profile with the CLI-only `is_support` flag (prepopulate posts through the system users service; REST strips the flag). No extra runner prerequisites.
 
 ## Gotchas
+
+- **Embed specs (`tests/embed/`) need `EMBED_PROTOCOL=http://` on the backend**: otherwise the embed calls the API over https and the page never reacts. CI sets it for the e2e job; locally, export it before starting honcho.
 
 - **Sir Trevor content race** — after loading an existing post into the editor, `.st-text-block` appears before content is populated. Always `waitFor({ hasText })` before interacting.
 - **Sequential saves** — notification-based waits resolve on the previous notification still in the DOM. Use `waitForResponse` set up before the click instead.

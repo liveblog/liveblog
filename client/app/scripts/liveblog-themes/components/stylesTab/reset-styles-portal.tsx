@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom';
 import { connect } from './utils';
 import { Actions } from './actions';
+import { t } from 'liveblog-common/i18n';
 
 interface IProps {
     resetStyles: () => void;
@@ -18,7 +19,7 @@ class ResetStylesPortal extends React.Component<IProps> {
     render() {
         return ReactDOM.createPortal(
             <button className="btn btn--primary pull-left" onClick={this.props.resetStyles}>
-                Reset Styles
+                {t('Reset Styles')}
             </button>,
             this.el
         );

@@ -7,11 +7,58 @@ tenants.
 """
 import flask
 
+from superdesk.errors import SuperdeskApiError
 from superdesk.services import BaseService
-from apps.archive.archive import ArchiveService
 from bson.objectid import ObjectId
+from liveblog.archive.service import ArchiveContentService
 from liveblog.tenancy import get_tenant_id
 from liveblog.tenancy.context import SYSTEM_MODE, get_current_tenant_id
+
+
+def is_system_context():
+    """
+    True when tenant filtering and stamping are skipped.
+
+    SYSTEM_MODE is unrestricted. A tenant in the execution context (set by
+    TenantAwareTask or tenant_context_from_blog) is honoured even without a
+    request context. With neither, code outside a request (CLI commands, plain
+    Celery tasks) is unrestricted.
+    """
+    tenant_id = get_current_tenant_id()
+    if tenant_id == SYSTEM_MODE:
+        return True
+    if tenant_id is not None:
+        return False
+    return not flask.has_request_context()
+
+
+def _keep_tenant_id(changes, original, replacing=False):
+    """
+    Refuse a write that would move `original` to another tenant.
+
+    Runs from `update()` and `replace()` rather than the `on_update`/`on_replace`
+    hooks: many services override those hooks without calling `super()`, and REST
+    PUT never calls `on_replace` (superdesk does not register it as an Eve hook).
+
+    Sending the stored `tenant_id` back is allowed, since clients often send the
+    whole document, and a replacement without `tenant_id` keeps the stored one.
+    System contexts (see `is_system_context`) are not restricted.
+    """
+    if is_system_context():
+        return
+
+    stored = original.get("tenant_id")
+    if "tenant_id" in changes:
+        sent = changes["tenant_id"]
+        if sent != stored and (
+            sent is None or stored is None or str(sent) != str(stored)
+        ):
+            raise SuperdeskApiError.forbiddenError(
+                message="The tenant of a document cannot be changed"
+            )
+
+    if "tenant_id" in original and (replacing or "tenant_id" in changes):
+        changes["tenant_id"] = stored
 
 
 class TenantAwareService(BaseService):
@@ -54,16 +101,11 @@ class TenantAwareService(BaseService):
             dict: lookup with tenant_id added (mutates input dict)
 
         Note:
-            During HTTP requests with authenticated users, tenant filtering is ALWAYS required.
-            During system operations (no request context or no user), tenant filtering
-            is skipped to allow system-wide access (management commands, Celery tasks).
+            Filtering is skipped only for system operations, see `is_system_context`.
         """
-        # During system operations (no request context), skip tenant filtering
-        # This allows rebuild_elastic_index and other management commands to work
         if self.is_system_request():
             return lookup
 
-        # In request context (HTTP requests), ALWAYS require tenant filtering
         tenant_id = get_tenant_id(required=True)
 
         if tenant_id:
@@ -76,19 +118,8 @@ class TenantAwareService(BaseService):
         return lookup
 
     def is_system_request(self):
-        """
-        Determine if the current execution context is a system operation.
-
-        System operations have no tenant context and bypass tenant filtering.
-        This includes management commands, Celery tasks, and any code
-        executed outside of an authenticated HTTP request.
-
-        Returns:
-            bool: True if system operation (no tenant context), False otherwise
-        """
-        tenant_id = get_current_tenant_id()
-
-        return tenant_id == SYSTEM_MODE or not flask.has_request_context()
+        """See `is_system_context`."""
+        return is_system_context()
 
     def find(self, where=None, **kwargs):
         """
@@ -219,17 +250,14 @@ class TenantAwareService(BaseService):
             docs (list): List of documents to be created
 
         Note:
-            During HTTP requests with authenticated users, tenant_id is required
-            and enforced: a client-supplied tenant_id is never trusted.
-            During system operations (no request context or no user), documents
-            are created as-is (useful for migrations, data imports, Celery tasks).
+            Outside system operations (see `is_system_context`) tenant_id is
+            required and enforced: a client-supplied tenant_id is never trusted.
+            System operations create documents as-is.
         """
-        # Skip tenant injection during system operations (no request context)
-        if not flask.has_request_context():
+        if self.is_system_request():
             super().on_create(docs)
             return
 
-        # In request context, require and inject tenant_id
         tenant_id = get_tenant_id(required=True)
 
         if tenant_id:
@@ -244,15 +272,22 @@ class TenantAwareService(BaseService):
 
         super().on_create(docs)
 
+    def update(self, id, updates, original):
+        _keep_tenant_id(updates, original)
+        return super().update(id, updates, original)
 
-class TenantAwareArchiveService(ArchiveService):
+    def replace(self, id, document, original):
+        _keep_tenant_id(document, original, replacing=True)
+        return super().replace(id, document, original)
+
+
+class TenantAwareArchiveService(ArchiveContentService):
     """
-    Tenant-aware version of ArchiveService for posts/items.
+    Tenant-aware service for posts/items.
 
-    Posts and items are stored in the 'archive' collection and inherit
-    from ArchiveService (which provides additional archive-specific
-    functionality like versioning). This class extends ArchiveService
-    with tenant filtering.
+    Posts and items are stored in the 'archive' collection. This class adds
+    tenant filtering and stamping to ArchiveContentService, which stamps
+    their guid, dates and creators.
 
     Usage:
         class PostsService(TenantAwareArchiveService):
@@ -262,23 +297,18 @@ class TenantAwareArchiveService(ArchiveService):
             pass
 
     Note:
-        The implementation is nearly identical to TenantAwareService, but
-        inherits from ArchiveService instead of BaseService to preserve
-        archive-specific functionality.
+        The tenant handling is the same as in TenantAwareService.
     """
 
     def _add_tenant_filter(self, lookup):
         """
         Add tenant filter to lookup dict.
 
-        During HTTP requests with authenticated users, tenant filtering is ALWAYS required.
-        During system operations (no request context or no user), tenant filtering is skipped.
+        Filtering is skipped only for system operations, see `is_system_context`.
         """
-        # During system operations (no request context), skip tenant filtering
-        if not flask.has_request_context():
+        if is_system_context():
             return lookup
 
-        # In request context (HTTP requests), ALWAYS require tenant filtering
         tenant_id = get_tenant_id(required=True)
 
         if tenant_id:
@@ -339,13 +369,10 @@ class TenantAwareArchiveService(ArchiveService):
 
     def on_create(self, docs):
         """Automatically add tenant_id to new documents."""
-
-        # Skip tenant injection during system operations (no request context)
-        if not flask.has_request_context():
+        if is_system_context():
             super().on_create(docs)
             return
 
-        # In request context, require and inject tenant_id
         tenant_id = get_tenant_id(required=True)
 
         if tenant_id:
@@ -360,5 +387,13 @@ class TenantAwareArchiveService(ArchiveService):
 
         super().on_create(docs)
 
+    def update(self, id, updates, original):
+        _keep_tenant_id(updates, original)
+        return super().update(id, updates, original)
 
-__all__ = ["TenantAwareService", "TenantAwareArchiveService"]
+    def replace(self, id, document, original):
+        _keep_tenant_id(document, original, replacing=True)
+        return super().replace(id, document, original)
+
+
+__all__ = ["TenantAwareService", "TenantAwareArchiveService", "is_system_context"]

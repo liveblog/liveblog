@@ -19,6 +19,7 @@ import adsRemoteTpl from 'scripts/liveblog-edit/views/ads-remote.ng1';
 import './../../sir-trevor-blocks';
 import './../unread.posts.service';
 import './../components/inactivity.modal';
+import {describeEditFlag, hasOtherEditors} from '../edit-flag';
 import {
     TAGS,
     ALLOW_PICK_MULTI_TAGS,
@@ -27,6 +28,7 @@ import {
     EDITOR_QUOTATION_MARKS_LANGUAGE,
     EventNames,
 } from '../../liveblog-common/constants';
+import {t, tn} from 'liveblog-common/i18n';
 
 BlogEditController.$inject = [
     'api',
@@ -34,7 +36,6 @@ BlogEditController.$inject = [
     '$scope',
     'blog',
     'notify',
-    'gettext',
     'session',
     '$injector',
     '$http',
@@ -63,7 +64,6 @@ export default function BlogEditController(
     $scope,
     blog,
     notify,
-    gettext,
     session,
     $injector,
     $http,
@@ -270,7 +270,7 @@ export default function BlogEditController(
             deferred.resolve();
         } else {
             modal
-                .confirm(gettext(
+                .confirm(t(
                     'You have content in the editor. You will lose it if you continue without saving it before.'
                 ))
                 .then(() => {
@@ -284,10 +284,14 @@ export default function BlogEditController(
     function doOrAskBeforeIfPostFlagged(post) {
         var deferred = $q.defer();
 
-        if (post.edit_flag) {
-            let subMsg = post.edit_flag.users.length > 1 ? 'other users are' : 'another user is';
-            let confirmMsg =
-                `Currently ${subMsg} editing this post. Do you still want to proceed?`;
+        const editFlag = describeEditFlag(post.edit_flag, session.identity._id);
+
+        if (editFlag && editFlag.others.length) {
+            let confirmMsg = tn(
+                'Currently another user is editing this post. Do you still want to proceed?',
+                'Currently other users are editing this post. Do you still want to proceed?',
+                editFlag.others.length
+            );
 
             modal
                 .confirm(confirmMsg)
@@ -305,10 +309,11 @@ export default function BlogEditController(
                 !(localStorage.getItem('preventDialog'))
         ) {
             modal
-                .confirm(gettext(`You will lose the oldest post as posts
-                    limit exceeds. Are you sure to continue?<br/>
-                        <input type="checkbox" ng-model="preventDialog" id="prevent_dialog">
-                        Prevent additional dialogs!`))
+                /* eslint-disable max-len */
+                .confirm(t(
+                    'You will lose the oldest post as posts limit exceeds. Are you sure to continue?<br/><input type="checkbox" ng-model="preventDialog" id="prevent_dialog"> Prevent additional dialogs!'
+                ))
+                /* eslint-enable max-len */
                 .then(deferred.resolve, deferred.reject);
         } else {
             deferred.resolve();
@@ -427,19 +432,19 @@ export default function BlogEditController(
             published_date: $scope.currentPostPublishedDate,
         };
 
-        notify.startSaving(gettext('Saving post...'));
+        notify.startSaving(t('Saving post...'));
 
         postsService.savePost(blog._id, $scope.currentPost, getItemsFromEditor(), postParams)
             .then((post) => {
                 notify.stopSaving();
-                notify.info(gettext('Post saved'));
+                notify.info(t('Post saved'));
                 cleanEditor();
 
                 $scope.selectedPostType = 'Default';
                 $scope.actionPending = false;
             }, () => {
                 notify.stopSaving();
-                notify.error(gettext('Something went wrong. Please try again later'));
+                notify.error(t('Something went wrong. Please try again later'));
                 $scope.actionPending = false;
             });
     }
@@ -612,7 +617,7 @@ export default function BlogEditController(
                 });
             }
 
-            if (post.edit_flag) {
+            if (hasOtherEditors(post.edit_flag, session.identity._id)) {
                 doOrAskBeforeIfPostFlagged(post).then(() => {
                     openEditPost(post);
                 });
@@ -622,7 +627,7 @@ export default function BlogEditController(
         },
         saveAsContribution: function() {
             $scope.actionPending = true;
-            notify.info(gettext('Submitting contribution'));
+            notify.info(t('Submitting contribution'));
             postsService
                 .saveContribution(
                     blog._id,
@@ -632,29 +637,29 @@ export default function BlogEditController(
                     $scope.highlight
                 )
                 .then((post) => {
-                    notify.info(gettext('Contribution submitted'));
+                    notify.info(t('Contribution submitted'));
                     cleanUpFlag();
                     cleanEditor();
                     $scope.selectedPostType = 'Default';
                     $scope.actionPending = false;
                 }, () => {
-                    notify.error(gettext('Something went wrong. Please try again later'));
+                    notify.error(t('Something went wrong. Please try again later'));
                     $scope.actionPending = false;
                 });
         },
         saveAsDraft: function() {
             $scope.actionPending = true;
-            notify.info(gettext('Saving draft'));
+            notify.info(t('Saving draft'));
             postsService
                 .saveDraft(blog._id, $scope.currentPost, getItemsFromEditor(), $scope.sticky, $scope.highlight)
                 .then((post) => {
-                    notify.info(gettext('Draft saved'));
+                    notify.info(t('Draft saved'));
                     cleanUpFlag();
                     cleanEditor();
                     $scope.selectedPostType = 'Default';
                     $scope.actionPending = false;
                 }, () => {
-                    notify.error(gettext('Something went wrong. Please try again later'));
+                    notify.error(t('Something went wrong. Please try again later'));
                     $scope.actionPending = false;
                 });
         },
@@ -671,7 +676,7 @@ export default function BlogEditController(
                     saveScorers().then(() => {
                         // no need to show anything on success
                     }, () => {
-                        notify.error(gettext('Something went wrong with scorers status. Please try again later'));
+                        notify.error(t('Something went wrong with scorers status. Please try again later'));
                     });
                 }
 
@@ -710,6 +715,8 @@ export default function BlogEditController(
             }
 
             $route.updateParams(params);
+            // reloadOnSearch is off, so panel history entries would break Back.
+            $location.replace();
             unreadPostsService.reset(panel);
 
             $scope.editorColumn.removeClass('column-hidden-mobile');
@@ -780,10 +787,21 @@ export default function BlogEditController(
                     const helpLink = 'https://sofab.atlassian.net/l/cp/7dsumzXN';
                     const callbackURI = `${config.server.url}/video_upload/oauth2callback`;
 
-                    // @NOTE: this is ugly. Figure out how to improve this.
-                    const bodyText = `In order to be able to upload videos to Youtube directly from Live Blog
-                        you need to provide your credentials file.
-                        Follow <a target="_blank" href="${helpLink}">this guide</a> to generate yours.
+                    // The body is HTML compiled by the modal: only the sentences are translated, the file
+                    // input and the script that enables the upload button must stay as they are.
+                    const intro = t(
+                        // eslint-disable-next-line max-len
+                        'In order to be able to upload videos to YouTube directly from Live Blog you need to provide your credentials file. Follow <a target="_blank" href="{{link}}">this guide</a> to generate yours.',
+                        {link: helpLink}
+                    );
+                    const importantNote = t('Important note:');
+                    // eslint-disable-next-line spaced-comment
+                    /// "Authorized Redirect URI" is a field name in Google Console: keep it in English.
+                    const redirectNote = t(
+                        'Make sure that Authorized Redirect URI in Google Console project is set to {{uri}}',
+                        {uri: callbackURI}
+                    );
+                    const bodyText = `${intro}
                         <br/><br/>
                         <input type="file" ng-model="jsonFile" id="jsonFile" accept=".json" />
                         <div id="secrets-file"></div>
@@ -795,12 +813,11 @@ export default function BlogEditController(
                                 document.getElementById('secrets-file').value = file;
                                 uploadBtn.prop('disabled', false);
                             });
-                        </script>\
-                        <br/><b>Important Note:</b><br/>\
-                        Make sure that Authorized Redirect URI in Google Console project is set to
-                        ${callbackURI}`;
-                    const headerText = 'Upload your Youtube\'s credentials - Beta';
-                    const okText = 'Upload';
+                        </script>
+                        <br/><b>${importantNote}</b><br/>
+                        ${redirectNote}`;
+                    const headerText = t('Upload your YouTube credentials (beta)');
+                    const okText = t('Upload');
 
                     return modal.confirm({headerText, bodyText, okText});
                 }
@@ -816,7 +833,7 @@ export default function BlogEditController(
                             currentUrl: window.location.href,
                         },
                     }).then((response) => {
-                        notify.info(gettext('Saved credentials. Redirecting...'));
+                        notify.info(t('Saved credentials. Redirecting...'));
                         // redirect to google verification screen
                         window.location.replace(response.data);
                     });

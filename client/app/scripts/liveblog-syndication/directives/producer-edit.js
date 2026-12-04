@@ -1,4 +1,5 @@
 import producerEditFormTpl from 'scripts/liveblog-syndication/views/producer-edit-form.ng1';
+import {t} from 'liveblog-common/i18n';
 
 producerEdit.$inject = ['api', 'notify', 'lodash', 'adsUtilSevice', 'superdesk'];
 
@@ -69,14 +70,14 @@ export default function producerEdit(api, notify, _, adsUtilSevice, superdesk) {
                 }
 
                 apiQuery.then((result) => {
-                    var successMsg = gettext('Producer saved.');
+                    var successMsg = t('Producer saved.');
 
                     notify.success(successMsg);
 
                     scope.onsave({producer: result});
                 })
                     .catch((err) => {
-                        var errorMsg = gettext('An error has occurred. Please try again later.');
+                        var errorMsg = t('An error has occurred. Please try again later.');
 
                         if (_.has(err.data, '_error')) {
                             errorMsg = err.data._error.message;
@@ -88,7 +89,7 @@ export default function producerEdit(api, notify, _, adsUtilSevice, superdesk) {
 
                                 if (typeof issue === 'object') {
                                     if (issue.unique === true) {
-                                        issue = gettext('The selected field value is not unique.');
+                                        issue = t('The selected field value is not unique.');
                                     }
                                 }
                                 scope.producerForm[key].issue = issue;

@@ -3,6 +3,8 @@ import moment from 'moment';
 import { DateTimePicker as DTPicker } from '@atlaskit/datetime-picker';
 import { generateTimes } from './utils';
 import { Styles } from 'react-select/src/styles';
+import { t } from '../../../liveblog-common/i18n';
+import { useLanguage } from '../../../liveblog-common/i18n/react';
 
 interface IProps {
     datetime?: string;
@@ -44,6 +46,7 @@ const selectStyles: Styles = {
 };
 
 export const DateTimePicker: React.FunctionComponent<IProps> = (props) => {
+    useLanguage();
     const currentUtc = moment().utc();
     const initialDate = props.datetime ?? currentUtc.format();
 
@@ -89,7 +92,7 @@ export const DateTimePicker: React.FunctionComponent<IProps> = (props) => {
 
                 {invalid && (
                     <span className="freetype--error freetype--error-text">
-                        Please provide a valid date and time (in future)
+                        {t('Please provide a valid date and time (in future)')}
                     </span>
                 )}
             </div>

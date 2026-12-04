@@ -15,6 +15,10 @@ export class TimelinePage {
         return this.post(index).locator('[lb-bind-html]').first();
     }
 
+    editFlag(index: number): Locator {
+        return this.post(index).getByTestId('edit-flag');
+    }
+
     postAuthor(index: number): Locator {
         return this.post(index).locator('.lb-post__header span.name').first();
     }

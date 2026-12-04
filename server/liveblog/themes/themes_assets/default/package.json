@@ -1,6 +1,6 @@
 {
   "name": "liveblog-default-theme",
-  "version": "3.93.0",
+  "version": "3.94.0",
   "description": "Liveblog 3 SEO theme",
   "author": "Paul Solbach <psolbach@dpa-newslab.com>, Massimo Scamarcia <massimo.scamarcia@sourcefabric.org>, Helmy Giacoman <helmy.giacoman@sourcefabric.org>",
   "license": "AGPL-3.0",
@@ -19,13 +19,12 @@
     "eslint": "^5.16.0",
     "graceful-fs": "^4.1.4",
     "grunt-eslint": "^21.0.0",
-    "gulp": "^3.9.1",
+    "gulp": "^5.0.1",
     "gulp-autoprefixer": "^4.1.0",
     "gulp-clean-css": "^3.0.4",
     "gulp-concat": "^2.6.1",
     "gulp-connect": "^5.0.0",
     "gulp-html-replace": "^1.6.1",
-    "gulp-hub": "^0.8.0",
     "gulp-if": "^2.0.0",
     "gulp-inject": "^4.0.0",
     "gulp-install": "^1.1.0",
@@ -45,7 +44,6 @@
     "liveblog-shared-tools": "eos87/liveblog-shared-tools",
     "lory.js": "^2.5.3",
     "moment": "2.30.1",
-    "natives": "^1.1.6",
     "npm-exists": "^1.0.1",
     "nunjucks": "~3.0.1",
     "nunjucks-date-filter": "^0.1.1",
@@ -54,7 +52,7 @@
     "spawn-npm-install": "^1.2.0",
     "through2": "^2.0.3",
     "vinyl-buffer": "^1.0.0",
-    "vinyl-source-stream": "^1.1.0"
+    "vinyl-source-stream": "^2.0.0"
   },
   "browserslist": [
     "last 2 versions"
@@ -67,6 +65,6 @@
     "gulp-install": "^1.1.0"
   },
   "volta": {
-    "node": "10.24.1"
+    "node": "22.22.1"
   }
 }

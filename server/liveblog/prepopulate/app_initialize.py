@@ -44,40 +44,7 @@ __entities__ = OrderedDict(
         ("bandwidth", ("bandwidth.json", [], False)),
         ("roles", ("roles.json", ["name"], True)),
         ("users", ("users.json", [], False)),
-        ("stages", ("stages.json", ["desk"], False)),
-        ("desks", ("desks.json", ["incoming_stage"], False)),
-        ("groups", ("groups.json", "", False)),
         ("vocabularies", ("vocabularies.json", "", True)),
-        ("validators", ("validators.json", "", True)),
-        (
-            "content_templates",
-            (
-                "content_templates.json",
-                [
-                    [("template_name", pymongo.ASCENDING)],
-                    [("next_run", pymongo.ASCENDING)],
-                ],
-                False,
-            ),
-        ),
-        ("content_types", ("content_types.json", "", True)),
-        (
-            "published",
-            (
-                None,
-                [
-                    [
-                        ("expiry", pymongo.ASCENDING),
-                        ("_created", pymongo.ASCENDING),
-                        ("state", pymongo.ASCENDING),
-                    ],
-                    [("item_id", pymongo.ASCENDING), ("state", pymongo.ASCENDING)],
-                    [("publish_sequence_no", pymongo.ASCENDING)],
-                    [("queue_state", pymongo.ASCENDING)],
-                ],
-                False,
-            ),
-        ),
         (
             "activity",
             (
@@ -120,107 +87,6 @@ __entities__ = OrderedDict(
             ),
         ),
         (
-            "archive_versions",
-            (
-                None,
-                [
-                    [
-                        ("_id_document", pymongo.ASCENDING),
-                        ("_current_version", pymongo.ASCENDING),
-                    ]
-                ],
-                False,
-            ),
-        ),
-        (
-            "ingest",
-            (
-                None,
-                [
-                    [
-                        ("expiry", pymongo.ASCENDING),
-                        ("ingest_provider", pymongo.ASCENDING),
-                    ],
-                    [("guid", pymongo.ASCENDING)],
-                ],
-                False,
-            ),
-        ),
-        (
-            "publish_queue",
-            (
-                None,
-                [
-                    [
-                        ("_created", pymongo.DESCENDING),
-                        ("state", pymongo.ASCENDING),
-                        ("destination.delivery_type", pymongo.ASCENDING),
-                    ],
-                    [
-                        ("item_id", pymongo.ASCENDING),
-                        ("item_version", pymongo.ASCENDING),
-                    ],
-                    [
-                        ("state", pymongo.ASCENDING),
-                        ("destination.delivery_type", pymongo.ASCENDING),
-                    ],
-                    [("subscriber_id", pymongo.ASCENDING)],
-                    [("_updated", pymongo.DESCENDING)],
-                    [("ingest_provider", pymongo.ASCENDING)],
-                ],
-                False,
-            ),
-        ),
-        (
-            "archived",
-            (
-                None,
-                [
-                    [("archived_id", pymongo.ASCENDING), {"unique": True}],
-                    [("item_id", pymongo.ASCENDING)],
-                ],
-                False,
-            ),
-        ),
-        (
-            "legal_archive",
-            (
-                None,
-                [
-                    [("versioncreated", pymongo.DESCENDING)],
-                ],
-                False,
-            ),
-        ),
-        (
-            "legal_archive_versions",
-            (
-                None,
-                [
-                    [
-                        ("_id_document", pymongo.ASCENDING),
-                        ("_current_version", pymongo.ASCENDING),
-                    ]
-                ],
-                False,
-            ),
-        ),
-        ("legal_publish_queue", (None, [[("_updated", pymongo.DESCENDING)]], False)),
-        ("dictionaries", ("dictionaries.json", "", True)),
-        ("ingest_providers", ("ingest_providers.json", "", True)),
-        ("search_providers", ("search_providers.json", "", True)),
-        ("products", ("products.json", "", True)),
-        ("subscribers", ("subscribers.json", "", True)),
-        ("workspaces", ("workspaces.json", "", True)),
-        (
-            "item_comments",
-            (
-                None,
-                [[("item", pymongo.ASCENDING), ("_created", pymongo.DESCENDING)]],
-                True,
-            ),
-        ),
-        (
             "audit",
             (
                 None,
@@ -260,13 +126,52 @@ def get_filepath(filename, path=None):
             return filepath
 
 
+def _index_keys(keys):
+    return [
+        (field, int(direction) if isinstance(direction, float) else direction)
+        for field, direction in keys
+    ]
+
+
+def drop_stale_indexes():
+    """Drop mongo indexes whose keys no longer match their definition.
+
+    Mongo refuses to create an index under an existing name with different keys,
+    and Eve only recreates indexes whose options changed, so `app.init_indexes`
+    fails on databases created before such a change.
+    """
+    for resource, resource_config in app.config["DOMAIN"].items():
+        mongo_indexes = resource_config.get("mongo_indexes__init")
+        if not mongo_indexes:
+            continue
+
+        prefix = resource_config.get("mongo_prefix", "MONGO")
+        db = app.data.pymongo(resource, prefix).db
+        source = app.config["SOURCES"][resource]["source"]
+        collections = [db[source]]
+        if resource_config.get("versioning"):
+            collections.append(db["%s_versions" % source])
+
+        for coll in collections:
+            existing = coll.index_information()
+            for name, value in mongo_indexes.items():
+                if name not in existing:
+                    continue
+                keys = value[0] if isinstance(value, tuple) else value
+                if _index_keys(existing[name]["key"]) != _index_keys(keys):
+                    logger.info(
+                        "Dropping index %s on %s, its keys changed", name, coll.name
+                    )
+                    coll.drop_index(name)
+
+
 class AppInitializeWithDataCommand(superdesk.Command):
     """Initialize application with predefined data for various entities.
 
-    Entities supported: [roles, users, desks, stages, groups, vocabularies, validators, content_templates].
+    Entities supported: the keys of `__entities__`.
     If no --entity-name parameter is supplied, all the entities are inserted.
-    The entities [vocabularies, validators] will be updated with the predefined data if it already exists,
-    no action will be taken for the other entities.
+    Entities flagged with `do_patch` are updated with the predefined data if it already exists,
+    no action is taken for the other entities.
     """
 
     option_list = [
@@ -296,6 +201,7 @@ class AppInitializeWithDataCommand(superdesk.Command):
         logger.info("Config: %s", app.config["APP_ABSPATH"])
 
         # create indexes in mongo
+        drop_stale_indexes()
         app.init_indexes()
         app.is_initialize_data = True
 

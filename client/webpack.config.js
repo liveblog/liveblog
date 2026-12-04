@@ -59,6 +59,28 @@ const shouldExclude = function(modulePath) {
     return !validModules.some((app) => modulePath.indexOf(app) > -1);
 };
 
+// VersionEmbedScriptPlugin emits a copy of `embed.js` under `<version>/embed.js`,
+// since `/embed.js` is redirected to the versioned path on hosted instances
+class VersionEmbedScriptPlugin {
+    apply(compiler) {
+        const version = require(path.join(__dirname, 'package.json')).version;
+
+        compiler.hooks.thisCompilation.tap('VersionEmbedScriptPlugin', (compilation) => {
+            compilation.hooks.processAssets.tap(
+                {
+                    name: 'VersionEmbedScriptPlugin',
+                    stage: webpack.Compilation.PROCESS_ASSETS_STAGE_REPORT,
+                },
+                (assets) => {
+                    if (assets['embed.js']) {
+                        compilation.emitAsset(`${version}/embed.js`, assets['embed.js']);
+                    }
+                }
+            );
+        });
+    }
+}
+
 module.exports = (env, argv) => {
     const mode = (argv && argv.mode) || process.env.NODE_ENV || 'development';
 
@@ -104,12 +126,16 @@ module.exports = (env, argv) => {
                 'window.jQuery': 'jquery',
                 moment: 'moment',
             }),
+            // moment's dynamic locale require bundles every locale; keep the ones we have catalogs for
+            new webpack.ContextReplacementPlugin(/moment[\\/]locale$/, /^\.\/(pt-br|es|de|fr|nb|fi|nl|cs)$/),
             new webpack.DefinePlugin({
                 __SUPERDESK_CONFIG__: JSON.stringify(sdConfig),
+                __I18N_PSEUDO__: JSON.stringify(mode !== 'production'),
             }),
             new ForkTsCheckerWebpackPlugin({
                 async: true,
             }),
+            new VersionEmbedScriptPlugin(),
             new CopyPlugin({
                 patterns: [
                     { from: 'app/fonts', to: 'fonts' },
@@ -225,6 +251,10 @@ module.exports = (env, argv) => {
                 {
                     test: /\.(png|gif|jpeg|jpg|woff|woff2|eot|ttf|svg)(\?.*$|$)/,
                     type: 'asset/resource',
+                },
+                {
+                    test: /\.pot?$/,
+                    loader: path.resolve(__dirname, 'loaders/po-loader.js'),
                 },
                 {
                     test: /\.ng1$/,

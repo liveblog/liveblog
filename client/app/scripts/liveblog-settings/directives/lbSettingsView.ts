@@ -3,6 +3,7 @@
  * correct settings entries and window title
  */
 import _ from 'lodash';
+import { t } from 'liveblog-common/i18n';
 
 const filterSupportTools = (settings, session, usersService) => {
     if (!usersService.isSupport(session.identity)) {
@@ -12,7 +13,7 @@ const filterSupportTools = (settings, session, usersService) => {
     return settings;
 };
 
-const lbSettingsView = ($route, superdesk, pageTitle, session, usersService) => {
+const lbSettingsView = ($route, superdesk, pageTitle, session, usersService, gettextCatalog) => {
     return {
         scope: {},
         transclude: true,
@@ -26,10 +27,10 @@ const lbSettingsView = ($route, superdesk, pageTitle, session, usersService) => 
             });
 
             scope.currentRoute = $route.current;
-            pageTitle.setUrl(_.capitalize(gettext('Settings')));
+            pageTitle.setUrl(_.capitalize(t('Settings')));
 
             if (scope.currentRoute.$$route.label !== 'Settings') {
-                pageTitle.setWorkspace(_.capitalize(gettext(scope.currentRoute.$$route.label)));
+                pageTitle.setWorkspace(_.capitalize(gettextCatalog.getString(scope.currentRoute.$$route.label)));
             } else {
                 pageTitle.setWorkspace(null);
             }
@@ -39,6 +40,6 @@ const lbSettingsView = ($route, superdesk, pageTitle, session, usersService) => 
     };
 };
 
-lbSettingsView.$inject = ['$route', 'superdesk', 'pageTitle', 'session', 'usersService'];
+lbSettingsView.$inject = ['$route', 'superdesk', 'pageTitle', 'session', 'usersService', 'gettextCatalog'];
 
 export { lbSettingsView };

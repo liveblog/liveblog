@@ -19,7 +19,7 @@
             <div class="active"
                  ng-show="user.is_enabled"
                  ng-if="!profile && user._id && !dirty"
-                 sd-tooltip="{{ _active ? 'Deactivate user' : 'Activate user' | translate }}"
+                 sd-tooltip="{{ _active ? ('Deactivate user' | translate) : ('Activate user' | translate) }}"
                  flow="left">
                 <span sd-switch ng-model="user.is_active" ng-click="toggleStatus(user.is_active)"></span>
             </div>
@@ -86,7 +86,7 @@
                     <div class="sd-line-input__message" ng-show="userForm.username.$error.unique || error.username.conflict" sd-valid-error translate>sorry, this username is already taken.</div>
                     <div class="sd-line-input__message" ng-show="userForm.username.$error.pattern" sd-valid-info>
                         <i class="icon-info-sign-warning"></i>
-                        <span translate>please use only letters (a-z), numbers (0-9), dashes (&mdash;), underscores (_), apostrophes (') and periods (.)</span>
+                        <span translate>please use only letters (a-z), numbers (0-9), hyphens (-), underscores (_), apostrophes (') and periods (.)</span>
                     </div>
                 </div>
             </div>
@@ -96,7 +96,7 @@
                     <label class="form-label" translate>password</label>
                 </div>
                 <div class="form__row-item" style="text-align:right;">
-                    <span class="change-btn btn btn--hollow btn--primary btn--small" ng-click="show.reset_password = !show.reset_password" ng-show="!show.reset_password">reset password</span>
+                    <span class="change-btn btn btn--hollow btn--primary btn--small" ng-click="show.reset_password = !show.reset_password" ng-show="!show.reset_password" translate>Reset password</span>
                 </div>
             </div>
 
@@ -105,7 +105,7 @@
                     <label class="form-label" translate>password</label>
                 </div>
                 <div class="form__row-item" style="text-align:right;">
-                    <span class="change-btn btn btn--hollow btn--primary btn--small" ng-click="show.change_password = !show.change_password" ng-show="!show.change_password">change password</span>
+                    <span class="change-btn btn btn--hollow btn--primary btn--small" ng-click="show.change_password = !show.change_password" ng-show="!show.change_password" translate>Change password</span>
                 </div>
             </div>
 
@@ -124,7 +124,7 @@
                     </div>
                     <div class="sd-line-input__message" ng-show="error.email" sd-valid-info>
                         <i class="icon-info-sign-warning"></i>
-                        <span translate>{{error.email}}</span>
+                        <span>{{ error.email | translate }}</span>
                     </div>
                     <div class="sd-line-input__message" ng-show="userForm.email.$error.unique || error.email.unique" sd-valid-error translate>sorry, a user with this email already exists</div>
                 </div>
@@ -133,10 +133,7 @@
             <div sd-info-item class="user_role field__language liveblog_hidden form__row">
                 <div class="sd-line-input sd-line-input--is-select">
                     <label class="sd-line-input__label" for="user_language" translate>Language</label>
-                    <select class="sd-line-input__select" ng-focus="focused()" ng-model="user.language" name="user_language" id="user_language" ng-options="lang.code as lang.nativeName for lang in languages"></select>
-                    <div class="sd-line-input__hint">
-                        <a href="https://www.transifex.com/projects/p/superdesk/" target="_blank" class="sd-blue">{{ "Help us translate Superdesk" | translate }}</a>
-                    </div>
+                    <select class="sd-line-input__select" ng-focus="focused()" ng-model="$root.lbProfileLanguage(user)" ng-model-options="{getterSetter: true}" name="user_language" id="user_language" ng-options="lang.code as lang.nativeName for lang in $root.lbLanguages"></select>
                 </div>
             </div>
 
@@ -179,7 +176,7 @@
 
             <div class="form__row" sd-info-item ng-hide="!$root.config.features.slackNotifications">
                 <div class="sd-line-input">
-                    <label class="sd-line-input__label" for="slack_username">Slack Username</label>
+                    <label class="sd-line-input__label" for="slack_username" translate>Slack Username</label>
                     <input class="sd-line-input__input" type="text" name="slack_username" id="slack_username" ng-model="user.slack_username">
                     <span class="sd-line-input__hint" translate>Your Slack user name without the leading @</span>
                 </div>
@@ -230,15 +227,15 @@
 <div sd-modal data-model="features.reset_user_password && show.reset_password && user._id" class="modal--tabs">
     <div class="modal__header">
         <button class="modal__close pull-right" ng-click="show.reset_password = false"><i class="icon-close-small"></i></button>
-        <h3 class="modal__heading">Reset password</h3>
+        <h3 class="modal__heading" translate>Reset password</h3>
     </div>
     <div class="modal__body" sd-reset-password>
         <div class="modal__body-content">
-            <p translate>Do you want to reset the password for user {{ user.full_name}} ?</p>
+            <p translate translate-params-name="user.full_name | i18nParam">Do you want to reset the password for user {{name}}?</p>
         </div>
         <div class="modal__body-footer">
-            <button class="btn" ng-click="show.reset_password = false">Cancel</button>
-            <button class="btn btn--primary" ng-click="resetPassword()">Reset password</button>
+            <button class="btn" ng-click="show.reset_password = false" translate>Cancel</button>
+            <button class="btn btn--primary" ng-click="resetPassword()" translate>Reset password</button>
         </div>
     </div>
 </div>
@@ -246,28 +243,28 @@
 <div sd-modal data-model="features.reset_user_password && show.change_password && user._id" class="modal--tabs">
     <div class="modal__header">
         <button class="modal__close pull-right" ng-click="show.change_password = false"><i class="icon-close-small"></i></button>
-        <h3 class="modal__heading">Change password</h3>
+        <h3 class="modal__heading" translate>Change password</h3>
     </div>
     <div class="modal__body" sd-change-password>
         <div class="modal__body-content">
             <form name="changePasswordForm">
                 <div class="content">
                     <div class="field">
-                        <label translate>current</label>
+                        <label translate>Current password</label>
                         <input name="old" type="password" ng-model="oldPwd" required>
-                        <p sd-valid-error ng-show="oldPasswordInvalid">sorry, but this is not the original password.</p>
+                        <p sd-valid-error ng-show="oldPasswordInvalid" translate>Sorry, but this is not the current password.</p>
                     </div>
 
                     <div class="field">
-                        <label translate>new</label>
+                        <label translate>New password</label>
                         <input sd-password-strength name="new" type="password" ng-model="newPwd" required>
                     </div>
 
                     <div class="field">
-                        <label translate>confirm</label>
+                        <label translate>Confirm new password</label>
                         <input name="confirm" type="password" ng-model="_confirm" required
                                 sd-password-confirm ng-model="_confirm" data-password="newPwd">
-                        <p sd-valid-error ng-show="changePasswordForm.confirm.$error.confirm">confirm doesn't match new password yet.</p>
+                        <p sd-valid-error ng-show="changePasswordForm.confirm.$error.confirm" translate>The confirmation does not match the new password yet.</p>
                     </div>
                 </div>
             </form>

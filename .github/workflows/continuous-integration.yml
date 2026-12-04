@@ -79,17 +79,38 @@ jobs:
       shell: bash
       run: npm run lint
 
+    - name: Type-check client
+      working-directory: ./client
+      shell: bash
+      run: npm run typecheck
+
+    - name: Check translation catalogs
+      working-directory: ./client
+      shell: bash
+      run: npm run i18n:check
+
   e2e:
-    name: e2e (${{ matrix.shardIndex }}/${{ matrix.shardTotal }})
+    name: e2e ${{ matrix.ui }} (${{ matrix.shardIndex }}/${{ matrix.shardTotal }})
     runs-on: ubuntu-24.04
+
+    env:
+      # The backend here is plain http; the embed calls the API over https by default.
+      EMBED_PROTOCOL: 'http://'
 
     # Each shard is its own job with its own databases: every test wipes and
     # reseeds them, so the specs cannot share a backend across parallel workers.
     strategy:
       fail-fast: false
       matrix:
+        # classic and refreshed UI (playwright.config.ts projects)
+        ui: [classic, refresh]
         shardIndex: [1, 2, 3, 4]
         shardTotal: [4]
+        include:
+          - ui: classic
+            project: chromium
+          - ui: refresh
+            project: chromium-refresh
 
     services:
       mongodb:
@@ -129,4 +150,4 @@ jobs:
     - name: Run Playwright e2e tests
       working-directory: ./client/e2e
       shell: bash
-      run: npx playwright test --reporter=line --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
+      run: npx playwright test --project=${{ matrix.project }} --reporter=line --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}

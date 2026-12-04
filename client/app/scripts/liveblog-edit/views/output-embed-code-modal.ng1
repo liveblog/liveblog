@@ -1,7 +1,7 @@
 <div sd-modal data-model="settings.outputEmbedModal" class="advertising">
     <div class="modal__header">
         <button class="modal__close pull-right" ng-click="settings.outputEmbedModal = false"><i class="icon-close-small"></i></button>
-        <h3 class="modal__heading" translate><span translate>Embed code for</span>&nbsp;<strong>{{ settings.output.name}} </strong><span translate>output channel</span></h3>
+        <h3 class="modal__heading" translate translate-params-name="settings.output.name | i18nParam">Embed code for <strong>{{name}}</strong> output channel</h3>
     </div>
     <div class="modal__body">
         <div class="item-creation">

@@ -6,6 +6,7 @@ const del = require('del');
 const path = require('path');
 const nunjucks = require('nunjucks');
 const dateFilter = require('nunjucks-date-filter');
+const { CLIEngine } = require('eslint');
 
 const { ThemeTemplatesLoader } = require('liveblog-shared-tools');
 const { ampifyFilter, addtenFilter, decodeUri, fixXDomainEmbed } = require('./misc/filters');
@@ -159,82 +160,119 @@ const paths = {
   templates: path.resolve(inputPath, 'templates/*.html')
 };
 
-gulp.task('lint', () =>
-  gulp.src([
+// Errors only, like `eslint --quiet`.
+gulp.task('lint', (done) => {
+  const cli = new CLIEngine();
+  const report = cli.executeOnFiles([
     path.resolve(inputPath, 'js/**/*.js'),
     path.resolve(inputPath, 'gulpfile.js')
-  ])
-  .pipe(plugins.eslint({ quiet: true }))
-  .pipe(plugins.eslint.format())
-  .pipe(plugins.eslint.failAfterError())
-);
+  ]);
+  const errors = CLIEngine.getErrorResults(report.results);
 
-gulp.task('precomp-parent-templates', precompileParentTemplates(theme, nunjucksEnv));
+  if (errors.length > 0) {
+    process.stdout.write(cli.getFormatter()(errors));
+    return done(new Error(`ESLint found ${report.errorCount} error(s)`));
+  }
+  return done();
+});
 
-gulp.task('precomp-theme-templates', precompileThemeTemplates(theme, nunjucksEnv));
+const cleanCss = () => del(['dist/*.css']);
+const cleanJs = () => del(['dist/*.js']);
 
-gulp.task('browserify', ['clean-js'], doBrowserify(theme, paths, inputPath));
+const precompParentTemplates = precompileParentTemplates(theme, nunjucksEnv);
+const precompThemeTemplates = precompileThemeTemplates(theme, nunjucksEnv);
+const bundleTemplates = gulp.parallel(precompParentTemplates, precompThemeTemplates);
+const browserifyJs = gulp.series(cleanJs, doBrowserify(theme, paths, inputPath));
+const bundlejsTask = gulp.series(gulp.parallel(bundleTemplates, browserifyJs), bundleJs(theme));
+const lessTask = gulp.series(cleanCss, compileLess(theme, inputPath));
 
-gulp.task('bundle-templates', ['precomp-parent-templates', 'precomp-theme-templates']);
-
-gulp.task('bundlejs', ['bundle-templates', 'browserify'], bundleJs(theme));
-
-gulp.task('less', ['clean-css'], compileLess(theme, inputPath));
-
-gulp.task('amp-validate', [], ampValidate);
+// Both merge their entry into dist/rev-manifest.json, so they run in sequence.
+const assets = gulp.series(lessTask, bundlejsTask);
 
 // Inject API response into template for dev/test purposes.
 const extraParams = {apiHost, protocol, blogId};
-gulp.task('index-inject', ['less', 'bundlejs'], indexInject(theme, apiResponse, nunjucksEnv, inputPath, extraParams));
+const injectIndex = indexInject(theme, apiResponse, nunjucksEnv, inputPath, extraParams);
 
 // Inject jinja/nunjucks template for production use.
-gulp.task('template-inject', ['less', 'bundlejs'], templateInject(theme, inputPath));
+const injectTemplate = templateInject(theme, inputPath);
 
 // Replace assets paths in theme.json file and reload options.
-gulp.task('theme-replace', ['bundlejs', 'less'], themeReplace(theme, paths, loadThemeJSON));
+const replaceTheme = themeReplace(theme, paths, loadThemeJSON);
 
-gulp.task('server', ['install', 'bundlejs', 'less', 'index-inject'], () => {
+const startServer = (done) => {
   plugins.connect.server({
     port: 8008,
     root: '.',
     fallback: 'index.html',
     livereload: true
   });
-});
+  done();
+};
+
+const install = () => {
+  if (SYSTEM_THEMES.indexOf(theme.name) === -1)
+    plugins.util.log('ATTENTION: Make sure you ran gulp wire-deps before install step');
+
+  return gulp.src([path.resolve(`${CWD}/package.json`)]).pipe(plugins.install());
+};
+
+gulp.task('precomp-parent-templates', precompParentTemplates);
+
+gulp.task('precomp-theme-templates', precompThemeTemplates);
+
+gulp.task('browserify', browserifyJs);
+
+gulp.task('bundle-templates', bundleTemplates);
+
+gulp.task('bundlejs', bundlejsTask);
+
+gulp.task('less', lessTask);
+
+// tasks/amp.js does not export `ampValidate`, so this task is a no-op until it does.
+gulp.task('amp-validate', ampValidate || ((done) => done()));
+
+gulp.task('index-inject', gulp.series(assets, injectIndex));
+
+gulp.task('template-inject', gulp.series(assets, injectTemplate));
+
+gulp.task('theme-replace', gulp.series(assets, replaceTheme));
+
+gulp.task('server', gulp.series(assets, injectIndex, startServer));
 
 // Watch
-gulp.task('watch-static', ['server'], () => {
-  var js = gulp.watch(paths.js, ['bundlejs', 'index-inject'])
-    , less = gulp.watch(paths.less, ['less', 'index-inject'])
-    , templates = gulp.watch(paths.templates, ['index-inject']);
+gulp.task('watch-static', gulp.series('server', (done) => {
+  const rebuild = gulp.series(assets, injectIndex);
+  var js = gulp.watch(paths.js, rebuild)
+    , less = gulp.watch(paths.less, rebuild)
+    , templates = gulp.watch(paths.templates, rebuild);
 
   [js, less, templates].forEach((el, i) => {
     el.on('error', (e) => {
       console.error(e.toString());
     });
   });
+  done();
+}));
+
+// Standalone task: builds do not install dependencies.
+gulp.task('install', install);
+
+gulp.task('wire-deps', wireDeps(theme));
+
+gulp.task('set-production', (done) => {
+  process.env.NODE_ENV = "production";
+  done();
 });
 
-gulp.task('install', [], () => {
-  if (SYSTEM_THEMES.indexOf(theme.name) === -1)
-    plugins.util.log('ATTENTION: Make sure you ran gulp wire-deps before install step');
+gulp.task('clean-css', cleanCss);
 
-  gulp.src([path.resolve(`${CWD}/package.json`)]).pipe(plugins.install());
-});
+gulp.task('clean-js', cleanJs);
 
-gulp.task('wire-deps', [], wireDeps(theme));
+gulp.task('production', gulp.series(assets, gulp.parallel(replaceTheme, injectTemplate)));
 
-gulp.task('set-production', () => { process.env.NODE_ENV = "production"; });
-
-gulp.task('clean-css', () => del(['dist/*.css']));
-
-gulp.task('clean-js', () => del(['dist/*.js']));
-
-gulp.task('production', ['install', 'bundlejs', 'less', 'theme-replace', 'template-inject']);
-
-gulp.task('default', ['set-production', 'production']);
+gulp.task('default', gulp.series('set-production', 'production'));
 
 // Default build for development
-gulp.task('devel', ['install', 'bundlejs', 'less', 'theme-replace', 'index-inject']);
+gulp.task('devel', gulp.series(assets, gulp.parallel(replaceTheme, injectIndex)));
 
 module.exports = gulp;

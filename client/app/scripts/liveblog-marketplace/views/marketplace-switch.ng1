@@ -1,10 +1,11 @@
 <div class="form-group">
     <label for="inputTitle" class="control-label" translate>Market</label>
     <div class="form-input relative">
-        <span class="blog-status">{{ marketEnabled ? 'Marketed' : 'Private' | translate }}</span>
+        <span class="blog-status" ng-if="marketEnabled" translate>Marketed</span>
+        <span class="blog-status" ng-if="!marketEnabled" translate translate-context="blog">Private</span>
         <span
             style="display: block"
-            sd-tooltip="{{ marketEnabled ? 'Keep private' : 'Show in market' | translate }}"
+            sd-tooltip="{{ marketEnabled ? ('Keep private' | translate) : ('Show in market' | translate) }}"
             data-flow="right">
             <span
                 class="pull-left"

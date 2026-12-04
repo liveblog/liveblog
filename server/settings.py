@@ -13,26 +13,36 @@
 import os
 import arrow
 
-from superdesk.default_settings import CORE_APPS as core_apps
 from celery.schedules import crontab
 
-# these apps below are not used in Liveblog and because of that
-# they produce some errors given their missing configurations
-EXCLUDED_APPS = [
-    "apps.archived",
-    # db and users are replaced with local one in liveblog
-    "apps.auth.db",
-    "superdesk.users",
-    "content_api.publish",
-    "content_api.items",
-    "content_api.tokens",
-    "content_api.items_versions",
-    "content_api.api_audit",
-    "content_api.search",
+# The Superdesk apps the server depends on, listed explicitly. superdesk-core's
+# default CORE_APPS loads every newsroom app (publishing, ingest, legal archive,
+# search, templates and so on) and Liveblog uses none of those.
+# The order is the order superdesk-core loads them in; keep it when adding one.
+CORE_APPS = [
+    "apps.auth",
+    "superdesk.roles",
+    "superdesk.storage",
+    "superdesk.backend_meta",
+    "superdesk.server_config",
+    "apps.client_config",
+    "superdesk.attachments",
+    "superdesk.upload",
+    "superdesk.download",
+    "superdesk.sequences",
+    "superdesk.notification",
+    "superdesk.data_updates",
+    "superdesk.activity",
+    "superdesk.audit",
+    "superdesk.vocabularies",
+    "superdesk.commands",
+    "superdesk.media",
+    "apps.preferences",
+    "apps.privilege",
+    # superdesk.users and apps.auth.db are replaced by liveblog.users and
+    # liveblog.auth, which subclass them.
+    "liveblog.auth",
 ]
-
-CORE_APPS = [app for app in core_apps if app not in EXCLUDED_APPS]
-CORE_APPS.append("liveblog.auth")
 
 
 try:
@@ -146,6 +156,17 @@ CELERY_TASK_PROTOCOL = 1
 
 CELERY_TASK_IGNORE_RESULT = False
 
+# Replace a Celery pool process after this many tasks, or once its peak RSS
+# exceeds this many KiB (checked after each task). 0 disables either limit
+# (billiard rejects 0, so it maps to None). superdesk loads this config with
+# namespace="CELERY", so only CELERY_WORKER_* names reach Celery, not CELERYD_*.
+CELERY_WORKER_MAX_TASKS_PER_CHILD = (
+    env("CELERY_WORKER_MAX_TASKS_PER_CHILD", 1000) or None
+)
+CELERY_WORKER_MAX_MEMORY_PER_CHILD = (
+    env("CELERY_WORKER_MAX_MEMORY_PER_CHILD", 307200) or None
+)
+
 CELERYBEAT_SCHEDULE_FILENAME = env(
     "CELERYBEAT_SCHEDULE_FILENAME", "./celerybeatschedule.db"
 )
@@ -176,30 +197,14 @@ CLOUDFLARE_ZONE_TAG = env("CLOUDFLARE_ZONE_TAG", "")
 LIVEBLOG_ZENDESK_EMAIL = env("LIVEBLOG_ZENDESK_EMAIL", "")
 
 INSTALLED_APPS = [
-    "apps.auth",
-    "apps.preferences",
-    "superdesk.roles",
-    "superdesk.upload",
-    "superdesk.notification",
-    "superdesk.activity",
-    "superdesk.sequences",
-    "superdesk.vocabularies",
-    "superdesk.commands",
-    "superdesk.io",
-    "superdesk.publish",
-    "apps.archive",
-    "apps.desks",
-    "apps.stages",
-    "apps.privilege",
-    "apps.legal_archive",
-    "apps.archive_broadcast",
-    "apps.content_types",
+    "liveblog.notifications",
     "liveblog.tenancy",
     "liveblog.migration",
     "liveblog.core",
     "liveblog.users",
     "liveblog.liveblog_users",
     "liveblog.prepopulate",
+    "liveblog.archive",
     "liveblog.blogs",
     "liveblog.posts",
     "liveblog.items",
@@ -347,11 +352,6 @@ CONTENT_EXPIRY_MINUTES = 43200
 # to 200 (1000/5).
 MAX_SEARCH_DEPTH = -1
 
-# Defines the maximum value of Ingest Sequence Number after which the value will start from 1
-MAX_VALUE_OF_INGEST_SEQUENCE = 9999
-
-DAYS_TO_KEEP = int(env("INGEST_ARTICLES_TTL", "2"))
-
 WS_HOST = env("WSHOST", "0.0.0.0")
 WS_PORT = env("WSPORT", "5100")
 
@@ -424,6 +424,17 @@ STRIPE_WEBHOOK_SECRET = env("STRIPE_WEBHOOK_SECRET", "")
 STRIPE_BILLING_REQUIRED = env("STRIPE_BILLING_REQUIRED", False)
 
 STRIPE_PRICING_URL = env("STRIPE_PRICING_URL", "https://liveblog.pro/en/pricing/")
+
+# Google Ads conversion tracking for signups and purchases. Disabled while the
+# tag id is empty. The labels come from the conversion actions in Google Ads.
+GOOGLE_ADS_TAG_ID = env("GOOGLE_ADS_TAG_ID", "")
+GOOGLE_ADS_SIGNUP_LABEL = env("GOOGLE_ADS_SIGNUP_LABEL", "")
+GOOGLE_ADS_PURCHASE_LABEL = env("GOOGLE_ADS_PURCHASE_LABEL", "")
+
+# Identifies the Terms of Use a new account agrees to at registration. It is
+# stored with every acceptance record, so it has to change whenever the
+# published terms change.
+TERMS_VERSION = env("TERMS_VERSION", "2018-03-09")
 
 # Settings to NO_TAKES for PACKAGES in ARCHIVE
 NO_TAKES = True
