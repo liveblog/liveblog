@@ -8,5 +8,5 @@ sleep 5
 cd /opt/liveblog/server
 
 python3 manage.py app:initialize_data;
-python3 manage.py users:create -u admin -p admin -e 'admin@example.com' --admin ;
+python3 manage.py liveblog:create_admin -u admin -p admin -e 'admin@example.com' ;
 python3 manage.py register_local_themes ;

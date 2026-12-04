@@ -1,5 +1,5 @@
 gunicorn==23.0.0
-honcho==1.0.1
+honcho==2.0.0
 newrelic>=2.66,<2.67
 Flask-Caching>=2.3,<2.6
 Flask-Cors==3.0.9

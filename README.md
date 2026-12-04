@@ -43,16 +43,16 @@ Here it is assumed you are running Ubuntu Linux 20.04.6 LTS
     libncurses5-dev libreadline-dev libsqlite3-dev
     ```
 
-- Install pyenv for Python environment management since we make use of Python 3.8:
+- Install pyenv for Python environment management since we make use of Python 3.12:
 
     ```sh
     $ curl https://pyenv.run | bash
     ```
 
-- Install Python 3.8 using pyenv:
+- Install Python 3.12 using pyenv:
 
     ```sh
-    $ pyenv install 3.8.20
+    $ pyenv install 3.12.3
     ```
 
 - Install volta, which installs the Node.js version pinned in `client/package.json`:
@@ -70,31 +70,34 @@ Here it is assumed you are running Ubuntu Linux 20.04.6 LTS
     $ docker-compose -f docker/docker-compose-dev-services.yml up
     ```
 
+  The services are Elasticsearch 8 and MongoDB 8, with their data under `data/elastic8` and `data/mongodb8`. Containers left from the Elasticsearch 1.7 and MongoDB 3.4 setup use the same ports, so stop them first (`docker stop elasticsearch mongodb`), and run `./scripts/dev/setup.sh --reinit` if you use the dev scripts.
+
 - Create a virtual environment and install server dependencies:
 
     ```sh
     $ cd server
-    $ pyenv virtualenv 3.8.20 env
+    $ pyenv virtualenv 3.12.3 env
     $ pyenv activate env
-    $ pip install "pip==20.2.3"
     $ pip install -r requirements.txt
     ```
-
-  The exact pip version matters: `requirements.txt` pins `Flask` and `elasticsearch` to versions that Eve and eve-elastic declare incompatible, and only pip's legacy resolver accepts that.
 
 - Add the default data:
 
     ```sh
     $ python3 manage.py app:initialize_data;
-    $ python3 manage.py users:create -u admin -p admin -e 'admin@example.com' --admin ;
+    $ python3 manage.py liveblog:create_admin -u admin -p admin -e 'admin@example.com' ;
     $ python3 manage.py register_local_themes ;
     ```
+
+  `liveblog:create_admin` creates the administrator together with the tenant it owns. Core's `users:create` writes a user without a tenant, which can log in but cannot create a blog.
 
 - Start the server within the virtual environment:
 
     ```sh
     $ honcho -f ../docker/Procfile-dev start
     ```
+
+  This runs the API on hypercorn (restarted when a Python file changes), the websocket server, a Celery worker and Celery beat. The API listens on `PORT` (default 5000; on macOS the AirPlay Receiver usually holds 5000, so set `PORT=5001` and `SUPERDESK_URL=http://localhost:5001/api`), the websocket server on `WSPORT` (default 5100).
 
 #### Configure the client
 
@@ -158,7 +161,7 @@ You can now access your local setup at http://localhost:9000 (user: admin, passw
     $ docker-compose -p lbdemo -f ./docker-compose-dev.yml run superdesk ./scripts/fig_wrapper.sh bash -c "\
     python3 manage.py app:initialize_data ;\
     echo '+++ sample data was prepopulated' ;\
-    python3 manage.py users:create -u admin -p admin -e 'admin@example.com' --admin ;\
+    python3 manage.py liveblog:create_admin -u admin -p admin -e 'admin@example.com' ;\
     echo '+++ new user has been created' ;\
     python3 manage.py register_local_themes ;\
     echo '+++ liveblog: local themes were registered';"
@@ -198,9 +201,9 @@ The production bundle is written to `client/dist`; serve it with any static file
 
 **Worker recycling**
 
-Gunicorn and Celery replace their worker processes periodically as a safety net against memory growth. Set any of these to `0` to disable that limit.
+Hypercorn and Celery replace their worker processes periodically as a safety net against memory growth. Set any of these to `0` to disable that limit.
 
-- `WEB_MAX_REQUESTS` (default `1000`): requests a gunicorn worker serves before it is restarted.
+- `WEB_MAX_REQUESTS` (default `1000`): requests a hypercorn worker serves before it is restarted.
 - `WEB_MAX_REQUESTS_JITTER` (default `100`): random extra requests added per worker, so workers do not all restart at once.
 - `CELERY_WORKER_MAX_TASKS_PER_CHILD` (default `1000`): tasks a Celery pool process runs before it is replaced.
 - `CELERY_WORKER_MAX_MEMORY_PER_CHILD` (default `307200`, in KiB): peak resident memory after which a Celery pool process is replaced once its current task finishes.
@@ -222,6 +225,6 @@ You can also just tell Claude "set me up to run liveblog" or "start liveblog"
 in plain English. The underlying scripts live in [`scripts/dev/`](scripts/dev/)
 and can be run directly (`./scripts/dev/up.sh`) if you prefer not to use Claude
 Code. Prerequisites: Docker, [pyenv](https://github.com/pyenv/pyenv) with a
-`3.8` virtualenv named `liveblog`, and [Volta](https://volta.sh). The
+`3.12` virtualenv named `liveblog`, and [Volta](https://volta.sh). The
 scripts check for these and tell you exactly what to install if anything's
 missing.

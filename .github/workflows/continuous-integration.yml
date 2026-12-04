@@ -73,9 +73,6 @@ jobs:
       run: pytest --ignore=src/ -v
 
   behave:
-    # Off on the async migration branch: features/environment.py does not import
-    # on current superdesk-core. The Elastic and Mongo PR of the branch re-enables it.
-    if: false
     runs-on: ubuntu-24.04
 
     services:
@@ -101,9 +98,10 @@ jobs:
 
     - uses: ./.github/actions/setup-server
 
+    # Scenarios listed in behave_expected_failures.txt must fail (see start_behave.py).
     - name: Run behave
       working-directory: ./server
-      run: behave --format progress2 --logging-level ERROR
+      run: python start_behave.py --format progress2 --logging-level ERROR
 
   client-lint:
     runs-on: ubuntu-24.04

@@ -12,7 +12,8 @@
 #   3. Brings up the backing services (Redis, Elasticsearch, MongoDB) in
 #      Docker and waits for Elasticsearch to answer.
 #   4. On first run only, initialises the database (sample data, an
-#      admin/admin user, and the local themes) — guarded by a sentinel file.
+#      admin/admin user with its own tenant, and the local themes), guarded
+#      by a sentinel file.
 #
 # Usage:
 #   ./scripts/dev/setup.sh            # normal first-time setup
@@ -66,16 +67,16 @@ docker info > /dev/null 2>&1  || fail "Docker is installed but not running. Star
 command -v pyenv > /dev/null || fail "pyenv is not installed. Install it from https://github.com/pyenv/pyenv"
 
 VENV_BIN="$(pyenv root)/versions/$LIVEBLOG_VENV/bin"
-if [ ! -x "$VENV_BIN/python" ]; then
+if [ ! -x "$VENV_BIN/python" ] || ! "$VENV_BIN/python" -c 'import sys; sys.exit(sys.version_info[:2] != (3, 12))'; then
     cat >&2 <<EOF
 
-[liveblog-setup] ERROR: the '$LIVEBLOG_VENV' pyenv virtualenv was not found at
+[liveblog-setup] ERROR: no Python 3.12 '$LIVEBLOG_VENV' pyenv virtualenv at
 [liveblog-setup]   $VENV_BIN
 
 [liveblog-setup] Create it with:
 
-[liveblog-setup]   pyenv install 3.8.20
-[liveblog-setup]   pyenv virtualenv 3.8.20 $LIVEBLOG_VENV
+[liveblog-setup]   pyenv install 3.12.3
+[liveblog-setup]   pyenv virtualenv 3.12.3 $LIVEBLOG_VENV
 
 [liveblog-setup] (If your virtualenv has a different name, re-run with
 [liveblog-setup]  LIVEBLOG_VENV=<name> ./scripts/dev/setup.sh)
@@ -92,10 +93,6 @@ log "using pyenv virtualenv '$LIVEBLOG_VENV' at $VENV_BIN"
 # ---- 1. Python dependencies ----
 
 log "installing Python dependencies into the '$LIVEBLOG_VENV' virtualenv (slow on a cold cache)"
-# Same pip as the production installs: its legacy resolver lets the pins in
-# requirements.txt override the ones in Eve and eve-elastic, which a current
-# resolver refuses.
-"$VENV_BIN/pip" install "pip==20.2.3"
 (cd "$SERVER_DIR" && "$VENV_BIN/pip" install -r requirements.txt -r dev-requirements.txt)
 
 # ---- 2. Client dependencies ----
@@ -106,6 +103,10 @@ log "installing client dependencies (Volta selects the pinned Node automatically
 # ---- 3. Backing services ----
 
 log "starting backing services (Redis, Elasticsearch, MongoDB) via docker compose"
+# Elasticsearch 8 runs as uid 1000 and cannot write a data directory that
+# Docker creates as root (on Linux, when it does not exist yet).
+mkdir -p "$REPO_ROOT/data/elastic8"
+chmod a+rwx "$REPO_ROOT/data/elastic8"
 docker compose -f "$COMPOSE_FILE" up -d
 
 log "waiting for Elasticsearch on :9200 (cold start can take a minute)"
@@ -136,25 +137,15 @@ log "MongoDB is up"
 # ---- 4. First-run database init (guarded by sentinel) ----
 
 if [ "$REINIT" = true ] || [ ! -f "$SETUP_SENTINEL" ]; then
-    log "initialising the database (sample data + admin user + local themes)"
+    log "initialising the database (sample data + admin user and tenant + local themes)"
 
     (cd "$SERVER_DIR" && "$VENV_BIN/python" manage.py app:initialize_data) \
         || fail "app:initialize_data failed — check 'docker compose -f docker/docker-compose-dev-services.yml logs'"
 
-    # users:create exits non-zero if the admin already exists. Tolerate only
-    # that case (relevant on --reinit against an existing DB); fail loudly on
-    # anything else, so a broken admin can't masquerade as a good setup.
-    create_out=""
-    if ! create_out=$( (cd "$SERVER_DIR" && "$VENV_BIN/python" manage.py \
-            users:create -u admin -p admin -e 'admin@example.com' \
-            -fn Frodo -ln Baggins --admin) 2>&1 ); then
-        if printf '%s' "$create_out" | grep -qiE 'already exists|duplicate|E11000'; then
-            log "admin user already exists; leaving it as-is"
-        else
-            printf '%s\n' "$create_out" >&2
-            fail "users:create failed (see output above)"
-        fi
-    fi
+    # A no-op when the admin already exists (--reinit against an existing DB).
+    (cd "$SERVER_DIR" && "$VENV_BIN/python" manage.py liveblog:create_admin \
+        -u admin -p admin -e 'admin@example.com' -fn Frodo -ln Baggins) \
+        || fail "liveblog:create_admin failed"
 
     (cd "$SERVER_DIR" && "$VENV_BIN/python" manage.py register_local_themes) \
         || fail "register_local_themes failed"

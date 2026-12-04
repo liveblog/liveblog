@@ -1,6 +1,14 @@
 import superdesk
 from superdesk.users import UsersResource
 from .services import LiveBlogSystemUsersService
+from . import commands  # noqa: F401 (registers the CLI command)
+
+
+def include_tenant_id(datasource):
+    """Core's users schema has no `tenant_id`, so Eve's read projection drops it.
+    Call after registration: an inclusion entry present before makes Eve skip the
+    schema fields."""
+    datasource["projection"]["tenant_id"] = 1
 
 
 def include_tenant_id(datasource):
