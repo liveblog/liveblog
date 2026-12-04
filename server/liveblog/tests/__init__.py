@@ -1,14 +1,14 @@
-from contextlib import contextmanager
+from contextlib import asynccontextmanager
 
 from flask import g
 from superdesk import get_resource_service
 from superdesk.tests import set_placeholder
 
 
-@contextmanager
-def tenant_request_context(context):
+@asynccontextmanager
+async def tenant_request_context(context):
     """Open a test request context with tenant identity from the behave context user."""
-    with context.app.test_request_context(context.app.config["URL_PREFIX"]):
+    async with context.app.test_request_context(context.app.config["URL_PREFIX"]):
         if hasattr(context, "user") and context.user:
             g.user = context.user
         yield
@@ -45,13 +45,13 @@ def add_consumer_auth_context(context, api_key, consumer, auth_id=None):
     set_placeholder(context, "AUTH_ID", str(auth_id))
 
 
-def setup_auth_consumer(context, consumer):
+async def setup_auth_consumer(context, consumer):
     """Setup the consumer for the api_key authentication.
     :param context: test context
     :param dict consumer: consumer
     """
     consumer = consumer or test_consumer
-    with tenant_request_context(context):
+    async with tenant_request_context(context):
         api_key = consumer["api_key"]
 
         if not get_resource_service("consumers").find_one(api_key=api_key, req=None):
