@@ -96,3 +96,32 @@ Feature: Public output channel posts with tenant isolation
 
         When we get "/client_blogs/000000000000000000000000/#tenant1_output_id#/posts" without authentication
         Then we get error 404
+
+    @auth
+    Scenario: Anonymous embed cannot use an output channel of another blog
+        Given system themes
+        Given a tenant "Tenant One"
+        And a user "tenant1_admin" for current tenant
+        When we login as tenant user "tenant1_admin"
+        When we post to "blogs"
+        """
+        [{"title": "First Blog", "blog_preferences": {"theme": "classic", "language": "en"}}]
+        """
+        When we save "first_blog_id" from last response "_id"
+        When we post to "posts"
+        """
+        [{"headline": "first blog post", "blog": "#first_blog_id#", "post_status": "open", "tags": ["sport"]}]
+        """
+        When we post to "blogs"
+        """
+        [{"title": "Second Blog", "blog_preferences": {"theme": "classic", "language": "en"}}]
+        """
+        When we save "second_blog_id" from last response "_id"
+        When we post to "outputs"
+        """
+        {"name": "Second blog channel", "blog": "#second_blog_id#", "tags": ["sport"]}
+        """
+        When we save "second_output_id" from last response "_id"
+
+        When we get "/client_blogs/#first_blog_id#/#second_output_id#/posts" without authentication
+        Then we get error 404
