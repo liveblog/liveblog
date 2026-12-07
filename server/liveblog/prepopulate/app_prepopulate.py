@@ -24,6 +24,8 @@ from superdesk.resource import Resource
 from superdesk.services import BaseService
 from superdesk.tests import clean_dbs, use_snapshot
 
+from liveblog.system_themes import system_themes
+from liveblog.tenancy.context import system_context
 from settings import SUBSCRIPTION_LEVEL_NETWORK
 
 
@@ -86,6 +88,25 @@ def _register_default_user(default_user):
     return str(result["tenant_id"])
 
 
+def _post(service, resource, data):
+    # Bundled themes are system themes, which only system operations can create.
+    if resource == "themes" and data.get("name") in system_themes:
+        with system_context():
+            return service.post([data])
+    return service.post([data])
+
+
+def _register_bundled_theme(theme_name):
+    themes = get_resource_service("themes")
+    theme, files = next(
+        (theme, files)
+        for theme, files in themes.get_local_themes_packages()
+        if theme["name"] == theme_name
+    )
+    with system_context():
+        themes.save_or_update_theme(theme, files)
+
+
 def prepopulate_data(file_name, default_user=get_default_user(), tenant_id=None):
     placeholders = {"NOW()": date_to_str(utcnow())}
     if tenant_id:
@@ -96,6 +117,9 @@ def prepopulate_data(file_name, default_user=get_default_user(), tenant_id=None)
     with open(file, "rt", encoding="utf8") as app_prepopulation:
         json_data = json.load(app_prepopulation)
         for item in json_data:
+            if item.get("bundled_theme"):
+                _register_bundled_theme(item["bundled_theme"])
+                continue
             resource = item.get("resource", None)
             service = get_resource_service(resource)
             username = item.get("username", None) or default_username
@@ -116,7 +140,7 @@ def prepopulate_data(file_name, default_user=get_default_user(), tenant_id=None)
                     raise Exception()
             else:
                 try:
-                    ids = service.post([data])
+                    ids = _post(service, resource, data)
                 except werkzeug.exceptions.Conflict:
                     ids = [data["_id"]]  # data with given id is there already
                 except superdesk.errors.SuperdeskApiError:

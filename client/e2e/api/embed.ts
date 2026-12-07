@@ -1,22 +1,9 @@
-import path from 'path';
-import { readFileSync } from 'fs';
 import { expect } from '@playwright/test';
 import { ApiClient } from './client';
 import { createTextPost } from './syndication';
 
-const DEFAULT_THEME_JSON = path.resolve(__dirname, '../../../server/liveblog/themes/themes_assets/default/theme.json');
-
 // The embed polls for new posts every 10 seconds.
 export const LIVE_UPDATE_TIMEOUT = 25_000;
-
-// The `test` prepopulate profile does not register `default`. Registered over
-// REST it belongs to the admin's tenant, which is enough for the embed.
-export async function registerDefaultTheme(api: ApiClient): Promise<void> {
-    // `contributors` is not part of the themes schema.
-    const { contributors: _contributors, ...theme } = JSON.parse(readFileSync(DEFAULT_THEME_JSON, 'utf8'));
-    const response = await api.post('/themes', theme, { as: 'admin' });
-    expect(response.ok, JSON.stringify(response.body)).toBe(true);
-}
 
 export async function createDefaultThemeBlog(api: ApiClient, title: string): Promise<string> {
     const response = await api.post<{ _id: string }>(

@@ -305,6 +305,9 @@
         }
     },
     {
+        "bundled_theme": "default"
+    },
+    {
         "resource": "languages",
         "id_name": "-id language fr-",
         "data": {

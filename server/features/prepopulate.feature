@@ -32,6 +32,12 @@ Feature: Prepopulate
         ]}
         """
 
+        When we get "/themes"
+        Then we get list with 2 items
+        """
+        {"_items": [{"name": "angular", "tenant_id": null}, {"name": "classic", "tenant_id": null}]}
+        """
+
     @auth
     @dbauth
     @notesting

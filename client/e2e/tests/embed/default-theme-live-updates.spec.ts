@@ -6,7 +6,6 @@ import {
     nextSecondAfter,
     publishLiveUpdate,
     publishPost,
-    registerDefaultTheme,
 } from '../../api/embed';
 import { EmbedPage } from '../../pages/embed.page';
 
@@ -23,7 +22,6 @@ async function createBlogWithPosts(
     count: number,
     { distinctSeconds = false } = {},
 ): Promise<{ blogId: string; postIds: string[] }> {
-    await registerDefaultTheme(api);
     const blogId = await createDefaultThemeBlog(api, 'Embed live updates');
     const postIds: string[] = [];
     for (let i = 1; i <= count; i++) {
