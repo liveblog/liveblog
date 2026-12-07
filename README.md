@@ -86,7 +86,7 @@ Here it is assumed you are running Ubuntu Linux 20.04.6 LTS
 
     ```sh
     $ python3 manage.py app:initialize_data;
-    $ python3 manage.py users:create -u admin -p admin -e 'admin@example.com' --admin ;
+    $ python3 manage.py tenants:create -u admin -p admin -e 'admin@example.com' -fn Admin -ln Admin --name Local ;
     $ python3 manage.py register_local_themes ;
     ```
 
@@ -158,8 +158,8 @@ You can now access your local setup at http://localhost:9000 (user: admin, passw
     $ docker-compose -p lbdemo -f ./docker-compose-dev.yml run superdesk ./scripts/fig_wrapper.sh bash -c "\
     python3 manage.py app:initialize_data ;\
     echo '+++ sample data was prepopulated' ;\
-    python3 manage.py users:create -u admin -p admin -e 'admin@example.com' --admin ;\
-    echo '+++ new user has been created' ;\
+    python3 manage.py tenants:create -u admin -p admin -e 'admin@example.com' -fn Admin -ln Admin --name Local ;\
+    echo '+++ new tenant and admin user have been created' ;\
     python3 manage.py register_local_themes ;\
     echo '+++ liveblog: local themes were registered';"
     ```
