@@ -533,7 +533,7 @@ class ClientOutputPostsService(ClientBlogPostsService):
 
     def _get_output_posts(self, req, lookup):
         output = get_resource_service("outputs").find_one(
-            req=None, _id=lookup.get("output_id")
+            req=None, _id=lookup.get("output_id"), blog=ObjectId(lookup["blog_id"])
         )
         if not output:
             raise SuperdeskApiError.notFoundError(message="output not found")
