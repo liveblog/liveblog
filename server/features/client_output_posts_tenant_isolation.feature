@@ -25,11 +25,11 @@ Feature: Public output channel posts with tenant isolation
         When we save "tenant1_output_id" from last response "_id"
 
         # Plain public blog posts endpoint works anonymously (harness sanity check)
-        When we get "/client_blogs/#tenant1_blog_id#/posts" without authentication
+        When we get anonymously "/client_blogs/#tenant1_blog_id#/posts"
         Then we get list with 2 items
 
         # The output channel endpoint works anonymously and applies the output tags
-        When we get "/client_blogs/#tenant1_blog_id#/#tenant1_output_id#/posts" without authentication
+        When we get anonymously "/client_blogs/#tenant1_blog_id#/#tenant1_output_id#/posts"
         Then we get list with 1 items
         """
         {"_items": [{"headline": "sport post"}]}
@@ -67,7 +67,7 @@ Feature: Public output channel posts with tenant isolation
         When we save "tenant2_output_id" from last response "_id"
 
         # Tenant two's output id against tenant one's blog is not found
-        When we get "/client_blogs/#tenant1_blog_id#/#tenant2_output_id#/posts" without authentication
+        When we get anonymously "/client_blogs/#tenant1_blog_id#/#tenant2_output_id#/posts"
         Then we get error 404
 
         # Same when the request carries a tenant two session
@@ -91,8 +91,8 @@ Feature: Public output channel posts with tenant isolation
         """
         When we save "tenant1_output_id" from last response "_id"
 
-        When we get "/client_blogs/#tenant1_blog_id#/000000000000000000000000/posts" without authentication
+        When we get anonymously "/client_blogs/#tenant1_blog_id#/000000000000000000000000/posts"
         Then we get error 404
 
-        When we get "/client_blogs/000000000000000000000000/#tenant1_output_id#/posts" without authentication
+        When we get anonymously "/client_blogs/000000000000000000000000/#tenant1_output_id#/posts"
         Then we get error 404

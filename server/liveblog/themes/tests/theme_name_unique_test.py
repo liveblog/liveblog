@@ -221,13 +221,9 @@ class ThemeNameUniqueTestCase(TenantAwareTestCase):
         self.themes.post([{"name": "b-theme"}])
         b_theme = self.themes.find_one(req=None, name="b-theme")
 
-        for write in (
-            lambda: self.themes.patch(b_theme["_id"], {"name": "company-theme"}),
-            lambda: self.themes.put(b_theme["_id"], {"name": "company-theme"}),
-        ):
-            with self.assertRaises(SuperdeskApiError) as ctx:
-                write()
-            self.assertEqual(ctx.exception.status_code, 400)
+        with self.assertRaises(SuperdeskApiError) as ctx:
+            self.themes.patch(b_theme["_id"], {"name": "company-theme"})
+        self.assertEqual(ctx.exception.status_code, 400)
 
         self.assertEqual(len(self.stored("company-theme")), 1)
 

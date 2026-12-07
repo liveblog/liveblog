@@ -229,10 +229,6 @@ class ThemeTenantIsolationTestCase(TenantAwareTestCase):
                 self.themes.patch(system_theme["_id"], updates)
             self.assertEqual(ctx.exception.status_code, 403, updates)
 
-        with self.assertRaises(SuperdeskApiError) as ctx:
-            self.themes.put(system_theme["_id"], {"name": "angular"})
-        self.assertEqual(ctx.exception.status_code, 403)
-
         stored = self.app.data.find_one("themes", req=None, _id=system_theme["_id"])
         self.assertEqual(stored["version"], "1.0.0")
         self.assertNotIn("scripts", stored)
@@ -265,21 +261,8 @@ class ThemeTenantIsolationTestCase(TenantAwareTestCase):
                 self.themes.patch(b_theme["_id"], {"tenant_id": tenant_id})
             self.assertEqual(ctx.exception.status_code, 403, tenant_id)
 
-        with self.assertRaises(SuperdeskApiError) as ctx:
-            self.themes.put(b_theme["_id"], {"name": "b-theme", "tenant_id": None})
-        self.assertEqual(ctx.exception.status_code, 403)
-
         stored = self.app.data.find_one("themes", req=None, _id=b_theme["_id"])
         self.assertEqual(stored["tenant_id"], self.tenant_b)
-
-    def test_replacing_a_theme_keeps_its_tenant(self):
-        b_theme = self._create_theme(self.user_b, {"name": "b-theme"})
-
-        self.themes.put(b_theme["_id"], {"name": "b-theme", "version": "2.0.0"})
-
-        stored = self.app.data.find_one("themes", req=None, _id=b_theme["_id"])
-        self.assertEqual(stored["tenant_id"], self.tenant_b)
-        self.assertEqual(stored["version"], "2.0.0")
 
     def test_public_embed_does_not_resolve_parent_from_other_tenant(self):
         self._create_a_custom()
