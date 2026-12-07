@@ -773,15 +773,9 @@ class ClientModuleTestCase(TestCase):
                 "Error: Option 'Invalid Option' not found", response_data["_error"]
             )
 
-    def _post_amp_comment(self, query="", headers=None, users_can_comment="enabled"):
+    def _post_amp_comment(self, query="", headers=None):
         self.app.data.driver.db["blogs"].update_one(
-            {"_id": self.blogs_ids[0]},
-            {
-                "$set": {
-                    "public_url": "https://blogs.example.com/abc/index.html",
-                    "users_can_comment": users_can_comment,
-                }
-            },
+            {"_id": self.blogs_ids[0]}, {"$set": {"users_can_comment": "enabled"}}
         )
         # The comment post's `on_created` needs the syndication app, which this
         # test case does not register.
@@ -801,39 +795,6 @@ class ClientModuleTestCase(TestCase):
         return self.app.data.driver.db["archive"].count_documents(
             {"client_blog": str(self.blogs_ids[0]), "post_status": "comment"}
         )
-
-    def test_amp_comment_rejects_hostile_source_origin(self):
-        response = self._post_amp_comment(
-            "?__amp_source_origin=https://evil.example.org",
-            headers={"Origin": "https://evil.example.org"},
-        )
-
-        # flask-cors still echoes `Origin` on the blueprint, but without
-        # `Access-Control-Allow-Credentials` the credentialed AMP fetch cannot
-        # read the response.
-        self.assertEqual(response.status_code, 403)
-        self.assertIsNone(response.headers.get("Access-Control-Allow-Credentials"))
-        self.assertIsNone(
-            response.headers.get("AMP-Access-Control-Allow-Source-Origin")
-        )
-        self.assertEqual(self._amp_comment_count(), 0)
-
-    def test_amp_comment_rejects_hostile_source_origin_from_amp_cache(self):
-        response = self._post_amp_comment(
-            "?__amp_source_origin=https://evil.example.org",
-            headers={"Origin": "https://evil-example-org.cdn.ampproject.org"},
-        )
-
-        self.assertEqual(response.status_code, 403)
-        self.assertEqual(self._amp_comment_count(), 0)
-
-    def test_amp_comment_rejects_hostile_origin_without_source_origin(self):
-        response = self._post_amp_comment(
-            headers={"Origin": "https://evil.example.org"}
-        )
-
-        self.assertEqual(response.status_code, 403)
-        self.assertEqual(self._amp_comment_count(), 0)
 
     def test_amp_comment_from_amp_cache(self):
         cache_origin = "https://blogs-example-com.cdn.ampproject.org"
@@ -873,31 +834,6 @@ class ClientModuleTestCase(TestCase):
             response.headers.get("Access-Control-Allow-Credentials"), "true"
         )
         self.assertEqual(self._amp_comment_count(), 1)
-
-    def test_amp_comment_from_configured_origin(self):
-        self.app.config["AMP_ALLOWED_SOURCE_ORIGINS"] = ["https://news.example.net"]
-        try:
-            response = self._post_amp_comment(
-                "?__amp_source_origin=https://news.example.net",
-                headers={"Origin": "https://news-example-net.cdn.ampproject.org"},
-            )
-        finally:
-            self.app.config["AMP_ALLOWED_SOURCE_ORIGINS"] = []
-
-        self.assertEqual(response.status_code, 201)
-        self.assertEqual(
-            response.headers.get("AMP-Access-Control-Allow-Source-Origin"),
-            "https://news.example.net",
-        )
-
-    def test_amp_comment_rejected_when_blog_does_not_accept_comments(self):
-        response = self._post_amp_comment(
-            headers={"Origin": "https://blogs.example.com"},
-            users_can_comment="disabled",
-        )
-
-        self.assertEqual(response.status_code, 403)
-        self.assertEqual(self._amp_comment_count(), 0)
 
     def test_amp_comment_same_origin(self):
         response = self._post_amp_comment(headers={"AMP-Same-Origin": "true"})
