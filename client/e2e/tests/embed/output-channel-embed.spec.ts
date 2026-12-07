@@ -1,12 +1,11 @@
 import { test, expect } from '../../fixtures';
-import { createDefaultThemeBlog, publishPost, registerDefaultTheme } from '../../api/embed';
+import { createDefaultThemeBlog, publishPost } from '../../api/embed';
 import { EmbedPage } from '../../pages/embed.page';
 
 const POST_TEXT = 'Published before the embed opens';
 
 test.describe('Output channel embed', () => {
     test('loads the blog posts for an anonymous visitor', async ({ page, api }) => {
-        await registerDefaultTheme(api);
         const blogId = await createDefaultThemeBlog(api, 'Output channel embed');
         await publishPost(api, blogId, POST_TEXT);
         const output = await api.post<{ _id: string }>('/outputs', { name: 'Website', blog: blogId }, { as: 'admin' });

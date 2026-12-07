@@ -10,6 +10,7 @@ from unittest.mock import MagicMock, patch
 from celery.app.task import Task
 from superdesk import get_resource_service
 from superdesk.errors import SuperdeskApiError
+from liveblog.tenancy.context import system_context
 from liveblog.tests.tenant_test_case import TenantAwareTestCase
 from liveblog.instance_settings.features_service import FeaturesService
 from liveblog.common import run_once
@@ -49,21 +50,22 @@ class BlogsTestCase(TenantAwareTestCase):
         self.setup_tenant_and_user()
         self.app.features = FeaturesService(self.app, db_service_mock())
 
-        # Create a "default" theme with outputChannel options
+        # Create a "default" system theme with outputChannel options
         themes_service = get_resource_service("themes")
-        themes_service.post(
-            [
-                {
-                    "name": "default",
-                    "tenant_id": None,
-                    "options": [
-                        {"name": "outputChannel", "default": False},
-                        {"name": "outputChannelName", "default": "Default output"},
-                        {"name": "outputChannelTheme", "default": "amp"},
-                    ],
-                }
-            ]
-        )
+        with system_context():
+            themes_service.post(
+                [
+                    {
+                        "name": "default",
+                        "tenant_id": None,
+                        "options": [
+                            {"name": "outputChannel", "default": False},
+                            {"name": "outputChannelName", "default": "Default output"},
+                            {"name": "outputChannelTheme", "default": "amp"},
+                        ],
+                    }
+                ]
+            )
 
         self.blog_with_output = {
             "title": "Test blog",

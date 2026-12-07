@@ -4,7 +4,7 @@ import { PERSONAS } from '../../api/client';
 import { API_BASE } from '../../config';
 import { ThemesPage } from '../../pages/themes.page';
 
-const THEME_COUNT = 3;
+const THEME_COUNT = 4;
 
 // Extends `angular`, which the `test` prepopulate profile provides.
 const THEME_PACKAGE = path.resolve(__dirname, '../../../../server/features/steps/fixtures/dog-theme.zip');

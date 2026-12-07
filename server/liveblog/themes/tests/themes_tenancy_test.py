@@ -1,8 +1,8 @@
 import io
 import json
+import os
 import shutil
 import tempfile
-import unittest
 import zipfile
 from contextlib import contextmanager
 from unittest.mock import MagicMock, patch
@@ -303,14 +303,27 @@ class ThemeTenantIsolationTestCase(TenantAwareTestCase):
             with self.assertRaises(UnknownTheme):
                 embeds.collect_theme_assets(b_child, parents=[])
 
+    def _insert_name_collision(self):
+        # Theme names are unique across tenants on write, but data stored before
+        # that can still hold the same name for several tenants.
+        self.app.data.insert(
+            "themes",
+            [
+                {
+                    "name": "company-theme",
+                    "template": A_TEMPLATE,
+                    "tenant_id": self.tenant_a,
+                },
+                {
+                    "name": "company-theme",
+                    "template": "<div>TENANT-B-TEMPLATE</div>",
+                    "tenant_id": self.tenant_b,
+                },
+            ],
+        )
+
     def test_worker_embed_uses_blog_tenant_theme_on_name_collision(self):
-        self._create_theme(
-            self.user_a, {"name": "company-theme", "template": A_TEMPLATE}
-        )
-        self._create_theme(
-            self.user_b,
-            {"name": "company-theme", "template": "<div>TENANT-B-TEMPLATE</div>"},
-        )
+        self._insert_name_collision()
         blog_a = self._create_blog(self.tenant_a, "company-theme")
         blog_b = self._create_blog(self.tenant_b, "company-theme")
 
@@ -323,13 +336,7 @@ class ThemeTenantIsolationTestCase(TenantAwareTestCase):
         self.assertNotIn("TENANT-B-TEMPLATE", html_a)
 
     def test_public_embed_uses_blog_tenant_theme_on_name_collision(self):
-        self._create_theme(
-            self.user_a, {"name": "company-theme", "template": A_TEMPLATE}
-        )
-        self._create_theme(
-            self.user_b,
-            {"name": "company-theme", "template": "<div>TENANT-B-TEMPLATE</div>"},
-        )
+        self._insert_name_collision()
         blog_b = self._create_blog(self.tenant_b, "company-theme")
 
         html_b = self.client.get("/embed/{}".format(blog_b)).data.decode("utf-8")
@@ -337,9 +344,7 @@ class ThemeTenantIsolationTestCase(TenantAwareTestCase):
         self.assertIn("TENANT-B-TEMPLATE", html_b)
         self.assertNotIn("TENANT-A-TEMPLATE", html_b)
 
-    # LBSD-2974
-    @unittest.expectedFailure
-    def test_uploading_same_theme_name_does_not_overwrite_other_tenant_files(self):
+    def test_uploading_other_tenant_theme_name_is_rejected(self):
         upload_dir = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, upload_dir, ignore_errors=True)
         dir_patch = patch.object(themes_module, "UPLOAD_THEMES_DIRECTORY", upload_dir)
@@ -353,11 +358,28 @@ class ThemeTenantIsolationTestCase(TenantAwareTestCase):
         blog_a = self._create_blog(self.tenant_a, "company-theme")
 
         self.set_user_context(self.user_b)
-        themes_module.register_a_theme(
+        error, status = themes_module.register_a_theme(
             _theme_zip(
                 "company-theme", "<div>TENANT-B-INJECTED</div>", "/* tenant b */"
             )
         )
+
+        self.assertEqual(status, 400)
+        self.assertEqual(
+            json.loads(error),
+            {"error": "A theme with the given name (company-theme) already exists!"},
+        )
+        theme_dir = os.path.join(upload_dir, "company-theme")
+        with open(os.path.join(theme_dir, "template.html")) as f:
+            self.assertEqual(f.read(), A_TEMPLATE)
+        with open(os.path.join(theme_dir, "theme.js")) as f:
+            self.assertEqual(f.read(), "/* tenant a */")
+        stored = (
+            self.app.data.mongo.pymongo("themes")
+            .db["themes"]
+            .find({"name": "company-theme"})
+        )
+        self.assertEqual([t["tenant_id"] for t in stored], [self.tenant_a])
 
         html_a = self.client.get("/embed/{}".format(blog_a)).data.decode("utf-8")
 
