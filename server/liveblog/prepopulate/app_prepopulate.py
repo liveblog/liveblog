@@ -80,9 +80,8 @@ def _register_default_user(default_user):
         return str(user.get("tenant_id", ""))
 
     reg = RegistrationService()
-    result = reg.register_new_user(dict(default_user))
-    tenants_service.patch(
-        result["tenant_id"], {"subscription_level": SUBSCRIPTION_LEVEL_NETWORK}
+    result = reg.register_new_user(
+        dict(default_user), subscription_level=SUBSCRIPTION_LEVEL_NETWORK
     )
     return str(result["tenant_id"])
 
