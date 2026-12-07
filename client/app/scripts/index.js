@@ -391,15 +391,19 @@ liveblog.directive('sdRegisterLink', ['$http', 'config', function($http, config)
         link: function(scope, element) {
             const apiUrl = getApiUrl(config.server.url);
 
-            element.attr('href', '/register.html');
-
+            // The template renders the link hidden, so it never shows unless
+            // the server confirms that self-service registration is on.
             $http.get(apiUrl + '/billing/config')
                 .then((resp) => {
                     var cfg = resp.data;
 
-                    if (cfg.billing_required && cfg.pricing_url) {
-                        element.attr('href', cfg.pricing_url);
+                    if (cfg.registration_enabled !== true) {
+                        return;
                     }
+
+                    element.attr('href', cfg.billing_required && cfg.pricing_url
+                        ? cfg.pricing_url : '/register.html');
+                    element.removeClass('ng-hide');
                 })
                 .catch(() => undefined);
         },

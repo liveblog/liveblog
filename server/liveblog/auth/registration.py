@@ -49,6 +49,8 @@ def register():
             "tenant_name": "John's LiveBlog"
         }
 
+    Response (404 Not Found): when REGISTRATION_ENABLED is off.
+
     Response (400 Bad Request):
         {
             "error": "Username already exists"
@@ -65,6 +67,9 @@ def register():
         - Username and email uniqueness enforced
         - Rollback mechanism ensures consistency
     """
+    if not current_app.config.get("REGISTRATION_ENABLED", False):
+        return api_error("Not found", 404)
+
     data = request.get_json(silent=True) or {}
 
     if not isinstance(data, dict) or not data:

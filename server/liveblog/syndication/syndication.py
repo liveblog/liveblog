@@ -50,7 +50,11 @@ class SyndicationOutService(TenantAwareService):
     notification_key = "syndication_out"
 
     def _get_blog(self, blog_id):
-        return get_resource_service("blogs").find_one(req=None, _id=ObjectId(blog_id))
+        # No membership check: this runs on every post save, including posts
+        # created by the syndication webhook, which has no user.
+        return get_resource_service("blogs").find_one(
+            req=None, checkUser=False, _id=ObjectId(blog_id)
+        )
 
     def _lookup(self, consumer_id, producer_blog_id, consumer_blog_id):
         lookup = {
@@ -335,9 +339,9 @@ class SyndicationWebhook(MethodView):
             producer_post, items, self.in_syndication
         )
         new_post["syndicated_creator"] = producer_post.get("syndicated_creator")
+        # No _notify here: PostService.on_created already pushes "posts" created
+        # and the editor's Ingest badge counts every such push.
         new_post_id = self.posts_service.post([new_post])[0]
-
-        self._notify(new_post, created=True)
 
         return api_response({"post_id": str(new_post_id)}, 201)
 

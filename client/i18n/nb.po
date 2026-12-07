@@ -2097,6 +2097,10 @@ msgstr "Klar til å bli med på Live Blog-markedsplassen? <a target=\"_blank\" h
 msgid "Refresh api key"
 msgstr "Forny API-nøkkel"
 
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Registration is not available on this instance."
+msgstr ""
+
 #: app/index.html
 msgid "Released on {{date}}"
 msgstr "Utgitt {{date}}"
