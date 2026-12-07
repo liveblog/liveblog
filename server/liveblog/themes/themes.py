@@ -237,14 +237,10 @@ class UnknownTheme(Exception):
 
 class ThemesService(TenantAwareService, BaseService):
     def _visible_tenant_id(self):
-        """
-        Tenant whose themes are visible next to system themes, or None for
-        unrestricted (system) access.
+        """Tenant whose themes are visible next to system themes, None for unrestricted access.
 
-        A tenant set in the execution context is honoured even without a request
-        context: Celery renders embeds under `tenant_context_from_blog`, and theme
-        names are only unique per tenant, so an unrestricted lookup there can pick
-        another tenant's theme.
+        The context tenant counts even without a request: Celery renders embeds
+        under `tenant_context_from_blog`.
         """
         tenant_id = get_current_tenant_id()
         if tenant_id == SYSTEM_MODE:
@@ -256,10 +252,7 @@ class ThemesService(TenantAwareService, BaseService):
         return ObjectId(tenant_id) if isinstance(tenant_id, str) else tenant_id
 
     def _scope_lookup(self, lookup):
-        """
-        Restrict lookup to system themes plus the visible tenant's themes.
-        Returns False when access is unrestricted.
-        """
+        """Limit lookup to system themes and the visible tenant's. False when unrestricted."""
         tenant_id = self._visible_tenant_id()
         if tenant_id is None:
             return False
@@ -311,10 +304,7 @@ class ThemesService(TenantAwareService, BaseService):
         return self.backend.get(self.datasource, req=req, lookup=lookup)
 
     def find_parent_theme(self, theme):
-        """
-        Resolve `theme["extends"]` among system themes and themes of the same
-        tenant as `theme`, independently of the execution context.
-        """
+        """Resolve `extends` among system themes and the theme's own tenant, whatever the context."""
         parent_name = theme.get("extends")
         if not parent_name:
             return None
@@ -329,11 +319,7 @@ class ThemesService(TenantAwareService, BaseService):
         )
 
     def _validate_extends(self, docs):
-        """
-        Reject `extends` chains that reach a theme which is neither a system theme
-        nor a theme of the caller's tenant, or that lead back to a theme already in
-        the chain. Themes in `docs` can extend each other.
-        """
+        """Reject `extends` chains that loop or reach a theme the caller cannot see."""
         if self.is_system_request():
             return
 
@@ -970,11 +956,8 @@ class ThemesService(TenantAwareService, BaseService):
         super().on_create(docs)
 
     def _check_tenant_write(self, original, changes, replacing=False):
-        """
-        Refuse the writes a tenant must not make on a theme. A theme never moves to
-        another tenant or becomes a system theme, and system themes are shared by
-        every tenant, so they only take `settings`/`styleSettings`, which are
-        stored per tenant.
+        """A theme never changes tenant. System themes are shared, so a tenant may
+        only change their `settings`/`styleSettings`, which are stored per tenant.
         """
         if self.is_system_request():
             return
@@ -985,7 +968,7 @@ class ThemesService(TenantAwareService, BaseService):
             if not field.startswith("_") and original.get(field) != value
         }
         if replacing:
-            # a replaced document also loses every field it does not carry
+            # fields missing from a replacement are removed
             changed.update(
                 field
                 for field in original
