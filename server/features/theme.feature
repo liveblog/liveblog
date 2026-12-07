@@ -458,7 +458,7 @@ Feature: Themes operations
         """
         Then we get error 400
         """
-        {"_issues": {"validator exception": "403: The tenant of a theme cannot be changed"}}
+        {"_issues": {"validator exception": "403: The tenant of a document cannot be changed"}}
         """
         When we patch "/themes/#own-theme#"
         """
