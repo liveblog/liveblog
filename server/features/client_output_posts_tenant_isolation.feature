@@ -123,5 +123,5 @@ Feature: Public output channel posts with tenant isolation
         """
         When we save "second_output_id" from last response "_id"
 
-        When we get "/client_blogs/#first_blog_id#/#second_output_id#/posts" without authentication
+        When we get anonymously "/client_blogs/#first_blog_id#/#second_output_id#/posts"
         Then we get error 404
