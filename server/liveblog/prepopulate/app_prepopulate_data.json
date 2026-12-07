@@ -42,10 +42,10 @@
     }
 },
 {
-    "bundled_theme": "angular"
+    "system_theme": "angular"
 },
 {
-    "bundled_theme": "classic"
+    "system_theme": "classic"
 },
 {
     "resource": "languages",

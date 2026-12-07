@@ -305,7 +305,7 @@
         }
     },
     {
-        "bundled_theme": "default"
+        "system_theme": "default"
     },
     {
         "resource": "languages",

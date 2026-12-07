@@ -96,7 +96,7 @@ def _post(service, resource, data):
     return service.post([data])
 
 
-def _register_bundled_theme(theme_name):
+def _register_system_theme(theme_name):
     themes = get_resource_service("themes")
     theme, files = next(
         (theme, files)
@@ -117,8 +117,8 @@ def prepopulate_data(file_name, default_user=get_default_user(), tenant_id=None)
     with open(file, "rt", encoding="utf8") as app_prepopulation:
         json_data = json.load(app_prepopulation)
         for item in json_data:
-            if item.get("bundled_theme"):
-                _register_bundled_theme(item["bundled_theme"])
+            if item.get("system_theme"):
+                _register_system_theme(item["system_theme"])
                 continue
             resource = item.get("resource", None)
             service = get_resource_service(resource)
