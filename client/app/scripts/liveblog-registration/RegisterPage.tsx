@@ -15,7 +15,11 @@ interface IFormState {
     password: string;
 }
 
+// `pending` until /billing/config answers: the form only renders once the server says sign-up is on.
+type Availability = 'pending' | 'open' | 'closed' | 'unreachable';
+
 interface IState {
+    availability: Availability;
     form: IFormState;
     termsAccepted: boolean;
     globalError: string | null;
@@ -166,6 +170,7 @@ const styles: {[key: string]: React.CSSProperties} = {
 
 export class RegisterPage extends React.Component<{}, IState> {
     state: IState = {
+        availability: 'pending',
         form: { ...INITIAL_FORM },
         termsAccepted: false,
         globalError: null,
@@ -191,7 +196,8 @@ export class RegisterPage extends React.Component<{}, IState> {
 
         apiGet('/billing/config', { anonymous: true })
             .then((config) => {
-                if (!config) {
+                if (!config || config.registration_enabled !== true) {
+                    this.setState({ availability: 'closed' });
                     return;
                 }
 
@@ -200,8 +206,10 @@ export class RegisterPage extends React.Component<{}, IState> {
                     return;
                 }
 
+                this.setState({ availability: 'open' });
                 initConversions(config.conversions);
-            })
+            }, () => this.setState({ availability: 'unreachable' }))
+            // only a failed request means unreachable: an error after the form shows must not hide it
             .catch(() => undefined);
     }
 
@@ -345,6 +353,40 @@ export class RegisterPage extends React.Component<{}, IState> {
             : styles.input;
     }
 
+    private renderLogo() {
+        return (
+            <img
+                src="/images/superdesk-logo.svg"
+                width="160"
+                alt="Liveblog"
+                style={styles.logo}
+            />
+        );
+    }
+
+    private renderSignInFooter() {
+        return (
+            <div style={styles.footer}>
+                {t('Already have an account?')}
+                <a href="/" style={styles.loginLink}>{t('Sign in')}</a>
+            </div>
+        );
+    }
+
+    private renderNotice(message: string | null) {
+        return (
+            <div className="register-card" style={styles.card}>
+                {this.renderLogo()}
+                {message && (
+                    <>
+                        <div className="register-notice" style={styles.subheading}>{message}</div>
+                        {this.renderSignInFooter()}
+                    </>
+                )}
+            </div>
+        );
+    }
+
     private renderForm() {
         const { form, termsAccepted, globalError, submitting, planInfo } = this.state;
         const submitDisabled = submitting || !termsAccepted;
@@ -354,12 +396,7 @@ export class RegisterPage extends React.Component<{}, IState> {
 
         return (
             <div className="register-card" style={cardStyle}>
-                <img
-                    src="/images/superdesk-logo.svg"
-                    width="160"
-                    alt="Liveblog"
-                    style={styles.logo}
-                />
+                {this.renderLogo()}
 
                 <div style={styles.heading}>{t('Create an account')}</div>
                 <div style={styles.subheading}>
@@ -498,16 +535,25 @@ export class RegisterPage extends React.Component<{}, IState> {
                     </button>
                 </form>
 
-                <div style={styles.footer}>
-                    {t('Already have an account?')}
-                    <a href="/" style={styles.loginLink}>{t('Sign in')}</a>
-                </div>
+                {this.renderSignInFooter()}
             </div>
         );
     }
 
     render() {
-        const { planInfo } = this.state;
+        const { availability, planInfo } = this.state;
+
+        if (availability === 'pending') {
+            return this.renderNotice(null);
+        }
+
+        if (availability === 'closed') {
+            return this.renderNotice(t('Registration is not available on this instance.'));
+        }
+
+        if (availability === 'unreachable') {
+            return this.renderNotice(t('Cannot reach the server. Please try again later.'));
+        }
 
         if (planInfo) {
             return (

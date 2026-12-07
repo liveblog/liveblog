@@ -2097,6 +2097,10 @@ msgstr "Möchten Sie am Marktplatz von Live Blog teilnehmen? <a target=\"_blank\
 msgid "Refresh api key"
 msgstr "API-Schlüssel erneuern"
 
+#: app/scripts/liveblog-registration/RegisterPage.tsx
+msgid "Registration is not available on this instance."
+msgstr ""
+
 #: app/index.html
 msgid "Released on {{date}}"
 msgstr "Veröffentlicht am {{date}}"

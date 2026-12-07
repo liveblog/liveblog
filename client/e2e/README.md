@@ -67,6 +67,7 @@ SUPERDESK_URL=http://localhost:5002/api E2E_BASE_URL=http://localhost:9100 npx p
 
 ## Gotchas
 
+- **The backend needs `REGISTRATION_ENABLED=true`**: tenant seeding and the registration and Stripe specs sign up through `POST /api/register`, which answers 404 while the setting is off (its default). CI and `scripts/dev/up.sh` set it.
 - **Embed specs (`tests/embed/`) need `EMBED_PROTOCOL=http://` on the backend**: otherwise the embed calls the API over https and the page never reacts. CI sets it for the e2e job; locally, export it before starting honcho.
 
 - **Sir Trevor content race** — after loading an existing post into the editor, `.st-text-block` appears before content is populated. Always `waitFor({ hasText })` before interacting.

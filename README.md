@@ -205,6 +205,10 @@ Gunicorn and Celery replace their worker processes periodically as a safety net 
 - `CELERY_WORKER_MAX_TASKS_PER_CHILD` (default `1000`): tasks a Celery pool process runs before it is replaced.
 - `CELERY_WORKER_MAX_MEMORY_PER_CHILD` (default `307200`, in KiB): peak resident memory after which a Celery pool process is replaced once its current task finishes.
 
+**Self-service registration**
+
+`REGISTRATION_ENABLED` (default `false`) controls whether anyone can sign up and get a new tenant. When it is off, `POST /api/register` answers 404, the login screen hides "Create an account" and `register.html` says registration is not available. Set `REGISTRATION_ENABLED=true` only on the multi-tenant SaaS instance; dedicated instances keep it off. CLI commands that create tenants, such as `app:prepopulate`, work either way. `scripts/dev/up.sh` and CI turn it on, so set it yourself when you start the server another way and need the register page or the e2e suite.
+
 ## Quick start with Claude Code (local dev)
 
 If you use [Claude Code](https://claude.com/claude-code), this repo ships
