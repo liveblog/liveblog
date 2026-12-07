@@ -2,6 +2,7 @@ import path from 'path';
 import { readFileSync } from 'fs';
 import { expect } from '@playwright/test';
 import { ApiClient } from './client';
+import { createTextPost } from './syndication';
 
 const DEFAULT_THEME_JSON = path.resolve(__dirname, '../../../server/liveblog/themes/themes_assets/default/theme.json');
 
@@ -28,19 +29,7 @@ export async function createDefaultThemeBlog(api: ApiClient, title: string): Pro
 }
 
 export async function publishPost(api: ApiClient, blogId: string, text: string): Promise<string> {
-    const item = await api.post<{ _id: string }>('/items', { text, blog: blogId, item_type: 'text' }, { as: 'admin' });
-    expect(item.ok, JSON.stringify(item.body)).toBe(true);
-
-    const post = await api.post<{ _id: string }>('/posts', {
-        blog: blogId,
-        post_status: 'open',
-        groups: [
-            { id: 'root', refs: [{ idRef: 'main' }], role: 'grpRole:NEP' },
-            { id: 'main', refs: [{ residRef: item.body._id }], role: 'grpRole:Main' },
-        ],
-    }, { as: 'admin' });
-    expect(post.ok, JSON.stringify(post.body)).toBe(true);
-    return post.body._id;
+    return (await createTextPost(api, blogId, text)).postId;
 }
 
 // Posts are stamped to the whole second.

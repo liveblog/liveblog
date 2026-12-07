@@ -16,7 +16,6 @@ import jinja2
 import superdesk
 import zipfile
 import logging
-import flask
 from io import BytesIO
 from functools import lru_cache
 from math import ceil
@@ -36,7 +35,6 @@ from liveblog.mongo_util import encode as mongoencode
 from liveblog.system_themes import system_themes
 from liveblog.utils.api import api_error
 from liveblog.tenancy import get_tenant_id
-from liveblog.tenancy.context import SYSTEM_MODE, get_current_tenant_id
 from liveblog.tenancy.service import TenantAwareService
 
 from liveblog.blogs.app_settings import THEMES_ASSETS_DIR, THEMES_UPLOADS_DIR
@@ -237,18 +235,10 @@ class UnknownTheme(Exception):
 
 class ThemesService(TenantAwareService, BaseService):
     def _visible_tenant_id(self):
-        """Tenant whose themes are visible next to system themes, None for unrestricted access.
-
-        The context tenant counts even without a request: Celery renders embeds
-        under `tenant_context_from_blog`.
-        """
-        tenant_id = get_current_tenant_id()
-        if tenant_id == SYSTEM_MODE:
+        """Tenant whose themes are visible next to system themes, None for unrestricted access."""
+        if self.is_system_request():
             return None
-        if tenant_id is None:
-            if not flask.has_request_context():
-                return None
-            tenant_id = get_tenant_id(required=True)
+        tenant_id = get_tenant_id(required=True)
         return ObjectId(tenant_id) if isinstance(tenant_id, str) else tenant_id
 
     def _scope_lookup(self, lookup):
@@ -955,45 +945,22 @@ class ThemesService(TenantAwareService, BaseService):
 
         super().on_create(docs)
 
-    def _check_tenant_write(self, original, changes, replacing=False):
-        """A theme never changes tenant. System themes are shared, so a tenant may
-        only change their `settings`/`styleSettings`, which are stored per tenant.
+    def _check_system_theme_write(self, original, updates):
+        """System themes are shared, so a tenant may only change their
+        `settings`/`styleSettings`, which are stored per tenant.
         """
-        if self.is_system_request():
+        if self.is_system_request() or original.get("tenant_id") is not None:
             return
 
         changed = {
             field
-            for field, value in changes.items()
+            for field, value in updates.items()
             if not field.startswith("_") and original.get(field) != value
         }
-        if replacing:
-            # fields missing from a replacement are removed
-            changed.update(
-                field
-                for field in original
-                if not field.startswith("_") and field not in changes
-            )
-
-        if "tenant_id" in changed:
-            raise SuperdeskApiError.forbiddenError(
-                message="The tenant of a theme cannot be changed"
-            )
-
-        if original.get("tenant_id") is None and changed - {
-            "settings",
-            "styleSettings",
-        }:
+        if changed - {"settings", "styleSettings"}:
             raise SuperdeskApiError.forbiddenError(
                 message="System themes cannot be modified"
             )
-
-    def on_replace(self, document, original):
-        if not self.is_system_request():
-            document.setdefault("tenant_id", original.get("tenant_id"))
-        self._check_tenant_write(original, document, replacing=True)
-        self._validate_extends([document])
-        super().on_replace(document, original)
 
     def on_update(self, updates, original):
         """
@@ -1007,7 +974,7 @@ class ThemesService(TenantAwareService, BaseService):
         Customizations saved on the theme document before multi-tenancy are moved
         to theme_settings by the `liveblog:migrate_tenancy` command.
         """
-        self._check_tenant_write(original, updates)
+        self._check_system_theme_write(original, updates)
 
         if "extends" in updates:
             self._validate_extends([{**original, **updates}])
@@ -1262,7 +1229,7 @@ def register_a_theme(zip_archive):
                 )
 
             try:
-                themes_service.get_dependencies(extends)
+                themes_service.get_dependencies(extends, deps=[theme_name])
             except SuperdeskError as e:
                 return json.dumps(dict(error=e.desc)), 400
 
