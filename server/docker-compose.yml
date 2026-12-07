@@ -39,6 +39,7 @@ backend:
     - SUPERDESK_URL=http://localhost:5000/api
     - SUPERDESK_CLIENT_URL=http://localhost:9000
     - SUPERDESK_TESTING=True
+    - REGISTRATION_ENABLED=True
     - SUPERDESK_RELOAD=True
   ports:
     - "5000:5000"

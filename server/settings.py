@@ -426,6 +426,11 @@ GOOGLE_ADS_TAG_ID = env("GOOGLE_ADS_TAG_ID", "")
 GOOGLE_ADS_SIGNUP_LABEL = env("GOOGLE_ADS_SIGNUP_LABEL", "")
 GOOGLE_ADS_PURCHASE_LABEL = env("GOOGLE_ADS_PURCHASE_LABEL", "")
 
+# Self-service sign-up: POST /api/register and the "Create an account" link on
+# the login screen. Off unless set, so a dedicated instance does not let anyone
+# create a tenant on it. CLI commands that create tenants are not affected.
+REGISTRATION_ENABLED = env("REGISTRATION_ENABLED", False)
+
 # Identifies the Terms of Use a new account agrees to at registration. It is
 # stored with every acceptance record, so it has to change whenever the
 # published terms change.

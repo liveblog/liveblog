@@ -24,6 +24,7 @@ def before_all(context):
         "CELERY_ALWAYS_EAGER": True,
         "MAIL_SUPPRESS_SEND": True,
         "STRIPE_BILLING_REQUIRED": False,
+        "REGISTRATION_ENABLED": True,
     }
     setup_before_all(context, config, app_factory=get_app)
 
@@ -53,6 +54,7 @@ def before_scenario(context, scenario):
         "CELERY_ALWAYS_EAGER": True,
         "MAIL_SUPPRESS_SEND": True,
         "STRIPE_BILLING_REQUIRED": False,
+        "REGISTRATION_ENABLED": True,
     }
     setup_before_scenario(context, scenario, config, app_factory=get_app)
 
