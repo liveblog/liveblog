@@ -522,6 +522,16 @@ class ClientOutputPostsResource(ClientBlogPostsResource):
 
 class ClientOutputPostsService(ClientBlogPostsService):
     def get(self, req, lookup):
+        blog = get_resource_service("client_blogs").find_one(
+            req=None, _id=ObjectId(lookup.get("blog_id"))
+        )
+        if not blog:
+            raise SuperdeskApiError.notFoundError(message="Blog not found")
+
+        with tenant_context_from_blog(blog):
+            return self._get_output_posts(req, lookup)
+
+    def _get_output_posts(self, req, lookup):
         output = get_resource_service("outputs").find_one(
             req=None, _id=lookup.get("output_id")
         )
@@ -653,13 +663,18 @@ def create_amp_comment():
 
     _hide_tenant_id(comment)
     resp = api_response(comment, 201)
-    resp.headers["Access-Control-Allow-Credentials"] = "true"
-    client_domain = data.get("__amp_source_origin")
-    resp.headers["Access-Control-Allow-Origin"] = client_domain
-    resp.headers["AMP-Access-Control-Allow-Source-Origin"] = client_domain
-    resp.headers[
-        "Access-Control-Expose-Headers"
-    ] = "AMP-Access-Control-Allow-Source-Origin"
+    # Current AMP runtimes no longer send `__amp_source_origin`, only `Origin`.
+    origin = request.headers.get("Origin")
+    source_origin = data.get("__amp_source_origin")
+    if origin:
+        resp.headers["Access-Control-Allow-Origin"] = origin
+        resp.headers["Access-Control-Allow-Credentials"] = "true"
+        resp.headers.add("Vary", "Origin")
+    if source_origin:
+        resp.headers["AMP-Access-Control-Allow-Source-Origin"] = source_origin
+        resp.headers[
+            "Access-Control-Expose-Headers"
+        ] = "AMP-Access-Control-Allow-Source-Origin"
     return resp
 
 

@@ -26,16 +26,26 @@ export class EmbedPage {
         return this.posts.filter({ hasText: text });
     }
 
-    async open(blogId: string, theme: string): Promise<void> {
+    open(blogId: string, theme: string): Promise<Response> {
+        return this.load(`/embed/${blogId}/theme/${theme}`);
+    }
+
+    // Output channel embeds use the blog's theme.
+    openOutput(blogId: string, outputId: string): Promise<Response> {
+        return this.load(`/embed/${blogId}/${outputId}`);
+    }
+
+    // Resolves with the theme's first posts request, whatever its status.
+    private async load(embedPath: string): Promise<Response> {
         const initialRender = this.page.waitForResponse((res) => isPostsRequest(res, { poll: false }));
-        await this.page.goto(`${BACKEND_ROOT}/embed/${blogId}/theme/${theme}`);
+        await this.page.goto(`${BACKEND_ROOT}${embedPath}`);
 
         const apiHost = await this.page.evaluate(() => (window as unknown as { LB: { api_host: string } }).LB.api_host);
         if (!apiHost.startsWith(BACKEND_ROOT)) {
             throw new Error(`embed API host is ${apiHost}, expected ${BACKEND_ROOT}/: start the backend with EMBED_PROTOCOL=http://`);
         }
 
-        await initialRender;
+        return initialRender;
     }
 
     async sortBy(order: PostOrder): Promise<void> {

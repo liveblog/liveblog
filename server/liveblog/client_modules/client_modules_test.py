@@ -1,5 +1,6 @@
 import json
 import datetime
+from unittest import mock
 import unittest
 import liveblog.client_modules as client_modules
 import liveblog.blogs as blogs
@@ -771,6 +772,75 @@ class ClientModuleTestCase(TestCase):
             self.assertIn(
                 "Error: Option 'Invalid Option' not found", response_data["_error"]
             )
+
+    def _post_amp_comment(self, query="", headers=None):
+        self.app.data.driver.db["blogs"].update_one(
+            {"_id": self.blogs_ids[0]}, {"$set": {"users_can_comment": "enabled"}}
+        )
+        # The comment post's `on_created` needs the syndication app, which this
+        # test case does not register.
+        client_posts_cls = type(get_resource_service("client_posts"))
+        with mock.patch.object(client_posts_cls, "on_created"):
+            return self.client.post(
+                "/api/client_item_comments/" + query,
+                data={
+                    "commenter": "amp commenter",
+                    "text": "amp comment",
+                    "client_blog": str(self.blogs_ids[0]),
+                },
+                headers=headers or {},
+            )
+
+    def _amp_comment_count(self):
+        return self.app.data.driver.db["archive"].count_documents(
+            {"client_blog": str(self.blogs_ids[0]), "post_status": "comment"}
+        )
+
+    def test_amp_comment_from_amp_cache(self):
+        cache_origin = "https://blogs-example-com.cdn.ampproject.org"
+        response = self._post_amp_comment(
+            "?__amp_source_origin=https://blogs.example.com",
+            headers={"Origin": cache_origin},
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(
+            response.headers.get("Access-Control-Allow-Origin"), cache_origin
+        )
+        self.assertEqual(
+            response.headers.get("Access-Control-Allow-Credentials"), "true"
+        )
+        self.assertEqual(
+            response.headers.get("AMP-Access-Control-Allow-Source-Origin"),
+            "https://blogs.example.com",
+        )
+        self.assertEqual(
+            response.headers.get("Access-Control-Expose-Headers"),
+            "AMP-Access-Control-Allow-Source-Origin",
+        )
+        self.assertEqual(self._amp_comment_count(), 1)
+
+    def test_amp_comment_from_publisher_origin(self):
+        response = self._post_amp_comment(
+            headers={"Origin": "https://blogs.example.com"}
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(
+            response.headers.get("Access-Control-Allow-Origin"),
+            "https://blogs.example.com",
+        )
+        self.assertEqual(
+            response.headers.get("Access-Control-Allow-Credentials"), "true"
+        )
+        self.assertEqual(self._amp_comment_count(), 1)
+
+    def test_amp_comment_same_origin(self):
+        response = self._post_amp_comment(headers={"AMP-Same-Origin": "true"})
+
+        self.assertEqual(response.status_code, 201)
+        self.assertIsNone(response.headers.get("Access-Control-Allow-Credentials"))
+        self.assertEqual(self._amp_comment_count(), 1)
 
 
 class ClientPostsCacheKeyTestCase(unittest.TestCase):

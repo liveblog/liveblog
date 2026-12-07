@@ -209,6 +209,24 @@ class ThemeUploadTestCase(TestCase):
         with zipfile.ZipFile(BytesIO(response.get_data())) as zf:
             self.assertIn("lb-theme-admin-theme-2.0.0/theme.json", zf.namelist())
 
+    def test_upload_rejects_extends_cycle(self):
+        headers = self.basic_auth(self.admin_token)
+        for theme in (
+            {"name": "up-b", "version": "1.0.0"},
+            {"name": "up-a", "version": "1.0.0", "extends": "up-b"},
+        ):
+            response = self.upload(make_theme_zip(theme), headers)
+            self.assertEqual(response.status_code, 200, response.get_data())
+
+        archive = make_theme_zip(
+            {"name": "up-b", "version": "1.0.1", "extends": "up-a"}
+        )
+        response = self.upload(archive, headers)
+
+        self.assertEqual(response.status_code, 400, response.get_data())
+        stored = get_resource_service("themes").find_one(req=None, name="up-b")
+        self.assertNotIn("extends", stored)
+
     def test_theme_name_must_be_a_single_path_segment(self):
         headers = {"Authorization": self.admin_token}
         before = self.list_tree()

@@ -47,13 +47,17 @@ class CompiledThemeTemplateLoader(ChoiceLoader):
         self.loaders = []
         themes = get_resource_service("themes")
 
+        # Stops on an `extends` cycle already stored in the database.
+        seen = set()
+
         def recursive_add(theme):
             theme_name = theme["name"]
             parent_name = theme.get("extends")
             parent = None
+            seen.update({theme_name, parent_name})
 
             if parent_name:
-                parent = themes.find_one(req=None, name=parent_name)
+                parent = themes.find_parent_theme(theme)
 
             files = theme.get("files", {"templates": {}})
             if files.get("templates"):
@@ -78,8 +82,9 @@ class CompiledThemeTemplateLoader(ChoiceLoader):
 
             # now check if parent theme extends another and repeat the story :)
             if parent and parent.get("extends"):
-                ancestor = themes.find_one(req=None, name=parent.get("extends"))
-                recursive_add(ancestor)
+                ancestor = themes.find_parent_theme(parent)
+                if ancestor and ancestor["name"] not in seen:
+                    recursive_add(ancestor)
 
         recursive_add(theme)
 
