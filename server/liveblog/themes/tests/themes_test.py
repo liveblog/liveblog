@@ -31,6 +31,16 @@ class Foo:
 
 foo = Foo()
 
+TEST_APPS = (
+    tenants_app,
+    liveblog_users_app,
+    themeapp,
+    theme_settings_app,
+    blogapp,
+    global_preferences,
+    client_modules_app,
+)
+
 
 def db_service_mock():
     """Mock database service with a method to simulate database config retrieval."""
@@ -58,13 +68,8 @@ def init_themes_test_app(test_case):
     app = test_case.app
     app.config.update(test_config)
     foo.setup_called()
-    tenants_app.init_app(app)
-    liveblog_users_app.init_app(app)
-    themeapp.init_app(app)
-    theme_settings_app.init_app(app)
-    blogapp.init_app(app)
-    global_preferences.init_app(app)
-    client_modules_app.init_app(app)
+    for module in TEST_APPS:
+        module.init_app(app)
     app.register_blueprint(embed_blueprint)
     test_case.client = app.test_client()
 

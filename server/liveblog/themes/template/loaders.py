@@ -47,8 +47,7 @@ class CompiledThemeTemplateLoader(ChoiceLoader):
         self.loaders = []
         themes = get_resource_service("themes")
 
-        # Names already added, so an `extends` cycle stored in the database ends
-        # the walk instead of recursing until the interpreter gives up.
+        # Stops on an `extends` cycle already stored in the database.
         seen = set()
 
         def recursive_add(theme):

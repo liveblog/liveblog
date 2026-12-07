@@ -18,12 +18,14 @@ export class RegisterPage {
     readonly termsOfUseLink: Locator;
     readonly privacyPolicyLink: Locator;
     readonly submitButton: Locator;
+    readonly notice: Locator;
 
     constructor(private page: Page) {
         this.termsCheckbox = page.locator('#termsAccepted');
         this.termsOfUseLink = page.getByRole('link', { name: 'Terms of Use' });
         this.privacyPolicyLink = page.getByRole('link', { name: 'Privacy Policy' });
         this.submitButton = page.locator('button[type="submit"]');
+        this.notice = page.locator('.register-notice');
     }
 
     async open(priceId?: string) {

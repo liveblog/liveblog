@@ -87,8 +87,7 @@ test.describe('syndication delivery', () => {
         ).toEqual(['submitted']);
     });
 
-    // LBSD-2975: unlink_syndicated_posts fails on a real worker (no tenant context), so the copy keeps syndication_in.
-    test.fixme('unlinks the consumer copies when the blog is detached', async ({ api }) => {
+    test('unlinks the consumer copies when the blog is detached', async ({ api }) => {
         const syndication = await seedLoopbackSyndication(api);
         await attachProducerBlog(api, syndication, { autoPublish: true });
 

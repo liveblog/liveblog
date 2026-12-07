@@ -103,10 +103,7 @@ class ThemeTenantIsolationTestCase(TenantAwareTestCase):
 
     @contextmanager
     def _celery_worker_context(self):
-        """
-        Run code the way `publish_blog_embed_on_s3` runs in a Celery worker:
-        superdesk's AppContextTask pushes an app context and no request context.
-        """
+        """App context without a request context, as in a Celery worker."""
         user = flask.g.get("user")
         self.ctx.pop()
         try:
@@ -193,8 +190,7 @@ class ThemeTenantIsolationTestCase(TenantAwareTestCase):
         self.assertEqual(ctx.exception.status_code, 400)
 
     def test_stored_extends_cycle_does_not_recurse_forever(self):
-        # Written through the data layer to model a cycle already stored in the
-        # database, which validation on write cannot reach.
+        # Written directly to skip the validation on write.
         self.app.data.insert(
             "themes",
             [
@@ -287,8 +283,7 @@ class ThemeTenantIsolationTestCase(TenantAwareTestCase):
 
     def test_public_embed_does_not_resolve_parent_from_other_tenant(self):
         self._create_a_custom()
-        # Written through the data layer to skip `extends` validation and model
-        # a cross-tenant `extends` already stored in the database.
+        # Written directly to skip the `extends` validation.
         self.app.data.insert(
             "themes",
             [{"name": "b-child", "extends": "a-custom", "tenant_id": self.tenant_b}],
