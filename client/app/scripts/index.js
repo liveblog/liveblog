@@ -559,7 +559,10 @@ liveblog.directive('sdChoosePlan', ['$http', 'config', function($http, config) {
                         return;
                     }
 
-                    element.text(status.plan_expires_at ? t('Upgrade plan') : t('Choose a plan'));
+                    // A Go plan, started or not, upgrades; an ended subscription chooses again.
+                    const hasGoPlan = status.plan_expires_at || status.status === 'scheduled';
+
+                    element.text(hasGoPlan ? t('Upgrade plan') : t('Choose a plan'));
                     element.on('click', () => openPlanPicker());
                     element.removeClass('ng-hide');
                 })

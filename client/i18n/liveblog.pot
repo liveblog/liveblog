@@ -483,6 +483,10 @@ msgstr ""
 msgid "Authors only"
 msgstr ""
 
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Auto start"
+msgstr ""
+
 #: app/scripts/liveblog-syndication/views/attach-syndicated-blogs-modal.ng1
 #: app/scripts/liveblog-syndication/views/ingest-panel-dropdown.ng1
 msgid "Autopublish"
@@ -1946,6 +1950,14 @@ msgstr ""
 msgid "Pageviews"
 msgstr ""
 
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Paid days"
+msgstr ""
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Paid, not started"
+msgstr ""
+
 #: app/scripts/liveblog-registration/RegisterPage.tsx
 msgid "Password"
 msgstr ""
@@ -2318,6 +2330,10 @@ msgstr ""
 
 #: app/scripts/liveblog-edit/directives/posts-list.js
 msgid "Scheduled post has been published"
+msgstr ""
+
+#: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
+msgid "Scheduled start"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/settings.ng1

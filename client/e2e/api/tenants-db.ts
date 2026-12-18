@@ -20,6 +20,9 @@ export interface TenantBilling {
     plan_paid_days?: number | null;
     plan_started_at?: Date | null;
     go_prep_published_posts?: number;
+    go_prep_edits?: number;
+    // The last counted edit; edits of that post within 60 s count once.
+    go_prep_last_edit?: { post: string; at: Date } | null;
     stripe_customer_id?: string | null;
     stripe_subscription_id?: string | null;
     stripe_subscription_status?: string | null;
@@ -61,6 +64,7 @@ const BILLING_FIELDS = {
     plan_paid_days: 1,
     plan_started_at: 1,
     go_prep_published_posts: 1,
+    go_prep_edits: 1,
     stripe_customer_id: 1,
     stripe_subscription_id: 1,
     stripe_subscription_status: 1,
@@ -152,6 +156,15 @@ export async function setGoPrep(tenantId: string, { priceId, paidDays }: { price
         plan_started_at: null,
         plan_expires_at: null,
     });
+}
+
+/**
+ * Sets how many free edits of live posts the tenant has used before its Go
+ * plan starts, and closes the window in which further edits of the last
+ * edited post count once, so the next edit is counted.
+ */
+export async function setGoPrepEditsUsed(tenantId: string, used: number): Promise<void> {
+    await updateTenant(tenantId, { go_prep_edits: used, go_prep_last_edit: null });
 }
 
 /**
