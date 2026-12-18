@@ -13,6 +13,7 @@ from superdesk import get_resource_service
 from superdesk.utc import utcnow
 from settings import (
     GO_EXPIRY_WARNING_HOURS,
+    GO_NEW_EVENT_GAP_DAYS,
     GO_PREP_CAP_DAYS,
     GO_PREP_CAP_WARNING_DAYS,
     STRIPE_BILLABLE_LEVELS,
@@ -274,13 +275,34 @@ class PlanFulfilmentConflict(Exception):
     """The tenant kept changing while a purchase was being applied."""
 
 
+def _new_prep_period(now, duration_days):
+    """Tenant fields of a purchase that opens a preparation period. Everything
+    a previous period or plan left behind is cleared, so its counters, start,
+    expiry and schedule do not carry over."""
+    return {
+        "plan_paid_at": now,
+        "plan_paid_days": duration_days,
+        "plan_started_at": None,
+        "plan_expires_at": None,
+        "plan_scheduled_start": None,
+        "go_prep_published_posts": 0,
+        "go_prep_edits": 0,
+        "go_prep_post_ids": [],
+        "go_prep_last_edit": None,
+        "go_prep_warning_sent_for": None,
+    }
+
+
 def fulfil_time_limited_plan(tenant_id, session_id, level, price_id, duration_days):
     """Apply a paid Checkout Session once. False when it was already applied.
 
     The first purchase of a tenant that never had such a plan only records the
-    paid days: the plan starts later (see ``start_coverage``). A purchase while
-    the plan has not started adds to the paid days. Otherwise it adds
-    ``duration_days`` to an expiry still in the future, or counts from now.
+    paid days: the plan starts later (see ``start_coverage``). So does a
+    purchase made more than ``GO_NEW_EVENT_GAP_DAYS`` after the previous plan
+    expired, which opens a new preparation period. A purchase while the plan
+    has not started adds to the paid days. Otherwise it adds ``duration_days``
+    to an expiry still in the future, or counts from now. A subscriber never
+    opens a preparation period.
     The update only matches while the session is not yet recorded and the plan
     fields and subscription status are still the ones it was computed from, so
     a redelivered event changes nothing and two sessions paid at the same
@@ -314,8 +336,10 @@ def fulfil_time_limited_plan(tenant_id, session_id, level, price_id, duration_da
                 continue
             changes = {"plan_paid_days": paid_days + duration_days}
             outcome = "{} paid days, not started".format(changes["plan_paid_days"])
-        elif not existing_expiry and not subscribed:
-            changes = {"plan_paid_at": now, "plan_paid_days": duration_days}
+        elif not subscribed and (
+            not existing_expiry or now - existing_expiry > new_event_gap()
+        ):
+            changes = _new_prep_period(now, duration_days)
             outcome = "{} paid days, not started".format(duration_days)
         else:
             base = existing_expiry if existing_expiry and existing_expiry > now else now
@@ -398,6 +422,11 @@ def _config(name, default):
 
 def prep_cap():
     return datetime.timedelta(days=_config("GO_PREP_CAP_DAYS", GO_PREP_CAP_DAYS))
+
+
+def new_event_gap():
+    days = _config("GO_NEW_EVENT_GAP_DAYS", GO_NEW_EVENT_GAP_DAYS)
+    return datetime.timedelta(days=days)
 
 
 def prep_cap_warning_window():

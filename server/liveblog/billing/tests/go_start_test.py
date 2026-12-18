@@ -1,7 +1,8 @@
 """
-Tests for the "paid, not started" period of a first LiveBlog Go purchase: the
-days start on request, at the blog's scheduled coverage start, or at the prep
-cap, whichever comes first.
+Tests for the "paid, not started" period of a first LiveBlog Go purchase, or
+of one made long after the previous plan expired: the days start on request,
+at the blog's scheduled coverage start, or at the prep cap, whichever comes
+first.
 """
 import datetime
 import json
@@ -165,6 +166,179 @@ class GoFirstPurchaseTest(GoStartTestCase):
             tenant["plan_started_at"] + 2 * GO_DAYS * DAY,
         )
         self.assertEqual(tenant["plan_expires_at"], expires_at)
+
+
+class GoReturningCustomerTest(GoStartTestCase):
+    """A purchase more than GO_NEW_EVENT_GAP_DAYS (7) after the previous plan
+    expired opens a new preparation period. Exactly 7 days still extends."""
+
+    def setUp(self):
+        super().setUp()
+        # Mongo keeps milliseconds, so the boundary needs a whole-second clock.
+        self.now = utcnow().replace(microsecond=0)
+        clock = patch("liveblog.billing.service.utcnow", return_value=self.now)
+        clock.start()
+        self.addCleanup(clock.stop)
+
+    def _returning_tenant(self, expired_ago, **fields):
+        expired_at = self.now - expired_ago
+        started_at = expired_at - GO_DAYS * DAY
+        tenant_fields = {
+            "subscription_level": "liveblog-go",
+            "plan_price_id": "price_go",
+            "plan_paid_at": started_at - DAY,
+            "plan_paid_days": GO_DAYS,
+            "plan_started_at": started_at,
+            "plan_expires_at": expired_at,
+            "plan_scheduled_start": started_at,
+            "go_prep_published_posts": 1,
+            "go_prep_edits": 5,
+            "go_prep_post_ids": ["old_post"],
+            "go_prep_last_edit": {"post": "old_post", "at": started_at},
+            "go_prep_warning_sent_for": started_at,
+            "go_expiry_reminder_sent_for": expired_at,
+            "fulfilled_checkout_sessions": ["cs_previous"],
+        }
+        tenant_fields.update(fields)
+        return self._create_tenant(**tenant_fields)
+
+    def _assert_new_period(self, tenant):
+        self.assertEqual(tenant["plan_paid_at"], self.now)
+        self.assertEqual(tenant["plan_paid_days"], GO_DAYS)
+        self.assertIsNone(tenant.get("plan_started_at"))
+        self.assertIsNone(tenant.get("plan_expires_at"))
+        self.assertIsNone(tenant.get("plan_scheduled_start"))
+        self.assertEqual(tenant["go_prep_published_posts"], 0)
+        self.assertEqual(tenant["go_prep_edits"], 0)
+        self.assertEqual(tenant["go_prep_post_ids"], [])
+        self.assertIsNone(tenant.get("go_prep_last_edit"))
+        self.assertIsNone(tenant.get("go_prep_warning_sent_for"))
+
+    def test_purchase_8_days_after_expiry_opens_a_new_period(self):
+        tenant_id = self._returning_tenant(8 * DAY)
+
+        self.assertTrue(self._fulfil(tenant_id, "cs_return"))
+
+        tenant = self._get_tenant(tenant_id)
+        self._assert_new_period(tenant)
+        state = service.get_billing_state(tenant)
+        self.assertEqual(state["status"], "scheduled")
+        self.assertTrue(state["access_allowed"])
+        self.assertIsNone(state["plan_scheduled_start"])
+        self.assertEqual(state["plan_auto_start_at"], self.now + CAP)
+        self.assertEqual(state["would_expire_at"], self.now + GO_DAYS * DAY)
+
+    def test_purchase_6_days_after_expiry_extends_at_once(self):
+        tenant_id = self._returning_tenant(6 * DAY)
+        previous = self._get_tenant(tenant_id)
+
+        self._fulfil(tenant_id, "cs_return")
+
+        tenant = self._get_tenant(tenant_id)
+        self.assertEqual(tenant["plan_expires_at"], self.now + GO_DAYS * DAY)
+        self.assertEqual(tenant["plan_paid_at"], previous["plan_paid_at"])
+        self.assertEqual(tenant["plan_started_at"], previous["plan_started_at"])
+        self.assertEqual(tenant["go_prep_published_posts"], 1)
+        self.assertEqual(service.get_billing_state(tenant)["status"], "active")
+
+    def test_purchase_exactly_7_days_after_expiry_extends_at_once(self):
+        tenant_id = self._returning_tenant(7 * DAY)
+
+        self._fulfil(tenant_id, "cs_return")
+
+        tenant = self._get_tenant(tenant_id)
+        self.assertEqual(tenant["plan_expires_at"], self.now + GO_DAYS * DAY)
+        self.assertEqual(tenant["go_prep_published_posts"], 1)
+
+    def test_purchase_just_past_7_days_opens_a_new_period(self):
+        tenant_id = self._returning_tenant(7 * DAY + datetime.timedelta(seconds=1))
+
+        self._fulfil(tenant_id, "cs_return")
+
+        self._assert_new_period(self._get_tenant(tenant_id))
+
+    def test_gap_follows_the_setting(self):
+        tenant_id = self._returning_tenant(8 * DAY)
+
+        with patch.dict(self.app.config, {"GO_NEW_EVENT_GAP_DAYS": 10}):
+            self._fulfil(tenant_id, "cs_return")
+
+        tenant = self._get_tenant(tenant_id)
+        self.assertEqual(tenant["plan_expires_at"], self.now + GO_DAYS * DAY)
+
+    def test_duplicate_delivery_does_not_reset_the_new_period(self):
+        tenant_id = self._returning_tenant(8 * DAY)
+        self.assertTrue(self._fulfil(tenant_id, "cs_return"))
+        get_resource_service("tenants").find_and_modify(
+            query={"_id": tenant_id},
+            update={
+                "$set": {"go_prep_published_posts": 1, "go_prep_post_ids": ["new"]}
+            },
+        )
+
+        self.assertFalse(self._fulfil(tenant_id, "cs_return"))
+
+        tenant = self._get_tenant(tenant_id)
+        self.assertEqual(tenant["go_prep_published_posts"], 1)
+        self.assertEqual(tenant["go_prep_post_ids"], ["new"])
+        self.assertEqual(tenant["plan_paid_days"], GO_DAYS)
+        self.assertEqual(
+            tenant["fulfilled_checkout_sessions"], ["cs_previous", "cs_return"]
+        )
+
+    def test_second_purchase_in_the_new_period_adds_paid_days(self):
+        tenant_id = self._returning_tenant(8 * DAY)
+        self._fulfil(tenant_id, "cs_return")
+
+        self._fulfil(tenant_id, "cs_more")
+
+        tenant = self._get_tenant(tenant_id)
+        self.assertEqual(tenant["plan_paid_days"], 2 * GO_DAYS)
+        self.assertEqual(tenant["plan_paid_at"], self.now)
+        self.assertIsNone(tenant.get("plan_expires_at"))
+
+    def test_due_start_that_expired_long_ago_opens_a_new_period(self):
+        paid_at = self.now - CAP - 20 * DAY
+        tenant_id = self._prep_tenant(paid_ago=self.now - paid_at)
+
+        self._fulfil(tenant_id, "cs_return")
+
+        self._assert_new_period(self._get_tenant(tenant_id))
+
+    def test_subscriber_keeps_the_current_rule(self):
+        tenant_id = self._returning_tenant(
+            8 * DAY,
+            stripe_subscription_id="sub_1",
+            stripe_subscription_status="active",
+            subscription_level="team",
+        )
+        previous = self._get_tenant(tenant_id)
+
+        self._fulfil(tenant_id, "cs_return")
+
+        tenant = self._get_tenant(tenant_id)
+        self.assertEqual(tenant["plan_expires_at"], self.now + GO_DAYS * DAY)
+        self.assertEqual(tenant["plan_paid_at"], previous["plan_paid_at"])
+        self.assertEqual(tenant["subscription_level"], "team")
+
+    def test_status_shows_the_new_period(self):
+        tenant_id = self._returning_tenant(8 * DAY)
+        user_id = self._create_user(tenant_id)
+        self._fulfil(tenant_id, "cs_return")
+
+        response = self.client.get(
+            "/api/billing/status", headers=self._auth_headers(user_id)
+        )
+
+        data = json.loads(response.get_data(as_text=True))
+        self.assertEqual(data["status"], "scheduled")
+        self.assertTrue(data["access_allowed"])
+        self.assertIsNone(data["plan_expires_at"])
+        self.assertEqual(data["plan_paid_days"], GO_DAYS)
+        self.assertEqual(parse_api_date(data["plan_auto_start_at"]), self.now + CAP)
+        self.assertEqual(data["prep_posts_published"], 0)
+        self.assertEqual(data["prep_edits_used"], 0)
+        self.assertFalse(data["expires_soon"])
 
 
 class GoStartStateTest(GoStartTestCase):
@@ -685,6 +859,28 @@ class GoStartFromBlogTest(TenantAwareTestCase):
         )
 
         assert_close(self, self._scheduled(), start)
+
+    def test_returning_purchase_picks_up_the_start_of_a_new_blog(self):
+        expired_at = utcnow() - 8 * DAY
+        self._set_tenant(
+            subscription_level="liveblog-go",
+            plan_paid_at=expired_at - 2 * GO_DAYS * DAY,
+            plan_paid_days=GO_DAYS,
+            plan_started_at=expired_at - GO_DAYS * DAY,
+            plan_expires_at=expired_at,
+            plan_scheduled_start=expired_at - GO_DAYS * DAY,
+        )
+        start = utcnow() + 3 * DAY
+        self._create_blog(start)
+
+        service.fulfil_time_limited_plan(
+            self.tenant_id, "cs_return", "liveblog-go", "price_go", GO_DAYS
+        )
+
+        tenant = self._tenant()
+        self.assertIsNone(tenant.get("plan_started_at"))
+        assert_close(self, tenant["plan_scheduled_start"], start)
+        self.assertEqual(service.get_billing_state(tenant)["status"], "scheduled")
 
     def test_first_purchase_ignores_a_start_after_the_cap(self):
         self._create_blog(utcnow() + CAP + DAY)

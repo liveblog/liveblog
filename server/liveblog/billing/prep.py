@@ -8,7 +8,8 @@ request again with ``CONFIRM_HEADER``), a write nobody can confirm (a
 scheduled post going live, a syndicated post) starts them directly.
 
 The counters are on the tenant and only grow, so unpublishing or deleting a
-post gives nothing back. Republishing a counted post counts as an edit.
+post gives nothing back. Republishing a counted post counts as an edit. A new
+preparation period (``service.fulfil_time_limited_plan``) resets them.
 """
 import datetime
 import logging

@@ -443,6 +443,11 @@ GO_EXPIRY_WARNING_HOURS = int(env("GO_EXPIRY_WARNING_HOURS", 24))
 # blog, or at the latest this many days after the payment.
 GO_PREP_CAP_DAYS = int(env("GO_PREP_CAP_DAYS", 30))
 
+# A Go purchase made more than this many days after the previous Go plan
+# expired is treated like a first purchase (a new event with its own
+# preparation period). Within the gap it extends the plan at once.
+GO_NEW_EVENT_GAP_DAYS = int(env("GO_NEW_EVENT_GAP_DAYS", 7))
+
 # How many days before that automatic start the tenant owner is emailed.
 GO_PREP_CAP_WARNING_DAYS = int(env("GO_PREP_CAP_WARNING_DAYS", 3))
 

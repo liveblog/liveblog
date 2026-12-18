@@ -433,6 +433,36 @@ class SupportImpersonationTestCase(TestCase):
             ),
         )
 
+    def test_go_plan_bought_again_long_after_it_expired(self):
+        from liveblog.billing.service import fulfil_time_limited_plan
+
+        expired_at = utcnow() - datetime.timedelta(days=8)
+        self.app.data.mongo.pymongo(resource="tenants").db["tenants"].update_one(
+            {"_id": self.tenant_b_id},
+            {
+                "$set": {
+                    "subscription_level": "liveblog-go",
+                    "plan_paid_at": expired_at - datetime.timedelta(days=10),
+                    "plan_paid_days": 3,
+                    "plan_started_at": expired_at - datetime.timedelta(days=3),
+                    "plan_expires_at": expired_at,
+                }
+            },
+        )
+
+        fulfil_time_limited_plan(
+            self.tenant_b_id, "cs_return", "liveblog-go", "price_go", 5
+        )
+
+        response = self.get(
+            "/api/support/tenants/{}".format(self.tenant_b_id), token=SUPPORT_TOKEN
+        )
+        billing = self.parse(response)["billing"]
+        self.assertEqual(billing["status"], "scheduled")
+        self.assertTrue(billing["access_allowed"])
+        self.assertIsNone(billing["plan_expires_at"])
+        self.assertEqual(billing["plan_paid_days"], 5)
+
     def test_tenant_detail_unknown_id(self):
         response = self.get(
             "/api/support/tenants/{}".format(ObjectId()), token=SUPPORT_TOKEN

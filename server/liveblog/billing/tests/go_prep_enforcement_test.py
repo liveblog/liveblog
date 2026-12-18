@@ -973,3 +973,41 @@ class GoPrepUnaffectedTest(GoPrepTestCase):
             )
             prep.check_item_update({"text": "x"}, {"_id": "i", "text": "y"})
         get_tenant.assert_not_called()
+
+
+class GoPrepNewPeriodTest(GoPrepTestCase):
+    """A purchase more than GO_NEW_EVENT_GAP_DAYS after the plan expired opens
+    a new preparation period with its own allowance."""
+
+    def _end_previous_event(self, post):
+        days = datetime.timedelta(days=1)
+        get_resource_service("posts").system_update(
+            post["_id"], {"published_date": utcnow() - 15 * days}, post
+        )
+        get_resource_service("tenants").system_update(
+            self.tenant_id,
+            {
+                "plan_started_at": utcnow() - 13 * days,
+                "plan_expires_at": utcnow() - 10 * days,
+            },
+            self._tenant(),
+        )
+
+    def test_posts_of_the_previous_event_do_not_count(self):
+        old_post = self._publish("Previous event")
+        self._end_previous_event(old_post)
+
+        service.fulfil_time_limited_plan(
+            self.tenant_id, "cs_return", "liveblog-go", "price_go", GO_DAYS
+        )
+        self.assertEqual(self._tenant()["go_prep_published_posts"], 0)
+
+        new_post = self._publish("New event")
+        process_go_plan_starts()
+
+        tenant = self._tenant()
+        self.assertTrue(service.is_awaiting_start(tenant))
+        self.assertEqual(tenant["go_prep_published_posts"], 1)
+        self.assertEqual(tenant["go_prep_post_ids"], [new_post["_id"]])
+
+        self._assert_coverage_required(self._new_post("Second"), "second_post")

@@ -93,10 +93,12 @@ tenants_schema = {
     "fulfilled_checkout_sessions": {"type": "list", "schema": {"type": "string"}},
     # The expiry date we last sent a reminder for.
     "go_expiry_reminder_sent_for": {"type": "datetime", "nullable": True},
-    # A first time-limited plan purchase is "paid, not started": the payment
-    # time and the paid days are stored and `plan_expires_at` stays empty until
-    # the plan starts (`billing.service.start_coverage`). `plan_paid_days` is
-    # not updated by purchases made after the start. An active subscription
+    # A first time-limited plan purchase, or one made more than
+    # `GO_NEW_EVENT_GAP_DAYS` after the previous plan expired, is "paid, not
+    # started": the payment time and the paid days are stored, the previous
+    # start and expiry are cleared and `plan_expires_at` stays empty until the
+    # plan starts (`billing.service.start_coverage`). `plan_paid_days` is not
+    # updated by purchases made after the start. An active subscription
     # pauses the wait; when it ends `plan_paid_at` moves to that moment, so the
     # prep cap counts from there.
     "plan_paid_at": {"type": "datetime", "nullable": True},
@@ -108,7 +110,8 @@ tenants_schema = {
     # The automatic start the owner was warned about by email.
     "go_prep_warning_sent_for": {"type": "datetime", "nullable": True},
     # What the tenant showed readers before the plan started, see
-    # `liveblog.billing.prep`. Only ever increased.
+    # `liveblog.billing.prep`. Only ever increased within a preparation period;
+    # a new one starts from zero.
     "go_prep_published_posts": {"type": "integer"},
     "go_prep_post_ids": {"type": "list", "schema": {"type": "string"}},
     "go_prep_edits": {"type": "integer"},
