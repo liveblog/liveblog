@@ -110,6 +110,7 @@ import {BillingBanner} from './liveblog-billing/BillingBanner';
 import {PlanEndsMenuItem} from './liveblog-billing/PlanEndsMenuItem';
 import {trackCheckoutReturn} from './liveblog-billing/conversions';
 import {openPlanPicker} from './liveblog-billing/PlanPicker';
+import {isRemembered, remember} from './liveblog-billing/notice-memory';
 import {
     confirmCoverageStart,
     forgetBillingStatus,
@@ -549,7 +550,60 @@ liveblog.directive('lbPlanEnds', ['notify', function(notify) {
     };
 }]);
 
-// Hidden by default in the template, so subscribers never see it flash.
+// A dot on the avatar while a paid plan has not started, until the user opens
+// the user menu, which says when it starts.
+liveblog.directive('lbBillingMenuDot', [
+    '$http', 'config', 'superdeskFlags', 'SESSION_EVENTS',
+    function($http, config, superdeskFlags, SESSION_EVENTS) {
+        return {
+            restrict: 'E',
+            template: '<span class="billing-menu-dot" ng-if="unseen" aria-hidden="true"></span>',
+            link: function(scope) {
+                const apiUrl = getApiUrl(config.server.url);
+                let seenKey = null;
+                const markSeen = () => {
+                    if (seenKey) {
+                        remember(seenKey);
+                        scope.unseen = false;
+                    }
+                };
+                const load = () => {
+                    seenKey = null;
+                    scope.unseen = false;
+                    if (!getToken()) {
+                        return;
+                    }
+                    getMenuBillingStatus($http, apiUrl)
+                        .then((resp) => {
+                            const status = resp.data;
+
+                            if (status.billing_required && status.status === 'scheduled') {
+                                seenKey = [status.tenant_id, 'menu-seen', status.status, status.plan_auto_start_at];
+                                scope.unseen = !isRemembered(seenKey);
+                                if (superdeskFlags.flags.notifications) {
+                                    markSeen();
+                                }
+                            }
+                        })
+                        .catch(() => undefined);
+                };
+
+                scope.$watch(() => superdeskFlags.flags.notifications, (open) => {
+                    if (open) {
+                        markSeen();
+                    }
+                });
+                scope.$on(SESSION_EVENTS.LOGIN, load);
+                scope.$on(SESSION_EVENTS.LOGOUT, load);
+                scope.$on(EventNames.BillingStatusChanged, load);
+                load();
+            },
+        };
+    },
+]);
+
+// The template renders the item hidden, so a subscriber never sees it flash.
+// Subscribers change plans in the Stripe Customer Portal instead.
 liveblog.directive('sdChoosePlan', ['$http', 'config', function($http, config) {
     return {
         restrict: 'A',

@@ -269,6 +269,7 @@ class GoStartEndpointsTest(GoStartTestCase):
             status, data = self._call("get", "/api/billing/status", user_id)
 
         self.assertEqual(status, 200)
+        self.assertEqual(data["tenant_id"], str(tenant_id))
         self.assertTrue(data["access_allowed"])
         self.assertEqual(data["status"], "scheduled")
         self.assertFalse(data["expires_soon"])

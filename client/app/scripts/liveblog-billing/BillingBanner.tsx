@@ -6,6 +6,7 @@ import { t, tn, onLanguageChange } from '../liveblog-common/i18n';
 import { startCheckout, startResubscribe, onPageRestore } from './checkout';
 import { openPlanPicker } from './PlanPicker';
 import { coverageStartNotice, formatInBrowserZone, startCoverageNow } from './coverage';
+import { expiryMilestone, isRemembered, lastCallAt, remember } from './notice-memory';
 
 interface IProps {
     onError?: (message: string) => void;
@@ -22,6 +23,7 @@ const SUPPORT_URL = 'https://sourcefabricberlin.zendesk.com/hc/en-us/requests/ne
 
 interface IBillingStatus {
     billingRequired: boolean;
+    tenantId: string | null;
     accessAllowed: boolean;
     redirect: string | null;
     pricingUrl: string | null;
@@ -55,6 +57,9 @@ export class BillingBanner extends React.Component<IProps, IState> {
     private topNotice = React.createRef<HTMLDivElement>();
     private watchedBanner: HTMLDivElement | null = null;
     private resizeObserver: ResizeObserver | null = null;
+    // Re-renders when a dismissed "plan ends soon" notice is due again.
+    private lastCallTimer: number | null = null;
+    private lastCallFor: number | null = null;
     private unsubscribeLanguage: () => void;
     private stopListeningForRestore: () => void;
 
@@ -71,6 +76,7 @@ export class BillingBanner extends React.Component<IProps, IState> {
         this.unsubscribeLanguage();
         this.watchBanner(null);
         this.stopListeningForRestore();
+        this.scheduleLastCall(null);
     }
 
     componentDidUpdate(prevProps: IProps) {
@@ -78,6 +84,39 @@ export class BillingBanner extends React.Component<IProps, IState> {
             this.loadStatus();
         }
         this.syncPageRoom();
+        this.scheduleLastCall(this.isExpiringSoon() ? this.expiresAt() : null);
+    }
+
+    private expiresAt(): Date {
+        // The API sends dates as RFC 1123 strings.
+        return new Date(this.state.billingStatus?.planExpiresAt as string);
+    }
+
+    private scheduleLastCall(expiresAt: Date | null) {
+        const at = expiresAt ? lastCallAt(expiresAt) : null;
+
+        if (at === this.lastCallFor) {
+            return;
+        }
+        if (this.lastCallTimer !== null) {
+            window.clearTimeout(this.lastCallTimer);
+            this.lastCallTimer = null;
+        }
+        this.lastCallFor = at;
+        if (at !== null && at > Date.now()) {
+            this.lastCallTimer = window.setTimeout(() => this.forceUpdate(), at - Date.now() + 1000);
+        }
+    }
+
+    private dismissalKey(expiresAt: Date) {
+        const { billingStatus } = this.state;
+
+        return [billingStatus?.tenantId, 'notice-dismissed', billingStatus?.planExpiresAt, expiryMilestone(expiresAt)];
+    }
+
+    private handleDismiss = () => {
+        remember(this.dismissalKey(this.expiresAt()));
+        this.forceUpdate();
     }
 
     // The page makes room for what this renders through classes and variables
@@ -151,6 +190,7 @@ export class BillingBanner extends React.Component<IProps, IState> {
                     this.setState({
                         billingStatus: {
                             billingRequired: data.billing_required,
+                            tenantId: data.tenant_id || null,
                             accessAllowed: data.access_allowed,
                             redirect: data.redirect,
                             pricingUrl: data.pricing_url,
@@ -288,8 +328,10 @@ export class BillingBanner extends React.Component<IProps, IState> {
             });
     }
 
-    private renderScheduled(billingStatus: IBillingStatus, upgradeAction: React.ReactNode) {
-        const { canStartCoverage, compact } = this.props;
+    // Only the editor header shows that a paid plan has not started; elsewhere
+    // the user menu says so and a dot on the avatar points at it.
+    private renderScheduled(billingStatus: IBillingStatus) {
+        const { canStartCoverage } = this.props;
         const autoStartAt = new Date(billingStatus.planAutoStartAt as string);
         const scheduledStart = billingStatus.planScheduledStart
             ? new Date(billingStatus.planScheduledStart)
@@ -308,7 +350,7 @@ export class BillingBanner extends React.Component<IProps, IState> {
             });
         const startAction = !canStartCoverage || canStartCoverage() ? (
             <button
-                className={compact ? 'billing-notice__action' : 'billing-banner__action'}
+                className="billing-notice__action"
                 onClick={this.handleStartCoverage}
                 disabled={this.state.startPending}
                 type="button"
@@ -317,36 +359,12 @@ export class BillingBanner extends React.Component<IProps, IState> {
             </button>
         ) : null;
 
-        if (compact) {
-            return (
-                <div className="billing-notice billing-notice--info" role="status" title={`${notStarted} ${startsOn}`}>
-                    <strong className="billing-notice__text">
-                        {t('Coverage not started')}
-                    </strong>
-                    {startAction}
-                </div>
-            );
-        }
-
         return (
-            <div ref={this.topNotice} className="billing-top-notice">
-                <div
-                    className="billing-banner billing-banner--top billing-banner--info alert alert-info"
-                    role="status"
-                >
-                    <div className="billing-banner__content">
-                        <div className="billing-banner__copy">
-                            <strong>
-                                {notStarted}
-                            </strong>
-                            <span>
-                                {startsOn}
-                            </span>
-                        </div>
-                        {startAction}
-                        {upgradeAction}
-                    </div>
-                </div>
+            <div className="billing-notice billing-notice--info" role="status" title={`${notStarted} ${startsOn}`}>
+                <strong className="billing-notice__text">
+                    {t('Coverage not started')}
+                </strong>
+                {startAction}
             </div>
         );
     }
@@ -357,10 +375,9 @@ export class BillingBanner extends React.Component<IProps, IState> {
         // eslint-disable-next-line spaced-comment
         /// Button label: extend (renew) the subscription plan that has expired or is about to. Not "continue".
         const extendLabel = t('Extend');
-        const actionClass = compact ? 'billing-notice__action' : 'billing-banner__action';
         const contactSupport = (
             <a
-                className={actionClass}
+                className="billing-banner__action"
                 href={SUPPORT_URL}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -379,7 +396,7 @@ export class BillingBanner extends React.Component<IProps, IState> {
         ) : null;
 
         if (this.isScheduled() && billingStatus) {
-            return hideAllowedNotices ? null : this.renderScheduled(billingStatus, upgradeAction);
+            return compact ? this.renderScheduled(billingStatus) : null;
         }
 
         if (this.isExpiringSoon() && billingStatus) {
@@ -389,25 +406,36 @@ export class BillingBanner extends React.Component<IProps, IState> {
 
             // moment cannot parse the API date format, Date can.
             const expiresAt = moment(new Date(billingStatus.planExpiresAt as string));
-            // eslint-disable-next-line spaced-comment
-            /// {{relativeTime}} is a relative time such as "in 18 hours".
-            const endsIn = t('Your plan ends {{relativeTime}}.', { relativeTime: expiresAt.fromNow() });
-            const date = expiresAt.format('LLL');
-            const endsOn = billingStatus.checkoutPriceId
-                ? t('It ends on {{date}}. Extending now adds the time to your current plan.', { date })
-                : t('It ends on {{date}}. Contact support to extend it.', { date });
             const action = billingStatus.checkoutPriceId ? (
                 <button
-                    className={actionClass}
+                    className="billing-notice__action"
                     onClick={this.handleExtend}
                     disabled={extendPending}
                     type="button"
                 >
                     {extendLabel}
                 </button>
-            ) : contactSupport;
+            ) : (
+                <a
+                    className="billing-notice__action"
+                    href={SUPPORT_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    {t('Contact Support')}
+                </a>
+            );
 
             if (compact) {
+                // eslint-disable-next-line spaced-comment
+                /// {{relativeTime}} is a relative time such as "in 18 hours".
+                const endsIn = t('Your plan ends {{relativeTime}}.', { relativeTime: expiresAt.fromNow() });
+                const endsOn = billingStatus.checkoutPriceId
+                    ? t('It ends on {{date}}. Extending now adds the time to your current plan.', {
+                        date: expiresAt.format('LLL'),
+                    })
+                    : t('It ends on {{date}}. Contact support to extend it.', { date: expiresAt.format('LLL') });
+
                 return (
                     <div className="billing-notice" role="status" title={`${endsIn} ${endsOn}`}>
                         <strong className="billing-notice__text">
@@ -422,24 +450,33 @@ export class BillingBanner extends React.Component<IProps, IState> {
                 );
             }
 
+            if (isRemembered(this.dismissalKey(expiresAt.toDate()))) {
+                return null;
+            }
+
+            // eslint-disable-next-line spaced-comment
+            /// {{relativeTime}} is a relative time such as "in 18 hours", {{date}} a date and time with its time zone.
+            const endsAt = t('Your plan ends {{relativeTime}} ({{date}}).', {
+                relativeTime: expiresAt.fromNow(),
+                date: formatInBrowserZone(expiresAt.toDate()),
+            });
+
             return (
                 <div ref={this.topNotice} className="billing-top-notice">
-                    <div
-                        className="billing-banner billing-banner--top alert alert-warning"
-                        role="alert"
-                    >
-                        <div className="billing-banner__content">
-                            <div className="billing-banner__copy">
-                                <strong>
-                                    {endsIn}
-                                </strong>
-                                <span>
-                                    {endsOn}
-                                </span>
-                            </div>
-                            {action}
-                            {upgradeAction}
-                        </div>
+                    <div className="billing-banner billing-banner--top" role="status">
+                        <span className="billing-banner__line" title={endsAt}>
+                            {endsAt}
+                        </span>
+                        {action}
+                        <button
+                            className="billing-banner__dismiss"
+                            onClick={this.handleDismiss}
+                            aria-label={t('Dismiss')}
+                            title={t('Dismiss')}
+                            type="button"
+                        >
+                            <i className="icon-close-small" aria-hidden="true" />
+                        </button>
                     </div>
                 </div>
             );

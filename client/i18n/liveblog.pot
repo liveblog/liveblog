@@ -1139,6 +1139,10 @@ msgstr ""
 msgid "Disconnected from Notification Server, attempting to reconnect ..."
 msgstr ""
 
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Dismiss"
+msgstr ""
+
 #: app/template/superdesk-override/apps/users/views/edit-form.html
 msgid "Do you want to reset the password for user {{name}}?"
 msgstr ""
@@ -3149,6 +3153,11 @@ msgstr ""
 
 #: app/scripts/liveblog-edit/controllers/blog-settings.js
 msgid "Your coverage will start automatically on {{date}} unless you start earlier."
+msgstr ""
+
+#. {{relativeTime}} is a relative time such as "in 18 hours", {{date}} a date and time with its time zone.
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Your plan ends {{relativeTime}} ({{date}})."
 msgstr ""
 
 #. {{relativeTime}} is a relative time such as "in 18 hours".

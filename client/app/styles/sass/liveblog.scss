@@ -1489,7 +1489,7 @@ sd-billing-banner {
     top: $topspace;
     left: 0;
     right: 0;
-    padding: 12px 20px;
+    padding: 6px 20px 2px;
     background: $background-main;
     transition: left 0.3s ease;
 
@@ -1515,12 +1515,80 @@ sd-billing-banner {
 }
 
 .billing-banner--top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 28px;
+    padding: 0 4px 0 12px;
     border-width: 1px;
+    border-style: solid;
     border-radius: 4px;
+    box-shadow: none;
+    font-size: 12px;
+    line-height: 18px;
+    white-space: nowrap;
 
     :where(.lb-refresh) & {
         border-radius: $lb-radius-card;
-        box-shadow: $lb-card-shadow;
+    }
+
+    .billing-notice__action {
+        flex-shrink: 0;
+    }
+}
+
+.billing-banner__line {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.billing-banner__dismiss {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    opacity: 0.7;
+    cursor: pointer;
+
+    &:hover,
+    &:focus {
+        background: rgba(111, 78, 0, 0.12);
+        opacity: 1;
+        outline: none;
+    }
+}
+
+lb-billing-menu-dot {
+    display: contents;
+}
+
+// Centred on the avatar circle's top-right edge (45 degrees on a 30px avatar);
+// the right offset is the avatar button's right padding in each UI. The ring
+// in the top bar colour keeps the dot apart from the avatar.
+.billing-menu-dot {
+    position: absolute;
+    top: 9px;
+    right: 8px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #f0a830;
+    box-shadow: 0 0 0 2px #2b2b2b;
+    pointer-events: none;
+
+    :where(.lb-refresh) & {
+        right: 20px;
+        box-shadow: 0 0 0 2px $lb-header-bg;
     }
 }
 
@@ -1678,29 +1746,6 @@ lb-billing-notice {
 }
 
 // Informational, nothing is wrong: a Go plan paid for and not started yet.
-.billing-banner--info {
-    background: #eaf4fb;
-    border-color: #9cc7e4;
-    color: #1d4f73;
-
-    .billing-banner__action {
-        border-color: #5a9ccc;
-        color: #1d4f73;
-    }
-
-    .billing-banner__action:hover,
-    .billing-banner__action:focus {
-        background: #f5fafd;
-    }
-
-    .billing-banner__secondary,
-    .billing-banner__secondary:hover,
-    .billing-banner__secondary:focus {
-        color: #1d4f73;
-    }
-}
-
-// Informational, like .billing-banner--info.
 .billing-notice--info {
     border-color: #9cc7e4;
     background: #eaf4fb;

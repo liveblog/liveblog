@@ -94,7 +94,7 @@ async function waitForApp(page: Page) {
 }
 
 test.describe('LiveBlog Go', () => {
-    test('buying Go at signup activates the plan through the webhook', async ({ page, catalog, shot, baseURL }) => {
+    test('buying Go at signup activates the plan through the webhook', async ({ page, api, catalog, shot, baseURL }) => {
         test.setTimeout(CHECKOUT_TEST_TIMEOUT);
         const email = e2eEmail('go-signup');
         const username = `e2e${email.slice('e2e+'.length, email.indexOf('@')).replace(/[^a-z0-9]/gi, '')}`;
@@ -146,10 +146,24 @@ test.describe('LiveBlog Go', () => {
             plan_paid_days: GO_DAYS,
             can_choose_plan: true,
         });
-        await expect(banner.topNotice).toContainText(`Your ${GO_DAYS} days of coverage haven't started yet.`);
+        // Not started is no warning: only a dot on the avatar until the user menu is opened.
+        await expect(banner.menuDot).toBeVisible();
+        await expect(banner.topNotice).toHaveCount(0);
         await shot('app with go plan not started');
 
-        await banner.startCoverageButton.click();
+        await banner.openUserMenu();
+        await expect(page.locator('.notification-pane.show .plan-ends')).toContainText('Coverage not started');
+        await expect(banner.menuDot).toHaveCount(0);
+        await banner.load();
+        await expect(banner.topNotice).toHaveCount(0);
+
+        const blog = await api.post<{ _id: string }>('/blogs', { title: 'Go signup coverage' }, {
+            as: { username, password: PASSWORD },
+        });
+        expect(blog.status).toBe(201);
+        await new BlogPage(page).openById(blog.body._id);
+        await expect(banner.notice).toContainText('Coverage not started');
+        await banner.noticeStartCoverageButton.click();
         const confirm = new CoverageConfirmPage(page);
         await expect(confirm.dialog).toBeVisible();
         await expect(confirm.dialog).toContainText(`Your ${GO_DAYS} days of coverage will end on`);
@@ -167,6 +181,7 @@ test.describe('LiveBlog Go', () => {
         expect(tenant.plan_started_at).toBeInstanceOf(Date);
         expectGoExpiry(tenant.plan_expires_at, startedFrom, Date.now());
         await expect(confirm.dialog).toBeHidden();
+        await expect(banner.notice).toHaveCount(0);
         await expect(banner.banner).toHaveCount(0);
         await shot('app with active go plan');
     });
@@ -287,7 +302,7 @@ test.describe('LiveBlog Go', () => {
         });
         await expect(banner.topNotice).toContainText('Your plan ends in');
         await expect(banner.extendButton).toBeVisible();
-        await expect(banner.upgradeButton).toBeVisible();
+        await expect(banner.upgradeButton).toHaveCount(0);
         await shot('go plan ending soon banner with extend');
 
         await banner.extendButton.click();
@@ -306,6 +321,32 @@ test.describe('LiveBlog Go', () => {
         expect(await banner.load()).toMatchObject({ access_allowed: true, status: 'active', expires_soon: false });
         await expect(banner.banner).toHaveCount(0);
         await shot('app after extending go before it ends');
+    });
+
+    test('a Go plan ending soon can be dismissed until its last two hours', async ({ page, api, catalog, shot }) => {
+        const user = await registerE2EUser(api, 'go-ends-soon-dismiss');
+        await setGoPlan(user.tenantId, { priceId: catalog.go.priceId, expiresAt: new Date(Date.now() + 3 * 3_600_000) });
+        // The browser clock runs on, and can be moved forward to the last two hours.
+        await page.clock.install();
+
+        await logIn(page, user);
+        const banner = new BillingBannerPage(page);
+        expect(await banner.load()).toMatchObject({ access_allowed: true, expires_soon: true });
+        await expect(banner.topNotice).toContainText('Your plan ends in 3 hours');
+        await expect(banner.upgradeButton).toHaveCount(0);
+
+        await banner.dismissButton.click();
+        await expect(banner.topNotice).toHaveCount(0);
+        await banner.load();
+        await expect(banner.topNotice).toHaveCount(0);
+        await banner.openUserMenu();
+        await expect(banner.menuExtendButton).toBeVisible();
+        await expect(banner.menuUpgradeLink).toHaveText('Upgrade plan');
+        await shot('go plan ending soon notice dismissed');
+
+        await page.clock.fastForward('01:01:00');
+        await expect(banner.topNotice).toContainText('Your plan ends in 2 hours');
+        await shot('go plan ending soon notice back for the last two hours');
     });
 
     test('a Go plan ending soon shows its notice in the editor header and Publish stays usable', async ({ page, api, catalog, shot }) => {

@@ -18,6 +18,7 @@
               <figure class="avatar">
                 <img sd-user-avatar data-user="currentUser" alt="{{currentUser.display_name || currentUser.username }}">
               </figure>
+              <lb-billing-menu-dot></lb-billing-menu-dot>
           </button>
           <button ng-if="privileges.feature_preview" ng-click="toggleBeta()" class="beta-switch pull-right">
               <span class="stable" ng-hide="beta" title="{{ :: 'Switch to feature preview' | translate }}" translate>stable</span>

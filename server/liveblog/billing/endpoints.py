@@ -257,6 +257,8 @@ def billing_status():
 
     response = {
         "billing_required": True,
+        # Lets the client remember per tenant which notices were dismissed.
+        "tenant_id": str(tenant["_id"]),
         "access_allowed": state["access_allowed"],
         "redirect": state["redirect"],
         "status": state["status"],

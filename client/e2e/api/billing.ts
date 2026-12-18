@@ -12,6 +12,7 @@ export interface E2EUser extends Credentials {
 
 export interface BillingStatus {
     billing_required: boolean;
+    tenant_id?: string;
     access_allowed: boolean;
     redirect: 'pricing' | 'portal' | 'extend' | null;
     status: string | null;

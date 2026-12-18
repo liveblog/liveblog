@@ -10,8 +10,11 @@ import { BillingStatus } from '../api/billing';
  */
 export class BillingBannerPage {
     readonly banner: Locator;
-    // The form shown while access is still allowed (outside the blog editor).
+    // The strip under the top bar while a plan ends soon (outside the blog editor).
     readonly topNotice: Locator;
+    readonly dismissButton: Locator;
+    // On the avatar while a paid plan has not started, until the user menu is opened.
+    readonly menuDot: Locator;
     readonly extendButton: Locator;
     readonly updateBillingButton: Locator;
     readonly contactSupportLink: Locator;
@@ -19,15 +22,17 @@ export class BillingBannerPage {
     readonly noticeExtendButton: Locator;
     readonly menuPlanEnds: Locator;
     readonly menuExtendButton: Locator;
+    readonly menuUpgradeLink: Locator;
     readonly upgradeButton: Locator;
     readonly resubscribeButton: Locator;
     readonly choosePlanButton: Locator;
-    readonly startCoverageButton: Locator;
     readonly noticeStartCoverageButton: Locator;
 
     constructor(private page: Page) {
         this.banner = page.locator('.billing-banner');
         this.topNotice = page.locator('.billing-banner--top');
+        this.dismissButton = this.topNotice.getByRole('button', { name: 'Dismiss' });
+        this.menuDot = page.locator('button.current-user .billing-menu-dot');
         this.extendButton = this.banner.getByRole('button', { name: 'Extend' });
         this.updateBillingButton = this.banner.getByRole('button', { name: 'Update Billing' });
         this.contactSupportLink = this.banner.getByRole('link', { name: 'Contact Support' });
@@ -35,10 +40,10 @@ export class BillingBannerPage {
         this.noticeExtendButton = this.notice.getByRole('button', { name: 'Extend' });
         this.menuPlanEnds = page.locator('.notification-pane.show .plan-ends');
         this.menuExtendButton = this.menuPlanEnds.getByRole('button', { name: 'Extend' });
+        this.menuUpgradeLink = page.locator('.notification-pane.show [sd-choose-plan]');
         this.upgradeButton = this.banner.getByRole('button', { name: 'Upgrade to Solo or Team' });
         this.resubscribeButton = this.banner.getByRole('button', { name: 'Resubscribe' });
         this.choosePlanButton = this.banner.getByRole('button', { name: 'Choose a plan' });
-        this.startCoverageButton = this.banner.getByRole('button', { name: 'Start coverage' });
         this.noticeStartCoverageButton = this.notice.getByRole('button', { name: 'Start coverage' });
     }
 
