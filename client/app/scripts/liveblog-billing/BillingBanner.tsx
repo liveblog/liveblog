@@ -15,7 +15,6 @@ interface IProps {
     refreshKey?: number;
     hideAllowedNotices?: boolean;
     compact?: boolean;
-    // Whether the user may start the paid days of a plan (billing privilege).
     canStartCoverage?: () => boolean;
 }
 
@@ -31,7 +30,6 @@ interface IBillingStatus {
     planExpiresAt: string | null;
     checkoutPriceId: string | null;
     expiresSoon: boolean;
-    // Expired long enough ago that a purchase opens a new preparation period.
     newEvent: boolean;
     canChoosePlan: boolean;
     canResubscribe: boolean;
@@ -59,7 +57,6 @@ export class BillingBanner extends React.Component<IProps, IState> {
     private topNotice = React.createRef<HTMLDivElement>();
     private watchedBanner: HTMLDivElement | null = null;
     private resizeObserver: ResizeObserver | null = null;
-    // Re-renders when a dismissed "plan ends soon" notice is due again.
     private lastCallTimer: number | null = null;
     private lastCallFor: number | null = null;
     private unsubscribeLanguage: () => void;
@@ -90,7 +87,6 @@ export class BillingBanner extends React.Component<IProps, IState> {
     }
 
     private expiresAt(): Date {
-        // The API sends dates as RFC 1123 strings.
         return new Date(this.state.billingStatus?.planExpiresAt as string);
     }
 
@@ -121,13 +117,8 @@ export class BillingBanner extends React.Component<IProps, IState> {
         this.forceUpdate();
     }
 
-    // The page makes room for what this renders through classes and variables
-    // on the body. The notice at the top (access still allowed) sets
-    // `has-billing-notice` and `--billing-notice-room`, its height, and the
-    // main container moves down by that much. The floating banner (access
-    // blocked) covers the bottom of the page and sets `has-billing-banner` and
-    // `--billing-banner-room`, the height it covers, so scrollable areas add
-    // that much room below their content.
+    // Sets body classes and variables that liveblog.scss reads: the notice at the top moves
+    // the page down, the floating banner adds room below the scrollable content.
     private syncPageRoom() {
         if (!this.props.compact) {
             this.watchBanner(this.topNotice.current || this.floatingBanner.current);
@@ -331,8 +322,7 @@ export class BillingBanner extends React.Component<IProps, IState> {
             });
     }
 
-    // Only the editor header shows that a paid plan has not started; elsewhere
-    // the user menu says so and a dot on the avatar points at it.
+    // Elsewhere the user menu says that a paid plan has not started.
     private renderScheduled(billingStatus: IBillingStatus) {
         const { canStartCoverage } = this.props;
         const autoStartAt = new Date(billingStatus.planAutoStartAt as string);
@@ -407,7 +397,7 @@ export class BillingBanner extends React.Component<IProps, IState> {
                 return null;
             }
 
-            // moment cannot parse the API date format, Date can.
+            // RFC 1123 strings, which moment only parses through Date.
             const expiresAt = moment(new Date(billingStatus.planExpiresAt as string));
             const action = billingStatus.checkoutPriceId ? (
                 <button

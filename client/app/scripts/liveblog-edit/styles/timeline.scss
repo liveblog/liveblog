@@ -64,7 +64,7 @@
             }
         }
     }
-    // Uses only the space left between the filters.
+    // Takes only the room left between the floated filters, so it never pushes them down.
     .header--billing {
         overflow: hidden;
         padding: 0 5px 0 5px;

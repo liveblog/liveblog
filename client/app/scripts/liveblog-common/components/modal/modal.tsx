@@ -9,7 +9,8 @@ const Modal: React.SFC<IModalProps> = (props) => {
     return (
         <ModalContext.Consumer>
             {({ modalRef }) => (
-                // Do not add `fade`: the modal would stay invisible with our Bootstrap styles.
+                // No `fade`: Bootstrap 4 waits for a transition this markup does not have, and the
+                // vendor styles only make `.fade.in` visible, not `.fade.show`.
                 <div ref={modalRef} className={`modal ${props.modalClass || ''}`} tabIndex={-1} role="dialog">
                     <div className="modal__dialog v2" role="document">
                         <div className="modal__content">

@@ -124,8 +124,7 @@ import {i18nRunBlock, i18nParamFilter} from './liveblog-common/i18n/angular';
 import {isUiRefreshEnabled, onUiRefreshChange, setUiRefreshEnabled} from './liveblog-ui-refresh/ui-refresh';
 import {t, tn} from 'liveblog-common/i18n';
 
-// The blog editor shows the notices that leave access allowed in its timeline
-// header (lbBillingNotice), not at the top of the page.
+// Here the notices that leave access allowed show in the timeline header instead.
 const BLOG_EDITOR = /^\/liveblog\/edit\//;
 
 const billingBannerDirective = (getProps) => [
@@ -158,7 +157,7 @@ const billingBannerDirective = (getProps) => [
                 scope.$on('$routeChangeSuccess', render);
                 // Privileges load after the banner's first render.
                 scope.$watch(() => privileges.privileges.billing, render);
-                // The open main menu moves the page right; the notice at the top follows it.
+                // The open main menu moves the page right and the notice follows it.
                 scope.$watch(() => superdeskFlags.flags.menu, (open) => {
                     $(element).toggleClass('main-menu-open', Boolean(open));
                 });
@@ -303,13 +302,8 @@ const coverageStartLead = (reason) => (reason === 'second_post'
     ? t('Publishing a second post starts your coverage.')
     : t('This update starts your coverage: the welcome post has used its 5 free edits.'));
 
-/**
- * Before a Go plan's paid days start, a write past the free allowance is
- * refused with 409 COVERAGE_START_REQUIRED. This asks the user and sends the
- * same request again with the confirm header, so the caller's promise gets
- * the answer of the retry and its save flow goes on. A declined start rejects
- * with `coverageStartDeclined` set, for callers to skip their generic error.
- */
+// Asks the user, then repeats the request with the confirm header, so the caller's promise gets
+// the retry's answer. A declined start rejects with `coverageStartDeclined` set.
 liveblog.factory('coverageStartInterceptor', ['$q', '$injector', function($q, $injector) {
     let lastEditsRemaining = null;
 
@@ -484,7 +478,7 @@ liveblog.run(['$rootScope', function($rootScope) {
     });
 }]);
 
-// Both billing menu items share one request.
+// Both billing menu items link at once, so they share one request.
 let menuBillingStatus = null;
 const getMenuBillingStatus = ($http, apiUrl) => {
     if (!menuBillingStatus) {
@@ -550,8 +544,6 @@ liveblog.directive('lbPlanEnds', ['notify', function(notify) {
     };
 }]);
 
-// A dot on the avatar while a paid plan has not started, until the user opens
-// the user menu, which says when it starts.
 liveblog.directive('lbBillingMenuDot', [
     '$http', 'config', 'superdeskFlags', 'SESSION_EVENTS',
     function($http, config, superdeskFlags, SESSION_EVENTS) {
@@ -603,7 +595,6 @@ liveblog.directive('lbBillingMenuDot', [
 ]);
 
 // The template renders the item hidden, so a subscriber never sees it flash.
-// Subscribers change plans in the Stripe Customer Portal instead.
 liveblog.directive('sdChoosePlan', ['$http', 'config', function($http, config) {
     return {
         restrict: 'A',
@@ -618,7 +609,6 @@ liveblog.directive('sdChoosePlan', ['$http', 'config', function($http, config) {
                         return;
                     }
 
-                    // A Go plan, started or not, upgrades; an ended subscription chooses again.
                     const hasGoPlan = status.plan_expires_at || status.status === 'scheduled';
 
                     element.text(hasGoPlan ? t('Upgrade plan') : t('Choose a plan'));

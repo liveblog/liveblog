@@ -88,30 +88,22 @@ tenants_schema = {
     # Price ID used for the last one-time plan purchase, used by the "Extend" button.
     # TODO: handle the case where this price is archived in Stripe (validate before checkout)
     "plan_price_id": {"type": "string", "nullable": True},
-    # Stops a repeated webhook from adding the days twice. Do not make it nullable:
-    # `$push` fails on null.
+    # Keeps a redelivered webhook from adding the duration twice. Not nullable:
+    # `$push` fails on a null field.
     "fulfilled_checkout_sessions": {"type": "list", "schema": {"type": "string"}},
-    # The expiry date we last sent a reminder for.
+    # The expiry the reminder was sent for. An extension changes it and arms it again.
     "go_expiry_reminder_sent_for": {"type": "datetime", "nullable": True},
-    # A first time-limited plan purchase, or one made more than
-    # `GO_NEW_EVENT_GAP_DAYS` after the previous plan expired, is "paid, not
-    # started": the payment time and the paid days are stored, the previous
-    # start and expiry are cleared and `plan_expires_at` stays empty until the
-    # plan starts (`billing.service.start_coverage`). `plan_paid_days` is not
-    # updated by purchases made after the start. An active subscription
-    # pauses the wait; when it ends `plan_paid_at` moves to that moment, so the
-    # prep cap counts from there.
+    # Paid but not started until `billing.service.start_coverage`. The end of a
+    # subscription that paused the wait moves `plan_paid_at` to that moment.
     "plan_paid_at": {"type": "datetime", "nullable": True},
     "plan_paid_days": {"type": "integer", "nullable": True},
-    # Earliest future coverage start among the tenant's open blogs, kept while
-    # the plan has not started. The plan starts then, unless started earlier.
+    # Earliest future coverage start among the tenant's open blogs.
     "plan_scheduled_start": {"type": "datetime", "nullable": True},
     "plan_started_at": {"type": "datetime", "nullable": True},
     # The automatic start the owner was warned about by email.
     "go_prep_warning_sent_for": {"type": "datetime", "nullable": True},
-    # What the tenant showed readers before the plan started, see
-    # `liveblog.billing.prep`. Only ever increased within a preparation period;
-    # a new one starts from zero.
+    # Usage before the plan starts, see `liveblog.billing.prep`. Only ever grows; a
+    # new preparation period starts from zero.
     "go_prep_published_posts": {"type": "integer"},
     "go_prep_post_ids": {"type": "list", "schema": {"type": "string"}},
     "go_prep_edits": {"type": "integer"},

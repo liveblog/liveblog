@@ -1,7 +1,5 @@
-// What the user has already seen or dismissed of the billing notices, per
-// browser. Keys start with the tenant id (from /billing/status), so another
-// account in the same browser starts fresh. Superdesk clears localStorage on
-// logout, so all of it is forgotten then too.
+// Keys start with the tenant id, so another account in the same browser starts fresh.
+// Superdesk clears localStorage on logout.
 const PREFIX = 'lb:billing:';
 
 const key = (parts: Array<string | null | undefined>): string =>

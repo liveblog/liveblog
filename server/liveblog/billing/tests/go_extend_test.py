@@ -32,7 +32,7 @@ class GoTestCase(SuperdeskTestCase):
     def setUp(self):
         super().setUp()
         self.setup_test_case()
-        # All tests share the app, so restore the settings.
+        # The app is shared by the whole test run, so the settings are put back.
         config = patch.dict(
             self.app.config,
             {
@@ -360,6 +360,7 @@ class GoExtendEndpointsTest(GoTestCase):
         self.assertEqual(data["checkout_price_id"], "price_old")
 
     def test_status_outside_the_window_skips_the_extend_price_lookup(self):
+        """The subscription sync still lists subscriptions on every status call."""
         _, user_id = self._go_user(
             datetime.timedelta(days=2), stripe_customer_id="cus_go_window"
         )
@@ -482,7 +483,7 @@ class GoExtendFromMenuTest(GoTestCase):
     }
 
     def _extend(self, user_id, **resolve_kwargs):
-        """Returns the response and the ``Session.create`` mock."""
+        """Returns the response and the Checkout ``Session.create`` mock."""
         with patch(
             "liveblog.billing.service.resolve_extend_price_id", **resolve_kwargs
         ) as mock_resolve, patch(

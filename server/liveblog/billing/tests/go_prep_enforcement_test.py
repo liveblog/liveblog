@@ -1,8 +1,3 @@
-"""
-Tests for what a LiveBlog Go tenant may show readers before its paid days
-start: one post going live and five edits to live posts, then the plan starts
-after the user confirms (or directly, when nobody can confirm).
-"""
 import datetime
 import json
 import uuid
@@ -36,8 +31,6 @@ CONFIRM = {prep.CONFIRM_HEADER: prep.CONFIRM_VALUE}
 
 
 class Clock:
-    """Stands in for ``prep.utcnow`` so edits can be spaced past the window."""
-
     def __init__(self):
         self.offset = datetime.timedelta()
 
@@ -107,8 +100,7 @@ class GoPrepTestCase(GoTestCase):
         return self._get_tenant(self.tenant_id)
 
     def _new_request(self):
-        """Test requests share the test's app context, and so ``flask.g``,
-        where a real request starts empty."""
+        """Test requests share ``flask.g``, where a real request starts empty."""
         for name in ("user", "role", "tenant_cached"):
             flask.g.pop(name, None)
 
@@ -199,7 +191,6 @@ class GoPrepTestCase(GoTestCase):
         return self._patch_post(self._post(post["_id"]), {"groups": groups}, headers)
 
     def _plain_user_headers(self):
-        """A user with every privilege but billing."""
         privileges = {
             privilege["name"]: 1
             for privilege in get_privilege_list()
@@ -258,7 +249,6 @@ class GoPrepPublishTest(GoPrepTestCase):
         self.assertEqual(response.status_code, 201, response.data)
         self._assert_started()
 
-        # Once started nothing is counted or refused.
         self.assertEqual(self._new_post("Third").status_code, 201)
         self.assertEqual(self._tenant()["go_prep_published_posts"], 1)
 
@@ -976,9 +966,6 @@ class GoPrepUnaffectedTest(GoPrepTestCase):
 
 
 class GoPrepNewPeriodTest(GoPrepTestCase):
-    """A purchase more than GO_NEW_EVENT_GAP_DAYS after the plan expired opens
-    a new preparation period with its own allowance."""
-
     def _end_previous_event(self, post):
         days = datetime.timedelta(days=1)
         get_resource_service("posts").system_update(

@@ -8,10 +8,6 @@ import { EditorPage } from '../../pages/editor.page';
 import { LoginPage } from '../../pages/login.page';
 import { TimelinePage } from '../../pages/timeline.page';
 
-// Before a first Go purchase's days start, the tenant may publish one welcome
-// post and edit it 5 times; publishing a second post or a sixth edit starts
-// the days, after a confirm.
-
 const GO_DAYS = 3;
 const DAY_MS = 86_400_000;
 
@@ -34,7 +30,6 @@ test.describe('LiveBlog Go before coverage starts', () => {
         await expect(timeline.posts()).toHaveCount(1);
         expect(await getTenant(user.tenantId)).toMatchObject({ go_prep_published_posts: 1, plan_started_at: null });
 
-        // In the editor the notice sits in the timeline header, never over the editor.
         const banner = new BillingBannerPage(page);
         await expect(banner.notice).toContainText('Coverage not started');
         await expect(banner.noticeStartCoverageButton).toBeVisible();
@@ -89,7 +84,6 @@ test.describe('LiveBlog Go before coverage starts', () => {
         await editor.publish();
         await expect(timeline.posts()).toHaveCount(1);
 
-        // Four edits used: the next one is the last free edit.
         await setGoPrepEditsUsed(user.tenantId, 4);
         await timeline.editPost(0);
         await editor.typeText(' edit five');
@@ -99,7 +93,6 @@ test.describe('LiveBlog Go before coverage starts', () => {
         await shot('last free edit notice');
         expect(await getTenant(user.tenantId)).toMatchObject({ go_prep_edits: 5, plan_started_at: null });
 
-        // Out of the window that makes one save's requests count once.
         await setGoPrepEditsUsed(user.tenantId, 5);
         await timeline.editPost(0);
         await editor.typeText(' edit six');

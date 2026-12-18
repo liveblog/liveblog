@@ -4,16 +4,13 @@ import { BillingStatus } from '../api/billing';
 /**
  * The app-wide billing banner. It reads /billing/status asynchronously (on
  * boot, login, logout and blocked writes), so `load` waits for that request to
- * settle before specs assert the banner's presence or absence. `banner`
- * matches both forms: the notice at the top of the page while access is
- * allowed, and the floating banner at the bottom once it is blocked.
+ * settle before specs assert the banner's presence or absence.
+ * `banner` matches both the notice at the top and the floating banner.
  */
 export class BillingBannerPage {
     readonly banner: Locator;
-    // The strip under the top bar while a plan ends soon (outside the blog editor).
     readonly topNotice: Locator;
     readonly dismissButton: Locator;
-    // On the avatar while a paid plan has not started, until the user menu is opened.
     readonly menuDot: Locator;
     readonly extendButton: Locator;
     readonly buyPlanButton: Locator;
@@ -51,7 +48,7 @@ export class BillingBannerPage {
 
     async openUserMenu() {
         const pane = this.page.locator('.notification-pane.show');
-        // A click right after a reload can come before the button works, so retry.
+        // A click right after a reload can land before the app binds the button.
         await expect(async () => {
             if (!await pane.count()) {
                 await this.page.locator('button.current-user').click();

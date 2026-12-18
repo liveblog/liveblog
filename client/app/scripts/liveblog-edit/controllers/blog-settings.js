@@ -114,13 +114,8 @@ function BlogSettingsController(
         }
     }
 
-    /**
-     * Before a Go plan's paid days start, the earliest future coverage start
-     * among open blogs that falls before the plan's automatic start starts
-     * them. Asks when this save moves that start earlier; rejects on "Not now".
-     * Resolves `{changed, afterAutoStart}`: whether the plan's start may have
-     * moved, and whether the date is after the plan's automatic start.
-     */
+    // Only the earliest future start among open blogs, if before the automatic start, starts the
+    // plan. Rejects on "Not now".
     function askBeforeSchedulingCoverage(startDate, blogStatus) {
         const nothing = {changed: false, afterAutoStart: false};
         const start = new Date(startDate);
@@ -158,10 +153,7 @@ function BlogSettingsController(
         }, () => nothing);
     }
 
-    /**
-     * Another open blog can still start the plan earlier, so the note is only
-     * shown when, after the save, nothing is scheduled before the automatic start.
-     */
+    // Another open blog can still start the plan earlier, so this asks for the status after the save.
     function noteAutomaticStart() {
         $q.when(fetchBillingStatus()).then((status) => {
             if (status && status.status === 'scheduled' && !status.plan_scheduled_start) {

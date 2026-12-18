@@ -46,7 +46,6 @@ async function waitForGoPlanWebhook(tenantId: string, priceId: string) {
     return getTenant(tenantId);
 }
 
-/** The first Go purchase pays for GO_DAYS without starting them. */
 async function waitForGoPurchaseNotStarted(tenantId: string, priceId: string) {
     await expect.poll(async () => {
         const tenant = await getTenant(tenantId);
@@ -132,7 +131,6 @@ test.describe('LiveBlog Go', () => {
         await waitForApp(page);
         await shot('back in app after paying');
 
-        // A first purchase is paid, not started: the days wait for the coverage.
         const tenantId = (await findTenantByUser(email))._id;
         const paid = await waitForGoPurchaseNotStarted(tenantId, catalog.go.priceId);
         expect(paid.plan_paid_at!.getTime()).toBeGreaterThanOrEqual(paidFrom - 60_000);
@@ -146,7 +144,6 @@ test.describe('LiveBlog Go', () => {
             plan_paid_days: GO_DAYS,
             can_choose_plan: true,
         });
-        // Not started is no warning: only a dot on the avatar until the user menu is opened.
         await expect(banner.menuDot).toBeVisible();
         await expect(banner.topNotice).toHaveCount(0);
         await shot('app with go plan not started');
@@ -373,7 +370,7 @@ test.describe('LiveBlog Go', () => {
     test('the user menu shows when an active Go plan ends and opens Checkout to extend it', async ({ page, api, catalog, shot }) => {
         test.setTimeout(CHECKOUT_TEST_TIMEOUT);
         const user = await registerE2EUser(api, 'go-menu-extend');
-        // More than 24 hours left, so no warning.
+        // Outside the warning window.
         await setGoPlan(user.tenantId, { priceId: catalog.go.priceId, expiresAt: new Date(Date.now() + GO_DAYS * DAY_MS) });
 
         await logIn(page, user);

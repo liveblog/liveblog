@@ -93,7 +93,6 @@ export interface ITenantBilling {
     access_allowed: boolean;
     plan_expires_at: string | null;
     stripe_customer_id: string | null;
-    // Only for status "scheduled": a Go plan paid for, not started.
     plan_paid_days?: number | null;
     plan_scheduled_start?: string | null;
     plan_auto_start_at?: string | null;

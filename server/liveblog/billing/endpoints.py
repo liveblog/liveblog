@@ -257,7 +257,7 @@ def billing_status():
 
     response = {
         "billing_required": True,
-        # Lets the client remember per tenant which notices were dismissed.
+        # The client remembers dismissed notices per tenant.
         "tenant_id": str(tenant["_id"]),
         "access_allowed": state["access_allowed"],
         "redirect": state["redirect"],
@@ -300,8 +300,6 @@ def billing_status():
         and state["status"] in service.TERMINAL_STATUSES
         and tenant.get("stripe_subscription_id")
     )
-    # A time-limited plan (not started, active or expired) or an ended
-    # subscription: both may start a subscription from the in-app plan picker.
     response["can_choose_plan"] = not has_subscription and bool(
         state.get("plan_expires_at")
         or state["status"] == "scheduled"
@@ -335,12 +333,7 @@ def subscription_plans():
 
 @billing_blueprint.route("/api/billing/start-coverage", methods=["POST"])
 def start_coverage():
-    """Start the days of the tenant's paid, not started time-limited plan now.
-
-    Answers 200 with the expiry, and ``started`` False when the plan had
-    already started, so a repeated click is harmless. 400 when there is no
-    paid plan to start, 403 for a user without the billing privilege.
-    """
+    """A repeated click is harmless: it answers 200 with ``started`` False."""
     if not app.config.get("STRIPE_BILLING_REQUIRED", False):
         return api_error("Billing is not enabled", 400)
     if not current_user_has_privilege(prep.BILLING_PRIVILEGE):
@@ -428,7 +421,7 @@ def resubscribe():
 
 
 def _checkout_response(tenant, price_id, return_url):
-    """Needs ``stripe.api_key`` set and a Stripe Customer on the tenant."""
+    """Expects ``stripe.api_key`` to be set and the tenant to have a Stripe Customer."""
     try:
         price = stripe.Price.retrieve(price_id, expand=["product"])
         product = price.get("product", {})
@@ -477,7 +470,7 @@ def _checkout_response(tenant, price_id, return_url):
 
 
 def _refuse_second_subscription(tenant):
-    """Also asks Stripe, because our data is old until the webhook arrives."""
+    """Asks Stripe too: the tenant fields lag until a Checkout's webhook arrives."""
     sub_status = tenant.get("stripe_subscription_status")
     if sub_status in service.RECOVERABLE_STATUSES:
         return api_error(
@@ -505,6 +498,7 @@ def _refuse_second_subscription(tenant):
 
 @billing_blueprint.route("/api/billing/extend", methods=["POST"])
 def extend_plan():
+    """Resolves the price here, so /billing/status can skip that Stripe call."""
     stripe_key, error = _require_stripe()
     if error:
         return error

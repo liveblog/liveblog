@@ -1,9 +1,3 @@
-"""
-Tests for the "paid, not started" period of a first LiveBlog Go purchase, or
-of one made long after the previous plan expired: the days start on request,
-at the blog's scheduled coverage start, or at the prep cap, whichever comes
-first.
-"""
 import datetime
 import json
 import uuid
@@ -46,8 +40,7 @@ def assert_close(test, actual, expected):
 class GoStartTestCase(GoTestCase):
     @run_once
     def setup_posts_app(self):
-        # process_go_plan_starts reads posts; without this the tests pass only
-        # when an earlier test in the run registered the resource.
+        # process_go_plan_starts reads posts, so the resource must be registered.
         posts_app.init_app(self.app)
 
     def setUp(self):
@@ -169,9 +162,6 @@ class GoFirstPurchaseTest(GoStartTestCase):
 
 
 class GoReturningCustomerTest(GoStartTestCase):
-    """A purchase more than GO_NEW_EVENT_GAP_DAYS (7) after the previous plan
-    expired opens a new preparation period. Exactly 7 days still extends."""
-
     def setUp(self):
         super().setUp()
         # Mongo keeps milliseconds, so the boundary needs a whole-second clock.
@@ -906,8 +896,6 @@ class GoStartFromBlogTest(TenantAwareTestCase):
 
 @patch("liveblog.billing.tasks.send_email")
 class GoStartSubscriberTest(GoStartTestCase):
-    """An active subscription pauses the wait of a paid, not started plan."""
-
     def _subscribed_prep_tenant(self, **fields):
         return self._prep_tenant(
             paid_ago=CAP + 10 * DAY,
@@ -971,8 +959,7 @@ class GoStartSubscriberTest(GoStartTestCase):
         self.assertEqual(
             self._get_tenant(tenant_id)["subscription_level"], "liveblog-go"
         )
-        # Stripe can send the deletion again, or after the status already left
-        # the active ones.
+        # Stripe can send the deletion again, or after the status left the active ones.
         service.reset_tenant_subscription(tenant_id)
         self.assertEqual(
             self._get_tenant(tenant_id)["subscription_level"], "liveblog-go"

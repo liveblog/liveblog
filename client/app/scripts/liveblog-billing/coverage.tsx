@@ -5,11 +5,7 @@ import { t, tn, getLanguage, toLocale } from '../liveblog-common/i18n';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/**
- * A date and time in the browser's timezone, with the zone named, such as
- * "21 December 2026, 14:05 CET". `timeZoneName` cannot be combined with
- * `dateStyle`/`timeStyle`, hence the explicit fields.
- */
+// `timeZoneName` cannot be combined with `dateStyle`/`timeStyle`, hence the explicit fields.
 export const formatInBrowserZone = (value: Date | string): string =>
     new Intl.DateTimeFormat(toLocale(getLanguage()), {
         year: 'numeric',
@@ -29,7 +25,6 @@ export const coverageEnd = (start: Date, paidDays: number): Date =>
 
 let statusRequest: Promise<any> | null = null;
 
-/** `/billing/status`, shared by the callers until `forgetBillingStatus()`. */
 export const getBillingStatus = (): Promise<any> => {
     if (!statusRequest) {
         statusRequest = apiGet('/billing/status').catch((error) => {
@@ -44,11 +39,8 @@ export const forgetBillingStatus = (): void => {
     statusRequest = null;
 };
 
-/**
- * `/billing/status` as it is now. The plan can start without the app knowing
- * (at its automatic start, by another admin, a scheduled post going live), so
- * decisions about starting it use this rather than the shared copy.
- */
+// The plan can start without the app knowing (automatic start, another admin), so decisions
+// about starting it use this, not the shared copy.
 export const fetchBillingStatus = (): Promise<any> => {
     forgetBillingStatus();
     return getBillingStatus();
@@ -56,7 +48,6 @@ export const fetchBillingStatus = (): Promise<any> => {
 
 let statusChangedHandler: () => void = () => undefined;
 
-/** Set once by the app to tell the rest of it (banners, editor) that billing changed. */
 export const setBillingChangedHandler = (handler: () => void): void => {
     statusChangedHandler = handler;
 };
@@ -67,10 +58,8 @@ export const notifyBillingChanged = (): void => {
 };
 
 interface IConfirmOptions {
-    // A first line saying why the coverage starts, when not on request.
     lead?: string;
     paidDays: number;
-    // Set for a start later than now, such as a blog's coverage start date.
     startsAt?: Date;
     endsAt: Date;
 }
@@ -79,11 +68,8 @@ interface IDialogProps extends IConfirmOptions {
     onAnswer: (confirmed: boolean) => void;
 }
 
-/**
- * Rendered as plain markup rather than through `withModalContext`: that
- * opens Bootstrap 4's modal, whose `show` class the app's styles (written for
- * Bootstrap 3's `in`) leave at opacity 0.
- */
+// Plain markup, not `withModalContext`: that opens Bootstrap 4's modal, whose `show` class
+// the app's Bootstrap 3 styles leave at opacity 0.
 class CoverageConfirm extends React.Component<IDialogProps> {
     componentDidMount() {
         document.addEventListener('keydown', this.onKeyDown);
@@ -150,11 +136,7 @@ class CoverageConfirm extends React.Component<IDialogProps> {
 
 let pending: Promise<boolean> | null = null;
 
-/**
- * Asks before the paid days start. Resolves true for "Start coverage", false
- * for "Not now", Escape or a click outside. A call while the dialog is open
- * gets the same answer, so requests refused together are answered once.
- */
+// A call while the dialog is open shares its answer, so requests refused together ask once.
 export const confirmCoverageStart = (options: IConfirmOptions): Promise<boolean> => {
     if (pending) {
         return pending;
@@ -178,13 +160,7 @@ export const confirmCoverageStart = (options: IConfirmOptions): Promise<boolean>
 
 export type CoverageStartResult = 'started' | 'already-started' | 'unavailable' | 'not-now';
 
-/**
- * Asks, then starts the paid days now. Resolves 'already-started' when the
- * plan had started in the meantime, 'unavailable' when there is no longer a
- * plan waiting to start for another reason (both tell the app to refresh),
- * 'not-now' when the user said "Not now"; rejects with the server's message
- * otherwise.
- */
+// 'already-started' and 'unavailable' mean the billing status on screen is out of date.
 export const startCoverageNow = (): Promise<CoverageStartResult> =>
     fetchBillingStatus()
         .then((status) => {

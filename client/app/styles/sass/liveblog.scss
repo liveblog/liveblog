@@ -1452,11 +1452,8 @@ sd-billing-banner {
     width: 100%;
 }
 
-// While the floating banner shows (access blocked), BillingBanner sets `has-billing-banner` on
-// the body and `--billing-banner-room` to the height it covers. The scrollable
-// page areas get that much room after their content, so their last fields can
-// be scrolled clear of it. A spacer, not padding: the blog settings form sets
-// its padding through deeply nested rules.
+// `--billing-banner-room` is the height the floating banner covers. A spacer, not padding:
+// the blog settings form sets its padding through deeply nested rules.
 .has-billing-banner {
     .list-container,
     .split-content > .content,
@@ -1469,17 +1466,14 @@ sd-billing-banner {
         }
     }
 
-    // Moves the menu footer above the banner. Transparent, so the menu background still shows.
+    // The menu footer is pinned; a transparent border keeps the menu background under the banner.
     #main-menu {
         border-bottom: var(--billing-banner-room) solid transparent;
     }
 }
 
-// Notices that leave access allowed sit in a strip under the top bar, above
-// the page content. Every screen lays out its panes absolutely inside
-// #main-container, so nothing placed in there could push them down. The whole
-// container moves down by the strip height instead, which BillingBanner keeps
-// in `--billing-notice-room` while `has-billing-notice` is on the body.
+// Every screen's panes are absolute inside #main-container, so only moving the whole
+// container down makes room for the notice strip.
 .has-billing-notice #main-container {
     top: var(--billing-notice-room);
 }
@@ -1572,9 +1566,7 @@ lb-billing-menu-dot {
     display: contents;
 }
 
-// Centred on the avatar circle's top-right edge (45 degrees on a 30px avatar);
-// the right offset is the avatar button's right padding in each UI. The ring
-// in the top bar colour keeps the dot apart from the avatar.
+// Centred on the avatar circle's top-right edge (45 degrees on a 30px avatar).
 .billing-menu-dot {
     position: absolute;
     top: 9px;
@@ -1671,8 +1663,8 @@ lb-billing-notice {
     outline: none;
 }
 
-// Superdesk fixes this header at 65px, so a taller one would go under the notifications.
-// The class is doubled to win over the Superdesk rules, which load later.
+// Superdesk fixes this header at 65px, so a taller one would sit under the notifications.
+// Doubled class: the Superdesk rules load later at equal specificity.
 .notification-pane.notification-pane {
     display: flex;
     flex-direction: column;
@@ -1745,7 +1737,6 @@ lb-billing-notice {
     color: #4a3400;
 }
 
-// Informational, nothing is wrong: a Go plan paid for and not started yet.
 .billing-notice--info {
     border-color: #9cc7e4;
     background: #eaf4fb;

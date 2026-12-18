@@ -224,7 +224,6 @@ class CheckoutCompletedWebhookTest(SuperdeskTestCase):
         tenant = self._get_tenant()
         self.assertEqual(tenant["subscription_level"], "liveblog-go")
         self.assertEqual(tenant["plan_price_id"], "price_go_30")
-        # A first purchase is paid, not started: the days start later.
         self.assertIsNone(tenant.get("plan_expires_at"))
         self.assertEqual(tenant["plan_paid_days"], 30)
         self.assertLess(

@@ -287,7 +287,7 @@ class StatusPlanChoiceTest(SubscribeTestCase):
         self.assertTrue(data["can_choose_plan"])
         self.assertTrue(data["can_resubscribe"])
         self.assertNotIn("resubscribe_price_id", data)
-        # Only the sync for missed webhooks.
+        # Only the missed-webhook sync.
         mock_list.assert_called_once_with(customer="cus_subscribe", limit=1)
         mock_extend.assert_not_called()
 

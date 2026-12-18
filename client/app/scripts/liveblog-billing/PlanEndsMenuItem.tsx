@@ -5,18 +5,16 @@ import { t, getLanguage, toLocale } from '../liveblog-common/i18n';
 
 interface IProps {
     onError?: (message: string) => void;
-    // Changing this reloads the billing status (a plan started or extended).
     refreshKey?: number;
 }
 
 interface IState {
     planExpiresAt: Date | null;
-    // A paid plan whose days have not started: when they start at the latest.
     coverageStartsBy: Date | null;
     busy: boolean;
 }
 
-// Non-breaking spaces keep the date on one line.
+// Non-breaking spaces, so a long line wraps before the date, not inside it.
 const formatEnd = (date: Date): string => {
     const formatted = new Intl.DateTimeFormat(toLocale(getLanguage()), {
         day: 'numeric',
@@ -30,11 +28,6 @@ const formatEnd = (date: Date): string => {
     return formatted.replace(/\s/g, '\u00a0');
 };
 
-/**
- * The end of a time-limited plan (Go) and an Extend action, for the user menu,
- * or when a paid plan has not started, when it will. Renders nothing for
- * subscriptions and for plans that have already ended.
- */
 export class PlanEndsMenuItem extends React.Component<IProps, IState> {
     state: IState = { planExpiresAt: null, coverageStartsBy: null, busy: false };
     private unmounted = false;

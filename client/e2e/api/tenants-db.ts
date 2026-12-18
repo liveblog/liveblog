@@ -15,13 +15,12 @@ export interface TenantBilling {
     subscription_level?: string;
     plan_expires_at?: Date | null;
     plan_price_id?: string | null;
-    // A paid Go plan whose days have not started: paid at, for how many days.
     plan_paid_at?: Date | null;
     plan_paid_days?: number | null;
     plan_started_at?: Date | null;
     go_prep_published_posts?: number;
     go_prep_edits?: number;
-    // The last counted edit; edits of that post within 60 s count once.
+    // Edits of this post within 60 s count once.
     go_prep_last_edit?: { post: string; at: Date } | null;
     stripe_customer_id?: string | null;
     stripe_subscription_id?: string | null;
@@ -143,10 +142,6 @@ export async function setGoPlan(tenantId: string, { priceId, expiresAt }: GoPlan
     });
 }
 
-/**
- * Writes the fields a first Go purchase writes: paid for `paidDays`, not
- * started, so the tenant prepares its blog under the free allowance.
- */
 export async function setGoPrep(tenantId: string, { priceId, paidDays }: { priceId: string; paidDays: number }): Promise<void> {
     await updateTenant(tenantId, {
         subscription_level: 'liveblog-go',
@@ -158,11 +153,7 @@ export async function setGoPrep(tenantId: string, { priceId, paidDays }: { price
     });
 }
 
-/**
- * Sets how many free edits of live posts the tenant has used before its Go
- * plan starts, and closes the window in which further edits of the last
- * edited post count once, so the next edit is counted.
- */
+// Clears the last edit too, or the 60 s window would swallow the next one.
 export async function setGoPrepEditsUsed(tenantId: string, used: number): Promise<void> {
     await updateTenant(tenantId, { go_prep_edits: used, go_prep_last_edit: null });
 }

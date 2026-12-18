@@ -1,15 +1,8 @@
 """What a LiveBlog Go tenant may show readers before its paid days start.
 
-Before the start a tenant may have ``GO_PREP_MAX_POSTS`` posts go live and
-make ``GO_PREP_FREE_EDITS`` edits to live posts, or to counted posts moved
-to a later publish time. A write past either limit starts the paid days: a
-user with the billing privilege is asked first (HTTP 409, then the same
-request again with ``CONFIRM_HEADER``), a write nobody can confirm (a
-scheduled post going live, a syndicated post) starts them directly.
-
-The counters are on the tenant and only grow, so unpublishing or deleting a
-post gives nothing back. Republishing a counted post counts as an edit. A new
-preparation period (``service.fulfil_time_limited_plan``) resets them.
+A write past the post or edit limit starts the days: after a confirmation (409,
+then a retry with ``CONFIRM_HEADER``), or directly when nobody can confirm.
+The counters only grow, so unpublishing or deleting gives nothing back.
 """
 import datetime
 import logging
@@ -34,10 +27,8 @@ CONFIRM_VALUE = "confirm"
 EDITS_REMAINING_HEADER = "X-Go-Prep-Edits-Remaining"
 ERROR_CODE = "COVERAGE_START_REQUIRED"
 
-# One editor save is several requests (a PATCH per poll, then the post PATCH)
-# and must count as one edit: a counted edit covers further edits of the same
-# post for this long. The window starts at the counted edit and never moves,
-# so edits spaced closer than this still count once per window.
+# One editor save is several requests (a PATCH per poll, then the post) and must
+# count as one edit. The window starts at the counted edit and never moves.
 EDIT_WINDOW = datetime.timedelta(seconds=60)
 
 READER_PREFIX = "/api/client_"
@@ -64,7 +55,6 @@ def limits():
 
 
 def status_fields(tenant):
-    """The prep counters for ``/api/billing/status``."""
     max_posts, free_edits = limits()
     return {
         "prep_posts_published": tenant.get("go_prep_published_posts", 0),
@@ -75,7 +65,6 @@ def status_fields(tenant):
 
 
 def is_live(post, now=None):
-    """Whether readers see the post: published, not deleted, not scheduled."""
     if post.get("post_status") != "open" or post.get("deleted"):
         return False
     published = post.get("published_date")
@@ -83,8 +72,7 @@ def is_live(post, now=None):
 
 
 def _is_shown(post, tenant, now):
-    """Whether edits of the post count: it is live, or it is a counted post
-    scheduled for later, which readers saw and will see again."""
+    """Live, or a counted post rescheduled for later, which readers already saw."""
     if is_live(post, now):
         return True
     return (
@@ -95,12 +83,7 @@ def _is_shown(post, tenant, now):
 
 
 def _prep_tenant():
-    """The tenant of the request when its plan has not started, else None.
-
-    Reads nothing from the database on instances without billing and, since
-    the billing gate already loaded the tenant into the request cache, for
-    every other tenant either.
-    """
+    """Adds no query to a request: the billing gate already cached the tenant."""
     if not current_app.config.get("STRIPE_BILLING_REQUIRED"):
         return None
     if flask.has_request_context() and flask.request.path.startswith(READER_PREFIX):
@@ -115,8 +98,7 @@ def _prep_tenant():
 
 
 def _direct_reason():
-    """Why a write over the limits starts the plan without asking, or None
-    when the user making it can be asked."""
+    """Why a write starts the plan without asking, None when the user can be asked."""
     if flask.has_request_context() and flask.request.path.startswith(
         SYNDICATION_PREFIX
     ):
@@ -136,17 +118,11 @@ def _tenants():
 
 
 def _can_start():
-    """Whether the user making the request may start the paid days. Writes
-    without a user (workers) can."""
+    """Writes without a user (workers) can as well."""
     return current_user_has_privilege(BILLING_PRIVILEGE)
 
 
 def _over_limit(tenant, reason, direct_reason):
-    """Start the plan for a write past the limits, or refuse it with 409.
-
-    ``can_start`` in the 409 tells the client whether this user may confirm
-    or has to ask someone with the billing privilege.
-    """
     can_start = bool(direct_reason) or _can_start()
     if direct_reason or (can_start and _confirmed()):
         service.start_coverage(tenant["_id"], direct_reason or reason)
@@ -168,8 +144,8 @@ def _over_limit(tenant, reason, direct_reason):
     )
     if not flask.has_request_context():
         raise error
-    # Eve answers a SuperdeskApiError raised in the hooks of a PATCH with a
-    # 400 "validator exception"; a ready response keeps the status and body.
+    # Eve turns an error raised in PATCH hooks into a 400 "validator exception"; a
+    # ready response keeps the status and body.
     flask.abort(send_response(None, (error.to_dict(), None, None, error.status_code)))
 
 
@@ -189,10 +165,7 @@ def _in_edit_window(tenant, post_id, now):
 
 
 def _add_posts(tenant, post_ids):
-    """Count posts going live, all of them or none when that would pass the
-    limit. A publish opens the edit window of its post, so the second of two
-    requests publishing the same post (a double click) does not cost an edit.
-    """
+    """A publish opens the post's edit window, so a double click costs no edit."""
     max_posts, _ = limits()
     update = {
         "$inc": {"go_prep_published_posts": len(post_ids)},
@@ -263,7 +236,6 @@ def _count_edit(tenant, post_id, direct_reason):
 
 
 def check_new_posts(docs):
-    """Count the posts that go live as they are created."""
     tenant = _prep_tenant()
     if not tenant:
         return
@@ -278,12 +250,7 @@ def check_new_posts(docs):
 
 
 def check_post_update(updates, original, content_changed):
-    """Count a post going live, or a content change of a live post.
-
-    A counted post scheduled for later counts like a live one, so moving it
-    to the future does not make its edits free. Metadata changes (sticky,
-    highlight, order), unpublishing and deleting do not count.
-    """
+    """Metadata changes (sticky, highlight, order), unpublishing and deleting are free."""
     tenant = _prep_tenant()
     if not tenant:
         return
@@ -328,12 +295,8 @@ def _item_changed(updates, original):
 
 
 def check_item_update(updates, original):
-    """Count a content change of an item or poll that a live post shows.
-
-    Readers load the items of a post when they read it, so this change is
-    visible without the post being saved. Moving the item to another blog
-    hides it from the post, which counts as well.
-    """
+    """Readers load items with the post, so a change shows without saving the post.
+    Moving the item to another blog hides it, which counts as well."""
     tenant = _prep_tenant()
     if not tenant or not _item_changed(updates, original):
         return
@@ -342,8 +305,8 @@ def check_item_update(updates, original):
     ref_ids = [str(item_id)]
     if ObjectId.is_valid(item_id):
         ref_ids.append(ObjectId(item_id))
-    # The raw collection, because Eve lookups turn every id-like string into
-    # an ObjectId and post refs hold poll ids as strings.
+    # Raw collection: Eve lookups cast id-like strings to ObjectId, but post refs
+    # hold poll ids as strings.
     archive = current_app.data.mongo.pymongo("posts").db["archive"]
     posts = archive.find(
         {
@@ -363,11 +326,7 @@ def check_item_update(updates, original):
 
 
 def check_post_went_live(post):
-    """Count a scheduled post when its publish time comes.
-
-    Every update of a scheduled post queues another call for the same time,
-    so a post already counted is left alone.
-    """
+    """Queued by every update of a scheduled post, so the post may be counted already."""
     if not current_app.config.get("STRIPE_BILLING_REQUIRED"):
         return
     if not post.get("tenant_id") or not is_live(post):
@@ -381,11 +340,7 @@ def check_post_went_live(post):
 
 
 def count_posts_gone_live(tenant):
-    """Count the posts of a not started tenant that went live by reaching
-    their scheduled time but were not counted then.
-
-    Returns whether the plan is still waiting to start.
-    """
+    """Catches scheduled posts missed at their time. True while the plan still waits."""
     if service.go_prep_state(tenant) is None:
         return False
     posts = get_resource_service("posts").get_from_mongo(
