@@ -290,7 +290,9 @@ def billing_status():
     response["can_choose_plan"] = not has_subscription and bool(
         state.get("plan_expires_at") or ended_subscription
     )
-    response["can_resubscribe"] = ended_subscription
+    response["can_resubscribe"] = (
+        ended_subscription and state["status"] in service.FORMER_SUBSCRIBER_STATUSES
+    )
 
     return api_response(response, 200)
 
@@ -373,7 +375,8 @@ def resubscribe():
     subscription_id = tenant.get("stripe_subscription_id")
     if (
         not subscription_id
-        or tenant.get("stripe_subscription_status") not in service.TERMINAL_STATUSES
+        or tenant.get("stripe_subscription_status")
+        not in service.FORMER_SUBSCRIBER_STATUSES
     ):
         return api_error("There is no ended subscription to start again", 400)
 

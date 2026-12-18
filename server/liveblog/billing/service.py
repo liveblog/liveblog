@@ -36,6 +36,11 @@ RECOVERABLE_STATUSES = {"incomplete", "unpaid", "paused"}
 # Terminal statuses — subscription is gone.
 TERMINAL_STATUSES = {"canceled", "incomplete_expired"}
 
+# Statuses of a subscription the customer once held. An `incomplete_expired`
+# one never had its first payment, so the tenant never held that plan and
+# must not be offered to resubscribe to it.
+FORMER_SUBSCRIBER_STATUSES = {"canceled"}
+
 
 def _ensure_object_id(id_value):
     """Ensure an ID is a BSON ObjectId.
@@ -551,7 +556,7 @@ def get_billing_state(tenant):
         }
 
     # A former subscriber resubscribes, even if they also bought Go once.
-    if sub_id and sub_status in TERMINAL_STATUSES:
+    if sub_id and sub_status in FORMER_SUBSCRIBER_STATUSES:
         return {
             "access_allowed": False,
             "redirect": "pricing",

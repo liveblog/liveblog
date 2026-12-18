@@ -372,6 +372,31 @@ class StatusPlanChoiceTest(SubscribeTestCase):
     def test_never_subscribed_tenant_cannot_choose_a_plan(self):
         self._assert_choice(self._user(), False, sync_calls=1)
 
+    def test_expired_go_tenant_with_an_unpaid_first_subscription_extends(self):
+        user_id = self._go_user(
+            -DAY,
+            stripe_subscription_id="sub_never_paid",
+            stripe_subscription_status="incomplete_expired",
+        )
+
+        data = self._assert_choice(user_id, True, sync_calls=1)
+
+        self.assertEqual(data["redirect"], "extend")
+        self.assertEqual(data["status"], "expired")
+        self.assertEqual(data["checkout_price_id"], "price_go")
+
+    def test_unpaid_first_subscription_leads_to_the_plan_picker(self):
+        user_id = self._user(
+            subscription_level="solo",
+            stripe_subscription_id="sub_never_paid",
+            stripe_subscription_status="incomplete_expired",
+        )
+
+        data = self._assert_choice(user_id, True, sync_calls=1)
+
+        self.assertEqual(data["redirect"], "pricing")
+        self.assertEqual(data["status"], "incomplete_expired")
+
 
 class ResubscribeEndpointTest(SubscribeTestCase):
     def _resubscribe(
@@ -450,6 +475,17 @@ class ResubscribeEndpointTest(SubscribeTestCase):
 
     def test_refuses_a_tenant_without_an_ended_subscription(self):
         response, _, mocks = self._resubscribe(self._go_user(-DAY))
+
+        self.assertEqual(response.status_code, 400)
+        mocks["resolve"].assert_not_called()
+        mocks["create"].assert_not_called()
+
+    def test_refuses_a_subscription_whose_first_payment_never_completed(self):
+        user_id = self._churned_user(stripe_subscription_status="incomplete_expired")
+
+        response, _, mocks = self._resubscribe(
+            user_id, stripe_subscriptions=("incomplete_expired",)
+        )
 
         self.assertEqual(response.status_code, 400)
         mocks["resolve"].assert_not_called()

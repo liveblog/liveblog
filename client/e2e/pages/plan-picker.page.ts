@@ -35,6 +35,8 @@ export class PlanPickerPage {
     /** Waits for the modal to show and the plans request to settle. */
     async waitForPlans() {
         await expect(this.dialog).toBeVisible();
+        // toBeVisible ignores opacity, and a modal left at opacity 0 still blocks clicks.
+        await expect(this.dialog).toHaveCSS('opacity', '1');
         await expect(this.dialog.getByText('Loading plans...')).toHaveCount(0, { timeout: 30_000 });
     }
 
