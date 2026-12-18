@@ -379,6 +379,7 @@ class StatusPlanChoiceTest(SubscribeTestCase):
         self.assertEqual(data["redirect"], "extend")
         self.assertEqual(data["status"], "expired")
         self.assertEqual(data["checkout_price_id"], "price_go")
+        self.assertFalse(data["new_event"])
 
     def test_unpaid_first_subscription_leads_to_the_plan_picker(self):
         user_id = self._user(

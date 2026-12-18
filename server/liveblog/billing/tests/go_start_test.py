@@ -377,6 +377,16 @@ class GoStartStateTest(GoStartTestCase):
         self.assertEqual(state["redirect"], "extend")
         self.assertEqual(state["status"], "expired")
 
+    def test_expired_plan_is_a_new_event_only_after_the_gap(self):
+        now = utcnow()
+
+        def new_event(expired_ago):
+            return service.is_new_event(now - expired_ago, now)
+
+        self.assertFalse(new_event(DAY))
+        self.assertFalse(new_event(7 * DAY - HOUR))
+        self.assertTrue(new_event(7 * DAY + HOUR))
+
     def test_cap_follows_the_setting(self):
         tenant_id = self._prep_tenant(paid_ago=8 * DAY)
 

@@ -278,6 +278,7 @@ def billing_status():
         response.update(prep.status_fields(tenant))
 
     if state["redirect"] == "extend":
+        response["new_event"] = service.is_new_event(state["plan_expires_at"])
         price_id = _extend_price_id(tenant)
         if price_id:
             response["checkout_price_id"] = price_id

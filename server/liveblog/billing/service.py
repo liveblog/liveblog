@@ -337,7 +337,7 @@ def fulfil_time_limited_plan(tenant_id, session_id, level, price_id, duration_da
             changes = {"plan_paid_days": paid_days + duration_days}
             outcome = "{} paid days, not started".format(changes["plan_paid_days"])
         elif not subscribed and (
-            not existing_expiry or now - existing_expiry > new_event_gap()
+            not existing_expiry or is_new_event(existing_expiry, now)
         ):
             changes = _new_prep_period(now, duration_days)
             outcome = "{} paid days, not started".format(duration_days)
@@ -427,6 +427,12 @@ def prep_cap():
 def new_event_gap():
     days = _config("GO_NEW_EVENT_GAP_DAYS", GO_NEW_EVENT_GAP_DAYS)
     return datetime.timedelta(days=days)
+
+
+def is_new_event(expired_at, now=None):
+    """Whether a purchase now, for a plan that expired at ``expired_at``,
+    opens a new preparation period instead of extending."""
+    return (now or utcnow()) - expired_at > new_event_gap()
 
 
 def prep_cap_warning_window():

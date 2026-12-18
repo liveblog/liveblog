@@ -38,8 +38,24 @@ test.describe('Billing banner', () => {
 
         const banner = new BillingBannerPage(page);
         await expect(banner.banner).toContainText('Your plan has expired.');
+        await expect(banner.banner).toContainText('Extend your plan to continue.');
         await expect(banner.extendButton).toBeVisible();
         await shot('expired banner after login without reload');
+    });
+
+    test('offers a new plan instead of an extension a week after the plan expired', async ({ page, api, catalog, shot }) => {
+        const user = await registerE2EUser(api, 'banner-new-event');
+        await setGoPlan(user.tenantId, { priceId: catalog.go.priceId, expiresAt: new Date(Date.now() + DAY_MS) });
+        await expireGoPlan(user.tenantId, new Date(Date.now() - 8 * DAY_MS));
+
+        await new LoginPage(page).signIn(user.username, user.password);
+
+        const banner = new BillingBannerPage(page);
+        await expect(banner.banner).toContainText('Your plan has expired.');
+        await expect(banner.banner).toContainText('Buy a new plan for your next event.');
+        await expect(banner.buyPlanButton).toBeVisible();
+        await expect(banner.extendButton).toHaveCount(0);
+        await shot('expired banner past the new event gap');
     });
 
     test('shows the banner when a write is blocked mid-session and clears it on logout', async ({ page, api, catalog, shot }) => {

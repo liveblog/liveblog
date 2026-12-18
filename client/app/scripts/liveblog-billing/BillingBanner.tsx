@@ -31,6 +31,8 @@ interface IBillingStatus {
     planExpiresAt: string | null;
     checkoutPriceId: string | null;
     expiresSoon: boolean;
+    // Expired long enough ago that a purchase opens a new preparation period.
+    newEvent: boolean;
     canChoosePlan: boolean;
     canResubscribe: boolean;
     planPaidDays: number | null;
@@ -198,6 +200,7 @@ export class BillingBanner extends React.Component<IProps, IState> {
                             planExpiresAt: data.plan_expires_at || null,
                             checkoutPriceId: data.checkout_price_id || null,
                             expiresSoon: Boolean(data.expires_soon),
+                            newEvent: Boolean(data.new_event),
                             canChoosePlan: Boolean(data.can_choose_plan),
                             canResubscribe: Boolean(data.can_resubscribe),
                             planPaidDays: data.plan_paid_days || null,
@@ -499,7 +502,9 @@ export class BillingBanner extends React.Component<IProps, IState> {
                                 {t('Your plan has expired.')}
                             </strong>
                             <span>
-                                {t('Extend your plan to continue.')}
+                                {billingStatus.newEvent
+                                    ? t('Buy a new plan for your next event.')
+                                    : t('Extend your plan to continue.')}
                             </span>
                         </div>
                         <button
@@ -508,7 +513,7 @@ export class BillingBanner extends React.Component<IProps, IState> {
                             disabled={extendPending}
                             type="button"
                         >
-                            {extendLabel}
+                            {billingStatus.newEvent ? t('Buy plan') : extendLabel}
                         </button>
                         {upgradeAction}
                     </div>

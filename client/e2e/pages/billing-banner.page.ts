@@ -16,6 +16,7 @@ export class BillingBannerPage {
     // On the avatar while a paid plan has not started, until the user menu is opened.
     readonly menuDot: Locator;
     readonly extendButton: Locator;
+    readonly buyPlanButton: Locator;
     readonly updateBillingButton: Locator;
     readonly contactSupportLink: Locator;
     readonly notice: Locator;
@@ -34,6 +35,7 @@ export class BillingBannerPage {
         this.dismissButton = this.topNotice.getByRole('button', { name: 'Dismiss' });
         this.menuDot = page.locator('button.current-user .billing-menu-dot');
         this.extendButton = this.banner.getByRole('button', { name: 'Extend' });
+        this.buyPlanButton = this.banner.getByRole('button', { name: 'Buy plan' });
         this.updateBillingButton = this.banner.getByRole('button', { name: 'Update Billing' });
         this.contactSupportLink = this.banner.getByRole('link', { name: 'Contact Support' });
         this.notice = page.locator('.billing-notice');
