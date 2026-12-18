@@ -109,6 +109,7 @@ import 'liveblog-features.service';
 import {BillingBanner} from './liveblog-billing/BillingBanner';
 import {PlanEndsMenuItem} from './liveblog-billing/PlanEndsMenuItem';
 import {trackCheckoutReturn} from './liveblog-billing/conversions';
+import {openPlanPicker} from './liveblog-billing/PlanPicker';
 import {ImpersonationBanner} from './liveblog-impersonation/ImpersonationBanner';
 import {isImpersonating, restoreSupportSession} from './liveblog-impersonation/impersonation';
 import {UiRefreshBanner} from './liveblog-ui-refresh/UiRefreshBanner';
@@ -368,13 +369,26 @@ liveblog.run(['$rootScope', function($rootScope) {
     });
 }]);
 
+// The user menu links both billing items at once, so they share one request
+// (and the Stripe lookups behind it) instead of racing two.
+let menuBillingStatus = null;
+const getMenuBillingStatus = ($http, apiUrl) => {
+    if (!menuBillingStatus) {
+        menuBillingStatus = $http.get(apiUrl + '/billing/status')
+            .finally(() => {
+                menuBillingStatus = null;
+            });
+    }
+    return menuBillingStatus;
+};
+
 liveblog.directive('sdManageSubscription', ['$http', 'config', function($http, config) {
     return {
         restrict: 'A',
         link: function(scope, element) {
             const apiUrl = getApiUrl(config.server.url);
 
-            $http.get(apiUrl + '/billing/status').then((resp) => {
+            getMenuBillingStatus($http, apiUrl).then((resp) => {
                 var status = resp.data;
 
                 if (!status.billing_required) {
@@ -409,6 +423,31 @@ liveblog.directive('lbPlanEnds', ['notify', function(notify) {
             scope.$on('$destroy', () => {
                 ReactDOM.unmountComponentAtNode(mountPoint);
             });
+        },
+    };
+}]);
+
+// The template renders the item hidden, so a subscriber never sees it flash.
+// Subscribers change plans in the Stripe Customer Portal instead.
+liveblog.directive('sdChoosePlan', ['$http', 'config', function($http, config) {
+    return {
+        restrict: 'A',
+        link: function(scope, element) {
+            const apiUrl = getApiUrl(config.server.url);
+
+            getMenuBillingStatus($http, apiUrl)
+                .then((resp) => {
+                    const status = resp.data;
+
+                    if (!status.billing_required || !status.can_choose_plan) {
+                        return;
+                    }
+
+                    element.text(status.plan_expires_at ? t('Upgrade plan') : t('Choose a plan'));
+                    element.on('click', () => openPlanPicker());
+                    element.removeClass('ng-hide');
+                })
+                .catch(() => undefined);
         },
     };
 }]);

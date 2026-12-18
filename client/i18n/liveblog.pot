@@ -765,6 +765,16 @@ msgstr ""
 msgid "Choose Producer"
 msgstr ""
 
+#: app/scripts/index.js
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+#: app/scripts/liveblog-billing/PlanPicker.tsx
+msgid "Choose a plan"
+msgstr ""
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Choose a plan to continue."
+msgstr ""
+
 #: app/scripts/liveblog-edit/views/settings.ng1
 msgid "Choose new owner"
 msgstr ""
@@ -1567,6 +1577,10 @@ msgstr ""
 msgid "Loading collections..."
 msgstr ""
 
+#: app/scripts/liveblog-billing/PlanPicker.tsx
+msgid "Loading plans..."
+msgstr ""
+
 #: app/scripts/liveblog-edit/views/settings-consumer-list.ng1
 #: app/scripts/liveblog-syndication/views/consumer-list-item.ng1
 #: app/scripts/liveblog-syndication/views/producer-list-item.ng1
@@ -1747,6 +1761,10 @@ msgstr ""
 
 #: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
 msgid "No owner assigned"
+msgstr ""
+
+#: app/scripts/liveblog-billing/PlanPicker.tsx
+msgid "No plans are available right now. Please contact support."
 msgstr ""
 
 #: app/scripts/liveblog-bloglist/views/main.ng1
@@ -2170,6 +2188,14 @@ msgstr ""
 
 #: app/scripts/liveblog-edit/views/settings.ng1
 msgid "Responsive"
+msgstr ""
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Resubscribe"
+msgstr ""
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Resubscribe or choose a plan to continue."
 msgstr ""
 
 #: app/template/superdesk-override/apps/users/views/edit-form.html
@@ -2800,8 +2826,17 @@ msgstr ""
 msgid "Unable to extend your plan. Please try again or contact support."
 msgstr ""
 
+#: app/scripts/liveblog-billing/PlanPicker.tsx
+msgid "Unable to load plans. Please try again later."
+msgstr ""
+
 #: app/scripts/liveblog-billing/BillingBanner.tsx
 msgid "Unable to open billing portal. Please try again."
+msgstr ""
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+#: app/scripts/liveblog-billing/PlanPicker.tsx
+msgid "Unable to start checkout. Please try again or contact support."
 msgstr ""
 
 #: app/scripts/liveblog-settings/controllers/general-settings.ts
@@ -2823,6 +2858,14 @@ msgstr ""
 
 #: app/scripts/liveblog-billing/BillingBanner.tsx
 msgid "Update Billing"
+msgstr ""
+
+#: app/scripts/index.js
+msgid "Upgrade plan"
+msgstr ""
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Upgrade to Solo or Team"
 msgstr ""
 
 #: app/scripts/liveblog-edit/controllers/blog-edit.js
@@ -3269,6 +3312,16 @@ msgid "{{$count}}-day access, extend anytime from your dashboard"
 msgid_plural "{{$count}}-day access, extend anytime from your dashboard"
 msgstr[0] ""
 msgstr[1] ""
+
+#. {{amount}} is a price with its currency, such as "€9.00".
+#: app/scripts/liveblog-billing/PlanPicker.tsx
+msgid "{{amount}} per month"
+msgstr ""
+
+#. {{amount}} is a price with its currency, such as "€9.00".
+#: app/scripts/liveblog-billing/PlanPicker.tsx
+msgid "{{amount}} per year"
+msgstr ""
 
 #: app/scripts/liveblog-syndication/directives/producer-list.js
 msgid "{{name}} is not reachable"

@@ -128,9 +128,10 @@ test.describe('LiveBlog Go', () => {
         await logIn(page, user);
         const banner = new BillingBannerPage(page);
         const status = await banner.load();
-        expect(status).toMatchObject({ redirect: 'extend', checkout_price_id: catalog.go.priceId });
+        expect(status).toMatchObject({ redirect: 'extend', checkout_price_id: catalog.go.priceId, can_choose_plan: true });
         await expect(banner.banner).toContainText('Your plan has expired.');
         await expect(banner.extendButton).toBeVisible();
+        await expect(banner.upgradeButton).toBeVisible();
         await shot('expired go banner with extend');
 
         await banner.extendButton.click();
@@ -194,12 +195,12 @@ test.describe('LiveBlog Go', () => {
         await shot('app after extending legacy go');
     });
 
-    test('an expired Go plan with no purchasable price asks the user to contact support', async ({ page, api, catalog, shot }) => {
+    test('an expired Go plan with no purchasable price offers the plan picker and support', async ({ page, api, catalog, shot }) => {
         test.setTimeout(90_000);
         const user = await registerExpiredGoUser(api, 'go-discontinued', catalog.goDiscontinued.priceId);
 
         const status = await getBillingStatus(api, user);
-        expect(status).toMatchObject({ access_allowed: false, redirect: 'pricing', status: 'expired' });
+        expect(status).toMatchObject({ access_allowed: false, redirect: 'pricing', status: 'expired', can_choose_plan: true, can_resubscribe: false });
         expect(status.checkout_price_id).toBeUndefined();
 
         await logIn(page, user);
@@ -207,6 +208,7 @@ test.describe('LiveBlog Go', () => {
         await banner.load();
         await expect(banner.banner).toContainText('Your subscription is inactive.');
         await expect(banner.contactSupportLink).toBeVisible();
+        await expect(banner.choosePlanButton).toBeVisible();
         await expect(banner.extendButton).toHaveCount(0);
         await shot('discontinued go banner with contact support');
     });
@@ -226,9 +228,11 @@ test.describe('LiveBlog Go', () => {
             status: 'active',
             expires_soon: true,
             checkout_price_id: catalog.go.priceId,
+            can_choose_plan: true,
         });
         await expect(banner.banner).toContainText('Your plan ends in');
         await expect(banner.extendButton).toBeVisible();
+        await expect(banner.upgradeButton).toBeVisible();
         await shot('go plan ending soon banner with extend');
 
         await banner.extendButton.click();

@@ -11,11 +11,20 @@ import stripe
 from bson import ObjectId
 from superdesk import get_resource_service
 from superdesk.utc import utcnow
-from settings import GO_EXPIRY_WARNING_HOURS, STRIPE_BILLABLE_LEVELS
+from settings import (
+    GO_EXPIRY_WARNING_HOURS,
+    STRIPE_BILLABLE_LEVELS,
+    SUBSCRIPTION_LEVEL_GO,
+)
 
 logger = logging.getLogger(__name__)
 
 VALID_LEVELS = STRIPE_BILLABLE_LEVELS
+
+# Levels sold as recurring subscriptions, offered in the in-app plan picker.
+SUBSCRIPTION_PLAN_LEVELS = VALID_LEVELS - {SUBSCRIPTION_LEVEL_GO}
+
+PLAN_INTERVALS = ("month", "year")
 
 # Subscription statuses that allow full access to the app.
 ACTIVE_STATUSES = {"active", "trialing", "past_due"}
@@ -117,6 +126,147 @@ def resolve_extend_price_id(price_id):
         return default_price["id"]
 
     return None
+
+
+def list_subscription_plans():
+    """Return the active recurring prices of the Solo and Team products.
+
+    Each plan is a dict with ``price_id``, ``level``, ``product_name``,
+    ``interval``, ``unit_amount`` (in the currency's minor unit) and
+    ``currency``. Stripe errors propagate.
+    Expects ``stripe.api_key`` to be set by the caller.
+    """
+    prices = stripe.Price.list(
+        active=True, type="recurring", expand=["data.product"], limit=100
+    )
+    plans = []
+    for price in prices.auto_paging_iter():
+        product = price.get("product")
+        if not isinstance(product, dict) or not product.get("active"):
+            continue
+
+        metadata = product.get("metadata") or {}
+        level = metadata.get("subscription_level")
+        if level not in SUBSCRIPTION_PLAN_LEVELS or get_plan_duration_days(metadata):
+            continue
+
+        recurring = price.get("recurring") or {}
+        interval = recurring.get("interval")
+        if interval not in PLAN_INTERVALS or recurring.get("interval_count", 1) != 1:
+            continue
+
+        # Tiered and custom prices have no single amount to show.
+        if price.get("unit_amount") is None:
+            continue
+
+        plans.append(
+            {
+                "price_id": price["id"],
+                "level": level,
+                "product_name": product.get("name", ""),
+                "interval": interval,
+                "unit_amount": price.get("unit_amount"),
+                "currency": price.get("currency", ""),
+            }
+        )
+
+    plans.sort(
+        key=lambda plan: (
+            plan["level"],
+            plan["product_name"],
+            PLAN_INTERVALS.index(plan["interval"]),
+            plan["unit_amount"],
+        )
+    )
+    return plans
+
+
+def _is_subscription_plan_product(product):
+    if not isinstance(product, dict) or not product.get("active"):
+        return False
+    metadata = product.get("metadata") or {}
+    return metadata.get(
+        "subscription_level"
+    ) in SUBSCRIPTION_PLAN_LEVELS and not get_plan_duration_days(metadata)
+
+
+def _billing_period(price):
+    recurring = price.get("recurring") or {}
+    return (
+        recurring.get("interval"),
+        recurring.get("interval_count") or 1,
+        price.get("currency"),
+    )
+
+
+def resolve_resubscribe_price_id(subscription_id):
+    """Return an active price to start the tenant's ended subscription again.
+
+    Uses the price of the subscription's first item while it is active.
+    Once it has been archived in Stripe, falls back to an active recurring
+    price of the same product with the same interval, interval count and
+    currency, preferring the product's default price. Returns None when there
+    is none, when the product is not a Solo or Team plan, or when the
+    subscription no longer exists. Other Stripe errors propagate.
+    Expects ``stripe.api_key`` to be set by the caller.
+    """
+    if not subscription_id:
+        return None
+
+    try:
+        subscription = stripe.Subscription.retrieve(
+            subscription_id, expand=["items.data.price.product"]
+        )
+    except stripe.error.InvalidRequestError as e:
+        if e.code != "resource_missing":
+            raise
+        logger.warning("Subscription %s no longer exists in Stripe", subscription_id)
+        return None
+
+    items = (subscription.get("items") or {}).get("data") or []
+    if not items:
+        return None
+
+    price = items[0].get("price") or {}
+    product = price.get("product")
+    if not _is_subscription_plan_product(product):
+        return None
+
+    if price.get("active"):
+        return price["id"]
+
+    period = _billing_period(price)
+    candidates = [
+        candidate
+        for candidate in stripe.Price.list(
+            product=product["id"], active=True, type="recurring", limit=100
+        ).auto_paging_iter()
+        if _billing_period(candidate) == period
+    ]
+    if not candidates:
+        return None
+
+    default_price_id = product.get("default_price")
+    for candidate in candidates:
+        if candidate["id"] == default_price_id:
+            return candidate["id"]
+    return candidates[0]["id"]
+
+
+def has_open_subscription(customer_id):
+    """Whether Stripe holds a subscription for the customer that has not ended.
+
+    Catches a subscription the tenant fields do not show yet, such as one
+    created by a second Checkout whose webhook has not arrived.
+    Stripe errors propagate. Expects ``stripe.api_key`` to be set by the caller.
+    """
+    subscriptions = stripe.Subscription.list(
+        customer=customer_id, status="all", limit=100
+    )
+    return any(
+        subscription.get("status") not in TERMINAL_STATUSES
+        for subscription in subscriptions.auto_paging_iter()
+    )
 
 
 def find_tenant_by_customer(customer_id):
@@ -396,6 +546,15 @@ def get_billing_state(tenant):
         return {
             "access_allowed": False,
             "redirect": "portal",
+            "status": sub_status,
+            "plan_expires_at": None,
+        }
+
+    # A former subscriber resubscribes, even if they also bought Go once.
+    if sub_id and sub_status in TERMINAL_STATUSES:
+        return {
+            "access_allowed": False,
+            "redirect": "pricing",
             "status": sub_status,
             "plan_expires_at": None,
         }

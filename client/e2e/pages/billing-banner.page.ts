@@ -15,6 +15,9 @@ export class BillingBannerPage {
     readonly noticeExtendButton: Locator;
     readonly menuPlanEnds: Locator;
     readonly menuExtendButton: Locator;
+    readonly upgradeButton: Locator;
+    readonly resubscribeButton: Locator;
+    readonly choosePlanButton: Locator;
 
     constructor(private page: Page) {
         this.banner = page.locator('.billing-banner');
@@ -25,6 +28,9 @@ export class BillingBannerPage {
         this.noticeExtendButton = this.notice.getByRole('button', { name: 'Extend' });
         this.menuPlanEnds = page.locator('.notification-pane.show .plan-ends');
         this.menuExtendButton = this.menuPlanEnds.getByRole('button', { name: 'Extend' });
+        this.upgradeButton = this.banner.getByRole('button', { name: 'Upgrade to Solo or Team' });
+        this.resubscribeButton = this.banner.getByRole('button', { name: 'Resubscribe' });
+        this.choosePlanButton = this.banner.getByRole('button', { name: 'Choose a plan' });
     }
 
     async openUserMenu() {

@@ -276,7 +276,43 @@ def billing_status():
         if price_id:
             response["checkout_price_id"] = price_id
 
+    sub_status = tenant.get("stripe_subscription_status")
+    has_subscription = sub_status in (
+        service.ACTIVE_STATUSES | service.RECOVERABLE_STATUSES
+    )
+    ended_subscription = bool(
+        state["redirect"] == "pricing"
+        and state["status"] in service.TERMINAL_STATUSES
+        and tenant.get("stripe_subscription_id")
+    )
+    # A time-limited plan (active or expired) or an ended subscription: both
+    # may start a subscription from the in-app plan picker.
+    response["can_choose_plan"] = not has_subscription and bool(
+        state.get("plan_expires_at") or ended_subscription
+    )
+    response["can_resubscribe"] = ended_subscription
+
     return api_response(response, 200)
+
+
+@billing_blueprint.route("/api/billing/plans", methods=["GET"])
+def subscription_plans():
+    """Authenticated endpoint listing the Solo and Team prices to subscribe to."""
+    stripe_key, error = _require_stripe()
+    if error:
+        return error
+
+    if not get_tenant(required=False):
+        return api_error("Authentication required", 401)
+
+    stripe.api_key = stripe_key
+    try:
+        plans = service.list_subscription_plans()
+    except stripe.error.StripeError as e:
+        logger.error("Stripe plans error: %s", e)
+        return api_error("Unable to load plans. Please try again later.", 502)
+
+    return api_response({"plans": plans}, 200)
 
 
 @billing_blueprint.route("/api/billing/checkout", methods=["POST"])
@@ -312,8 +348,56 @@ def create_checkout_session():
     return _checkout_response(tenant, price_id, return_url)
 
 
+@billing_blueprint.route("/api/billing/resubscribe", methods=["POST"])
+def resubscribe():
+    """Open Checkout for the price of the tenant's ended subscription.
+
+    Request body (optional):
+        {"return_url": "https://..."}
+    """
+    stripe_key, error = _require_stripe()
+    if error:
+        return error
+
+    data = request.get_json(silent=True) or {}
+    return_url = data.get("return_url", request.host_url)
+
+    error = _require_terms_acceptance()
+    if error:
+        return error
+
+    tenant, error = _get_tenant_for_request()
+    if error:
+        return error
+
+    subscription_id = tenant.get("stripe_subscription_id")
+    if (
+        not subscription_id
+        or tenant.get("stripe_subscription_status") not in service.TERMINAL_STATUSES
+    ):
+        return api_error("There is no ended subscription to start again", 400)
+
+    stripe.api_key = stripe_key
+    try:
+        price_id = service.resolve_resubscribe_price_id(subscription_id)
+    except stripe.error.StripeError as e:
+        logger.error("Stripe resubscribe price error for %s: %s", subscription_id, e)
+        return api_error("Unable to create checkout session", 502)
+
+    if not price_id:
+        return api_error(
+            "Your previous plan is no longer available. Choose a plan.", 400
+        )
+
+    return _checkout_response(tenant, price_id, return_url)
+
+
 def _checkout_response(tenant, price_id, return_url):
-    """Needs ``stripe.api_key`` set and a Stripe Customer on the tenant."""
+    """Validate ``price_id`` for the tenant and answer with a Checkout URL.
+
+    Expects ``stripe.api_key`` to be set by the caller and the tenant to have
+    a Stripe Customer.
+    """
     try:
         price = stripe.Price.retrieve(price_id, expand=["product"])
         product = price.get("product", {})
@@ -331,12 +415,15 @@ def _checkout_response(tenant, price_id, return_url):
 
     duration_days = service.get_plan_duration_days(metadata)
     is_one_time = duration_days is not None
+    sub_status = tenant.get("stripe_subscription_status")
 
-    if (
-        is_one_time
-        and tenant.get("stripe_subscription_status") in service.ACTIVE_STATUSES
-    ):
+    if sub_status in service.ACTIVE_STATUSES and is_one_time:
         return api_error("You already have an active subscription", 400)
+
+    if not is_one_time:
+        error = _refuse_second_subscription(tenant)
+        if error:
+            return error
 
     try:
         checkout_mode = "payment" if is_one_time else "subscription"
@@ -356,6 +443,37 @@ def _checkout_response(tenant, price_id, return_url):
     except stripe.error.StripeError as e:
         logger.error("Stripe Checkout error: %s", e)
         return api_error("Unable to create checkout session", 500)
+
+
+def _refuse_second_subscription(tenant):
+    """An error response when the tenant already has a subscription, else None.
+
+    Asks Stripe as well as the tenant fields, which lag behind a Checkout
+    completed in another tab until its webhook arrives.
+    """
+    sub_status = tenant.get("stripe_subscription_status")
+    if sub_status in service.RECOVERABLE_STATUSES:
+        return api_error(
+            "Your subscription has a payment issue. "
+            "Fix the payment in Manage subscription.",
+            400,
+        )
+
+    try:
+        subscribed = sub_status in service.ACTIVE_STATUSES or (
+            service.has_open_subscription(tenant["stripe_customer_id"])
+        )
+    except stripe.error.StripeError as e:
+        logger.error("Stripe subscription check error: %s", e)
+        return api_error("Unable to create checkout session", 502)
+
+    if subscribed:
+        return api_error(
+            "You already have an active subscription. "
+            "Use Manage subscription to change it.",
+            400,
+        )
+    return None
 
 
 @billing_blueprint.route("/api/billing/extend", methods=["POST"])

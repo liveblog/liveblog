@@ -263,7 +263,7 @@ class TimeLimitedPlanTest(TestCase):
         self.assertFalse(state["access_allowed"])
         self.assertEqual(state["redirect"], "portal")
 
-    def test_expired_plan_with_canceled_subscription_redirects_to_extend(self):
+    def test_expired_plan_with_canceled_subscription_redirects_to_pricing(self):
         tenant = {
             "_id": "t1",
             "plan_expires_at": self._past(1),
@@ -274,7 +274,9 @@ class TimeLimitedPlanTest(TestCase):
         state = get_billing_state(tenant)
 
         self.assertFalse(state["access_allowed"])
-        self.assertEqual(state["redirect"], "extend")
+        self.assertEqual(state["redirect"], "pricing")
+        self.assertEqual(state["status"], "canceled")
+        self.assertIsNone(state["plan_expires_at"])
 
     def test_is_time_limited_plan_active_with_future_expiry(self):
         tenant = {"plan_expires_at": self._future(1)}
