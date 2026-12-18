@@ -79,6 +79,21 @@ class GoTestCase(SuperdeskTestCase):
         )
         return user_id
 
+    def _go_user(self, expires_in, **fields):
+        tenant_fields = {
+            "subscription_level": "liveblog-go",
+            "plan_expires_at": utcnow() + expires_in,
+            "plan_price_id": "price_old",
+            "terms_acceptance": {
+                "version": "2026-01-15",
+                "source": "registration",
+                "accepted_at": utcnow(),
+            },
+        }
+        tenant_fields.update(fields)
+        tenant_id = self._create_tenant(**tenant_fields)
+        return tenant_id, self._create_user(tenant_id)
+
     def _auth_headers(self, user_id):
         token = "test-token-" + str(ObjectId())
         self.app.data.insert(
@@ -309,21 +324,6 @@ class GoFulfilmentTest(GoTestCase):
 
 
 class GoExtendEndpointsTest(GoTestCase):
-    def _go_user(self, expires_in, **fields):
-        tenant_fields = {
-            "subscription_level": "liveblog-go",
-            "plan_expires_at": utcnow() + expires_in,
-            "plan_price_id": "price_old",
-            "terms_acceptance": {
-                "version": "2026-01-15",
-                "source": "registration",
-                "accepted_at": utcnow(),
-            },
-        }
-        tenant_fields.update(fields)
-        tenant_id = self._create_tenant(**tenant_fields)
-        return tenant_id, self._create_user(tenant_id)
-
     def _status(self, user_id):
         response = self.client.get(
             "/api/billing/status", headers=self._auth_headers(user_id)
@@ -468,6 +468,114 @@ class GoExtendEndpointsTest(GoTestCase):
             )
 
         self.assertEqual(response.status_code, 400)
+        mock_session_create.assert_not_called()
+
+
+class GoExtendFromMenuTest(GoTestCase):
+    GO_PRICE = {
+        "active": True,
+        "product": {
+            "metadata": {
+                "subscription_level": "liveblog-go",
+                "plan_duration_days": str(GO_DAYS),
+            }
+        },
+    }
+
+    def _extend(self, user_id, **resolve_kwargs):
+        """POST /billing/extend with Stripe mocked.
+
+        Returns the response and the Checkout ``Session.create`` mock.
+        """
+        with patch(
+            "liveblog.billing.service.resolve_extend_price_id", **resolve_kwargs
+        ) as mock_resolve, patch(
+            "stripe.Price.retrieve",
+            side_effect=lambda price_id, **kwargs: dict(self.GO_PRICE, id=price_id),
+        ), patch(
+            "stripe.checkout.Session.create"
+        ) as mock_session_create:
+            mock_session_create.return_value = MagicMock(
+                url="https://stripe.example.test/checkout"
+            )
+            response = self.client.post(
+                "/api/billing/extend",
+                data=json.dumps({"return_url": "https://app.example.test/"}),
+                headers=self._auth_headers(user_id),
+            )
+        self.mock_resolve = mock_resolve
+        return response, mock_session_create
+
+    def _line_item_price(self, mock_session_create):
+        return mock_session_create.call_args.kwargs["line_items"][0]["price"]
+
+    def test_opens_checkout_with_the_resolved_price_outside_the_window(self):
+        _, user_id = self._go_user(
+            datetime.timedelta(days=3), stripe_customer_id="cus_go_menu"
+        )
+
+        response, mock_session_create = self._extend(user_id, return_value="price_new")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            json.loads(response.get_data(as_text=True))["url"],
+            "https://stripe.example.test/checkout",
+        )
+        self.mock_resolve.assert_called_once_with("price_old")
+        kwargs = mock_session_create.call_args.kwargs
+        self.assertEqual(self._line_item_price(mock_session_create), "price_new")
+        self.assertEqual(kwargs["mode"], "payment")
+        self.assertEqual(kwargs["customer"], "cus_go_menu")
+        self.assertEqual(kwargs["cancel_url"], "https://app.example.test/")
+
+    def test_falls_back_to_the_stored_price_when_stripe_fails(self):
+        _, user_id = self._go_user(
+            datetime.timedelta(days=3), stripe_customer_id="cus_go_menu"
+        )
+
+        response, mock_session_create = self._extend(
+            user_id, side_effect=stripe.error.RateLimitError("Too many requests")
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self._line_item_price(mock_session_create), "price_old")
+
+    def test_refuses_when_no_price_can_be_offered(self):
+        _, user_id = self._go_user(
+            datetime.timedelta(days=3), stripe_customer_id="cus_go_menu"
+        )
+
+        response, mock_session_create = self._extend(user_id, return_value=None)
+
+        self.assertEqual(response.status_code, 400)
+        mock_session_create.assert_not_called()
+
+    def test_refuses_a_subscriber(self):
+        _, user_id = self._go_user(
+            datetime.timedelta(days=3),
+            stripe_customer_id="cus_subscriber",
+            stripe_subscription_id="sub_active",
+            stripe_subscription_status="active",
+            subscription_level="liveblog-solo",
+        )
+
+        response, mock_session_create = self._extend(user_id, return_value="price_new")
+
+        self.assertEqual(response.status_code, 400)
+        self.mock_resolve.assert_not_called()
+        mock_session_create.assert_not_called()
+
+    def test_refuses_without_a_terms_acceptance_before_reaching_stripe(self):
+        _, user_id = self._go_user(datetime.timedelta(days=3), terms_acceptance=None)
+
+        with patch("liveblog.billing.service.ensure_stripe_customer") as mock_customer:
+            response, mock_session_create = self._extend(
+                user_id, return_value="price_new"
+            )
+
+        self.assertEqual(response.status_code, 403)
+        mock_customer.assert_not_called()
+        self.mock_resolve.assert_not_called()
         mock_session_create.assert_not_called()
 
 

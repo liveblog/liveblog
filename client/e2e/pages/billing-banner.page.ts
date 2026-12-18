@@ -11,12 +11,34 @@ export class BillingBannerPage {
     readonly extendButton: Locator;
     readonly updateBillingButton: Locator;
     readonly contactSupportLink: Locator;
+    // The compact form in the blog editor's timeline header.
+    readonly notice: Locator;
+    readonly noticeExtendButton: Locator;
+    // The end of a Go plan in the user menu, shown at any time while it lasts.
+    readonly menuPlanEnds: Locator;
+    readonly menuExtendButton: Locator;
 
     constructor(private page: Page) {
         this.banner = page.locator('.billing-banner');
         this.extendButton = this.banner.getByRole('button', { name: 'Extend' });
         this.updateBillingButton = this.banner.getByRole('button', { name: 'Update Billing' });
         this.contactSupportLink = this.banner.getByRole('link', { name: 'Contact Support' });
+        this.notice = page.locator('.billing-notice');
+        this.noticeExtendButton = this.notice.getByRole('button', { name: 'Extend' });
+        this.menuPlanEnds = page.locator('.notification-pane.show .plan-ends');
+        this.menuExtendButton = this.menuPlanEnds.getByRole('button', { name: 'Extend' });
+    }
+
+    async openUserMenu() {
+        const pane = this.page.locator('.notification-pane.show');
+        // A click right after a reload can land before the app binds the
+        // button, so it is repeated until the menu opens.
+        await expect(async () => {
+            if (!await pane.count()) {
+                await this.page.locator('button.current-user').click();
+            }
+            await expect(pane).toBeVisible({ timeout: 2_000 });
+        }).toPass({ timeout: 30_000 });
     }
 
     /** Navigates to `path` (default: reloads) and returns the status the banner rendered from. */

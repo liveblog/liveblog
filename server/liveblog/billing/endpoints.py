@@ -311,7 +311,14 @@ def create_checkout_session():
         return error
 
     stripe.api_key = stripe_key
+    return _checkout_response(tenant, price_id, return_url)
 
+
+def _checkout_response(tenant, price_id, return_url):
+    """Create a Checkout session for ``price_id`` and answer with its URL.
+
+    Expects ``stripe.api_key`` to be set and the tenant to have a Stripe Customer.
+    """
     try:
         price = stripe.Price.retrieve(price_id, expand=["product"])
         product = price.get("product", {})
@@ -354,6 +361,44 @@ def create_checkout_session():
     except stripe.error.StripeError as e:
         logger.error("Stripe Checkout error: %s", e)
         return api_error("Unable to create checkout session", 500)
+
+
+@billing_blueprint.route("/api/billing/extend", methods=["POST"])
+def extend_plan():
+    """Open Checkout to extend the tenant's time-limited plan.
+
+    The extend price is resolved here, not in /billing/status, so the status
+    load does not ask Stripe for it outside the expiry warning window.
+
+    Request body:
+        {"return_url": "https://..."}
+    """
+    stripe_key, error = _require_stripe()
+    if error:
+        return error
+
+    data = request.get_json(silent=True) or {}
+    return_url = data.get("return_url", request.host_url)
+
+    error = _require_terms_acceptance()
+    if error:
+        return error
+
+    tenant, error = _get_tenant_for_request()
+    if error:
+        return error
+
+    if not service.get_billing_state(tenant).get("plan_expires_at"):
+        return api_error("There is no plan to extend", 400)
+
+    price_id = _extend_price_id(tenant)
+    if not price_id:
+        return api_error(
+            "This plan can no longer be extended. Please contact support.", 400
+        )
+
+    stripe.api_key = stripe_key
+    return _checkout_response(tenant, price_id, return_url)
 
 
 @billing_blueprint.route("/api/billing/portal", methods=["POST"])

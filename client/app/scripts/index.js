@@ -107,6 +107,7 @@ import {getToken} from './liveblog-common/session';
 import 'liveblog-features.service';
 
 import {BillingBanner} from './liveblog-billing/BillingBanner';
+import {PlanEndsMenuItem} from './liveblog-billing/PlanEndsMenuItem';
 import {trackCheckoutReturn} from './liveblog-billing/conversions';
 import {ImpersonationBanner} from './liveblog-impersonation/ImpersonationBanner';
 import {isImpersonating, restoreSupportSession} from './liveblog-impersonation/impersonation';
@@ -115,37 +116,46 @@ import {i18nRunBlock, i18nParamFilter} from './liveblog-common/i18n/angular';
 import {isUiRefreshEnabled, onUiRefreshChange, setUiRefreshEnabled} from './liveblog-ui-refresh/ui-refresh';
 import {t} from 'liveblog-common/i18n';
 
-const sdBillingBanner = ['notify', 'SESSION_EVENTS', function(notify, SESSION_EVENTS) {
-    return {
-        restrict: 'E',
-        link: function(scope, element) {
-            const mountPoint = $(element).get(0);
-            let refreshKey = 0;
-            const render = () => {
-                const props = {
-                    onError: (message) => notify.error(message, 10000),
-                    refreshKey: refreshKey,
+// The page banner sits over the bottom of the page, where the blog editor has
+// its Publish button, so notices that leave access allowed show in the editor
+// header instead (lbBillingNotice).
+const BLOG_EDITOR = /^\/liveblog\/edit\//;
+
+const billingBannerDirective = (getProps) => [
+    'notify', '$location', 'SESSION_EVENTS',
+    function(notify, $location, SESSION_EVENTS) {
+        return {
+            restrict: 'E',
+            link: function(scope, element) {
+                const mountPoint = $(element).get(0);
+                let refreshKey = 0;
+                const render = () => {
+                    const props = Object.assign({
+                        onError: (message) => notify.error(message, 10000),
+                        refreshKey: refreshKey,
+                    }, getProps($location));
+
+                    ReactDOM.render(React.createElement(BillingBanner, props), mountPoint);
+                };
+                const refresh = () => {
+                    refreshKey += 1;
+                    render();
                 };
 
-                ReactDOM.render(React.createElement(BillingBanner, props), mountPoint);
-            };
-            const refresh = () => {
-                refreshKey += 1;
+                // The directive mounts before login and logging in does not reload the page.
+                scope.$on(SESSION_EVENTS.LOGIN, refresh);
+                scope.$on(SESSION_EVENTS.LOGOUT, refresh);
+                scope.$on(EventNames.BillingStatusChanged, refresh);
+                scope.$on('$routeChangeSuccess', render);
                 render();
-            };
 
-            // The directive mounts before login and logging in does not reload the page.
-            scope.$on(SESSION_EVENTS.LOGIN, refresh);
-            scope.$on(SESSION_EVENTS.LOGOUT, refresh);
-            scope.$on(EventNames.BillingStatusChanged, refresh);
-            render();
-
-            scope.$on('$destroy', () => {
-                ReactDOM.unmountComponentAtNode(mountPoint);
-            });
-        },
-    };
-}];
+                scope.$on('$destroy', () => {
+                    ReactDOM.unmountComponentAtNode(mountPoint);
+                });
+            },
+        };
+    },
+];
 
 // eslint-disable-next-line
 const config = __SUPERDESK_CONFIG__;
@@ -284,7 +294,10 @@ liveblog.config([
 liveblog.run(i18nRunBlock);
 liveblog.filter('i18nParam', i18nParamFilter);
 
-liveblog.directive('sdBillingBanner', sdBillingBanner);
+liveblog.directive('sdBillingBanner', billingBannerDirective(($location) => ({
+    hideAllowedNotices: BLOG_EDITOR.test($location.path()),
+})));
+liveblog.directive('lbBillingNotice', billingBannerDirective(() => ({compact: true})));
 
 // body-level like sdBillingBanner, outside any privilege-gated UI, so an
 // impersonated non-admin (and even the login modal after session expiry)
@@ -381,6 +394,23 @@ liveblog.directive('sdManageSubscription', ['$http', 'config', function($http, c
                 .catch(() => {
                     element.remove();
                 });
+        },
+    };
+}]);
+
+liveblog.directive('lbPlanEnds', ['notify', function(notify) {
+    return {
+        restrict: 'E',
+        link: function(scope, element) {
+            const mountPoint = $(element).get(0);
+
+            ReactDOM.render(React.createElement(PlanEndsMenuItem, {
+                onError: (message) => notify.error(message, 10000),
+            }), mountPoint);
+
+            scope.$on('$destroy', () => {
+                ReactDOM.unmountComponentAtNode(mountPoint);
+            });
         },
     };
 }]);

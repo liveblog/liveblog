@@ -2,7 +2,7 @@ Hi there,
 
 Your {{app_name}} plan ends on {{expires_at}}. After that you can no longer post or make changes.
 
-You can extend it from {{app_name}}, using the banner at the top of the page, or contact support. Extending early adds the time to your current plan.
+You can extend it from {{app_name}} or contact support. Extending early adds the time to your current plan.
 {{url}}
 
 Thanks,

@@ -13,6 +13,8 @@ import { ApiClient } from '../../api/client';
 import { e2eEmail, stripe } from '../../api/stripe';
 import { clearTermsAcceptance, expireGoPlan, findTenantByUser, getTenant, setGoPlan } from '../../api/tenants-db';
 import { BillingBannerPage } from '../../pages/billing-banner.page';
+import { BlogPage } from '../../pages/blog.page';
+import { EditorPage } from '../../pages/editor.page';
 import { LoginPage } from '../../pages/login.page';
 import { RegisterPage } from '../../pages/register.page';
 import { StripeCheckoutPage } from '../../pages/stripe-checkout.page';
@@ -245,6 +247,48 @@ test.describe('LiveBlog Go', () => {
         expect(await banner.load()).toMatchObject({ access_allowed: true, status: 'active', expires_soon: false });
         await expect(banner.banner).toHaveCount(0);
         await shot('app after extending go before it ends');
+    });
+
+    test('a Go plan ending soon shows its notice in the editor header and Publish stays usable', async ({ page, api, catalog, shot }) => {
+        const user = await registerE2EUser(api, 'go-ends-soon-editor');
+        await setGoPlan(user.tenantId, { priceId: catalog.go.priceId, expiresAt: new Date(Date.now() + 12 * 3_600_000) });
+        const blog = await api.post('/blogs', { title: 'Go ends soon' }, { as: user });
+        expect(blog.status).toBe(201);
+
+        await logIn(page, user);
+        await new BlogPage(page).open(0);
+        const banner = new BillingBannerPage(page);
+        await expect(banner.notice).toContainText('Plan ends in');
+        await expect(banner.noticeExtendButton).toBeVisible();
+        await expect(banner.banner).toHaveCount(0);
+        await shot('go plan ending soon notice in the editor');
+
+        // Playwright refuses to click an element another one covers.
+        const editor = new EditorPage(page);
+        await editor.typeText('Posted while the plan ends soon');
+        await editor.publish();
+        await expect(page.locator('.column--timeline').getByText('Posted while the plan ends soon')).toBeVisible();
+    });
+
+    test('the user menu shows when an active Go plan ends and opens Checkout to extend it', async ({ page, api, catalog, shot }) => {
+        test.setTimeout(CHECKOUT_TEST_TIMEOUT);
+        const user = await registerE2EUser(api, 'go-menu-extend');
+        // Outside the warning window, so neither the banner nor the status offers a price.
+        await setGoPlan(user.tenantId, { priceId: catalog.go.priceId, expiresAt: new Date(Date.now() + GO_DAYS * DAY_MS) });
+
+        await logIn(page, user);
+        const banner = new BillingBannerPage(page);
+        const status = await banner.load();
+        expect(status).toMatchObject({ access_allowed: true, status: 'active', expires_soon: false });
+        expect(status.checkout_price_id).toBeUndefined();
+        await expect(banner.banner).toHaveCount(0);
+
+        await banner.openUserMenu();
+        await expect(banner.menuPlanEnds).toContainText('Plan ends');
+        await shot('user menu with the go plan end and extend');
+
+        await banner.menuExtendButton.click();
+        await new StripeCheckoutPage(page).waitForLoaded(GO_PRODUCT_NAME);
     });
 
     test('checkout is refused for an account without a terms acceptance record', async ({ api, catalog }) => {

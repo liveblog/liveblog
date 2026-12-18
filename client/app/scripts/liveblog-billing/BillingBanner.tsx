@@ -8,6 +8,10 @@ interface IProps {
     onError?: (message: string) => void;
     // Changing this reloads the billing status (login, logout, a blocked write).
     refreshKey?: number;
+    // Notices that leave access allowed are shown elsewhere (in the blog editor header).
+    hideAllowedNotices?: boolean;
+    // Renders only the notices that leave access allowed, small enough for a header.
+    compact?: boolean;
 }
 
 const SUPPORT_URL = 'https://sourcefabricberlin.zendesk.com/hc/en-us/requests/new';
@@ -30,21 +34,70 @@ interface IState {
 export class BillingBanner extends React.Component<IProps, IState> {
     state: IState = { billingStatus: null };
     private latestRequest = 0;
+    private floatingBanner = React.createRef<HTMLDivElement>();
+    private watchedBanner: HTMLDivElement | null = null;
+    private resizeObserver: ResizeObserver | null = null;
     private unsubscribeLanguage: () => void;
 
     componentDidMount() {
         this.unsubscribeLanguage = onLanguageChange(() => this.forceUpdate());
         this.loadStatus();
+        this.syncPageRoom();
     }
 
     componentWillUnmount() {
         this.unsubscribeLanguage();
+        this.watchFloatingBanner(null);
     }
 
     componentDidUpdate(prevProps: IProps) {
         if (prevProps.refreshKey !== this.props.refreshKey) {
             this.loadStatus();
         }
+        this.syncPageRoom();
+    }
+
+    // The floating banner covers the bottom of the page, so while it shows,
+    // `has-billing-banner` on the body and `--billing-banner-room` (the height
+    // it covers) let scrollable areas add that much room below their content.
+    private syncPageRoom() {
+        if (!this.props.compact) {
+            this.watchFloatingBanner(this.floatingBanner.current);
+        }
+    }
+
+    private watchFloatingBanner(banner: HTMLDivElement | null) {
+        if (banner === this.watchedBanner) {
+            return;
+        }
+        this.watchedBanner = banner;
+        this.resizeObserver?.disconnect();
+        window.removeEventListener('resize', this.updatePageRoom);
+
+        if (banner) {
+            this.resizeObserver = new ResizeObserver(this.updatePageRoom);
+            this.resizeObserver.observe(banner);
+            window.addEventListener('resize', this.updatePageRoom);
+        } else {
+            this.resizeObserver = null;
+        }
+        this.updatePageRoom();
+    }
+
+    private updatePageRoom = () => {
+        const banner = this.watchedBanner;
+        const body = document.body;
+
+        if (!banner) {
+            body.classList.remove('has-billing-banner');
+            body.style.removeProperty('--billing-banner-room');
+            return;
+        }
+
+        const room = Math.max(0, Math.ceil(window.innerHeight - banner.getBoundingClientRect().top));
+
+        body.classList.add('has-billing-banner');
+        body.style.setProperty('--billing-banner-room', `${room}px`);
     }
 
     private loadStatus() {
@@ -154,12 +207,14 @@ export class BillingBanner extends React.Component<IProps, IState> {
 
     render() {
         const { billingStatus } = this.state;
+        const { compact, hideAllowedNotices } = this.props;
         // eslint-disable-next-line spaced-comment
         /// Button label: extend (renew) the subscription plan that has expired or is about to. Not "continue".
         const extendLabel = t('Extend');
+        const actionClass = compact ? 'billing-notice__action' : 'billing-banner__action';
         const contactSupport = (
             <a
-                className="billing-banner__action"
+                className={actionClass}
                 href={SUPPORT_URL}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -169,6 +224,10 @@ export class BillingBanner extends React.Component<IProps, IState> {
         );
 
         if (this.isExpiringSoon() && billingStatus) {
+            if (hideAllowedNotices) {
+                return null;
+            }
+
             // The API sends dates as RFC 1123 strings, which moment only parses through Date.
             const expiresAt = moment(new Date(billingStatus.planExpiresAt as string));
             // eslint-disable-next-line spaced-comment
@@ -178,9 +237,34 @@ export class BillingBanner extends React.Component<IProps, IState> {
             const endsOn = billingStatus.checkoutPriceId
                 ? t('It ends on {{date}}. Extending now adds the time to your current plan.', { date })
                 : t('It ends on {{date}}. Contact support to extend it.', { date });
+            const action = billingStatus.checkoutPriceId ? (
+                <button
+                    className={actionClass}
+                    onClick={this.handleExtend}
+                    type="button"
+                >
+                    {extendLabel}
+                </button>
+            ) : contactSupport;
+
+            if (compact) {
+                return (
+                    <div className="billing-notice" role="status" title={`${endsIn} ${endsOn}`}>
+                        <strong className="billing-notice__text">
+                            {
+                                // eslint-disable-next-line spaced-comment
+                                /// Short form for a header. {{relativeTime}} is a relative time such as "in 18 hours".
+                                t('Plan ends {{relativeTime}}', { relativeTime: expiresAt.fromNow() })
+                            }
+                        </strong>
+                        {action}
+                    </div>
+                );
+            }
 
             return (
                 <div
+                    ref={this.floatingBanner}
                     className="billing-banner alert alert-warning"
                     role="alert"
                 >
@@ -193,27 +277,20 @@ export class BillingBanner extends React.Component<IProps, IState> {
                                 {endsOn}
                             </span>
                         </div>
-                        {billingStatus.checkoutPriceId ? (
-                            <button
-                                className="billing-banner__action"
-                                onClick={this.handleExtend}
-                                type="button"
-                            >
-                                {extendLabel}
-                            </button>
-                        ) : contactSupport}
+                        {action}
                     </div>
                 </div>
             );
         }
 
-        if (!this.isVisible() || !billingStatus) {
+        if (compact || !this.isVisible() || !billingStatus) {
             return null;
         }
 
         if (billingStatus.redirect === 'extend') {
             return (
                 <div
+                    ref={this.floatingBanner}
                     className="billing-banner alert alert-warning"
                     role="alert"
                 >
@@ -241,6 +318,7 @@ export class BillingBanner extends React.Component<IProps, IState> {
         if (billingStatus.redirect === 'portal') {
             return (
                 <div
+                    ref={this.floatingBanner}
                     className="billing-banner alert alert-warning"
                     role="alert"
                 >
@@ -267,6 +345,7 @@ export class BillingBanner extends React.Component<IProps, IState> {
 
         return (
             <div
+                ref={this.floatingBanner}
                 className="billing-banner alert alert-warning"
                 role="alert"
             >

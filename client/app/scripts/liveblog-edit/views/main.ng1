@@ -309,6 +309,9 @@
                         ng-class="{'active': filter.isHighlight}" flow="down" sd-tooltip="{{ 'Show highlights' | translate }}" translate><i
                             class="icon-star"></i></button>
                 </div>
+                <div class="header--billing">
+                    <lb-billing-notice></lb-billing-notice>
+                </div>
             </header>
             <div class="content content--timeline" lr-infinite-scroll="fetchNewTimelinePage">
                 <div>

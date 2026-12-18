@@ -1225,6 +1225,7 @@ msgstr ""
 
 #. Button label: extend (renew) the subscription plan that has expired or is about to. Not "continue".
 #: app/scripts/liveblog-billing/BillingBanner.tsx
+#: app/scripts/liveblog-billing/PlanEndsMenuItem.tsx
 msgid "Extend"
 msgstr ""
 
@@ -1925,6 +1926,16 @@ msgstr ""
 
 #: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
 msgid "Plan & billing"
+msgstr ""
+
+#. User menu. {{date}} is a date and time with its time zone, e.g. "21 Dec 2026, 14:00 CET".
+#: app/scripts/liveblog-billing/PlanEndsMenuItem.tsx
+msgid "Plan ends {{date}}"
+msgstr ""
+
+#. Short form for a header. {{relativeTime}} is a relative time such as "in 18 hours".
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Plan ends {{relativeTime}}"
 msgstr ""
 
 #: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
@@ -2785,6 +2796,7 @@ msgid "Un-highlight"
 msgstr ""
 
 #: app/scripts/liveblog-billing/BillingBanner.tsx
+#: app/scripts/liveblog-billing/PlanEndsMenuItem.tsx
 msgid "Unable to extend your plan. Please try again or contact support."
 msgstr ""
 

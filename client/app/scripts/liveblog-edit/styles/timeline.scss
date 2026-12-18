@@ -64,6 +64,16 @@
             }
         }
     }
+    // After the floated filters in the markup, so in the classic UI it takes
+    // only the room left between the floats and never pushes them down.
+    .header--billing {
+        overflow: hidden;
+        padding: 0 5px 0 5px;
+        :where(.lb-refresh) & {
+            order: 3;
+            min-width: 0;
+        }
+    }
     .header--timeline {
         padding: 0 5px 0 5px;
         float: left;
@@ -82,6 +92,7 @@
             float: none;
             order: 4;
             margin-left: auto;
+            flex-shrink: 0;
         }
         .btn {
             background: rgba(255, 255, 255, 0.5);
