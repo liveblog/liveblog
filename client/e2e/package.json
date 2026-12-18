@@ -23,7 +23,7 @@
   },
   "devDependencies": {
     "@types/mongodb": "^3.6.20",
-    "mongodb": "^3.7.4",
+    "mongodb": "^7.8.0",
     "stripe": "^23.0.0",
     "tsx": "^4.23.15"
   }
