@@ -150,7 +150,10 @@ class GoFulfilmentTest(GoTestCase):
         self.assertEqual(response.status_code, 200)
 
     def test_same_session_delivered_twice_moves_the_expiry_once(self):
-        tenant_id = self._create_tenant(stripe_customer_id=self.customer_id)
+        tenant_id = self._create_tenant(
+            stripe_customer_id=self.customer_id,
+            plan_expires_at=utcnow() - datetime.timedelta(days=1),
+        )
 
         self._post("cs_once")
         first = self._get_tenant(tenant_id)
@@ -163,7 +166,10 @@ class GoFulfilmentTest(GoTestCase):
         self.assertEqual(second["plan_price_id"], "price_go")
 
     def test_two_sessions_stack(self):
-        tenant_id = self._create_tenant(stripe_customer_id=self.customer_id)
+        tenant_id = self._create_tenant(
+            stripe_customer_id=self.customer_id,
+            plan_expires_at=utcnow() - datetime.timedelta(days=1),
+        )
 
         self._post("cs_first")
         first = self._get_tenant(tenant_id)["plan_expires_at"]

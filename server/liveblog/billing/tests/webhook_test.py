@@ -224,10 +224,11 @@ class CheckoutCompletedWebhookTest(SuperdeskTestCase):
         tenant = self._get_tenant()
         self.assertEqual(tenant["subscription_level"], "liveblog-go")
         self.assertEqual(tenant["plan_price_id"], "price_go_30")
-        expected_expiry = utcnow() + datetime.timedelta(days=30)
+        # A first purchase is paid, not started: the days start later.
+        self.assertIsNone(tenant.get("plan_expires_at"))
+        self.assertEqual(tenant["plan_paid_days"], 30)
         self.assertLess(
-            abs(tenant["plan_expires_at"] - expected_expiry),
-            datetime.timedelta(minutes=1),
+            abs(tenant["plan_paid_at"] - utcnow()), datetime.timedelta(minutes=1)
         )
 
     def test_session_retrieve_failure_returns_error_so_stripe_retries(self):

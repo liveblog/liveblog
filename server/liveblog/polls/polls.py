@@ -4,6 +4,7 @@ from superdesk.resource import Resource
 from superdesk.utc import utcnow
 from superdesk.metadata.item import metadata_schema
 
+from liveblog.billing import prep as go_prep
 from liveblog.common import get_user, update_dates_for
 from liveblog.tenancy.service import TenantAwareService
 
@@ -91,6 +92,7 @@ class PollsService(TenantAwareService):
         user = get_user()
         updates["versioncreated"] = utcnow()
         updates["version_creator"] = str(user.get("_id"))
+        go_prep.check_item_update(updates, original)
 
     def on_updated(self, updates, original):
         super().on_updated(updates, original)

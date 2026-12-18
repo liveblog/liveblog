@@ -25,6 +25,7 @@ from superdesk.users.services import is_admin
 from superdesk.utc import utcnow
 from liveblog.syndication.exceptions import ProducerAPIError
 
+from liveblog.billing import service as billing_service
 from liveblog.common import get_user, update_dates_for
 from liveblog.tenancy.service import TenantAwareService
 from liveblog.tenancy.filters import tenant_elastic_filter
@@ -108,6 +109,10 @@ def send_email_to_added_members(blog, recipients, blog_url):
             )
 
 
+def _is_open(blog):
+    return blog.get("blog_status", "open") == "open"
+
+
 class BlogService(TenantAwareService):
     notification_key = "blog"
 
@@ -136,6 +141,8 @@ class BlogService(TenantAwareService):
     def on_created(self, docs):
         for blog in docs:
             blog_id = str(blog["_id"])
+            if _is_open(blog):
+                billing_service.recompute_scheduled_start(blog.get("tenant_id"))
             # Publish on s3 if possible and save the public_url in the blog.
             publish_blog_embed_on_s3.apply_async(args=[blog], countdown=2)
             # Notify client with websocket.
@@ -224,6 +231,8 @@ class BlogService(TenantAwareService):
 
     def on_updated(self, updates, original):
         original_id = str(original["_id"])
+        if "start_date" in updates or "blog_status" in updates:
+            billing_service.recompute_scheduled_start(original.get("tenant_id"))
         # Invalidate cache for updated blog.
         app.blog_cache.invalidate(original_id)
         # Send notifications,
@@ -263,6 +272,8 @@ class BlogService(TenantAwareService):
         delete_blog_embeds_on_s3.apply_async(args=[blog], countdown=2)
 
     def on_deleted(self, doc):
+        if _is_open(doc):
+            billing_service.recompute_scheduled_start(doc.get("tenant_id"))
         # Invalidate cache for updated blog.
         blog_id = str(doc["_id"])
         app.blog_cache.invalidate(blog_id)

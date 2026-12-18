@@ -116,7 +116,14 @@ CACHE_CONTROL = "max-age=0, no-cache"
 
 X_DOMAINS = "*"
 X_MAX_AGE = 24 * 3600
-X_HEADERS = ["Content-Type", "Authorization", "If-Match", "Cache-Control"]
+X_HEADERS = [
+    "Content-Type",
+    "Authorization",
+    "If-Match",
+    "Cache-Control",
+    "X-Start-Coverage",
+]
+X_EXPOSE_HEADERS = ["X-Go-Prep-Edits-Remaining"]
 
 MONGO_ENABLE_MULTI_DBS = False
 MONGO_DBNAME = env("MONGO_DBNAME", "liveblog")
@@ -179,6 +186,10 @@ CELERYBEAT_SCHEDULE = {
     "bandwidth:update": {
         "task": "liveblog.bandwidth.tasks.fetch_bandwidth_usage",
         "schedule": crontab(minute=0, hour="*/1"),  # every hours
+    },
+    "billing:go_plan_starts": {
+        "task": "liveblog.billing.tasks.process_go_plan_starts",
+        "schedule": crontab(minute=35),
     },
     "billing:go_expiry_reminders": {
         "task": "liveblog.billing.tasks.send_go_expiry_reminders",
@@ -426,6 +437,20 @@ STRIPE_PRICING_URL = env("STRIPE_PRICING_URL", "https://liveblog.pro/en/pricing/
 
 # Offer to extend a Go plan, in the app and by email, this many hours before it ends.
 GO_EXPIRY_WARNING_HOURS = int(env("GO_EXPIRY_WARNING_HOURS", 24))
+
+# A first LiveBlog Go purchase does not start the plan at once. The days start
+# when the tenant starts coverage, at the scheduled coverage start of their
+# blog, or at the latest this many days after the payment.
+GO_PREP_CAP_DAYS = int(env("GO_PREP_CAP_DAYS", 30))
+
+# How many days before that automatic start the tenant owner is emailed.
+GO_PREP_CAP_WARNING_DAYS = int(env("GO_PREP_CAP_WARNING_DAYS", 3))
+
+# Before the plan starts the tenant may have this many posts go live and make
+# this many edits to live posts. Going past either starts the plan
+# (liveblog/billing/prep.py).
+GO_PREP_MAX_POSTS = int(env("GO_PREP_MAX_POSTS", 1))
+GO_PREP_FREE_EDITS = int(env("GO_PREP_FREE_EDITS", 5))
 
 # Google Ads conversion tracking for signups and purchases. Disabled while the
 # tag id is empty. The labels come from the conversion actions in Google Ads.

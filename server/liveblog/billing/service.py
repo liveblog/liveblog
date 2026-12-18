@@ -13,8 +13,11 @@ from superdesk import get_resource_service
 from superdesk.utc import utcnow
 from settings import (
     GO_EXPIRY_WARNING_HOURS,
+    GO_PREP_CAP_DAYS,
+    GO_PREP_CAP_WARNING_DAYS,
     STRIPE_BILLABLE_LEVELS,
     SUBSCRIPTION_LEVEL_GO,
+    SUBSCRIPTION_LEVEL_SOLO,
 )
 
 logger = logging.getLogger(__name__)
@@ -274,7 +277,15 @@ class PlanFulfilmentConflict(Exception):
 def fulfil_time_limited_plan(tenant_id, session_id, level, price_id, duration_days):
     """Apply a paid Checkout Session once. False when it was already applied.
 
-    Two sessions paid at the same moment both count.
+    The first purchase of a tenant that never had such a plan only records the
+    paid days: the plan starts later (see ``start_coverage``). A purchase while
+    the plan has not started adds to the paid days. Otherwise it adds
+    ``duration_days`` to an expiry still in the future, or counts from now.
+    The update only matches while the session is not yet recorded and the plan
+    fields and subscription status are still the ones it was computed from, so
+    a redelivered event changes nothing and two sessions paid at the same
+    moment both count.
+    Returns False when the session had already been fulfilled.
     """
     tenant_id = _ensure_object_id(tenant_id)
     tenants_service = get_resource_service("tenants")
@@ -291,14 +302,33 @@ def fulfil_time_limited_plan(tenant_id, session_id, level, price_id, duration_da
             )
             return False
 
-        existing_expiry = tenant.get("plan_expires_at")
         now = utcnow()
-        base = existing_expiry if existing_expiry and existing_expiry > now else now
-        new_expiry = base + datetime.timedelta(days=duration_days)
+        subscribed = tenant.get("stripe_subscription_status") in ACTIVE_STATUSES
+        existing_expiry = tenant.get("plan_expires_at")
+        paid_days = tenant.get("plan_paid_days")
 
-        changes = {"plan_expires_at": new_expiry, "_updated": now}
-        if tenant.get("stripe_subscription_status") in ACTIVE_STATUSES:
-            # Pricing table sessions skip our check, so a subscriber can still buy Go.
+        if is_awaiting_start(tenant):
+            due = plan_start_at(tenant)
+            if due is not None and due <= now:
+                start_coverage(tenant_id, "purchase")
+                continue
+            changes = {"plan_paid_days": paid_days + duration_days}
+            outcome = "{} paid days, not started".format(changes["plan_paid_days"])
+        elif not existing_expiry and not subscribed:
+            changes = {"plan_paid_at": now, "plan_paid_days": duration_days}
+            outcome = "{} paid days, not started".format(duration_days)
+        else:
+            base = existing_expiry if existing_expiry and existing_expiry > now else now
+            changes = {"plan_expires_at": base + datetime.timedelta(days=duration_days)}
+            outcome = "plan_expires_at {} ({} days from {})".format(
+                changes["plan_expires_at"], duration_days, base
+            )
+
+        changes["_updated"] = now
+        if subscribed:
+            # A pricing table opened through /billing/customer-session creates
+            # sessions at Stripe directly, so a subscriber can still pay for a
+            # time-limited plan. The subscription keeps deciding the level.
             logger.warning(
                 "Tenant %s paid checkout session %s for %s while subscribed; "
                 "keeping the subscription level",
@@ -314,6 +344,8 @@ def fulfil_time_limited_plan(tenant_id, session_id, level, price_id, duration_da
                 "_id": tenant_id,
                 "fulfilled_checkout_sessions": {"$ne": session_id},
                 "plan_expires_at": existing_expiry,
+                "plan_paid_days": paid_days,
+                "plan_started_at": tenant.get("plan_started_at"),
                 "stripe_subscription_status": tenant.get("stripe_subscription_status"),
             },
             update={
@@ -323,13 +355,10 @@ def fulfil_time_limited_plan(tenant_id, session_id, level, price_id, duration_da
         )
         if updated:
             logger.info(
-                "Tenant %s plan_expires_at set to %s (%d days from %s) by %s",
-                tenant_id,
-                new_expiry,
-                duration_days,
-                base,
-                session_id,
+                "Tenant %s plan updated by %s: %s", tenant_id, session_id, outcome
             )
+            if "plan_paid_at" in changes:
+                recompute_scheduled_start(tenant_id)
             return True
 
     raise PlanFulfilmentConflict(
@@ -361,6 +390,241 @@ def expires_soon(expiry):
     return expiry is not None and expiry - utcnow() <= expiry_warning_window()
 
 
+def _config(name, default):
+    from flask import current_app
+
+    return current_app.config.get(name, default)
+
+
+def prep_cap():
+    return datetime.timedelta(days=_config("GO_PREP_CAP_DAYS", GO_PREP_CAP_DAYS))
+
+
+def prep_cap_warning_window():
+    days = _config("GO_PREP_CAP_WARNING_DAYS", GO_PREP_CAP_WARNING_DAYS)
+    return datetime.timedelta(days=days)
+
+
+def is_awaiting_start(tenant):
+    """Whether the tenant paid for a time-limited plan whose days have not
+    been started yet, ignoring when it will start by itself."""
+    return bool(tenant.get("plan_paid_at")) and not tenant.get("plan_started_at")
+
+
+def plan_auto_start_at(tenant):
+    """When a paid, not started plan starts at the latest."""
+    return tenant["plan_paid_at"] + prep_cap()
+
+
+def plan_start_at(tenant):
+    """When a paid, not started plan starts by itself: its scheduled start or
+    the prep cap, whichever comes first. None when it is not waiting to start,
+    or while an active subscription pauses the wait (see
+    ``_restart_wait_after_subscription``).
+    """
+    if not is_awaiting_start(tenant):
+        return None
+    if tenant.get("stripe_subscription_status") in ACTIVE_STATUSES:
+        return None
+    auto_start = plan_auto_start_at(tenant)
+    scheduled = tenant.get("plan_scheduled_start")
+    return min(scheduled, auto_start) if scheduled else auto_start
+
+
+def resolve_plan_expiry(tenant, now=None):
+    """The tenant's ``plan_expires_at``, counting a start that is due but not
+    saved yet. None while the plan has not started."""
+    starts_at = plan_start_at(tenant)
+    if starts_at is None:
+        return tenant.get("plan_expires_at")
+    if starts_at > (now or utcnow()):
+        return None
+    return starts_at + datetime.timedelta(days=tenant["plan_paid_days"])
+
+
+def coverage_window(tenant, now=None):
+    """``(started_at, expires_at)`` that starting the paid days at ``now``
+    gives: a start that is already due keeps its time."""
+    now = now or utcnow()
+    due = plan_start_at(tenant)
+    started_at = min(now, due) if due else now
+    return started_at, started_at + datetime.timedelta(days=tenant["plan_paid_days"])
+
+
+def go_prep_state(tenant, now=None):
+    """Details of a paid time-limited plan that has not started, or None.
+
+    None as well for a tenant with an active subscription, which decides
+    access on its own, and once the start is due, even if not saved yet.
+    """
+    if not tenant or tenant.get("stripe_subscription_status") in ACTIVE_STATUSES:
+        return None
+    starts_at = plan_start_at(tenant)
+    now = now or utcnow()
+    if starts_at is None or starts_at <= now:
+        return None
+    would_start_at, would_expire_at = coverage_window(tenant, now)
+    return {
+        "plan_paid_days": tenant["plan_paid_days"],
+        "plan_scheduled_start": tenant.get("plan_scheduled_start"),
+        "plan_auto_start_at": plan_auto_start_at(tenant),
+        "would_start_at": would_start_at,
+        "would_expire_at": would_expire_at,
+    }
+
+
+def start_coverage(tenant_id, reason):
+    """Start the days of a paid, not started time-limited plan.
+
+    The plan starts now, or at its scheduled start or prep cap when that has
+    already passed, so a late call does not move a start that was due. Only
+    the first call starts it; the update matches only while the plan fields
+    are still the ones the expiry was computed from, so a purchase applied at
+    the same moment is not lost.
+    Returns ``(plan_expires_at, started)``: ``started`` is True only for the
+    call that started the plan. ``plan_expires_at`` is None when the tenant has
+    no paid plan to start.
+    """
+    tenant_id = _ensure_object_id(tenant_id)
+    tenants_service = get_resource_service("tenants")
+
+    for _ in range(FULFIL_ATTEMPTS):
+        tenant = tenants_service.find_one(req=None, _id=tenant_id)
+        if not tenant:
+            raise LookupError("Tenant {} not found".format(tenant_id))
+        if not is_awaiting_start(tenant):
+            return tenant.get("plan_expires_at"), False
+
+        now = utcnow()
+        started_at, expires_at = coverage_window(tenant, now)
+        updated = tenants_service.find_and_modify(
+            query={
+                "_id": tenant_id,
+                "plan_started_at": None,
+                "plan_paid_at": tenant["plan_paid_at"],
+                "plan_paid_days": tenant["plan_paid_days"],
+                "plan_scheduled_start": tenant.get("plan_scheduled_start"),
+            },
+            update={
+                "$set": {
+                    "plan_started_at": started_at,
+                    "plan_expires_at": expires_at,
+                    "_updated": now,
+                }
+            },
+        )
+        if updated:
+            logger.info(
+                "Tenant %s plan started at %s (%s), expires at %s",
+                tenant_id,
+                started_at,
+                reason,
+                expires_at,
+            )
+            return expires_at, True
+
+    raise PlanFulfilmentConflict(
+        "Could not start the plan of tenant {}".format(tenant_id)
+    )
+
+
+def _persist_due_start(tenant):
+    """Save a plan start that became due without anyone starting it.
+
+    Best effort: readers derive the start from the timestamps anyway.
+    """
+    if not tenant.get("_id"):
+        return
+    try:
+        start_coverage(tenant["_id"], "due")
+    except Exception:
+        logger.exception("Could not save the plan start of tenant %s", tenant["_id"])
+
+
+def _billing_required():
+    return bool(_config("STRIPE_BILLING_REQUIRED", False))
+
+
+def _as_utc(value):
+    if value is None or value.tzinfo is not None:
+        return value
+    return value.replace(tzinfo=datetime.timezone.utc)
+
+
+def _earliest_coverage_start(tenant_id, after, until):
+    from flask import current_app
+
+    blogs = current_app.data.driver.db["blogs"]
+    blog = blogs.find_one(
+        {
+            "tenant_id": tenant_id,
+            "blog_status": "open",
+            "start_date": {"$gt": after, "$lte": until},
+        },
+        projection={"start_date": 1},
+        sort=[("start_date", 1)],
+    )
+    return _as_utc(blog["start_date"]) if blog else None
+
+
+def recompute_scheduled_start(tenant_id):
+    """Set ``plan_scheduled_start`` of a paid plan waiting to start to the
+    earliest future coverage start among the tenant's open blogs.
+
+    Starts after the prep cap are left out: the cap comes first. A tenant
+    whose start is already due keeps its schedule, so the start that was due
+    is not moved by a later blog change.
+    """
+    if not tenant_id or not _billing_required():
+        return
+    tenant_id = _ensure_object_id(tenant_id)
+    tenants_service = get_resource_service("tenants")
+    tenant = tenants_service.find_one(req=None, _id=tenant_id)
+    now = utcnow()
+    prep = go_prep_state(tenant, now)
+    if not prep:
+        return
+
+    current = prep["plan_scheduled_start"]
+    scheduled = _earliest_coverage_start(tenant_id, now, prep["plan_auto_start_at"])
+    if scheduled == current:
+        return
+
+    updated = tenants_service.find_and_modify(
+        query={
+            "_id": tenant_id,
+            "plan_started_at": None,
+            "plan_paid_at": tenant["plan_paid_at"],
+            "plan_scheduled_start": {"$eq": current, "$gt": now} if current else None,
+            "stripe_subscription_status": {"$nin": list(ACTIVE_STATUSES)},
+        },
+        update={"$set": {"plan_scheduled_start": scheduled, "_updated": now}},
+    )
+    if updated:
+        logger.info(
+            "Tenant %s plan start scheduled for %s from its blogs", tenant_id, scheduled
+        )
+
+
+def _restart_wait_after_subscription(tenant, new_status):
+    """Changes that restart the wait of a paid, not started plan when the
+    subscription that paused it ends.
+
+    While a subscription is active the paid days are not used and nothing
+    starts them by itself. When it ends, the wait starts over: the prep cap
+    counts from then, so a cap or scheduled start that passed during the
+    subscription does not start, and expire, the plan at once.
+    """
+    if (
+        not tenant
+        or not is_awaiting_start(tenant)
+        or tenant.get("stripe_subscription_status") not in ACTIVE_STATUSES
+        or new_status in ACTIVE_STATUSES
+    ):
+        return {}
+    return {"plan_paid_at": utcnow(), "plan_scheduled_start": None}
+
+
 def update_tenant_subscription(tenant_id, subscription):
     """Update a tenant's subscription fields from a Stripe Subscription."""
     level = get_subscription_level(subscription)
@@ -376,6 +640,10 @@ def update_tenant_subscription(tenant_id, subscription):
     tenant_id = _ensure_object_id(tenant_id)
     tenants_service = get_resource_service("tenants")
     tenant = tenants_service.find_one(req=None, _id=tenant_id)
+    if status not in ACTIVE_STATUSES and tenant and is_awaiting_start(tenant):
+        updates["subscription_level"] = SUBSCRIPTION_LEVEL_GO
+    restart = _restart_wait_after_subscription(tenant, status)
+    updates.update(restart)
     tenants_service.system_update(tenant_id, updates, tenant)
     logger.info(
         "Tenant %s subscription updated: level=%s status=%s",
@@ -383,6 +651,8 @@ def update_tenant_subscription(tenant_id, subscription):
         level,
         status,
     )
+    if restart:
+        recompute_scheduled_start(tenant_id)
 
 
 def reset_tenant_subscription(tenant_id):
@@ -391,20 +661,25 @@ def reset_tenant_subscription(tenant_id):
     We intentionally reset ``subscription_level`` to ``solo`` because the
     field is used as the tenant's current entitlement level across the app,
     not as billing history. We keep ``stripe_subscription_id`` so the last
-    Stripe subscription remains traceable for support/debugging.
+    Stripe subscription remains traceable for support/debugging. A tenant
+    with paid Go days not started yet is back on those, so it gets the Go
+    level instead.
     """
     tenant_id = _ensure_object_id(tenant_id)
     tenants_service = get_resource_service("tenants")
     tenant = tenants_service.find_one(req=None, _id=tenant_id)
-    tenants_service.system_update(
-        tenant_id,
-        {
-            "subscription_level": "solo",
-            "stripe_subscription_status": "canceled",
-        },
-        tenant,
+    level = (
+        SUBSCRIPTION_LEVEL_GO
+        if tenant and is_awaiting_start(tenant)
+        else SUBSCRIPTION_LEVEL_SOLO
     )
-    logger.info("Tenant %s subscription reset to solo", tenant_id)
+    restart = _restart_wait_after_subscription(tenant, "canceled")
+    updates = {"subscription_level": level, "stripe_subscription_status": "canceled"}
+    updates.update(restart)
+    tenants_service.system_update(tenant_id, updates, tenant)
+    logger.info("Tenant %s subscription reset to %s", tenant_id, level)
+    if restart:
+        recompute_scheduled_start(tenant_id)
 
 
 def sync_subscription_from_stripe(tenant):
@@ -496,8 +771,12 @@ def get_billing_state(tenant):
     Returns a dict with:
         - access_allowed (bool): whether the tenant can use the app
         - redirect (str|None): "pricing", "portal", "extend", or None
-        - status (str|None): the Stripe subscription status
+        - status (str|None): the Stripe subscription status, or "active",
+          "expired" or "scheduled" (paid, not started) for Go plans
         - plan_expires_at (str|None): ISO datetime for Go plans
+        - plan_paid_days, plan_scheduled_start, plan_auto_start_at,
+          would_start_at, would_expire_at: only for "scheduled", see
+          ``go_prep_state``
     """
     if not tenant:
         return {
@@ -509,7 +788,6 @@ def get_billing_state(tenant):
 
     sub_status = tenant.get("stripe_subscription_status")
     sub_id = tenant.get("stripe_subscription_id")
-    expires = tenant.get("plan_expires_at")
 
     # Checked before the time-limited plan because plan_expires_at is kept
     # after a Go tenant moves to a subscription.
@@ -521,7 +799,23 @@ def get_billing_state(tenant):
             "plan_expires_at": None,
         }
 
-    if expires and expires > utcnow():
+    now = utcnow()
+    prep = go_prep_state(tenant, now)
+    if prep:
+        state = {
+            "access_allowed": True,
+            "redirect": None,
+            "status": "scheduled",
+            "plan_expires_at": None,
+        }
+        state.update(prep)
+        return state
+
+    expires = resolve_plan_expiry(tenant, now)
+    if expires and is_awaiting_start(tenant):
+        _persist_due_start(tenant)
+
+    if expires and expires > now:
         return {
             "access_allowed": True,
             "redirect": None,

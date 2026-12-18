@@ -13,6 +13,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 from flask import Blueprint, abort, request, current_app as app
 from flask_cors import CORS
+from superdesk.users.services import current_user_has_privilege
 
 from liveblog.auth.token_auth import (
     get_authenticated_user_from_context,
@@ -22,7 +23,7 @@ from liveblog.auth.token_auth import (
 from liveblog.tenancy import get_tenant
 from liveblog.utils.api import api_error, api_response
 
-from . import service
+from . import prep, service
 from .webhooks import handle_webhook
 
 logger = logging.getLogger(__name__)
@@ -263,6 +264,17 @@ def billing_status():
         "plan_expires_at": state.get("plan_expires_at"),
     }
 
+    if state["status"] == "scheduled":
+        for field in (
+            "plan_paid_days",
+            "plan_scheduled_start",
+            "plan_auto_start_at",
+            "would_start_at",
+            "would_expire_at",
+        ):
+            response[field] = state[field]
+        response.update(prep.status_fields(tenant))
+
     if state["redirect"] == "extend":
         price_id = _extend_price_id(tenant)
         if price_id:
@@ -285,8 +297,12 @@ def billing_status():
         and state["status"] in service.TERMINAL_STATUSES
         and tenant.get("stripe_subscription_id")
     )
+    # A time-limited plan (not started, active or expired) or an ended
+    # subscription: both may start a subscription from the in-app plan picker.
     response["can_choose_plan"] = not has_subscription and bool(
-        state.get("plan_expires_at") or ended_subscription
+        state.get("plan_expires_at")
+        or state["status"] == "scheduled"
+        or ended_subscription
     )
     response["can_resubscribe"] = (
         ended_subscription and state["status"] in service.FORMER_SUBSCRIBER_STATUSES
@@ -312,6 +328,27 @@ def subscription_plans():
         return api_error("Unable to load plans. Please try again later.", 502)
 
     return api_response({"plans": plans}, 200)
+
+
+@billing_blueprint.route("/api/billing/start-coverage", methods=["POST"])
+def start_coverage():
+    """Start the days of the tenant's paid, not started time-limited plan now.
+
+    Answers 200 with the expiry, and ``started`` False when the plan had
+    already started, so a repeated click is harmless. 400 when there is no
+    paid plan to start, 403 for a user without the billing privilege.
+    """
+    if not app.config.get("STRIPE_BILLING_REQUIRED", False):
+        return api_error("Billing is not enabled", 400)
+    if not current_user_has_privilege(prep.BILLING_PRIVILEGE):
+        return api_error("Only users who manage billing can start the plan", 403)
+
+    tenant = get_tenant(required=True)
+    expires_at, started = service.start_coverage(tenant["_id"], "requested")
+    if expires_at is None:
+        return api_error("There is no paid plan to start", 400)
+
+    return api_response({"plan_expires_at": expires_at, "started": started}, 200)
 
 
 @billing_blueprint.route("/api/billing/checkout", methods=["POST"])

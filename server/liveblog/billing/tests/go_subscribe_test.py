@@ -392,6 +392,33 @@ class StatusPlanChoiceTest(SubscribeTestCase):
         self.assertEqual(data["redirect"], "pricing")
         self.assertEqual(data["status"], "incomplete_expired")
 
+    def test_go_tenant_not_started_chooses_a_plan(self):
+        user_id = self._user(
+            subscription_level="liveblog-go",
+            plan_paid_at=utcnow() - DAY,
+            plan_paid_days=3,
+            plan_price_id="price_go",
+        )
+        data = self._assert_choice(user_id, True, sync_calls=1)
+
+        self.assertEqual(data["status"], "scheduled")
+
+    def test_churned_tenant_with_go_days_not_started_keeps_preparing(self):
+        user_id = self._churned_user(
+            subscription_level="liveblog-go",
+            plan_paid_at=utcnow() - DAY,
+            plan_paid_days=3,
+            plan_price_id="price_go",
+        )
+
+        data, _, _ = self._status(user_id)
+
+        self.assertTrue(data["access_allowed"])
+        self.assertIsNone(data["redirect"])
+        self.assertEqual(data["status"], "scheduled")
+        self.assertTrue(data["can_choose_plan"])
+        self.assertFalse(data["can_resubscribe"])
+
 
 class ResubscribeEndpointTest(SubscribeTestCase):
     def _resubscribe(
