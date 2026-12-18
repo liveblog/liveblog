@@ -52,6 +52,7 @@ export class BillingBanner extends React.Component<IProps, IState> {
     };
     private latestRequest = 0;
     private floatingBanner = React.createRef<HTMLDivElement>();
+    private topNotice = React.createRef<HTMLDivElement>();
     private watchedBanner: HTMLDivElement | null = null;
     private resizeObserver: ResizeObserver | null = null;
     private unsubscribeLanguage: () => void;
@@ -68,7 +69,7 @@ export class BillingBanner extends React.Component<IProps, IState> {
 
     componentWillUnmount() {
         this.unsubscribeLanguage();
-        this.watchFloatingBanner(null);
+        this.watchBanner(null);
         this.stopListeningForRestore();
     }
 
@@ -79,14 +80,20 @@ export class BillingBanner extends React.Component<IProps, IState> {
         this.syncPageRoom();
     }
 
-    // liveblog.scss uses this class and height to keep the page content clear of the banner.
+    // The page makes room for what this renders through classes and variables
+    // on the body. The notice at the top (access still allowed) sets
+    // `has-billing-notice` and `--billing-notice-room`, its height, and the
+    // main container moves down by that much. The floating banner (access
+    // blocked) covers the bottom of the page and sets `has-billing-banner` and
+    // `--billing-banner-room`, the height it covers, so scrollable areas add
+    // that much room below their content.
     private syncPageRoom() {
         if (!this.props.compact) {
-            this.watchFloatingBanner(this.floatingBanner.current);
+            this.watchBanner(this.topNotice.current || this.floatingBanner.current);
         }
     }
 
-    private watchFloatingBanner(banner: HTMLDivElement | null) {
+    private watchBanner(banner: HTMLDivElement | null) {
         if (banner === this.watchedBanner) {
             return;
         }
@@ -106,18 +113,28 @@ export class BillingBanner extends React.Component<IProps, IState> {
 
     private updatePageRoom = () => {
         const banner = this.watchedBanner;
+        const atTop = banner !== null && banner === this.topNotice.current;
+        const floating = banner !== null && !atTop;
         const body = document.body;
 
-        if (!banner) {
-            body.classList.remove('has-billing-banner');
-            body.style.removeProperty('--billing-banner-room');
-            return;
+        body.classList.toggle('has-billing-notice', atTop);
+        body.classList.toggle('has-billing-banner', floating);
+
+        if (atTop) {
+            const room = Math.ceil(banner.getBoundingClientRect().height);
+
+            body.style.setProperty('--billing-notice-room', `${room}px`);
+        } else {
+            body.style.removeProperty('--billing-notice-room');
         }
 
-        const room = Math.max(0, Math.ceil(window.innerHeight - banner.getBoundingClientRect().top));
+        if (floating) {
+            const room = Math.max(0, Math.ceil(window.innerHeight - banner.getBoundingClientRect().top));
 
-        body.classList.add('has-billing-banner');
-        body.style.setProperty('--billing-banner-room', `${room}px`);
+            body.style.setProperty('--billing-banner-room', `${room}px`);
+        } else {
+            body.style.removeProperty('--billing-banner-room');
+        }
     }
 
     private loadStatus() {
@@ -312,22 +329,23 @@ export class BillingBanner extends React.Component<IProps, IState> {
         }
 
         return (
-            <div
-                ref={this.floatingBanner}
-                className="billing-banner billing-banner--info alert alert-info"
-                role="status"
-            >
-                <div className="billing-banner__content">
-                    <div className="billing-banner__copy">
-                        <strong>
-                            {notStarted}
-                        </strong>
-                        <span>
-                            {startsOn}
-                        </span>
+            <div ref={this.topNotice} className="billing-top-notice">
+                <div
+                    className="billing-banner billing-banner--top billing-banner--info alert alert-info"
+                    role="status"
+                >
+                    <div className="billing-banner__content">
+                        <div className="billing-banner__copy">
+                            <strong>
+                                {notStarted}
+                            </strong>
+                            <span>
+                                {startsOn}
+                            </span>
+                        </div>
+                        {startAction}
+                        {upgradeAction}
                     </div>
-                    {startAction}
-                    {upgradeAction}
                 </div>
             </div>
         );
@@ -405,22 +423,23 @@ export class BillingBanner extends React.Component<IProps, IState> {
             }
 
             return (
-                <div
-                    ref={this.floatingBanner}
-                    className="billing-banner alert alert-warning"
-                    role="alert"
-                >
-                    <div className="billing-banner__content">
-                        <div className="billing-banner__copy">
-                            <strong>
-                                {endsIn}
-                            </strong>
-                            <span>
-                                {endsOn}
-                            </span>
+                <div ref={this.topNotice} className="billing-top-notice">
+                    <div
+                        className="billing-banner billing-banner--top alert alert-warning"
+                        role="alert"
+                    >
+                        <div className="billing-banner__content">
+                            <div className="billing-banner__copy">
+                                <strong>
+                                    {endsIn}
+                                </strong>
+                                <span>
+                                    {endsOn}
+                                </span>
+                            </div>
+                            {action}
+                            {upgradeAction}
                         </div>
-                        {action}
-                        {upgradeAction}
                     </div>
                 </div>
             );

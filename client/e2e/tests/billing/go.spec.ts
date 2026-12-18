@@ -146,7 +146,7 @@ test.describe('LiveBlog Go', () => {
             plan_paid_days: GO_DAYS,
             can_choose_plan: true,
         });
-        await expect(banner.banner).toContainText(`Your ${GO_DAYS} days of coverage haven't started yet.`);
+        await expect(banner.topNotice).toContainText(`Your ${GO_DAYS} days of coverage haven't started yet.`);
         await shot('app with go plan not started');
 
         await banner.startCoverageButton.click();
@@ -184,6 +184,7 @@ test.describe('LiveBlog Go', () => {
         const status = await banner.load();
         expect(status).toMatchObject({ redirect: 'extend', checkout_price_id: catalog.go.priceId, can_choose_plan: true });
         await expect(banner.banner).toContainText('Your plan has expired.');
+        await expect(banner.topNotice).toHaveCount(0);
         await expect(banner.extendButton).toBeVisible();
         await expect(banner.upgradeButton).toBeVisible();
         await shot('expired go banner with extend');
@@ -284,7 +285,7 @@ test.describe('LiveBlog Go', () => {
             checkout_price_id: catalog.go.priceId,
             can_choose_plan: true,
         });
-        await expect(banner.banner).toContainText('Your plan ends in');
+        await expect(banner.topNotice).toContainText('Your plan ends in');
         await expect(banner.extendButton).toBeVisible();
         await expect(banner.upgradeButton).toBeVisible();
         await shot('go plan ending soon banner with extend');

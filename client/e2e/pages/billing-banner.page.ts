@@ -4,10 +4,14 @@ import { BillingStatus } from '../api/billing';
 /**
  * The app-wide billing banner. It reads /billing/status asynchronously (on
  * boot, login, logout and blocked writes), so `load` waits for that request to
- * settle before specs assert the banner's presence or absence.
+ * settle before specs assert the banner's presence or absence. `banner`
+ * matches both forms: the notice at the top of the page while access is
+ * allowed, and the floating banner at the bottom once it is blocked.
  */
 export class BillingBannerPage {
     readonly banner: Locator;
+    // The form shown while access is still allowed (outside the blog editor).
+    readonly topNotice: Locator;
     readonly extendButton: Locator;
     readonly updateBillingButton: Locator;
     readonly contactSupportLink: Locator;
@@ -23,6 +27,7 @@ export class BillingBannerPage {
 
     constructor(private page: Page) {
         this.banner = page.locator('.billing-banner');
+        this.topNotice = page.locator('.billing-banner--top');
         this.extendButton = this.banner.getByRole('button', { name: 'Extend' });
         this.updateBillingButton = this.banner.getByRole('button', { name: 'Update Billing' });
         this.contactSupportLink = this.banner.getByRole('link', { name: 'Contact Support' });

@@ -123,12 +123,13 @@ import {i18nRunBlock, i18nParamFilter} from './liveblog-common/i18n/angular';
 import {isUiRefreshEnabled, onUiRefreshChange, setUiRefreshEnabled} from './liveblog-ui-refresh/ui-refresh';
 import {t, tn} from 'liveblog-common/i18n';
 
-// In the blog editor these notices show in the timeline header, away from the Publish button.
+// The blog editor shows the notices that leave access allowed in its timeline
+// header (lbBillingNotice), not at the top of the page.
 const BLOG_EDITOR = /^\/liveblog\/edit\//;
 
 const billingBannerDirective = (getProps) => [
-    'notify', 'privileges', '$location', 'SESSION_EVENTS',
-    function(notify, privileges, $location, SESSION_EVENTS) {
+    'notify', 'privileges', '$location', 'SESSION_EVENTS', 'superdeskFlags',
+    function(notify, privileges, $location, SESSION_EVENTS, superdeskFlags) {
         return {
             restrict: 'E',
             link: function(scope, element) {
@@ -156,6 +157,10 @@ const billingBannerDirective = (getProps) => [
                 scope.$on('$routeChangeSuccess', render);
                 // Privileges load after the banner's first render.
                 scope.$watch(() => privileges.privileges.billing, render);
+                // The open main menu moves the page right; the notice at the top follows it.
+                scope.$watch(() => superdeskFlags.flags.menu, (open) => {
+                    $(element).toggleClass('main-menu-open', Boolean(open));
+                });
                 render();
 
                 scope.$on('$destroy', () => {

@@ -1452,8 +1452,11 @@ sd-billing-banner {
     width: 100%;
 }
 
-// Adds space under the content so the floating banner does not cover it. Not padding, because
-// the blog settings form overrides it.
+// While the floating banner shows (access blocked), BillingBanner sets `has-billing-banner` on
+// the body and `--billing-banner-room` to the height it covers. The scrollable
+// page areas get that much room after their content, so their last fields can
+// be scrolled clear of it. A spacer, not padding: the blog settings form sets
+// its padding through deeply nested rules.
 .has-billing-banner {
     .list-container,
     .split-content > .content,
@@ -1472,6 +1475,34 @@ sd-billing-banner {
     }
 }
 
+// Notices that leave access allowed sit in a strip under the top bar, above
+// the page content. Every screen lays out its panes absolutely inside
+// #main-container, so nothing placed in there could push them down. The whole
+// container moves down by the strip height instead, which BillingBanner keeps
+// in `--billing-notice-room` while `has-billing-notice` is on the body.
+.has-billing-notice #main-container {
+    top: var(--billing-notice-room);
+}
+
+.billing-top-notice {
+    position: fixed;
+    top: $topspace;
+    left: 0;
+    right: 0;
+    padding: 12px 20px;
+    background: $background-main;
+    transition: left 0.3s ease;
+
+    :where(.lb-refresh) & {
+        // Deliberately #F5F6F7, the refreshed #main-container background.
+        background: #F5F6F7;
+    }
+}
+
+.main-menu-open .billing-top-notice {
+    left: $sf-main-menu-width;
+}
+
 .billing-banner {
     margin: 0;
     border-radius: 0;
@@ -1481,6 +1512,16 @@ sd-billing-banner {
     border-color: #e2b654;
     color: #6f4e00;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.billing-banner--top {
+    border-width: 1px;
+    border-radius: 4px;
+
+    :where(.lb-refresh) & {
+        border-radius: $lb-radius-card;
+        box-shadow: $lb-card-shadow;
+    }
 }
 
 .billing-banner__content {
