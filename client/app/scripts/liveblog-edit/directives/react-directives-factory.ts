@@ -1,5 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
+import _ from 'lodash';
 
 type IScopeType = '&' | '@' | '=';
 type IScopeDefinitions = string | [string, IScopeType];
@@ -13,6 +14,15 @@ interface IDirective {
     scope?: any;
 }
 
+// `services` holds the injected services by name.
+interface IOptions {
+    inject?: string[];
+    getProps?: (services: any) => object;
+    // Events that raise the component's `refreshKey` prop.
+    refreshOn?: (services: any) => string[];
+    onLink?: (scope: any, element: HTMLElement, render: () => void, services: any) => void;
+}
+
 /**
  * This is meant to avoid redundancy when it comes to using React components
  * in our Angular stack. basically this allows you to create simple directive
@@ -20,11 +30,13 @@ interface IDirective {
  * directive attributes and will be passed to the component
  */
 export const simpleReactDirective = (
-    Component: any, scopeDef: IScopeDefinitions[], restrict: string = 'E'
+    Component: any, scopeDef: IScopeDefinitions[], restrict: string = 'E', options: IOptions = {}
 ) => {
+    const { inject = [], getProps, refreshOn, onLink } = options;
     const directive: IDirective = {
         restrict: restrict,
     };
+    let services: any = {};
 
     const extractProps = ($scope: any) => {
         const props = {};
@@ -44,9 +56,29 @@ export const simpleReactDirective = (
     // first let's create link attribute
     directive.link = (scope, element) => {
         const mountPoint = $(element).get(0);
-        const compInstance = React.createElement(Component, extractProps(scope));
+        let refreshKey = 0;
+        const render = () => {
+            const props = {
+                ...extractProps(scope),
+                ...(refreshOn ? { refreshKey } : {}),
+                ...(getProps ? getProps(services) : {}),
+            };
 
-        ReactDOM.render(compInstance, mountPoint);
+            ReactDOM.render(React.createElement(Component, props), mountPoint);
+        };
+
+        if (refreshOn) {
+            refreshOn(services).forEach((eventName) => {
+                scope.$on(eventName, () => {
+                    refreshKey += 1;
+                    render();
+                });
+            });
+        }
+        if (onLink) {
+            onLink(scope, element, render, services);
+        }
+        render();
 
         scope.$on('$destroy', () => {
             ReactDOM.unmountComponentAtNode(mountPoint);
@@ -65,5 +97,8 @@ export const simpleReactDirective = (
         }
     });
 
-    return () => directive;
+    return [...inject, (...injected: any[]) => {
+        services = _.zipObject(inject, injected);
+        return directive;
+    }];
 };

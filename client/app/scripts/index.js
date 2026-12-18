@@ -106,8 +106,7 @@ import {getApiUrl} from './liveblog-common/api-url';
 import {getToken} from './liveblog-common/session';
 import 'liveblog-features.service';
 
-import {BillingBanner} from './liveblog-billing/BillingBanner';
-import {PlanEndsMenuItem} from './liveblog-billing/PlanEndsMenuItem';
+import {lbBillingNotice, lbPlanEnds, sdBillingBanner} from './liveblog-billing/directives';
 import {trackCheckoutReturn} from './liveblog-billing/conversions';
 import {openPlanPicker} from './liveblog-billing/PlanPicker';
 import {isRemembered, remember} from './liveblog-billing/notice-memory';
@@ -123,53 +122,6 @@ import {UiRefreshBanner} from './liveblog-ui-refresh/UiRefreshBanner';
 import {i18nRunBlock, i18nParamFilter} from './liveblog-common/i18n/angular';
 import {isUiRefreshEnabled, onUiRefreshChange, setUiRefreshEnabled} from './liveblog-ui-refresh/ui-refresh';
 import {t, tn} from 'liveblog-common/i18n';
-
-// Here the notices that leave access allowed show in the timeline header instead.
-const BLOG_EDITOR = /^\/liveblog\/edit\//;
-
-const billingBannerDirective = (getProps) => [
-    'notify', 'privileges', '$location', 'SESSION_EVENTS', 'superdeskFlags',
-    function(notify, privileges, $location, SESSION_EVENTS, superdeskFlags) {
-        return {
-            restrict: 'E',
-            link: function(scope, element) {
-                const mountPoint = $(element).get(0);
-                let refreshKey = 0;
-                const render = () => {
-                    const props = Object.assign({
-                        onError: (message) => notify.error(message, 10000),
-                        onNotice: (message) => notify.success(message),
-                        refreshKey: refreshKey,
-                        canStartCoverage: () => privileges.userHasPrivileges({billing: 1}),
-                    }, getProps($location));
-
-                    ReactDOM.render(React.createElement(BillingBanner, props), mountPoint);
-                };
-                const refresh = () => {
-                    refreshKey += 1;
-                    render();
-                };
-
-                // The user can log in after this has mounted.
-                scope.$on(SESSION_EVENTS.LOGIN, refresh);
-                scope.$on(SESSION_EVENTS.LOGOUT, refresh);
-                scope.$on(EventNames.BillingStatusChanged, refresh);
-                scope.$on('$routeChangeSuccess', render);
-                // Privileges load after the banner's first render.
-                scope.$watch(() => privileges.privileges.billing, render);
-                // The open main menu moves the page right and the notice follows it.
-                scope.$watch(() => superdeskFlags.flags.menu, (open) => {
-                    $(element).toggleClass('main-menu-open', Boolean(open));
-                });
-                render();
-
-                scope.$on('$destroy', () => {
-                    ReactDOM.unmountComponentAtNode(mountPoint);
-                });
-            },
-        };
-    },
-];
 
 // eslint-disable-next-line
 const config = __SUPERDESK_CONFIG__;
@@ -402,10 +354,9 @@ liveblog.config([
 liveblog.run(i18nRunBlock);
 liveblog.filter('i18nParam', i18nParamFilter);
 
-liveblog.directive('sdBillingBanner', billingBannerDirective(($location) => ({
-    hideAllowedNotices: BLOG_EDITOR.test($location.path()),
-})));
-liveblog.directive('lbBillingNotice', billingBannerDirective(() => ({compact: true})));
+liveblog.directive('sdBillingBanner', sdBillingBanner);
+liveblog.directive('lbBillingNotice', lbBillingNotice);
+liveblog.directive('lbPlanEnds', lbPlanEnds);
 
 // body-level like sdBillingBanner, outside any privilege-gated UI, so an
 // impersonated non-admin (and even the login modal after session expiry)
@@ -514,32 +465,6 @@ liveblog.directive('sdManageSubscription', ['$http', 'config', function($http, c
                 .catch(() => {
                     element.remove();
                 });
-        },
-    };
-}]);
-
-liveblog.directive('lbPlanEnds', ['notify', function(notify) {
-    return {
-        restrict: 'E',
-        link: function(scope, element) {
-            const mountPoint = $(element).get(0);
-            let refreshKey = 0;
-            const render = () => {
-                ReactDOM.render(React.createElement(PlanEndsMenuItem, {
-                    onError: (message) => notify.error(message, 10000),
-                    refreshKey: refreshKey,
-                }), mountPoint);
-            };
-
-            scope.$on(EventNames.BillingStatusChanged, () => {
-                refreshKey += 1;
-                render();
-            });
-            render();
-
-            scope.$on('$destroy', () => {
-                ReactDOM.unmountComponentAtNode(mountPoint);
-            });
         },
     };
 }]);

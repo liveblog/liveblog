@@ -673,6 +673,14 @@ msgstr ""
 msgid "Blogs you delete stay here until they are permanently removed."
 msgstr ""
 
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Buy a new plan for your next event."
+msgstr ""
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Buy plan"
+msgstr ""
+
 #: app/template/superdesk-override/apps/users/views/edit-form.html
 msgid "Byline"
 msgstr ""
