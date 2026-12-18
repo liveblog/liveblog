@@ -21,6 +21,10 @@ export interface BillingStatus {
     checkout_price_id?: string;
     // An active Go plan that ends within the warning window.
     expires_soon?: boolean;
+    // A Go plan (active or expired) or an ended subscription: the plan picker is offered.
+    can_choose_plan?: boolean;
+    // An ended subscription: Resubscribe asks /billing/resubscribe for the plan's price.
+    can_resubscribe?: boolean;
 }
 
 export interface ApiErrorBody {

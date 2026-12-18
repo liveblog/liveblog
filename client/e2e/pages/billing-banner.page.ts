@@ -11,12 +11,18 @@ export class BillingBannerPage {
     readonly extendButton: Locator;
     readonly updateBillingButton: Locator;
     readonly contactSupportLink: Locator;
+    readonly upgradeButton: Locator;
+    readonly resubscribeButton: Locator;
+    readonly choosePlanButton: Locator;
 
     constructor(private page: Page) {
         this.banner = page.locator('.billing-banner');
         this.extendButton = this.banner.getByRole('button', { name: 'Extend' });
         this.updateBillingButton = this.banner.getByRole('button', { name: 'Update Billing' });
         this.contactSupportLink = this.banner.getByRole('link', { name: 'Contact Support' });
+        this.upgradeButton = this.banner.getByRole('button', { name: 'Upgrade to Solo or Team' });
+        this.resubscribeButton = this.banner.getByRole('button', { name: 'Resubscribe' });
+        this.choosePlanButton = this.banner.getByRole('button', { name: 'Choose a plan' });
     }
 
     /** Navigates to `path` (default: reloads) and returns the status the banner rendered from. */

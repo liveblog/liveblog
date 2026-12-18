@@ -1,8 +1,10 @@
 import React from 'react';
 import moment from 'moment';
-import { apiGet, apiPost, ApiError } from '../liveblog-common/api';
+import { apiGet, apiPost } from '../liveblog-common/api';
 import { getToken } from '../liveblog-common/session';
 import { t, onLanguageChange } from '../liveblog-common/i18n';
+import { startCheckout, startResubscribe, onPageRestore } from './checkout';
+import { openPlanPicker } from './PlanPicker';
 
 interface IProps {
     onError?: (message: string) => void;
@@ -21,24 +23,33 @@ interface IBillingStatus {
     planExpiresAt: string | null;
     checkoutPriceId: string | null;
     expiresSoon: boolean;
+    canChoosePlan: boolean;
+    canResubscribe: boolean;
 }
 
 interface IState {
     billingStatus: IBillingStatus | null;
+    extendPending: boolean;
+    resubscribePending: boolean;
 }
 
 export class BillingBanner extends React.Component<IProps, IState> {
-    state: IState = { billingStatus: null };
+    state: IState = { billingStatus: null, extendPending: false, resubscribePending: false };
     private latestRequest = 0;
     private unsubscribeLanguage: () => void;
+    private stopListeningForRestore: () => void;
 
     componentDidMount() {
         this.unsubscribeLanguage = onLanguageChange(() => this.forceUpdate());
+        this.stopListeningForRestore = onPageRestore(() => {
+            this.setState({ extendPending: false, resubscribePending: false });
+        });
         this.loadStatus();
     }
 
     componentWillUnmount() {
         this.unsubscribeLanguage();
+        this.stopListeningForRestore();
     }
 
     componentDidUpdate(prevProps: IProps) {
@@ -68,6 +79,8 @@ export class BillingBanner extends React.Component<IProps, IState> {
                             planExpiresAt: data.plan_expires_at || null,
                             checkoutPriceId: data.checkout_price_id || null,
                             expiresSoon: Boolean(data.expires_soon),
+                            canChoosePlan: Boolean(data.can_choose_plan),
+                            canResubscribe: Boolean(data.can_resubscribe),
                         },
                     });
                 }
@@ -122,38 +135,46 @@ export class BillingBanner extends React.Component<IProps, IState> {
             });
     }
 
-    private handleExtend = () => {
-        const { onError } = this.props;
-        const { billingStatus } = this.state;
-        const fallbackMessage = t('Unable to extend your plan. Please try again or contact support.');
+    private reportError = (error: Error) => {
+        if (this.props.onError) {
+            this.props.onError(error.message);
+        }
+    }
 
-        if (!getToken() || !billingStatus?.checkoutPriceId) {
+    private handleExtend = () => {
+        const priceId = this.state.billingStatus?.checkoutPriceId;
+
+        if (!getToken() || !priceId || this.state.extendPending) {
             return;
         }
 
-        apiPost('/billing/checkout', {
-            price_id: billingStatus.checkoutPriceId,
-            return_url: window.location.origin,
-        })
-            .then((data) => {
-                if (data && data.url) {
-                    window.location.href = data.url;
-                    return;
-                }
-
-                if (onError) {
-                    onError(fallbackMessage);
-                }
-            })
-            .catch((error) => {
-                if (onError) {
-                    onError(error instanceof ApiError ? error.message : fallbackMessage);
-                }
+        this.setState({ extendPending: true });
+        startCheckout(priceId, t('Unable to extend your plan. Please try again or contact support.'))
+            .catch((error: Error) => {
+                this.setState({ extendPending: false });
+                this.reportError(error);
             });
     }
 
+    private handleResubscribe = () => {
+        if (!getToken() || this.state.resubscribePending) {
+            return;
+        }
+
+        this.setState({ resubscribePending: true });
+        startResubscribe(t('Unable to start checkout. Please try again or contact support.'))
+            .catch((error: Error) => {
+                this.setState({ resubscribePending: false });
+                this.reportError(error);
+            });
+    }
+
+    private handleChoosePlan = () => {
+        openPlanPicker();
+    }
+
     render() {
-        const { billingStatus } = this.state;
+        const { billingStatus, extendPending, resubscribePending } = this.state;
         // eslint-disable-next-line spaced-comment
         /// Button label: extend (renew) the subscription plan that has expired or is about to. Not "continue".
         const extendLabel = t('Extend');
@@ -167,6 +188,15 @@ export class BillingBanner extends React.Component<IProps, IState> {
                 {t('Contact Support')}
             </a>
         );
+        const upgradeAction = billingStatus?.canChoosePlan ? (
+            <button
+                className="billing-banner__secondary"
+                onClick={this.handleChoosePlan}
+                type="button"
+            >
+                {t('Upgrade to Solo or Team')}
+            </button>
+        ) : null;
 
         if (this.isExpiringSoon() && billingStatus) {
             // The API sends dates as RFC 1123 strings, which moment only parses through Date.
@@ -197,11 +227,13 @@ export class BillingBanner extends React.Component<IProps, IState> {
                             <button
                                 className="billing-banner__action"
                                 onClick={this.handleExtend}
+                                disabled={extendPending}
                                 type="button"
                             >
                                 {extendLabel}
                             </button>
                         ) : contactSupport}
+                        {upgradeAction}
                     </div>
                 </div>
             );
@@ -229,10 +261,12 @@ export class BillingBanner extends React.Component<IProps, IState> {
                         <button
                             className="billing-banner__action"
                             onClick={this.handleExtend}
+                            disabled={extendPending}
                             type="button"
                         >
                             {extendLabel}
                         </button>
+                        {upgradeAction}
                     </div>
                 </div>
             );
@@ -260,6 +294,55 @@ export class BillingBanner extends React.Component<IProps, IState> {
                         >
                             {t('Update Billing')}
                         </button>
+                    </div>
+                </div>
+            );
+        }
+
+        if (billingStatus.canChoosePlan) {
+            const { canResubscribe } = billingStatus;
+
+            return (
+                <div
+                    className="billing-banner alert alert-warning"
+                    role="alert"
+                >
+                    <div className="billing-banner__content">
+                        <div className="billing-banner__copy">
+                            <strong>
+                                {t('Your subscription is inactive.')}
+                            </strong>
+                            <span>
+                                {canResubscribe
+                                    ? t('Resubscribe or choose a plan to continue.')
+                                    : t('Choose a plan to continue.')}
+                            </span>
+                        </div>
+                        {canResubscribe ? (
+                            <button
+                                className="billing-banner__action"
+                                onClick={this.handleResubscribe}
+                                disabled={resubscribePending}
+                                type="button"
+                            >
+                                {t('Resubscribe')}
+                            </button>
+                        ) : null}
+                        <button
+                            className={canResubscribe ? 'billing-banner__secondary' : 'billing-banner__action'}
+                            onClick={this.handleChoosePlan}
+                            type="button"
+                        >
+                            {t('Choose a plan')}
+                        </button>
+                        <a
+                            className="billing-banner__secondary"
+                            href={SUPPORT_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            {t('Contact Support')}
+                        </a>
                     </div>
                 </div>
             );

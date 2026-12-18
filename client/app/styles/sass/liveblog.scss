@@ -1494,6 +1494,40 @@ sd-billing-banner {
     outline: none;
 }
 
+.billing-banner__secondary {
+    border: 0;
+    background: none;
+    padding: 6px 0;
+    color: #6f4e00;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.billing-banner__secondary:hover,
+.billing-banner__secondary:focus {
+    color: #4a3400;
+}
+
+.plan-picker__error {
+    color: #b6350f;
+}
+
+.plan-picker__product + .plan-picker__product {
+    margin-top: 16px;
+}
+
+.plan-picker__name {
+    margin: 0 0 8px;
+    font-weight: 600;
+}
+
+.plan-picker__prices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
 @media (max-width: 767px) {
     .billing-banner__content {
         padding: 10px 16px;
