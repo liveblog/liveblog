@@ -220,6 +220,19 @@ def _checkout_success_url(return_url):
     return urlunsplit(parts._replace(query=query))
 
 
+def _extend_price_id(tenant):
+    """The price to offer for extending the tenant's time-limited plan."""
+    stripe.api_key = app.config.get("STRIPE_SECRET_KEY")
+    stored_price_id = tenant.get("plan_price_id")
+    try:
+        return service.resolve_extend_price_id(stored_price_id)
+    except stripe.error.StripeError as e:
+        # A transient failure must not hide Extend. Checkout validates the
+        # price again, so offering the stored one is safe.
+        logger.warning("Could not resolve extend price %s: %s", stored_price_id, e)
+        return stored_price_id
+
+
 @billing_blueprint.route("/api/billing/status", methods=["GET"])
 def billing_status():
     """Authenticated endpoint returning tenant billing state.
@@ -253,19 +266,17 @@ def billing_status():
     }
 
     if state["redirect"] == "extend":
-        stripe.api_key = app.config.get("STRIPE_SECRET_KEY")
-        stored_price_id = tenant.get("plan_price_id")
-        try:
-            price_id = service.resolve_extend_price_id(stored_price_id)
-        except stripe.error.StripeError as e:
-            # A transient failure must not hide Extend. Checkout validates the
-            # price again, so offering the stored one is safe.
-            logger.warning("Could not resolve extend price %s: %s", stored_price_id, e)
-            price_id = stored_price_id
+        price_id = _extend_price_id(tenant)
         if price_id:
             response["checkout_price_id"] = price_id
         else:
             response["redirect"] = "pricing"
+
+    response["expires_soon"] = service.expires_soon(service.active_plan_expiry(state))
+    if response["expires_soon"]:
+        price_id = _extend_price_id(tenant)
+        if price_id:
+            response["checkout_price_id"] = price_id
 
     return api_response(response, 200)
 
@@ -319,8 +330,11 @@ def create_checkout_session():
     duration_days = service.get_plan_duration_days(metadata)
     is_one_time = duration_days is not None
 
-    if is_one_time and service.is_time_limited_plan_active(tenant):
-        return api_error("You already have an active plan", 400)
+    if (
+        is_one_time
+        and tenant.get("stripe_subscription_status") in service.ACTIVE_STATUSES
+    ):
+        return api_error("You already have an active subscription", 400)
 
     try:
         checkout_mode = "payment" if is_one_time else "subscription"

@@ -12,6 +12,7 @@ from liveblog.auth.token_auth import (
 
 from .endpoints import billing_blueprint
 from . import service
+from .tasks import send_go_expiry_reminders  # noqa: F401
 
 
 # Paths excluded from billing enforcement — must remain accessible

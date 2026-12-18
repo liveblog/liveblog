@@ -1,4 +1,5 @@
 import React from 'react';
+import moment from 'moment';
 import { apiGet, apiPost, ApiError } from '../liveblog-common/api';
 import { getToken } from '../liveblog-common/session';
 import { t, onLanguageChange } from '../liveblog-common/i18n';
@@ -9,6 +10,8 @@ interface IProps {
     refreshKey?: number;
 }
 
+const SUPPORT_URL = 'https://sourcefabricberlin.zendesk.com/hc/en-us/requests/new';
+
 interface IBillingStatus {
     billingRequired: boolean;
     accessAllowed: boolean;
@@ -17,6 +20,7 @@ interface IBillingStatus {
     status: string | null;
     planExpiresAt: string | null;
     checkoutPriceId: string | null;
+    expiresSoon: boolean;
 }
 
 interface IState {
@@ -63,11 +67,24 @@ export class BillingBanner extends React.Component<IProps, IState> {
                             status: data.status,
                             planExpiresAt: data.plan_expires_at || null,
                             checkoutPriceId: data.checkout_price_id || null,
+                            expiresSoon: Boolean(data.expires_soon),
                         },
                     });
                 }
             })
             .catch(() => undefined);
+    }
+
+    private isExpiringSoon() {
+        const { billingStatus } = this.state;
+
+        return Boolean(
+            billingStatus
+            && billingStatus.billingRequired
+            && billingStatus.accessAllowed
+            && billingStatus.expiresSoon
+            && billingStatus.planExpiresAt
+        );
     }
 
     private isVisible() {
@@ -137,16 +154,64 @@ export class BillingBanner extends React.Component<IProps, IState> {
 
     render() {
         const { billingStatus } = this.state;
+        // eslint-disable-next-line spaced-comment
+        /// Button label: extend (renew) the subscription plan that has expired or is about to. Not "continue".
+        const extendLabel = t('Extend');
+        const contactSupport = (
+            <a
+                className="billing-banner__action"
+                href={SUPPORT_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                {t('Contact Support')}
+            </a>
+        );
+
+        if (this.isExpiringSoon() && billingStatus) {
+            // The API sends dates as RFC 1123 strings, which moment only parses through Date.
+            const expiresAt = moment(new Date(billingStatus.planExpiresAt as string));
+            // eslint-disable-next-line spaced-comment
+            /// {{relativeTime}} is a relative time such as "in 18 hours".
+            const endsIn = t('Your plan ends {{relativeTime}}.', { relativeTime: expiresAt.fromNow() });
+            const date = expiresAt.format('LLL');
+            const endsOn = billingStatus.checkoutPriceId
+                ? t('It ends on {{date}}. Extending now adds the time to your current plan.', { date })
+                : t('It ends on {{date}}. Contact support to extend it.', { date });
+
+            return (
+                <div
+                    className="billing-banner alert alert-warning"
+                    role="alert"
+                >
+                    <div className="billing-banner__content">
+                        <div className="billing-banner__copy">
+                            <strong>
+                                {endsIn}
+                            </strong>
+                            <span>
+                                {endsOn}
+                            </span>
+                        </div>
+                        {billingStatus.checkoutPriceId ? (
+                            <button
+                                className="billing-banner__action"
+                                onClick={this.handleExtend}
+                                type="button"
+                            >
+                                {extendLabel}
+                            </button>
+                        ) : contactSupport}
+                    </div>
+                </div>
+            );
+        }
 
         if (!this.isVisible() || !billingStatus) {
             return null;
         }
 
         if (billingStatus.redirect === 'extend') {
-            // eslint-disable-next-line spaced-comment
-            /// Button label: extend (renew) the subscription plan that has expired. Not "continue".
-            const extendLabel = t('Extend');
-
             return (
                 <div
                     className="billing-banner alert alert-warning"
@@ -214,14 +279,7 @@ export class BillingBanner extends React.Component<IProps, IState> {
                             {t('Please contact support to activate your account.')}
                         </span>
                     </div>
-                    <a
-                        className="billing-banner__action"
-                        href="https://sourcefabricberlin.zendesk.com/hc/en-us/requests/new"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        {t('Contact Support')}
-                    </a>
+                    {contactSupport}
                 </div>
             </div>
         );

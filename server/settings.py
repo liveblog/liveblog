@@ -180,6 +180,10 @@ CELERYBEAT_SCHEDULE = {
         "task": "liveblog.bandwidth.tasks.fetch_bandwidth_usage",
         "schedule": crontab(minute=0, hour="*/1"),  # every hours
     },
+    "billing:go_expiry_reminders": {
+        "task": "liveblog.billing.tasks.send_go_expiry_reminders",
+        "schedule": crontab(minute=40),
+    },
 }
 
 # trying to fix stuff
@@ -419,6 +423,10 @@ STRIPE_WEBHOOK_SECRET = env("STRIPE_WEBHOOK_SECRET", "")
 STRIPE_BILLING_REQUIRED = env("STRIPE_BILLING_REQUIRED", False)
 
 STRIPE_PRICING_URL = env("STRIPE_PRICING_URL", "https://liveblog.pro/en/pricing/")
+
+# How long before a LiveBlog Go plan ends the app shows the Extend banner and
+# emails the tenant owner.
+GO_EXPIRY_WARNING_HOURS = int(env("GO_EXPIRY_WARNING_HOURS", 24))
 
 # Google Ads conversion tracking for signups and purchases. Disabled while the
 # tag id is empty. The labels come from the conversion actions in Google Ads.

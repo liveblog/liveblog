@@ -209,13 +209,42 @@ test.describe('LiveBlog Go', () => {
         await shot('discontinued go banner with contact support');
     });
 
-    test('buying Go while a Go plan is active is rejected', async ({ api, catalog }) => {
+    test('extending a Go plan before it ends adds the days to the current expiry', async ({ page, api, catalog, shot, baseURL }) => {
+        test.setTimeout(CHECKOUT_TEST_TIMEOUT);
         const user = await registerE2EUser(api, 'go-active');
-        await setGoPlan(user.tenantId, { priceId: catalog.go.priceId, expiresAt: new Date(Date.now() + DAY_MS) });
+        // Inside the default 24 hour warning window.
+        await setGoPlan(user.tenantId, { priceId: catalog.go.priceId, expiresAt: new Date(Date.now() + 12 * 3_600_000) });
+        const currentExpiry = (await getTenant(user.tenantId)).plan_expires_at as Date;
 
-        const response = await createCheckoutSession(api, user, catalog.go.priceId);
-        expect(response.status).toBe(400);
-        expect(response.body).toMatchObject({ _error: 'You already have an active plan' });
+        await logIn(page, user);
+        const banner = new BillingBannerPage(page);
+        const status = await banner.load();
+        expect(status).toMatchObject({
+            access_allowed: true,
+            status: 'active',
+            expires_soon: true,
+            checkout_price_id: catalog.go.priceId,
+        });
+        await expect(banner.banner).toContainText('Your plan ends in');
+        await expect(banner.extendButton).toBeVisible();
+        await shot('go plan ending soon banner with extend');
+
+        await banner.extendButton.click();
+        const checkout = new StripeCheckoutPage(page);
+        await checkout.waitForLoaded(GO_PRODUCT_NAME);
+        await checkout.payWithCard();
+        await checkout.waitForReturn(baseURL as string);
+        await waitForApp(page);
+
+        // The plan was already active, so only a moved expiry proves the webhook ran.
+        await expect.poll(async () => (await getTenant(user.tenantId)).plan_expires_at?.getTime(), {
+            timeout: WEBHOOK_TIMEOUT,
+            message: 'Go extend webhook did not move the expiry',
+        }).toBe(currentExpiry.getTime() + GO_DAYS * DAY_MS);
+
+        expect(await banner.load()).toMatchObject({ access_allowed: true, status: 'active', expires_soon: false });
+        await expect(banner.banner).toHaveCount(0);
+        await shot('app after extending go before it ends');
     });
 
     test('checkout is refused for an account without a terms acceptance record', async ({ api, catalog }) => {

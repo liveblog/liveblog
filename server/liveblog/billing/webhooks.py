@@ -99,13 +99,12 @@ def _handle_checkout_completed(event):
 
     tenant_id = tenant["_id"]
     price_id = line_items[0].get("price", {}).get("id")
-    tenants_service = service.get_resource_service("tenants")
-    tenants_service.system_update(
-        service._ensure_object_id(tenant_id),
-        {"subscription_level": level, "plan_price_id": price_id},
-        tenant,
+    fulfilled = service.fulfil_time_limited_plan(
+        tenant_id, session["id"], level, price_id, duration_days
     )
-    service.set_plan_expiry(tenant_id, duration_days)
+    if not fulfilled:
+        return
+
     logger.info(
         "Go plan activated for tenant %s: level=%s, duration=%d days",
         tenant_id,

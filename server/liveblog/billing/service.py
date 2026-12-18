@@ -11,7 +11,7 @@ import stripe
 from bson import ObjectId
 from superdesk import get_resource_service
 from superdesk.utc import utcnow
-from settings import STRIPE_BILLABLE_LEVELS
+from settings import GO_EXPIRY_WARNING_HOURS, STRIPE_BILLABLE_LEVELS
 
 logger = logging.getLogger(__name__)
 
@@ -126,30 +126,83 @@ def find_tenant_by_customer(customer_id):
     )
 
 
-def set_plan_expiry(tenant_id, duration_days):
-    """Set or extend plan_expires_at on a tenant.
+FULFIL_ATTEMPTS = 5
 
-    If the tenant has an active plan (expires in the future), stacks the
-    new duration on top. Otherwise starts from now.
+
+class PlanFulfilmentConflict(Exception):
+    """The tenant's plan expiry kept changing while a purchase was being applied."""
+
+
+def fulfil_time_limited_plan(tenant_id, session_id, level, price_id, duration_days):
+    """Apply a paid Checkout Session for a time-limited plan, once per session.
+
+    Adds ``duration_days`` to an expiry still in the future, otherwise counts
+    from now. The update only matches while the session is not yet recorded
+    and the expiry and subscription status are still the ones it was computed
+    from, so a redelivered event changes nothing and two sessions paid at the
+    same moment both count.
+    Returns False when the session had already been fulfilled.
     """
     tenant_id = _ensure_object_id(tenant_id)
     tenants_service = get_resource_service("tenants")
-    tenant = tenants_service.find_one(req=None, _id=tenant_id)
 
-    existing_expiry = tenant.get("plan_expires_at") if tenant else None
-    now = utcnow()
-    base = (
-        max(now, existing_expiry) if existing_expiry and existing_expiry > now else now
-    )
-    new_expiry = base + datetime.timedelta(days=duration_days)
+    for _ in range(FULFIL_ATTEMPTS):
+        tenant = tenants_service.find_one(req=None, _id=tenant_id)
+        if not tenant:
+            raise LookupError("Tenant {} not found".format(tenant_id))
+        if session_id in (tenant.get("fulfilled_checkout_sessions") or []):
+            logger.info(
+                "Checkout session %s already fulfilled for tenant %s",
+                session_id,
+                tenant_id,
+            )
+            return False
 
-    tenants_service.system_update(tenant_id, {"plan_expires_at": new_expiry}, tenant)
-    logger.info(
-        "Tenant %s plan_expires_at set to %s (%d days from %s)",
-        tenant_id,
-        new_expiry,
-        duration_days,
-        base,
+        existing_expiry = tenant.get("plan_expires_at")
+        now = utcnow()
+        base = existing_expiry if existing_expiry and existing_expiry > now else now
+        new_expiry = base + datetime.timedelta(days=duration_days)
+
+        changes = {"plan_expires_at": new_expiry, "_updated": now}
+        if tenant.get("stripe_subscription_status") in ACTIVE_STATUSES:
+            # A pricing table opened through /billing/customer-session creates
+            # sessions at Stripe directly, so a subscriber can still pay for a
+            # time-limited plan. The subscription keeps deciding the level.
+            logger.warning(
+                "Tenant %s paid checkout session %s for %s while subscribed; "
+                "keeping the subscription level",
+                tenant_id,
+                session_id,
+                level,
+            )
+        else:
+            changes.update({"subscription_level": level, "plan_price_id": price_id})
+
+        updated = tenants_service.find_and_modify(
+            query={
+                "_id": tenant_id,
+                "fulfilled_checkout_sessions": {"$ne": session_id},
+                "plan_expires_at": existing_expiry,
+                "stripe_subscription_status": tenant.get("stripe_subscription_status"),
+            },
+            update={
+                "$set": changes,
+                "$push": {"fulfilled_checkout_sessions": session_id},
+            },
+        )
+        if updated:
+            logger.info(
+                "Tenant %s plan_expires_at set to %s (%d days from %s) by %s",
+                tenant_id,
+                new_expiry,
+                duration_days,
+                base,
+                session_id,
+            )
+            return True
+
+    raise PlanFulfilmentConflict(
+        "Could not apply checkout session {} to tenant {}".format(session_id, tenant_id)
     )
 
 
@@ -157,6 +210,28 @@ def is_time_limited_plan_active(tenant):
     """Check if a tenant has an active time-limited plan (not expired)."""
     expires = tenant.get("plan_expires_at")
     return expires is not None and expires > utcnow()
+
+
+def active_plan_expiry(state):
+    """Expiry of the time-limited plan the tenant is on, None for anything else.
+
+    Takes a ``get_billing_state`` result: ``plan_expires_at`` on the tenant is
+    kept after a Go tenant moves to a subscription, so it is not enough alone.
+    """
+    if state["access_allowed"]:
+        return state.get("plan_expires_at")
+    return None
+
+
+def expiry_warning_window():
+    from flask import current_app
+
+    hours = current_app.config.get("GO_EXPIRY_WARNING_HOURS", GO_EXPIRY_WARNING_HOURS)
+    return datetime.timedelta(hours=hours)
+
+
+def expires_soon(expiry):
+    return expiry is not None and expiry - utcnow() <= expiry_warning_window()
 
 
 def update_tenant_subscription(tenant_id, subscription):

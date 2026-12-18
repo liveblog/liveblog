@@ -1223,7 +1223,7 @@ msgstr ""
 msgid "Enter a link"
 msgstr ""
 
-#. Button label: extend (renew) the subscription plan that has expired. Not "continue".
+#. Button label: extend (renew) the subscription plan that has expired or is about to. Not "continue".
 #: app/scripts/liveblog-billing/BillingBanner.tsx
 msgid "Extend"
 msgstr ""
@@ -1470,6 +1470,14 @@ msgstr ""
 
 #: app/scripts/liveblog-edit/views/freetype-link.ng1
 msgid "Invalid url!"
+msgstr ""
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "It ends on {{date}}. Contact support to extend it."
+msgstr ""
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "It ends on {{date}}. Extending now adds the time to your current plan."
 msgstr ""
 
 #: app/template/superdesk-override/apps/users/views/edit-form.html
@@ -3001,6 +3009,11 @@ msgstr ""
 
 #: app/template/superdesk-override/apps/users/views/edit-form.html
 msgid "Your Slack user name without the leading @"
+msgstr ""
+
+#. {{relativeTime}} is a relative time such as "in 18 hours".
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Your plan ends {{relativeTime}}."
 msgstr ""
 
 #: app/scripts/liveblog-billing/BillingBanner.tsx
