@@ -86,6 +86,11 @@ jobs:
       shell: bash
       run: npm run typecheck
 
+    - name: Run client unit tests
+      working-directory: ./client
+      shell: bash
+      run: npm test
+
     - name: Check translation catalogs
       working-directory: ./client
       shell: bash
