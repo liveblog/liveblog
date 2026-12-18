@@ -15,6 +15,7 @@ import { clearTermsAcceptance, expireGoPlan, findTenantByUser, getTenant, setGoP
 import { BillingBannerPage } from '../../pages/billing-banner.page';
 import { BlogPage } from '../../pages/blog.page';
 import { EditorPage } from '../../pages/editor.page';
+import { CoverageConfirmPage } from '../../pages/coverage-confirm.page';
 import { LoginPage } from '../../pages/login.page';
 import { RegisterPage } from '../../pages/register.page';
 import { StripeCheckoutPage } from '../../pages/stripe-checkout.page';
@@ -42,6 +43,30 @@ async function waitForGoPlanWebhook(tenantId: string, priceId: string) {
         };
     }, { timeout: WEBHOOK_TIMEOUT, message: 'Go purchase webhook did not update the tenant' })
         .toEqual({ subscription_level: 'liveblog-go', plan_price_id: priceId, active: true });
+    return getTenant(tenantId);
+}
+
+/** The first Go purchase pays for GO_DAYS without starting them. */
+async function waitForGoPurchaseNotStarted(tenantId: string, priceId: string) {
+    await expect.poll(async () => {
+        const tenant = await getTenant(tenantId);
+        return {
+            subscription_level: tenant.subscription_level,
+            plan_price_id: tenant.plan_price_id,
+            plan_paid_days: tenant.plan_paid_days,
+            paid: tenant.plan_paid_at instanceof Date,
+            plan_started_at: tenant.plan_started_at ?? null,
+            plan_expires_at: tenant.plan_expires_at ?? null,
+        };
+    }, { timeout: WEBHOOK_TIMEOUT, message: 'Go purchase webhook did not record the paid days' })
+        .toEqual({
+            subscription_level: 'liveblog-go',
+            plan_price_id: priceId,
+            plan_paid_days: GO_DAYS,
+            paid: true,
+            plan_started_at: null,
+            plan_expires_at: null,
+        });
     return getTenant(tenantId);
 }
 
@@ -107,12 +132,41 @@ test.describe('LiveBlog Go', () => {
         await waitForApp(page);
         await shot('back in app after paying');
 
-        const tenant = await waitForGoPlanWebhook((await findTenantByUser(email))._id, catalog.go.priceId);
-        expectGoExpiry(tenant.plan_expires_at, paidFrom, Date.now());
+        // A first purchase is paid, not started: the days wait for the coverage.
+        const tenantId = (await findTenantByUser(email))._id;
+        const paid = await waitForGoPurchaseNotStarted(tenantId, catalog.go.priceId);
+        expect(paid.plan_paid_at!.getTime()).toBeGreaterThanOrEqual(paidFrom - 60_000);
 
         const banner = new BillingBannerPage(page);
         const status = await banner.load();
-        expect(status).toMatchObject({ access_allowed: true, status: 'active' });
+        expect(status).toMatchObject({
+            access_allowed: true,
+            status: 'scheduled',
+            plan_expires_at: null,
+            plan_paid_days: GO_DAYS,
+            can_choose_plan: true,
+        });
+        await expect(banner.banner).toContainText(`Your ${GO_DAYS} days of coverage haven't started yet.`);
+        await shot('app with go plan not started');
+
+        await banner.startCoverageButton.click();
+        const confirm = new CoverageConfirmPage(page);
+        await expect(confirm.dialog).toBeVisible();
+        await expect(confirm.dialog).toContainText(`Your ${GO_DAYS} days of coverage will end on`);
+        await expect(confirm.dialog).toContainText("We'll remind you before it ends.");
+        await shot('start coverage confirm');
+
+        const startedFrom = Date.now();
+        const started = page.waitForResponse(
+            (r) => r.url().includes('/billing/start-coverage') && r.request().method() === 'POST',
+        );
+        await confirm.startButton.click();
+        expect((await started).status()).toBe(200);
+
+        const tenant = await getTenant(tenantId);
+        expect(tenant.plan_started_at).toBeInstanceOf(Date);
+        expectGoExpiry(tenant.plan_expires_at, startedFrom, Date.now());
+        await expect(confirm.dialog).toBeHidden();
         await expect(banner.banner).toHaveCount(0);
         await shot('app with active go plan');
     });

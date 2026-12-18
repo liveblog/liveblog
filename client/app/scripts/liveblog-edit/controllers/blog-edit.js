@@ -442,9 +442,11 @@ export default function BlogEditController(
 
                 $scope.selectedPostType = 'Default';
                 $scope.actionPending = false;
-            }, () => {
+            }, (rejection) => {
                 notify.stopSaving();
-                notify.error(t('Something went wrong. Please try again later'));
+                if (!(rejection && rejection.coverageStartDeclined)) {
+                    notify.error(t('Something went wrong. Please try again later'));
+                }
                 $scope.actionPending = false;
             });
     }

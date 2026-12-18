@@ -19,6 +19,13 @@ import {DELETED_STATE} from '../../liveblog-bloglist/controllers/constants';
 import outputEmbedCodeTpl from 'scripts/liveblog-edit/views/output-embed-code-modal.ng1';
 import {EventNames} from 'liveblog-common/constants';
 import {t, tn} from 'liveblog-common/i18n';
+import {
+    confirmCoverageStart,
+    coverageEnd,
+    fetchBillingStatus,
+    formatInBrowserZone,
+    notifyBillingChanged,
+} from '../../liveblog-billing/coverage';
 
 
 BlogSettingsController.$inject = [
@@ -105,6 +112,75 @@ function BlogSettingsController(
                     });
                 });
         }
+    }
+
+    /**
+     * Before a Go plan's paid days start, the earliest future coverage start
+     * among open blogs that falls before the plan's automatic start starts
+     * them. Asks when this save moves that start earlier; rejects on "Not now".
+     * Resolves `{changed, afterAutoStart}`: whether the plan's start may have
+     * moved, and whether the date is after the plan's automatic start.
+     */
+    function askBeforeSchedulingCoverage(startDate, blogStatus) {
+        const nothing = {changed: false, afterAutoStart: false};
+        const start = new Date(startDate);
+        const original = vm.blog.start_date ? new Date(vm.blog.start_date) : null;
+        const unchanged = vm.blog.blog_status === 'open' && original && start.getTime() === original.getTime();
+
+        if (blogStatus !== 'open' || unchanged || !(start > new Date())) {
+            return $q.when(nothing);
+        }
+
+        return $q.when(fetchBillingStatus()).then((status) => {
+            if (!status || status.status !== 'scheduled' || !status.plan_paid_days) {
+                return nothing;
+            }
+
+            const autoStart = new Date(status.plan_auto_start_at);
+            const scheduled = status.plan_scheduled_start ? new Date(status.plan_scheduled_start) : null;
+            const startsAt = scheduled && scheduled < autoStart ? scheduled : autoStart;
+            // This blog may be what set the schedule, so moving it later can move the start.
+            const ownsSchedule = Boolean(scheduled && original && scheduled.getTime() === original.getTime());
+
+            if (start < startsAt) {
+                return $q.when(confirmCoverageStart({
+                    paidDays: status.plan_paid_days,
+                    startsAt: start,
+                    endsAt: coverageEnd(start, status.plan_paid_days),
+                })).then((confirmed) => (confirmed ? {changed: true, afterAutoStart: false} : $q.reject()));
+            }
+
+            if (scheduled && !ownsSchedule) {
+                return nothing;
+            }
+
+            return {changed: ownsSchedule, afterAutoStart: start > autoStart};
+        }, () => nothing);
+    }
+
+    /**
+     * Another open blog can still start the plan earlier, so the note is only
+     * shown when, after the save, nothing is scheduled before the automatic start.
+     */
+    function noteAutomaticStart() {
+        $q.when(fetchBillingStatus()).then((status) => {
+            if (status && status.status === 'scheduled' && !status.plan_scheduled_start) {
+                notify.info(t('Your coverage will start automatically on {{date}} unless you start earlier.', {
+                    date: formatInBrowserZone(status.plan_auto_start_at),
+                }), 10000);
+            }
+        }, angular.noop);
+    }
+
+    function saveErrorMessage(rejection) {
+        const data = (rejection && rejection.data) || {};
+        // Eve reports an error raised while saving as "<status>: <message>".
+        const issue = data._issues && data._issues['validator exception'];
+
+        if (typeof issue === 'string') {
+            return issue.replace(/^\d+: /, '');
+        }
+        return data._message || t('Something went wrong. Please try again later');
     }
 
     function mergeDateAndTime(date, time, defaultDateTime = null) {
@@ -400,8 +476,9 @@ function BlogSettingsController(
             delete vm.newBlog.marked_for_not_publication;
             delete vm.newBlog._type;
 
-            doOrAskBeforeIfExceedsPostsLimit($scope).then(() => {
-                blogService.update(vm.blog, vm.newBlog).then((blog) => {
+            doOrAskBeforeIfExceedsPostsLimit($scope)
+                .then(() => askBeforeSchedulingCoverage(startDate, changedBlog.blog_status))
+                .then((coverage) => blogService.update(vm.blog, vm.newBlog).then((blog) => {
                     vm.isSaved = true;
                     vm.blog = blog;
                     vm.newBlog = angular.copy(blog);
@@ -424,11 +501,19 @@ function BlogSettingsController(
                     }
                     notify.info(t('Blog settings saved'));
                     vm.setFormsPristine();
+                    if (coverage.changed) {
+                        notifyBillingChanged();
+                    }
+                    if (coverage.afterAutoStart) {
+                        noteAutomaticStart();
+                    }
                     deferred.resolve();
-                });
-
-                deleteOldPosts();
-            });
+                    deleteOldPosts();
+                }, (rejection) => {
+                    notify.error(saveErrorMessage(rejection), 10000);
+                    deferred.reject();
+                }))
+                .catch(() => deferred.reject());
 
             return deferred.promise;
         },

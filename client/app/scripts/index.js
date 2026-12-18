@@ -110,19 +110,25 @@ import {BillingBanner} from './liveblog-billing/BillingBanner';
 import {PlanEndsMenuItem} from './liveblog-billing/PlanEndsMenuItem';
 import {trackCheckoutReturn} from './liveblog-billing/conversions';
 import {openPlanPicker} from './liveblog-billing/PlanPicker';
+import {
+    confirmCoverageStart,
+    forgetBillingStatus,
+    notifyBillingChanged,
+    setBillingChangedHandler,
+} from './liveblog-billing/coverage';
 import {ImpersonationBanner} from './liveblog-impersonation/ImpersonationBanner';
 import {isImpersonating, restoreSupportSession} from './liveblog-impersonation/impersonation';
 import {UiRefreshBanner} from './liveblog-ui-refresh/UiRefreshBanner';
 import {i18nRunBlock, i18nParamFilter} from './liveblog-common/i18n/angular';
 import {isUiRefreshEnabled, onUiRefreshChange, setUiRefreshEnabled} from './liveblog-ui-refresh/ui-refresh';
-import {t} from 'liveblog-common/i18n';
+import {t, tn} from 'liveblog-common/i18n';
 
 // In the blog editor these notices show in the timeline header, away from the Publish button.
 const BLOG_EDITOR = /^\/liveblog\/edit\//;
 
 const billingBannerDirective = (getProps) => [
-    'notify', '$location', 'SESSION_EVENTS',
-    function(notify, $location, SESSION_EVENTS) {
+    'notify', 'privileges', '$location', 'SESSION_EVENTS',
+    function(notify, privileges, $location, SESSION_EVENTS) {
         return {
             restrict: 'E',
             link: function(scope, element) {
@@ -131,7 +137,9 @@ const billingBannerDirective = (getProps) => [
                 const render = () => {
                     const props = Object.assign({
                         onError: (message) => notify.error(message, 10000),
+                        onNotice: (message) => notify.success(message),
                         refreshKey: refreshKey,
+                        canStartCoverage: () => privileges.userHasPrivileges({billing: 1}),
                     }, getProps($location));
 
                     ReactDOM.render(React.createElement(BillingBanner, props), mountPoint);
@@ -146,6 +154,8 @@ const billingBannerDirective = (getProps) => [
                 scope.$on(SESSION_EVENTS.LOGOUT, refresh);
                 scope.$on(EventNames.BillingStatusChanged, refresh);
                 scope.$on('$routeChangeSuccess', render);
+                // Privileges load after the banner's first render.
+                scope.$watch(() => privileges.privileges.billing, render);
                 render();
 
                 scope.$on('$destroy', () => {
@@ -280,6 +290,104 @@ liveblog.factory('billingInterceptor', ['$q', '$injector', function($q, $injecto
     };
 }]);
 
+const COVERAGE_START_HEADER = 'X-Start-Coverage';
+const EDITS_REMAINING_HEADER = 'X-Go-Prep-Edits-Remaining';
+
+const coverageStartLead = (reason) => (reason === 'second_post'
+    ? t('Publishing a second post starts your coverage.')
+    : t('This update starts your coverage: the welcome post has used its 5 free edits.'));
+
+/**
+ * Before a Go plan's paid days start, a write past the free allowance is
+ * refused with 409 COVERAGE_START_REQUIRED. This asks the user and sends the
+ * same request again with the confirm header, so the caller's promise gets
+ * the answer of the retry and its save flow goes on. A declined start rejects
+ * with `coverageStartDeclined` set, for callers to skip their generic error.
+ */
+liveblog.factory('coverageStartInterceptor', ['$q', '$injector', function($q, $injector) {
+    let lastEditsRemaining = null;
+
+    const replaceErrorWith = (show) => {
+        // After the callers' own error handlers, like billingInterceptor.
+        $injector.get('$timeout')(() => {
+            const notify = $injector.get('notify');
+
+            notify.messages.length = 0;
+            show(notify);
+        }, 0);
+    };
+
+    return {
+        response: function(response) {
+            const remaining = response.headers && response.headers(EDITS_REMAINING_HEADER);
+
+            if (remaining !== null && remaining !== undefined) {
+                // One save sends several requests and repeats the same count.
+                if (remaining === '0' && lastEditsRemaining !== '0') {
+                    $injector.get('notify').info(
+                        // eslint-disable-next-line max-len
+                        t('This was the last free edit of your welcome post. Your next update will start your coverage.'),
+                        10000
+                    );
+                }
+                lastEditsRemaining = remaining;
+            }
+            return response;
+        },
+        responseError: function(rejection) {
+            const issues = rejection.status === 409 && rejection.data && rejection.data._issues;
+
+            if (!issues || issues.billing_error !== 'COVERAGE_START_REQUIRED') {
+                return $q.reject(rejection);
+            }
+
+            const paidDays = issues.plan_paid_days;
+
+            if (!issues.can_start || rejection.config.headers[COVERAGE_START_HEADER]) {
+                replaceErrorWith((notify) => notify.error(
+                    tn(
+                        'Publishing this starts your {{$count}} day of coverage. Ask an administrator to start it.',
+                        'Publishing this starts your {{$count}} days of coverage. Ask an administrator to start it.',
+                        paidDays
+                    ),
+                    10000
+                ));
+                rejection.coverageStartDeclined = true;
+                return $q.reject(rejection);
+            }
+
+            return $q.when(confirmCoverageStart({
+                lead: coverageStartLead(issues.reason),
+                paidDays: paidDays,
+                endsAt: new Date(issues.would_expire_at),
+            })).then((confirmed) => {
+                if (!confirmed) {
+                    replaceErrorWith((notify) => notify.info(t('Not saved. Your coverage has not started.')));
+                    rejection.coverageStartDeclined = true;
+                    return $q.reject(rejection);
+                }
+
+                const headers = Object.assign({}, rejection.config.headers, {[COVERAGE_START_HEADER]: 'confirm'});
+
+                return $injector.get('$http')(Object.assign({}, rejection.config, {headers})).then((response) => {
+                    lastEditsRemaining = null;
+                    notifyBillingChanged();
+                    return response;
+                });
+            });
+        },
+    };
+}]);
+
+liveblog.run(['$rootScope', 'SESSION_EVENTS', ($rootScope, SESSION_EVENTS) => {
+    setBillingChangedHandler(() => $rootScope.$applyAsync(() => {
+        $rootScope.$broadcast(EventNames.BillingStatusChanged);
+    }));
+    $rootScope.$on(EventNames.BillingStatusChanged, forgetBillingStatus);
+    $rootScope.$on(SESSION_EVENTS.LOGIN, forgetBillingStatus);
+    $rootScope.$on(SESSION_EVENTS.LOGOUT, forgetBillingStatus);
+}]);
+
 liveblog.config([
     '$routeProvider', '$locationProvider', '$httpProvider',
     ($routeProvider, $locationProvider, $httpProvider) => {
@@ -287,6 +395,7 @@ liveblog.config([
         $routeProvider.when('/', {redirectTo: '/liveblog'});
         $routeProvider.when('/settings', {redirectTo: '/settings/general'});
         $httpProvider.interceptors.push('billingInterceptor');
+        $httpProvider.interceptors.push('coverageStartInterceptor');
     },
 ]);
 
@@ -414,10 +523,19 @@ liveblog.directive('lbPlanEnds', ['notify', function(notify) {
         restrict: 'E',
         link: function(scope, element) {
             const mountPoint = $(element).get(0);
+            let refreshKey = 0;
+            const render = () => {
+                ReactDOM.render(React.createElement(PlanEndsMenuItem, {
+                    onError: (message) => notify.error(message, 10000),
+                    refreshKey: refreshKey,
+                }), mountPoint);
+            };
 
-            ReactDOM.render(React.createElement(PlanEndsMenuItem, {
-                onError: (message) => notify.error(message, 10000),
-            }), mountPoint);
+            scope.$on(EventNames.BillingStatusChanged, () => {
+                refreshKey += 1;
+                render();
+            });
+            render();
 
             scope.$on('$destroy', () => {
                 ReactDOM.unmountComponentAtNode(mountPoint);

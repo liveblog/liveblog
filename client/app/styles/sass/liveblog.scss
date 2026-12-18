@@ -1636,6 +1636,43 @@ lb-billing-notice {
     color: #4a3400;
 }
 
+// Informational, nothing is wrong: a Go plan paid for and not started yet.
+.billing-banner--info {
+    background: #eaf4fb;
+    border-color: #9cc7e4;
+    color: #1d4f73;
+
+    .billing-banner__action {
+        border-color: #5a9ccc;
+        color: #1d4f73;
+    }
+
+    .billing-banner__action:hover,
+    .billing-banner__action:focus {
+        background: #f5fafd;
+    }
+
+    .billing-banner__secondary,
+    .billing-banner__secondary:hover,
+    .billing-banner__secondary:focus {
+        color: #1d4f73;
+    }
+}
+
+// Informational, like .billing-banner--info.
+.billing-notice--info {
+    border-color: #9cc7e4;
+    background: #eaf4fb;
+    color: #1d4f73;
+
+    .billing-notice__action,
+    .billing-notice__action:hover,
+    .billing-notice__action:focus {
+        border-color: #5a9ccc;
+        color: #1d4f73;
+    }
+}
+
 .plan-picker__error {
     color: #b6350f;
 }

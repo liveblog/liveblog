@@ -2,16 +2,20 @@ import React from 'react';
 import moment from 'moment';
 import { apiGet, apiPost } from '../liveblog-common/api';
 import { getToken } from '../liveblog-common/session';
-import { t, onLanguageChange } from '../liveblog-common/i18n';
+import { t, tn, onLanguageChange } from '../liveblog-common/i18n';
 import { startCheckout, startResubscribe, onPageRestore } from './checkout';
 import { openPlanPicker } from './PlanPicker';
+import { coverageStartNotice, formatInBrowserZone, startCoverageNow } from './coverage';
 
 interface IProps {
     onError?: (message: string) => void;
+    onNotice?: (message: string) => void;
     // Changing this reloads the billing status (login, logout, a blocked write).
     refreshKey?: number;
     hideAllowedNotices?: boolean;
     compact?: boolean;
+    // Whether the user may start the paid days of a plan (billing privilege).
+    canStartCoverage?: () => boolean;
 }
 
 const SUPPORT_URL = 'https://sourcefabricberlin.zendesk.com/hc/en-us/requests/new';
@@ -27,16 +31,25 @@ interface IBillingStatus {
     expiresSoon: boolean;
     canChoosePlan: boolean;
     canResubscribe: boolean;
+    planPaidDays: number | null;
+    planScheduledStart: string | null;
+    planAutoStartAt: string | null;
 }
 
 interface IState {
     billingStatus: IBillingStatus | null;
     extendPending: boolean;
     resubscribePending: boolean;
+    startPending: boolean;
 }
 
 export class BillingBanner extends React.Component<IProps, IState> {
-    state: IState = { billingStatus: null, extendPending: false, resubscribePending: false };
+    state: IState = {
+        billingStatus: null,
+        extendPending: false,
+        resubscribePending: false,
+        startPending: false,
+    };
     private latestRequest = 0;
     private floatingBanner = React.createRef<HTMLDivElement>();
     private watchedBanner: HTMLDivElement | null = null;
@@ -130,6 +143,9 @@ export class BillingBanner extends React.Component<IProps, IState> {
                             expiresSoon: Boolean(data.expires_soon),
                             canChoosePlan: Boolean(data.can_choose_plan),
                             canResubscribe: Boolean(data.can_resubscribe),
+                            planPaidDays: data.plan_paid_days || null,
+                            planScheduledStart: data.plan_scheduled_start || null,
+                            planAutoStartAt: data.plan_auto_start_at || null,
                         },
                     });
                 }
@@ -146,6 +162,18 @@ export class BillingBanner extends React.Component<IProps, IState> {
             && billingStatus.accessAllowed
             && billingStatus.expiresSoon
             && billingStatus.planExpiresAt
+        );
+    }
+
+    private isScheduled() {
+        const { billingStatus } = this.state;
+
+        return Boolean(
+            billingStatus
+            && billingStatus.billingRequired
+            && billingStatus.status === 'scheduled'
+            && billingStatus.planPaidDays
+            && billingStatus.planAutoStartAt
         );
     }
 
@@ -222,6 +250,89 @@ export class BillingBanner extends React.Component<IProps, IState> {
         openPlanPicker();
     }
 
+    private handleStartCoverage = () => {
+        if (!getToken() || this.state.startPending) {
+            return;
+        }
+
+        this.setState({ startPending: true });
+        startCoverageNow()
+            .then((result) => {
+                const notice = coverageStartNotice(result);
+
+                this.setState({ startPending: false });
+                if (notice && this.props.onNotice) {
+                    this.props.onNotice(notice);
+                }
+            })
+            .catch((error: Error) => {
+                this.setState({ startPending: false });
+                this.reportError(error);
+            });
+    }
+
+    private renderScheduled(billingStatus: IBillingStatus, upgradeAction: React.ReactNode) {
+        const { canStartCoverage, compact } = this.props;
+        const autoStartAt = new Date(billingStatus.planAutoStartAt as string);
+        const scheduledStart = billingStatus.planScheduledStart
+            ? new Date(billingStatus.planScheduledStart)
+            : null;
+        const notStarted = tn(
+            'Your {{$count}} day of coverage hasn\'t started yet.',
+            'Your {{$count}} days of coverage haven\'t started yet.',
+            billingStatus.planPaidDays as number
+        );
+        const startsOn = scheduledStart && scheduledStart < autoStartAt
+            ? t('They start on {{date}} (from your coverage start date).', {
+                date: formatInBrowserZone(scheduledStart),
+            })
+            : t('They start automatically on {{date}} unless you start earlier.', {
+                date: formatInBrowserZone(autoStartAt),
+            });
+        const startAction = !canStartCoverage || canStartCoverage() ? (
+            <button
+                className={compact ? 'billing-notice__action' : 'billing-banner__action'}
+                onClick={this.handleStartCoverage}
+                disabled={this.state.startPending}
+                type="button"
+            >
+                {t('Start coverage')}
+            </button>
+        ) : null;
+
+        if (compact) {
+            return (
+                <div className="billing-notice billing-notice--info" role="status" title={`${notStarted} ${startsOn}`}>
+                    <strong className="billing-notice__text">
+                        {t('Coverage not started')}
+                    </strong>
+                    {startAction}
+                </div>
+            );
+        }
+
+        return (
+            <div
+                ref={this.floatingBanner}
+                className="billing-banner billing-banner--info alert alert-info"
+                role="status"
+            >
+                <div className="billing-banner__content">
+                    <div className="billing-banner__copy">
+                        <strong>
+                            {notStarted}
+                        </strong>
+                        <span>
+                            {startsOn}
+                        </span>
+                    </div>
+                    {startAction}
+                    {upgradeAction}
+                </div>
+            </div>
+        );
+    }
+
     render() {
         const { billingStatus, extendPending, resubscribePending } = this.state;
         const { compact, hideAllowedNotices } = this.props;
@@ -248,6 +359,10 @@ export class BillingBanner extends React.Component<IProps, IState> {
                 {t('Upgrade to Solo or Team')}
             </button>
         ) : null;
+
+        if (this.isScheduled() && billingStatus) {
+            return hideAllowedNotices ? null : this.renderScheduled(billingStatus, upgradeAction);
+        }
 
         if (this.isExpiringSoon() && billingStatus) {
             if (hideAllowedNotices) {

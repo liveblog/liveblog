@@ -940,12 +940,25 @@ msgstr ""
 msgid "Coverage end time"
 msgstr ""
 
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Coverage not started"
+msgstr ""
+
+#. User menu, a paid plan not started yet. {{date}} is a date and time with its time zone.
+#: app/scripts/liveblog-billing/PlanEndsMenuItem.tsx
+msgid "Coverage not started, starts by {{date}}"
+msgstr ""
+
 #: app/scripts/liveblog-edit/views/settings.ng1
 msgid "Coverage start"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/settings.ng1
 msgid "Coverage start time"
+msgstr ""
+
+#: app/scripts/liveblog-billing/coverage.tsx
+msgid "Coverage started"
 msgstr ""
 
 #: app/scripts/liveblog-advertising/views/main.ng1
@@ -1811,8 +1824,13 @@ msgstr ""
 msgid "Normal, fixed height"
 msgstr ""
 
+#: app/scripts/liveblog-billing/coverage.tsx
 #: app/scripts/liveblog-ui-refresh/UiRefreshBanner.tsx
 msgid "Not now"
+msgstr ""
+
+#: app/scripts/index.js
+msgid "Not saved. Your coverage has not started."
 msgstr ""
 
 #: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
@@ -2103,6 +2121,16 @@ msgstr ""
 #: app/scripts/liveblog-edit/views/main.ng1
 msgid "Publish on:"
 msgstr ""
+
+#: app/scripts/index.js
+msgid "Publishing a second post starts your coverage."
+msgstr ""
+
+#: app/scripts/index.js
+msgid "Publishing this starts your {{$count}} day of coverage. Ask an administrator to start it."
+msgid_plural "Publishing this starts your {{$count}} days of coverage. Ask an administrator to start it."
+msgstr[0] ""
+msgstr[1] ""
 
 #: app/scripts/liveblog-edit/components/polls/poll-component-create.tsx
 msgid "QUESTION:"
@@ -2452,6 +2480,11 @@ msgstr ""
 msgid "Sources:"
 msgstr ""
 
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+#: app/scripts/liveblog-billing/coverage.tsx
+msgid "Start coverage"
+msgstr ""
+
 #: app/scripts/liveblog-marketplace/views/blogs-list.ng1
 msgid "Start date:"
 msgstr ""
@@ -2678,6 +2711,10 @@ msgstr ""
 msgid "There is no contribution yet."
 msgstr ""
 
+#: app/scripts/liveblog-billing/coverage.tsx
+msgid "There is no paid plan to start."
+msgstr ""
+
 #: app/scripts/sir-trevor-blocks/locale.js
 msgid "There was a problem loading the contents of the document"
 msgstr ""
@@ -2709,6 +2746,14 @@ msgstr ""
 msgid "There was an error getting the themes"
 msgstr ""
 
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "They start automatically on {{date}} unless you start earlier."
+msgstr ""
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "They start on {{date}} (from your coverage start date)."
+msgstr ""
+
 #: app/scripts/liveblog-edit/views/main.ng1
 msgid "This blog is closed!"
 msgstr ""
@@ -2736,12 +2781,20 @@ msgstr ""
 msgid "This tenant has no users"
 msgstr ""
 
+#: app/scripts/index.js
+msgid "This update starts your coverage: the welcome post has used its 5 free edits."
+msgstr ""
+
 #: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
 msgid "This user has not been activated yet"
 msgstr ""
 
 #: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
 msgid "This user is inactive"
+msgstr ""
+
+#: app/scripts/index.js
+msgid "This was the last free edit of your welcome post. Your next update will start your coverage."
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/settings.ng1
@@ -2837,6 +2890,10 @@ msgstr ""
 #: app/scripts/liveblog-billing/BillingBanner.tsx
 #: app/scripts/liveblog-billing/PlanPicker.tsx
 msgid "Unable to start checkout. Please try again or contact support."
+msgstr ""
+
+#: app/scripts/liveblog-billing/coverage.tsx
+msgid "Unable to start your coverage. Please try again or contact support."
 msgstr ""
 
 #: app/scripts/liveblog-settings/controllers/general-settings.ts
@@ -2960,6 +3017,10 @@ msgstr ""
 msgid "Warning: You have used {{ bandwidthPercentage }}% of your allocated bandwidth. Please contact your admin."
 msgstr ""
 
+#: app/scripts/liveblog-billing/coverage.tsx
+msgid "We'll remind you before it ends."
+msgstr ""
+
 #: app/scripts/liveblog-syndication/views/consumer-edit-form.ng1
 #: app/scripts/liveblog-syndication/views/consumer-list.ng1
 msgid "Webhook URL"
@@ -3066,6 +3127,14 @@ msgstr ""
 msgid "Your Slack user name without the leading @"
 msgstr ""
 
+#: app/scripts/liveblog-billing/coverage.tsx
+msgid "Your coverage had already started"
+msgstr ""
+
+#: app/scripts/liveblog-edit/controllers/blog-settings.js
+msgid "Your coverage will start automatically on {{date}} unless you start earlier."
+msgstr ""
+
 #. {{relativeTime}} is a relative time such as "in 18 hours".
 #: app/scripts/liveblog-billing/BillingBanner.tsx
 msgid "Your plan ends {{relativeTime}}."
@@ -3091,6 +3160,20 @@ msgstr ""
 msgid ""
 "Your subscription plan does not include Custom Free Types Manager. To enable this feature\n"
 "                please subscribe to a bigger plan."
+msgstr ""
+
+#: app/scripts/liveblog-billing/BillingBanner.tsx
+msgid "Your {{$count}} day of coverage hasn't started yet."
+msgid_plural "Your {{$count}} days of coverage haven't started yet."
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/scripts/liveblog-billing/coverage.tsx
+msgid "Your {{length}} of coverage will end on {{date}}."
+msgstr ""
+
+#: app/scripts/liveblog-billing/coverage.tsx
+msgid "Your {{length}} of coverage will start on {{start}} and end on {{end}}."
 msgstr ""
 
 #: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
@@ -3277,6 +3360,8 @@ msgid_plural "{{$count}} PINNED POSTS"
 msgstr[0] ""
 msgstr[1] ""
 
+#. {{$count}} is the number of days of a paid plan, such as "3 days".
+#: app/scripts/liveblog-billing/coverage.tsx
 #: app/scripts/liveblog-registration/PlanInfoPanel.tsx
 msgid "{{$count}} day"
 msgid_plural "{{$count}} days"

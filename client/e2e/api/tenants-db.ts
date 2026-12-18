@@ -15,6 +15,11 @@ export interface TenantBilling {
     subscription_level?: string;
     plan_expires_at?: Date | null;
     plan_price_id?: string | null;
+    // A paid Go plan whose days have not started: paid at, for how many days.
+    plan_paid_at?: Date | null;
+    plan_paid_days?: number | null;
+    plan_started_at?: Date | null;
+    go_prep_published_posts?: number;
     stripe_customer_id?: string | null;
     stripe_subscription_id?: string | null;
     stripe_subscription_status?: string | null;
@@ -52,6 +57,10 @@ const BILLING_FIELDS = {
     subscription_level: 1,
     plan_expires_at: 1,
     plan_price_id: 1,
+    plan_paid_at: 1,
+    plan_paid_days: 1,
+    plan_started_at: 1,
+    go_prep_published_posts: 1,
     stripe_customer_id: 1,
     stripe_subscription_id: 1,
     stripe_subscription_status: 1,
@@ -127,6 +136,21 @@ export async function setGoPlan(tenantId: string, { priceId, expiresAt }: GoPlan
         subscription_level: 'liveblog-go',
         plan_price_id: priceId,
         plan_expires_at: expiresAt,
+    });
+}
+
+/**
+ * Writes the fields a first Go purchase writes: paid for `paidDays`, not
+ * started, so the tenant prepares its blog under the free allowance.
+ */
+export async function setGoPrep(tenantId: string, { priceId, paidDays }: { priceId: string; paidDays: number }): Promise<void> {
+    await updateTenant(tenantId, {
+        subscription_level: 'liveblog-go',
+        plan_price_id: priceId,
+        plan_paid_at: new Date(),
+        plan_paid_days: paidDays,
+        plan_started_at: null,
+        plan_expires_at: null,
     });
 }
 

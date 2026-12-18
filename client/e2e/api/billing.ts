@@ -22,6 +22,10 @@ export interface BillingStatus {
     expires_soon?: boolean;
     can_choose_plan?: boolean;
     can_resubscribe?: boolean;
+    // Only for status "scheduled": a Go plan paid for but not started.
+    plan_paid_days?: number;
+    plan_scheduled_start?: string | null;
+    plan_auto_start_at?: string;
 }
 
 export interface ApiErrorBody {
