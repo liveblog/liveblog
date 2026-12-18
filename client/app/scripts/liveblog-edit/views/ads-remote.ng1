@@ -1,7 +1,7 @@
 <fieldset>
-   <legend hide-render>Advertisement Remote:</legend>
-   <div><label for="embed" hide-render>Embed</label><input id="embed" embed="$embed"/></div>
-   <p class="warn-block" hide-render>
+   <legend hide-render translate>Advertisement Remote:</legend>
+   <div><label for="embed" hide-render translate translate-context="field">Embed</label><input id="embed" embed="$embed"/></div>
+   <p class="warn-block" hide-render translate>
        Be aware that Advertisement Remote is not yet supported in Liveblog AMP Theme.
    </p>
 </fieldset>

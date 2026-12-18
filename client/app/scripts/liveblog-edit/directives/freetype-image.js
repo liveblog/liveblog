@@ -1,4 +1,5 @@
 import freetypeImageTpl from 'scripts/liveblog-edit/views/freetype-image.ng1';
+import {t} from 'liveblog-common/i18n';
 
 freetypeImage.$inject = ['$rootScope', 'modal', 'upload', 'urls', 'notify'];
 
@@ -87,7 +88,7 @@ export default function freetypeImage($rootScope, modal, upload, urls, notify) {
                         }
                     }, (error) => {
                         notify.error(
-                            error.statusText !== '' ? error.statusText : gettext('There was a problem with your upload')
+                            error.statusText !== '' ? error.statusText : t('There was a problem with your upload')
                         );
                         $rootScope.uploadingImage = false;
                     }, (progress) => {
@@ -133,7 +134,7 @@ export default function freetypeImage($rootScope, modal, upload, urls, notify) {
 
             $scope.removeImage = function() {
                 modal
-                    .confirm(gettext('Are you sure you want to remove the image?'))
+                    .confirm(t('Are you sure you want to remove the image?'))
                     .then(() => {
                         $scope.subRemoveImage(false);
                     });

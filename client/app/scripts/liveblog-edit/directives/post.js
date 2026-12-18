@@ -1,10 +1,10 @@
 import {EventNames} from 'liveblog-common/constants';
 import {describeEditFlag, hasOtherEditors} from '../edit-flag';
 import postTpl from 'scripts/liveblog-edit/views/post.ng1';
+import {t} from 'liveblog-common/i18n';
 
 lbPost.$inject = [
     'notify',
-    'gettext',
     'postsService',
     'modal',
     '$document',
@@ -12,7 +12,7 @@ lbPost.$inject = [
     '$rootScope',
 ];
 
-export default function lbPost(notify, gettext, postsService, modal,
+export default function lbPost(notify, postsService, modal,
     $document, instagramService, $rootScope) {
     return {
         scope: {
@@ -90,11 +90,11 @@ export default function lbPost(notify, gettext, postsService, modal,
 
                     postsService.remove(postToDelete)
                         .then((message) => {
-                            notify.info(gettext('Removing post...'));
+                            notify.info(t('Removing post...'));
                             scope.removePostFromList(post);
                             $rootScope.$broadcast(EventNames.RemoveTimelinePost, {post: post});
                         }, () => {
-                            notify.error(gettext('Something went wrong'));
+                            notify.error(t('Something went wrong. Please try again later'));
                         });
                 },
                 preMovePost: function(post) {
@@ -114,9 +114,9 @@ export default function lbPost(notify, gettext, postsService, modal,
                 togglePinStatus: function(post) {
                     scope.changePinStatus(post, !post.sticky)
                         .then((post) => {
-                            notify.info(post.sticky ? gettext('Post was pinned') : gettext('Post was unpinned'));
+                            notify.info(post.sticky ? t('Post was pinned') : t('Post was unpinned'));
                         }, () => {
-                            notify.error(gettext('Something went wrong. Please try again later'));
+                            notify.error(t('Something went wrong. Please try again later'));
                         });
                 },
                 onEditClick: function(post) {
@@ -130,7 +130,7 @@ export default function lbPost(notify, gettext, postsService, modal,
                     return post.items.some((x) => x.item.item_type === 'poll');
                 },
                 askRemovePost: function(post) {
-                    let msg = gettext('Are you sure you want to delete the post?');
+                    let msg = t('Are you sure you want to delete the post?');
 
                     if (scope.isPollAttached(post)) {
                         msg += `<br />It contains a poll with important data that will be
@@ -147,7 +147,7 @@ export default function lbPost(notify, gettext, postsService, modal,
                             if (!hasOtherEditors(post.edit_flag, $rootScope.currentUser._id)) {
                                 scope.removePost(post);
                             } else {
-                                notify.error(gettext('Post cannot be deleted. Someone else is editing this post.'));
+                                notify.error(t('Post cannot be deleted. Someone else is editing this post.'));
                             }
                         });
                 },
@@ -155,28 +155,28 @@ export default function lbPost(notify, gettext, postsService, modal,
                     scope.clearReorder();
                     changePostStatus(post, 'submitted')
                         .then((post) => {
-                            notify.info(gettext('Post saved as contribution'));
+                            notify.info(t('Post saved as contribution'));
                         }, () => {
-                            notify.error(gettext('Something went wrong. Please try again later'));
+                            notify.error(t('Something went wrong. Please try again later'));
                         });
                 },
                 highlightPost: function(post) {
                     changeHighlightStatus(post, !post.lb_highlight)
                         .then((post) => {
                             notify.info(
-                                post.lb_highlight ? gettext('Post was highlighted') : gettext('Post was un-highlighted')
+                                post.lb_highlight ? t('Post was highlighted') : t('Post was un-highlighted')
                             );
                         }, () => {
-                            notify.error(gettext('Something went wrong. Please try again later'));
+                            notify.error(t('Something went wrong. Please try again later'));
                         });
                 },
                 publishPost: function(post) {
                     scope.clearReorder();
                     changePostStatus(post, 'open')
                         .then((post) => {
-                            notify.info(gettext('Post published'));
+                            notify.info(t('Post published'));
                         }, () => {
-                            notify.error(gettext('Something went wrong. Please try again later'));
+                            notify.error(t('Something went wrong. Please try again later'));
                         });
                 },
             });

@@ -1,4 +1,5 @@
 SUPERDESK_TESTING=true
+REGISTRATION_ENABLED=true
 SUPERDESK_URL=http://localhost:5000/api
 SUPERDESK_WS_URL=ws://localhost:5050
 SUPERDESK_CLIENT_URL=http://localhost:9000

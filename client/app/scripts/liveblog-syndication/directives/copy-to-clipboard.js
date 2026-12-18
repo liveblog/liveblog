@@ -1,17 +1,19 @@
 import _ from 'lodash';
+import {t} from 'liveblog-common/i18n';
 
 copyToClipboard.$inject = ['notify'];
 
 export default function copyToClipboard(notify) {
     return {
         template: '<a ' +
-                'title="Copy to clipboard" ' +
                 'ng-href="" ' +
                 'ng-click="copyToClipboard($event)"' +
                 'class="ng-scope">' +
                 '<i class="icon-copy true"></i>' +
             '</a>',
         link: function(scope, elem, attrs) {
+            elem.find('a').attr('title', t('Copy to clipboard'));
+
             scope.copyToClipboard = function(e) {
                 if (!attrs.for) {
                     return;
@@ -35,7 +37,7 @@ export default function copyToClipboard(notify) {
                         selection.removeAllRanges();
                     }
 
-                    notify.success('Selection successfully copied to clipboard');
+                    notify.success(t('Selection successfully copied to clipboard'));
                 }
             };
         },

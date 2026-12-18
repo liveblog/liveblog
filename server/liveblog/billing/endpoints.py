@@ -179,12 +179,14 @@ def billing_config():
     """Public endpoint returning global billing configuration.
 
     No tenant data exposed — safe for unauthenticated callers.
-    Used by the register page to decide whether to redirect to pricing.
+    Used by the login screen and the register page to decide whether to offer
+    sign-up and whether to redirect to pricing.
     """
     return api_response(
         {
             "billing_required": app.config.get("STRIPE_BILLING_REQUIRED", False),
             "pricing_url": app.config.get("STRIPE_PRICING_URL", ""),
+            "registration_enabled": bool(app.config.get("REGISTRATION_ENABLED")),
             "conversions": _conversions_config(),
         },
         200,

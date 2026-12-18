@@ -36,8 +36,8 @@
                 class="alert alert-info alert--margin-left"
                 role="alert"
             >
-                <button type="button" class="close" data-dismiss="alert" aria-label="Close" ng-click="self.setNotificationCookie('notification1','customize_theme')"><i class="icon-close-small"></i></button>
-                You want to customize a Live Blog theme? All you need is someone in your team with frontend development skills, a download of the <a href="https://github.com/liveblog/generator-liveblog-theme" target="_blank">theme generator</a> and with a good read of our <a href="https://sofab.atlassian.net/wiki/spaces/LIVEBLOG/pages/9667641534/Live+Blog+themes" target="_blank">documentation in the Wiki</a> - you can easily introduce a theme extension matching the exact needs of your organisation.
+                <button type="button" class="close" data-dismiss="alert" aria-label="{{ 'Close' | translate }}" ng-click="self.setNotificationCookie('notification1','customize_theme')"><i class="icon-close-small"></i></button>
+                <span translate>You want to customize a Live Blog theme? All you need is someone in your team with frontend development skills, a download of the <a href="https://github.com/liveblog/generator-liveblog-theme" target="_blank">theme generator</a> and with a good read of our <a href="https://sofab.atlassian.net/wiki/spaces/LIVEBLOG/pages/9667641534/Live+Blog+themes" target="_blank">documentation in the Wiki</a> - you can easily introduce a theme extension matching the exact needs of your organisation.</span>
             </div>
         </div>
         <div ng-if="!self.getNotificationCookie('notification2')">
@@ -45,8 +45,8 @@
                 ng-if="self.isCustomThemesFeatureEnabled()"
                 class="alert alert-error alert--margin-left"
                 role="alert">
-                <button type="button" class="close" data-dismiss="alert" aria-label="Close" ng-click="self.setNotificationCookie('notification2','AMP_theme')"><i class="icon-close-small"></i></button>
-                Be aware that the Liveblog 3 AMP theme does not yet support all Live Blog features and post types.
+                <button type="button" class="close" data-dismiss="alert" aria-label="{{ 'Close' | translate }}" ng-click="self.setNotificationCookie('notification2','AMP_theme')"><i class="icon-close-small"></i></button>
+                <span translate>Be aware that the Liveblog 3 AMP theme does not yet support all Live Blog features and post types.</span>
             </div>
         </div>
 
@@ -63,9 +63,9 @@
                         <div class="content">
                             <h3>{{ ::theme.label }}</h3>
                             <dl>
-                                <dt>{{ ::'Version' | translate }}:</dt>
+                                <dt>{{ ::'Version:' | translate }}</dt>
                                 <dd>{{ ::theme.version }}</dd>
-                                <dt>{{ ::'Author' | translate }}:</dt>
+                                <dt>{{ ::'Author:' | translate }}</dt>
                                 <dd>
                                     <div ng-if="theme.author.email && !theme.author.url">
                                         <a href="mailto:{{theme.author.email}}?subject={{theme.label}}" target="_blank">{{ ::theme.author.name }}</a>
@@ -77,9 +77,9 @@
                                         {{ ::theme.author.name }}
                                     </div>
                                 </dd>
-                                <dt ng-if="self.isCustomThemesFeatureEnabled()">{{ ::'Sources' | translate }}:</dt>
+                                <dt ng-if="self.isCustomThemesFeatureEnabled()">{{ ::'Sources:' | translate }}</dt>
                                 <dd ng-if="self.isCustomThemesFeatureEnabled() && theme.repository.url | githubUrlFromGit">
-                                    <div ng-if="!theme.repository.url">unavailable</div>
+                                    <div ng-if="!theme.repository.url" translate>unavailable</div>
                                     <a href="{{::theme.repository.url | githubUrlFromGit}}/archive/master.zip"
                                        ng-if="theme.repository.url"
                                        target="_blank"> <i class="icon-download"></i></a>
@@ -88,7 +88,7 @@
                                        target="_blank">Github</a>
                                 </dd>
                                 <dd ng-if="self.isCustomThemesFeatureEnabled() && theme.repository.url | stashUrlFromGit">
-                                    <div ng-if="!theme.repository.url">unavailable</div>
+                                    <div ng-if="!theme.repository.url" translate>unavailable</div>
                                     <a href="{{::theme.repository.url | stashUrlFromGit}}/archive?format=zip"
                                        ng-if="theme.repository.url"
                                        target="_blank"> <i class="icon-download"></i></a>
@@ -96,15 +96,16 @@
                                        ng-if="theme.repository.url"
                                        target="_blank">Stash</a>
                                 </dd>
-                                <dt>{{ ::'No. of blogs using theme' | translate }}:</dt>
+                                <dt>{{ ::'No. of blogs using theme:' | translate }}</dt>
                                 <dd>
                                     <a ng-click="self.openThemeBlogsModal(theme)" ng-if="theme.blogs_count > 0">
-                                        <span translate translate-n="::theme.blogs_count" translate-plural="<span data-name='noOfBlogs'>{{::theme.blogs_count}}</span> blogs">
-                                        <span data-name='noOfBlogs'>1 blog</span></span>
+                                        <span translate translate-n="::theme.blogs_count" translate-plural="<span data-name='noOfBlogs'>{{$count}}</span> blogs">
+                                        <span data-name='noOfBlogs'>{{$count}}</span> blog</span>
                                     </a>
-                                    <span ng-if="theme.blogs_count === 0"><span data-name='noOfBlogs'>0</span> <span translate>blogs</span></span>
+                                    <span ng-if="theme.blogs_count === 0" translate translate-n="theme.blogs_count" translate-plural="<span data-name='noOfBlogs'>{{$count}}</span> blogs">
+                                        <span data-name='noOfBlogs'>{{$count}}</span> blog</span>
                                 </dd>
-                                <dt>{{ ::'Copyright' | translate }}:</dt>
+                                <dt>{{ ::'Copyright:' | translate }}</dt>
                                 <dd>{{ ::theme.license }}</dd>
                             </dl>
                         </div>
@@ -184,17 +185,17 @@
         <button class="modad__close pull-right" ng-click="self.closeUpgradeModal()">
             <i class="icon-close-small"></i>
         </button>
-        <h3>Sorry</h3>
+        <h3 translate>Sorry</h3>
     </div>
     <div class="modal__body">
-      <p>You have reached the maximum number of themes on your Live Blog plan. You can either:</p>
+      <p translate>You have reached the maximum number of themes on your Live Blog plan. You can either:</p>
       <ul>
-        <li>1. Remove an existing theme or</li>
-        <li>2. Subscribe to a bigger plan.</li>
+        <li translate>1. Remove an existing theme or</li>
+        <li translate>2. Subscribe to a bigger plan.</li>
       </ul>
       <br/>
-      <p>To remove a theme from your Live Blog instance, click on the burger menu on the top left and open the Theme Manager. You can now delete a theme by clicking on the “Remove” button.</p>
-      <p>Want to upgrade to a plan more suitable to your needs? Email us at <a href="{{self.mailto}}">upgrade@liveblog.pro</a> and tell us when and how we can best contact you to take your order.</p>
+      <p translate>To remove a theme from your Live Blog instance, click on the burger menu on the top left and open the Theme Manager. You can now delete a theme by clicking on the “Remove” button.</p>
+      <p translate translate-params-mailto="self.mailto">Want to upgrade to a plan more suitable to your needs? Email us at <a href="{{mailto}}">upgrade@liveblog.pro</a> and tell us when and how we can best contact you to take your order.</p>
     </div>
 </div>
 

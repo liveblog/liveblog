@@ -131,14 +131,13 @@ const liveblogSettings = angular.module('liveblog.settings', [])
             backend: {rel: 'instance_settings'},
         });
     }])
-    .directive('lbSupportTenantsPane', ['notify', 'gettext', function(notify, gettext) {
+    .directive('lbSupportTenantsPane', ['notify', function(notify) {
         return {
             restrict: 'A',
             link: function(scope, element) {
                 const mountPoint = $(element).get(0);
 
                 renderSupportTenantsPane(mountPoint, {
-                    gettext: gettext,
                     onError: (message) => notify.error(message),
                 });
 

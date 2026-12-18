@@ -24,7 +24,7 @@
 
                                     <div class="email"
                                          sd-sort
-                                         data-label="{{ 'Api url' | translate }}"
+                                         data-label="{{ 'API URL' | translate }}"
                                          data-field="api_url"></div>
 
                                     <div class="username"

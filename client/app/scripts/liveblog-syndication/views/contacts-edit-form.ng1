@@ -3,12 +3,12 @@
 <div ng-repeat="contact in contacts" ng-form="contactForm" novalidate>
     <fieldset class="label-light">
         <div class="sub-title">
-            <span translate>Contact {{$index + 1}}</span>
+            <span translate translate-params-number="$index + 1">Contact {{number}}</span>
             <button 
                 ng-if="$index" 
                 type="button" 
                 class="btn btn--primary pull-right" 
-                ng-click="removeContact($index)">Remove</button>
+                ng-click="removeContact($index)" translate>Remove</button>
         </div>
 
         <div sd-info-item>
@@ -21,7 +21,7 @@
             <i ng-show="contactForm.first_name.$error.required" class="required-asteriks">*</i>
             <div
                 ng-show="attempted && contactForm.first_name.$error.required" 
-                class="error">This field is required</div>
+                class="error" translate>This field is required.</div>
         </div>
 
         <div sd-info-item>
@@ -34,7 +34,7 @@
             <i ng-show="contactForm.last_name.$error.required" class="required-asteriks">*</i>
             <div
                 ng-show="attempted && contactForm.last_name.$error.required" 
-                class="error">This field is required</div>
+                class="error" translate>This field is required.</div>
         </div>
 
         <div sd-info-item>
@@ -61,9 +61,9 @@
                 translate>Please enter a valid email</div>
             <div
                 ng-show="attempted && contactForm.email.$error.required" 
-                class="error">This field is required</div>
+                class="error" translate>This field is required.</div>
         </div>
     </fieldset>
 </div>
 
-<div><button type="btn" class="btn btn--primary" ng-click="addContact()">Add</button></div>
+<div><button type="btn" class="btn btn--primary" ng-click="addContact()" translate>Add</button></div>

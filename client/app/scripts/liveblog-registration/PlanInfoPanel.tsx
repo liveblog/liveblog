@@ -1,4 +1,6 @@
 import React from 'react';
+import { getLanguage, t, tn, toLocale } from '../liveblog-common/i18n';
+import { renderTags } from '../liveblog-common/i18n/react';
 
 export interface IPlanInfo {
     productName: string;
@@ -21,6 +23,25 @@ export interface IPlanInfo {
         planDurationDays: string | null;
     };
 }
+
+// `offer_ends_at` is free-form Stripe metadata. ISO dates are shown in the UI language; any other
+// value is shown as it was entered. A date without a time is read as UTC so it keeps its day.
+const formatOfferDate = (value: string): string => {
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) {
+        return value;
+    }
+
+    const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value.trim());
+
+    return new Intl.DateTimeFormat(toLocale(getLanguage()), {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        timeZone: dateOnly ? 'UTC' : undefined,
+    }).format(date);
+};
 
 const styles: { [key: string]: React.CSSProperties } = {
     panel: {
@@ -151,10 +172,20 @@ const formatInterval = (price: IPlanInfo['price']): string => {
     if (!price.interval) {
         return '';
     }
-    if (price.intervalCount === 1) {
-        return price.interval;
+    const count = price.intervalCount || 1;
+
+    switch (price.interval) {
+    case 'day':
+        return count === 1 ? t('day') : tn('{{$count}} day', '{{$count}} days', count);
+    case 'week':
+        return count === 1 ? t('week') : tn('{{$count}} week', '{{$count}} weeks', count);
+    case 'month':
+        return count === 1 ? t('month') : tn('{{$count}} month', '{{$count}} months', count);
+    case 'year':
+        return count === 1 ? t('year') : tn('{{$count}} year', '{{$count}} years', count);
+    default:
+        return count === 1 ? price.interval : `${count} ${price.interval}s`;
     }
-    return `${price.intervalCount} ${price.interval}s`;
 };
 
 const getInterval = (price: IPlanInfo['price'], durationDays: string | null): string => {
@@ -162,17 +193,21 @@ const getInterval = (price: IPlanInfo['price'], durationDays: string | null): st
         return formatInterval(price);
     }
     if (durationDays) {
-        return `${durationDays} days`;
+        return tn('{{$count}} day', '{{$count}} days', Number(durationDays));
     }
-    return 'one-time';
+    return t('one-time');
 };
 
 const getPriceNote = (price: IPlanInfo['price'], durationDays: string | null): string => {
     if (price.interval) {
-        return 'Cancel anytime';
+        return t('Cancel anytime');
     }
     if (durationDays) {
-        return `${durationDays}-day access \u2014 extend anytime from your dashboard`;
+        return tn(
+            '{{$count}}-day access, extend anytime from your dashboard',
+            '{{$count}}-day access, extend anytime from your dashboard',
+            Number(durationDays)
+        );
     }
     return '';
 };
@@ -230,34 +265,37 @@ export const PlanInfoPanel: React.FC<{ planInfo: IPlanInfo }> = ({ planInfo }) =
             <div className="register-plan-price-section" style={styles.priceSection}>
                 {hasDiscount && (
                     <div style={styles.originalPriceRow}>
-                        {origSymbol}{origAmount} / {origInterval}
+                        {t('{{price}} / {{interval}}', { price: origSymbol + origAmount, interval: origInterval })}
                     </div>
                 )}
                 <div style={styles.priceRow}>
                     <span style={styles.priceAmount}>{symbol}{amount}</span>
-                    <span style={styles.priceInterval}> / {interval}</span>
+                    <span style={styles.priceInterval}>{' '}{t('/ {{interval}}', { interval: interval })}</span>
                 </div>
                 {hasDiscount && (
-                    <div style={styles.saveBadge}>{savePercent}% OFF</div>
+                    <div style={styles.saveBadge}>{t('{{percent}}% OFF', { percent: savePercent })}</div>
                 )}
                 {hasDiscount && discount!.offerEndsAt && (
                     <div style={styles.discountOfferText}>
-                        Limited-time offer: ends {discount!.offerEndsAt}
+                        {t('Limited-time offer: ends {{date}}', { date: formatOfferDate(discount!.offerEndsAt) })}
                     </div>
                 )}
                 {note && (
                     <div style={styles.priceNote}>{note}</div>
                 )}
                 <div style={styles.priceNote}>
-                    See other{' '}
-                    <a
-                        href="https://liveblog.pro/en/pricing/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        style={styles.pricingLink}
-                    >
-                        pricing plans
-                    </a>
+                    {renderTags(t('See other <plans>pricing plans</plans>'), {
+                        plans: (text) => (
+                            <a
+                                href="https://liveblog.pro/en/pricing/"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                style={styles.pricingLink}
+                            >
+                                {text}
+                            </a>
+                        ),
+                    })}
                 </div>
             </div>
         </div>

@@ -13,7 +13,7 @@
     </button>
     <ul class="dropdown__menu">
         <li>
-            <div class="dropdown__menu-label">
+            <div class="dropdown__menu-label" translate>
                 Actions
             </div>
         </li>
@@ -21,12 +21,12 @@
         <li class="divider"></li>
         <li role="menuitem">
             <button ng-click="destroy($event, blog)">
-                <i class="icon-trash"></i> Remove
+                <i class="icon-trash"></i> <span translate>Remove</span>
             </button>
         </li>
         <li class="divider"></li>
         <li role="menuitem" class="dropdown__menu-item--no-link">
-            <span>Auto Publish</span>
+            <span translate>Autopublish</span>
             <div class="dropdown__sd-toggle">
                 <span
                 sd-switch

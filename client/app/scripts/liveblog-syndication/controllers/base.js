@@ -1,4 +1,5 @@
 import _ from 'lodash';
+import {t} from 'liveblog-common/i18n';
 
 baseController.$inject = ['$scope', 'api', 'notify', '$route'];
 
@@ -31,7 +32,7 @@ export default function baseController($scope, api, notify, $route) {
                     $scope[$scope.endPoint] = data;
                 })
                 .catch((err) => {
-                    notify.error(gettext('Fatal error!'));
+                    notify.error(t('Fatal error!'));
                 });
         });
     }

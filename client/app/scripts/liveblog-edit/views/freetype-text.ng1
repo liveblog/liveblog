@@ -10,7 +10,7 @@
             class="freetype--error freetype--error-text"
             ng-show="compulsoryFlag"
             hide-render
-            translate>One of these is needed!</span>
+            translate>One of these is required!</span>
         <span
             class="freetype--error freetype--error-text"
             ng-show="tandemFlag"
@@ -21,11 +21,6 @@
             ng-show="numberFlag"
             hide-render
             translate>Needs to be number!</span>
-        <span
-            class="freetype--error freetype--error-text"
-            ng-show="orderFlag"
-            hide-render
-            translate>Needs to be in order!</span>
     </div>
 </div>
 

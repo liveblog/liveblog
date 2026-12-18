@@ -2,6 +2,7 @@
 import React, { CSSProperties, useEffect, useState } from 'react';
 import { PlaceholderEmbed } from 'react-social-media-embed';
 import { IItemMeta } from './itemEmbedInfo';
+import { t } from '../../liveblog-common/i18n';
 
 /* tslint:disable:interface-name */
 declare global {
@@ -37,7 +38,7 @@ const loadFacebookLib = (callback: () => void) => {
 const RenderPlaceHolder = ({ url }: { url: string }) => {
     return (
         <PlaceholderEmbed
-            linkText="View post on Facebook"
+            linkText={t('View post on {{provider}}', { provider: 'Facebook' })}
             url={url}
             style={{ maxWidth: 550, height: 600 }}
         />

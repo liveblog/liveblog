@@ -6,6 +6,7 @@ application, making it available via the REST API.
 """
 
 import superdesk
+from .commands import CreateTenantCommand
 from .tenants import TenantsResource, TenantsService
 
 
@@ -23,6 +24,8 @@ def init_app(app):
     endpoint_name = "tenants"
     service = TenantsService(endpoint_name, backend=superdesk.get_backend())
     TenantsResource(endpoint_name, app=app, service=service)
+
+    superdesk.command("tenants:create", CreateTenantCommand())
 
 
 # Register privileges for tenant management

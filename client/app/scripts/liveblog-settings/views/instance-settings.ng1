@@ -11,7 +11,7 @@
                     <div class="flex-item">
                         <div class="form-group">
                             <div class="lb-group-heading">
-                                <label class="sd-line-input__label text-uppercase text-bold">
+                                <label class="sd-line-input__label text-uppercase text-bold" translate>
                                     Instance Settings
                                 </label>
                             </div>

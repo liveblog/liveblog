@@ -3,12 +3,12 @@ import adsRemoteTpl from 'scripts/liveblog-edit/views/ads-remote.ng1';
 import advertModalTpl from 'scripts/liveblog-advertising/views/advert-modal.ng1';
 import collectionModalTpl from 'scripts/liveblog-advertising/views/collection-modal.ng1';
 import adblockDetect from 'adblock-detect';
+import {t} from 'liveblog-common/i18n';
 
 LiveblogAdvertisingController.$inject = [
     '$scope',
     'api',
     'notify',
-    'gettext',
     '$templateCache',
     'freetypeService',
     'modal',
@@ -20,7 +20,6 @@ export default function LiveblogAdvertisingController(
     $scope,
     api,
     notify,
-    gettext,
     $templateCache,
     freetypeService,
     modal,
@@ -92,17 +91,17 @@ export default function LiveblogAdvertisingController(
             .then((data) => {
                 $scope.adverts = data._items;
                 if (!silent) {
-                    notify.info('Advertisements loaded');
+                    notify.info(t('Advertisements loaded'));
                 }
                 $scope.advertsLoading = false;
             }, (data) => {
                 $scope.advertsLoading = false;
-                notify.error(gettext('There was an error getting the advertisements'));
+                notify.error(t('There was an error getting the advertisements'));
             });
     }
 
     function handleAdvertSaveSuccess() {
-        notify.info(gettext('Advert saved successfully'));
+        notify.info(t('Advert saved successfully'));
         $scope.freetypeControl.reset();
         $scope.advertModalActive = false;
         $scope.dialogAdvertLoading = false;
@@ -110,20 +109,20 @@ export default function LiveblogAdvertisingController(
     }
 
     function handleAdvertSaveError() {
-        notify.error(gettext('Something went wrong, please try again later!'), 5000);
+        notify.error(t('Something went wrong. Please try again later'), 5000);
     }
 
     $scope.removeAdvert = function(advert, $index) {
-        modal.confirm(gettext('Are you sure you want to remove this advert?')).then(() => {
+        modal.confirm(t('Are you sure you want to remove this advert?')).then(() => {
             api('advertisements').remove(advert)
                 .then((data) => {
                     $scope.adverts.splice($index, 1);
                 }, (data) => {
                     const errorMsg = (data.status === 403) ?
-                        'You do not have enough permissions to remove this advertisement' :
-                        'There has been a problem while trying to remove the advertisement';
+                        t('You do not have enough permissions to remove this advertisement') :
+                        t('There has been a problem while trying to remove the advertisement');
 
-                    notify.error(gettext(errorMsg));
+                    notify.error(errorMsg);
                 });
         });
     };
@@ -157,18 +156,18 @@ export default function LiveblogAdvertisingController(
             .then((data) => {
                 $scope.collections = data._items;
                 if (!silent) {
-                    notify.info(gettext('Collections loaded'));
+                    notify.info(t('Collections loaded'));
                 }
                 $scope.collectionsLoading = false;
             })
             .catch((data) => {
                 $scope.collectionsLoading = false;
-                notify.error(gettext('There was an error getting the advertisements'));
+                notify.error(t('There was an error getting the advertisements'));
             });
     }
 
     function handleCollectionSaveSuccess() {
-        notify.info(gettext('Collection saved successfully'));
+        notify.info(t('Collection saved successfully'));
         $scope.collection = {};
         $scope.collectionModalActive = false;
         $scope.dialogCollectionLoading = false;
@@ -176,7 +175,7 @@ export default function LiveblogAdvertisingController(
     }
 
     function handleCollectionSaveError() {
-        notify.error(gettext('Something went wrong, please try again later!'), 5000);
+        notify.error(t('Something went wrong. Please try again later'), 5000);
     }
 
     $scope.openCollectionDialog = function(collection = false) {
@@ -227,13 +226,13 @@ export default function LiveblogAdvertisingController(
     };
 
     $scope.removeCollection = function(collection, $index) {
-        modal.confirm(gettext('Are you sure you want to remove this collection?'))
+        modal.confirm(t('Are you sure you want to remove this collection?'))
             .then(() => {
                 api('collections').save(collection, {deleted: true})
                     .then((data) => {
                         $scope.collections.splice($index, 1);
                     }, (data) => {
-                        notify.error(gettext('Can\'t remove collection'));
+                        notify.error(t('Can\'t remove collection'));
                     });
             });
     };

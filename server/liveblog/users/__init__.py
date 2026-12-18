@@ -1,5 +1,6 @@
 import superdesk
 from superdesk.users import UsersResource
+from .commands import CreateTenantUserCommand
 from .services import LiveBlogSystemUsersService
 
 
@@ -17,6 +18,10 @@ def init_app(app):
     endpoint_name = "users"
     service = LiveBlogSystemUsersService(endpoint_name, backend=superdesk.get_backend())
     LiveBlogSystemUsersResource(endpoint_name, app=app, service=service)
+
+    # Replaces superdesk's command of the same name, registered when
+    # apps.auth.db is imported.
+    superdesk.command("users:create", CreateTenantUserCommand())
 
     superdesk.privilege(
         name="users", label="User Management", description="User can manage users."

@@ -1,4 +1,5 @@
 import listTpl from 'scripts/liveblog-themes/views/list.ng1';
+import {t} from 'liveblog-common/i18n';
 
 (function() {
     LiveblogThemesController.$inject = [
@@ -10,7 +11,6 @@ import listTpl from 'scripts/liveblog-themes/views/list.ng1';
         'api',
         'blogService',
         'config',
-        'gettext',
         'modal',
         'notify',
         'session',
@@ -27,7 +27,6 @@ import listTpl from 'scripts/liveblog-themes/views/list.ng1';
         api,
         blogService,
         config,
-        gettext,
         modal,
         notify,
         session,
@@ -239,7 +238,7 @@ import listTpl from 'scripts/liveblog-themes/views/list.ng1';
                         url: url.replace('/themes', '/theme-redeploy/' + theme.name),
                         method: 'GET',
                     }).then(() => {
-                        notify.info(gettext('Theme redeployed.'));
+                        notify.info(t('Theme redeployed.'));
                     });
                 });
             },
@@ -250,26 +249,26 @@ import listTpl from 'scripts/liveblog-themes/views/list.ng1';
                         .global_preferences
                         .save(self.globalTheme, {key: 'theme', value: theme.name})
                         .then((data) => {
-                            notify.info(gettext('Default theme saved'));
+                            notify.info(t('Default theme saved'));
                             self.globalTheme = data;
                         });
                 } else {
                     api.global_preferences.save({key: 'theme', value: theme.name}).then((data) => {
-                        notify.info(gettext('Default theme saved'));
+                        notify.info(t('Default theme saved'));
                         self.globalTheme = data;
                     });
                 }
             },
             removeTheme: function(theme) {
-                modal.confirm(gettext('Are you sure you want to remove this theme?'))
+                modal.confirm(t('Are you sure you want to remove this theme?'))
                     .then(() => api.themes.remove(angular.copy(theme)))
                     .then((message) => {
-                        notify.info(gettext('Theme "' + theme.label + '" removed.'));
+                        notify.info(t('Theme "{{name}}" removed.', {name: theme.label}));
                         loadThemes();
                     })
                     .catch((error) => {
                         if (error) {
-                            notify.error('An error occured. ' + error.data.error);
+                            notify.error(t('An error occurred. {{error}}', {error: error.data.error}));
                             loadThemes();
                         }
                     });
@@ -279,7 +278,7 @@ import listTpl from 'scripts/liveblog-themes/views/list.ng1';
                 self.selectedBlog = angular.copy(blog);
             },
             save: function() {
-                notify.info(gettext('Saving changes'));
+                notify.info(t('Saving changes'));
             },
             close: function() {
                 // return to blog list page
@@ -287,7 +286,7 @@ import listTpl from 'scripts/liveblog-themes/views/list.ng1';
             },
             uploadThemeFile: function(e) {
                 // show longer lasting message when uploading the theme, as on some situations it may take some time
-                const notificationId = notify.info(gettext('Uploading the theme, please wait...'), 120000);
+                const notificationId = notify.info(t('Uploading the theme, please wait...'), 120000);
 
                 api.themes.getUrl().then((url) => {
                     upload
@@ -299,7 +298,7 @@ import listTpl from 'scripts/liveblog-themes/views/list.ng1';
                         .then((response) => {
                             loadThemes().then(() => {
                                 notify.removeById(notificationId);
-                                notify.info(gettext('Theme uploaded and added'));
+                                notify.info(t('Theme uploaded and added'));
                             });
                         }, (error) => {
                             notify.removeById(notificationId);

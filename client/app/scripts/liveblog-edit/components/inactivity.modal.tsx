@@ -4,6 +4,7 @@ import ReactDOM from 'react-dom';
 import ModalContext from 'liveblog-common/components/modal/context';
 import withModalContext from 'liveblog-common/components/modal/withContext';
 import Modal from 'liveblog-common/components/modal/modal';
+import { t } from 'liveblog-common/i18n';
 
 interface IInactivityModalProps {
     onKeepWorking: () => void;
@@ -36,17 +37,17 @@ class InactivityModal extends React.Component<IInactivityModalProps> {
                             <button
                                 onClick={() => this.handleKeepWorking(closeModal)}
                                 className="btn btn--primary"
-                            >Keep working on it</button>
+                            >{t('Keep working on it')}</button>
 
                             <button
                                 onClick={() => this.handleSaveAndClose(closeModal)}
                                 className="btn btn--primary"
-                            >Save and Close</button>
+                            >{t('Save and Close')}</button>
 
                             <button
                                 onClick={() => this.handleClose(closeModal)}
                                 className="btn"
-                            >Close Without Saving</button>
+                            >{t('Close Without Saving')}</button>
                         </React.Fragment>
                     )}
                 </ModalContext.Consumer>
@@ -55,16 +56,14 @@ class InactivityModal extends React.Component<IInactivityModalProps> {
     }
 
     render() {
-        const bodyText = `
-            The current post has been inactive in the editor for some time so the warning message
-            of being edited by you has been removed. Please be careful about saving the post as
-            the work from other users in this post could get overwritten.`;
+        // eslint-disable-next-line max-len
+        const bodyText = t('The current post has been inactive in the editor for some time so the warning message of being edited by you has been removed. Please be careful about saving the post as the work from other users in this post could get overwritten.');
 
         const footerBtns = this.modalActions();
 
         return (
             <Modal
-                title="Inactivity Alert"
+                title={t('Inactivity Alert')}
                 modalClass="inactivity-modal"
                 body={bodyText}
                 footer={footerBtns}

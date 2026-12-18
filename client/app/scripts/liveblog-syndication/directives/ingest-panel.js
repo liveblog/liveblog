@@ -1,4 +1,5 @@
 import ingestPanelTpl from 'scripts/liveblog-syndication/views/ingest-panel.ng1';
+import {t} from 'liveblog-common/i18n';
 
 ingestPanel.$inject = [
     'IngestPanelActions',
@@ -25,10 +26,7 @@ export default function ingestPanel(
         },
         link: function(scope) {
             const handleError = function() {
-                notify.error(gettext(`
-                    An error has occurred.
-                    Please verify your API key.
-                `));
+                notify.error(t('An error has occurred. Please verify your API key.'));
 
                 IngestPanelActions.flushErrors();
             };

@@ -1,4 +1,4 @@
-<input ng-model="analyticsSearch.context_url" placeholder="Filter referrers">
+<input ng-model="analyticsSearch.context_url" placeholder="{{ 'Filter referrers' | translate }}">
 
 <!--  |  -->
 <div class="analytics-list">
@@ -8,11 +8,11 @@
       <div class="analytics-list-row-item orderby__button" ng-class="{
         'orderby__button--reverse': isReversePredicate('context_url'),
         'orderby__button--active' : predicate == 'context_url'
-      }" ng-click="order('context_url')">Blog referrer URL</div>
+      }" ng-click="order('context_url')" translate>Blog referrer URL</div>
       <div class="analytics-list-row-item orderby__button" ng-class="{
         'orderby__button--reverse': isReversePredicate('hits'),
         'orderby__button--active' : predicate == 'hits'
-      }" ng-click="order('hits')">Hit count</div>
+      }" ng-click="order('hits')" translate>Hit count</div>
     </div>
     <!-- Repeatable row -->
     <div ng-repeat="item in analytics._items | orderBy:predicate:reverse | filter:analyticsSearch | startFrom:currentPage*pageSize | limitTo:pageSize track by item._id" class="analytics-list-row">

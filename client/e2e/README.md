@@ -10,13 +10,15 @@ client/e2e/
 ├── fixtures/
 │   └── index.ts              # Auth fixtures (authenticatedPage, contributorPage, resetDb)
 ├── api/
-│   ├── client.ts             # ApiClient: base-prefixed get/post/delete, persona auth, exposed as the `api` fixture
-│   └── seed.ts               # User/tenant seeding helpers built on ApiClient
+│   ├── client.ts             # ApiClient: base-prefixed get/post/patch/delete, persona auth, exposed as the `api` fixture
+│   ├── seed.ts               # User/tenant seeding helpers built on ApiClient
+│   └── syndication.ts        # Loopback syndication helpers (the instance is its own producer and consumer)
 ├── pages/                    # Page objects — one file per feature area
 └── tests/
     ├── auth/
     ├── blogs/
     ├── editor/
+    ├── embed/
     ├── support/
     ├── syndication/
     ├── timeline/
@@ -65,6 +67,9 @@ SUPERDESK_URL=http://localhost:5002/api E2E_BASE_URL=http://localhost:9100 npx p
 
 ## Gotchas
 
+- **The backend needs `REGISTRATION_ENABLED=true`**: tenant seeding and the registration and Stripe specs sign up through `POST /api/register`, which answers 404 while the setting is off (its default). CI and `scripts/dev/up.sh` set it.
+- **Embed specs (`tests/embed/`) need `EMBED_PROTOCOL=http://` on the backend**: otherwise the embed calls the API over https and the page never reacts. CI sets it for the e2e job; locally, export it before starting honcho.
+
 - **Sir Trevor content race** — after loading an existing post into the editor, `.st-text-block` appears before content is populated. Always `waitFor({ hasText })` before interacting.
 - **Sequential saves** — notification-based waits resolve on the previous notification still in the DOM. Use `waitForResponse` set up before the click instead.
 - **`saveAsDraft` / `saveAsContribution`** — updating an existing post uses `PATCH`, not `POST`. The response filter must accept both.
@@ -72,3 +77,4 @@ SUPERDESK_URL=http://localhost:5002/api E2E_BASE_URL=http://localhost:9100 npx p
 - **`.scorecard-top` ambiguity** — renders in both the editor panel and timeline post previews. Always scope to `.panel--editor .scorecard-top`.
 - **AngularJS `reloadOnSearch: false`** — navigating to the same hash path with different query params does not re-run the controller. Navigate away first, then to the target URL with params.
 - **Poll clamping** — hours max 24, minutes max 60, enforced in `onChange`. `fill()` triggers the handler correctly.
+- **Syndication delivery specs**: `tests/syndication/delivery.spec.ts` and the ingest attach spec make the instance syndicate to itself through `SUPERDESK_URL`. They need the Celery worker running and at least 2 gunicorn workers: the consumer side calls the producer API inside its own request, so a single worker deadlocks until the gunicorn timeout.

@@ -1,4 +1,5 @@
 import consumerListItemTpl from 'scripts/liveblog-syndication/views/consumer-list-item.ng1';
+import {t} from 'liveblog-common/i18n';
 
 consumerList.$inject = ['api', 'notify', 'modal', '$http', 'config'];
 
@@ -20,7 +21,7 @@ export default function consumerList(api, notify, modal, $http, config) {
             scope.disable = function(e, consumerToRemove) {
                 e.stopPropagation();
 
-                modal.confirm(gettext('Are you sure you want to remove this consumer?'))
+                modal.confirm(t('Are you sure you want to remove this consumer?'))
                     .then(() => api.consumers.remove(consumerToRemove))
                     .then((result) => {
                         angular.forEach(scope.consumers, (consumer, i) => {
@@ -39,17 +40,18 @@ export default function consumerList(api, notify, modal, $http, config) {
             scope.updateApiKey = function(e, consumer) {
                 e.stopPropagation();
 
-                modal.confirm(gettext('When refreshing the API key, please be\n' +
-                    'aware that syndication will fail, until the new key has been\n' +
-                    'copied to the consumer instance! Are you sure you want to refresh\n' +
-                    'the API key?'))
+                /* eslint-disable max-len */
+                modal.confirm(t(
+                    'When refreshing the API key, please be aware that syndication will fail, until the new key has been copied to the consumer instance! Are you sure you want to refresh the API key?'
+                ))
+                /* eslint-enable max-len */
                     .then(() => api.save('consumers', consumer, {api_key: ''}))
                     .then((result) => {
-                        notify.success(gettext('api key updated.'));
+                        notify.success(t('API key updated.'));
                     })
                     .catch((err) => {
                         if (err) {
-                            notify.error(err.data._error.message || 'Fatal error');
+                            notify.error(err.data._error.message || t('Fatal error!'));
                         }
                     });
             };
@@ -77,9 +79,9 @@ export default function consumerList(api, notify, modal, $http, config) {
 
                             scope.$apply(() => {
                                 if (consumer.webhook_enabled) {
-                                    notify.success(gettext(`${consumer.name} is online`));
+                                    notify.success(t('{{name}} is online', {name: consumer.name}));
                                 } else {
-                                    notify.error(gettext(`${consumer.name} is offline`));
+                                    notify.error(t('{{name}} is offline', {name: consumer.name}));
                                 }
                             });
                         }

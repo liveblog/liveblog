@@ -25,37 +25,22 @@
                         </figure>
                         <div class="content" ng-if="notification.name == 'notify'">
                             <time sd-datetime data-date="notification._created"></time>
-                            <p class="text"><b>{{:: notification.user_name }}</b> <span translate>commented on</span> <i><a ng-href="#/authoring/{{ notification.item }}?_id={{ notification.item }}&comments={{ notification.data.comment_id }}" title="{{ notification.item_slugline }}">{{ :: notification.item_slugline }}</a></i>:<br>{{:: notification.data.comment }}</p>
+                            <p class="text"><span translate translate-comment="Keep the HTML tags and the {{ }} expressions unchanged, translate only the words around them."><b>{{:: notification.user_name }}</b> commented on <i><a ng-href="#/authoring/{{ notification.item }}?_id={{ notification.item }}&amp;comments={{ notification.data.comment_id }}" title="{{ notification.item_slugline }}">{{ :: notification.item_slugline }}</a></i>:</span><br>{{:: notification.data.comment }}</p>
                         </div>
                         <div class="content" ng-if="notification.name == 'user:mention'">
                             <time sd-datetime data-date="notification._created"></time>
-                            <p class="text"><b>{{:: notification.user_name }}</b> <span translate>mentioned you</span> <i>
-                                <a title="{{ notification.item_slugline }}" ng-click="openArticle(notification)">
-                                    {{:: notification.item_slugline}}
-                                </a></i>:<br>{{:: notification.data.comment }}</p>
+                            <p class="text"><span translate translate-comment="Keep the HTML tags and the {{ }} expressions unchanged, translate only the words around them."><b>{{:: notification.user_name }}</b> mentioned you in <i><a title="{{ notification.item_slugline }}" ng-click="openArticle(notification)">{{ :: notification.item_slugline }}</a></i>:</span><br>{{:: notification.data.comment }}</p>
                         </div>
                         <div class="content" ng-if="notification.name == 'liveblog:request'">
                             <time sd-datetime data-date="notification._created"></time>
                             <p class="text">
-                                <b>{{:: notification.user_name }}</b>
-                                <span translate>request access to </span>
-                                <i>
-                                    <a ng-href="#/liveblog/settings/{{ notification.item }}?tab=team" title="{{:: notification.data.item_slugline }}">
-                                    {{:: notification.data.item_slugline }}
-                                    </a>
-                                </i>
+                                <span translate translate-comment="Keep the HTML tags and the {{ }} expressions unchanged, translate only the words around them."><b>{{:: notification.user_name }}</b> requested access to <i><a ng-href="#/liveblog/settings/{{ notification.item }}?tab=team" title="{{:: notification.data.item_slugline }}">{{:: notification.data.item_slugline }}</a></i></span>
                             </p>
                         </div>
                         <div class="content" ng-if="notification.name == 'liveblog:add'">
                             <time sd-datetime data-date="notification._created"></time>
                             <p class="text">
-                                <b>{{:: notification.user_name }}</b>
-                                <span translate>added you as a member to </span>
-                                <i>
-                                    <a ng-href="#/liveblog/edit/{{ notification.item }}?panel=editor" title="{{:: notification.data.item_slugline }}">
-                                    {{:: notification.data.item_slugline }}
-                                    </a>
-                                </i>
+                                <span translate translate-comment="Keep the HTML tags and the {{ }} expressions unchanged, translate only the words around them."><b>{{:: notification.user_name }}</b> added you as a member of <i><a ng-href="#/liveblog/edit/{{ notification.item }}?panel=editor" title="{{:: notification.data.item_slugline }}">{{:: notification.data.item_slugline }}</a></i></span>
                             </p>
                         </div>
                         <div class="content"

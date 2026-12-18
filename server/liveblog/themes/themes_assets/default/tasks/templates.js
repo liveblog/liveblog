@@ -23,7 +23,7 @@ const precompileParentTemplates = (theme, nunjucksEnv) => {
 
   return () => {
     // return if amp theme or if not extends another theme
-    if (!theme.extends || theme.ampTheme) return;
+    if (!theme.extends || theme.ampTheme) return Promise.resolve();
 
     var prefixOptions = {
       env: nunjucksEnv,
@@ -61,9 +61,9 @@ const precompileThemeTemplates = (theme, nunjucksEnv) => {
   let paths = discoverThemePaths(theme, suffix, flat);
 
   return () => {
-    if (theme.ampTheme) return;
+    if (theme.ampTheme) return Promise.resolve();
 
-    gulp.src(paths.reverse())
+    return gulp.src(paths.reverse())
       .pipe(plugins.nunjucks.precompile({ env: nunjucksEnv }))
       .pipe(plugins.concat(`${theme.name}-${constants.TEMPLATES_SUFFIX}`))
       .pipe(gulp.dest(`./${constants.PRE_BUNDLE_DIR}`))

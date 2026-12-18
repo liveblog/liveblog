@@ -55,8 +55,9 @@ class MigrateTenancyCommand(superdesk.Command):
     left alone, so the command can be re-run; with several tenants it only asks
     for `--tenant-id` while unassigned documents remain.
 
-    Run it before the upgraded API is reachable: `/api/register` is public and
-    creates a tenant, and a lone tenant is adopted as the migration target.
+    Run it before the upgraded API is reachable: with REGISTRATION_ENABLED on,
+    `/api/register` is public and creates a tenant, and a lone tenant is adopted
+    as the migration target.
 
     Example:
     ::

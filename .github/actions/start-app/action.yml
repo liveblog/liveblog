@@ -14,7 +14,7 @@ runs:
       run: |
         python app_init_elastic.py
         python manage.py app:initialize_data
-        python manage.py users:create -u admin -p admin -fn Admin -ln Admin -e 'admin@example.com' --admin
+        python manage.py tenants:create -u admin -p admin -fn Admin -ln Admin -e 'admin@example.com' --name CI
         python manage.py register_local_themes
         python manage.py register_bloglist
 

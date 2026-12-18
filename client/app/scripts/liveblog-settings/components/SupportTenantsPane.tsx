@@ -11,9 +11,10 @@ import {
     fetchTenantUsers,
     startImpersonation,
 } from '../../liveblog-impersonation/impersonation';
+import { t } from '../../liveblog-common/i18n';
+import { useLanguage } from '../../liveblog-common/i18n/react';
 
 interface IProps {
-    gettext: (text: string) => string;
     onError: (message: string) => void;
 }
 
@@ -22,7 +23,8 @@ interface IBillingBadge {
     modifier: string;
 }
 
-const SupportTenantsPane: React.FunctionComponent<IProps> = ({ gettext, onError }) => {
+const SupportTenantsPane: React.FunctionComponent<IProps> = ({ onError }) => {
+    useLanguage();
     const [tenants, setTenants] = useState<ITenant[]>([]);
     const [loading, setLoading] = useState(true);
     const [filterText, setFilterText] = useState('');
@@ -55,7 +57,7 @@ const SupportTenantsPane: React.FunctionComponent<IProps> = ({ gettext, onError 
                 })
                 .catch(() => {
                     if (seq === requestSeq.current) {
-                        onError(gettext('Could not load tenants.'));
+                        onError(t('Could not load tenants.'));
                     }
                 })
                 .then(() => {
@@ -95,7 +97,7 @@ const SupportTenantsPane: React.FunctionComponent<IProps> = ({ gettext, onError 
             .catch(() => {
                 if (seq === detailSeq.current) {
                     setDetailFailed(true);
-                    onError(gettext('Could not load tenant details.'));
+                    onError(t('Could not load tenant details.'));
                 }
             })
             .then(() => {
@@ -112,7 +114,7 @@ const SupportTenantsPane: React.FunctionComponent<IProps> = ({ gettext, onError 
             })
             .catch(() => {
                 if (seq === detailSeq.current) {
-                    onError(gettext('Could not load the users of this tenant.'));
+                    onError(t('Could not load the users of this tenant.'));
                 }
             })
             .then(() => {
@@ -129,29 +131,33 @@ const SupportTenantsPane: React.FunctionComponent<IProps> = ({ gettext, onError 
         const value = (status || '').toLowerCase();
 
         if (value === 'active' || value === 'trialing') {
-            return { label: gettext('active'), modifier: 'healthy' };
+            return { label: t('Subscription active'), modifier: 'healthy' };
         }
 
         if (value === 'past_due') {
-            return { label: gettext('past due'), modifier: 'warning' };
+            return { label: t('Subscription past due'), modifier: 'warning' };
         }
 
-        if (value === 'expired' || value === 'canceled' || value === 'cancelled') {
-            return { label: value, modifier: 'danger' };
+        if (value === 'expired') {
+            return { label: t('Subscription expired'), modifier: 'danger' };
         }
 
-        return { label: gettext('unknown'), modifier: 'unknown' };
+        if (value === 'canceled' || value === 'cancelled') {
+            return { label: t('Subscription canceled'), modifier: 'danger' };
+        }
+
+        return { label: t('Subscription status unknown'), modifier: 'unknown' };
     };
 
     // A null reason means impersonation is allowed; a string is the tooltip
     // explaining why the button is disabled. Single source per rule.
     const userDisabledReason = (user: ITenantUser): string | null => {
         if (!user.is_active) {
-            return gettext('This user is inactive');
+            return t('This user is inactive');
         }
 
         if (user.needs_activation) {
-            return gettext('This user has not been activated yet');
+            return t('This user has not been activated yet');
         }
 
         return null;
@@ -165,7 +171,7 @@ const SupportTenantsPane: React.FunctionComponent<IProps> = ({ gettext, onError 
         owner: ITenantOwner | null, ownerUser: ITenantUser | null
     ): string | null => {
         if (!owner) {
-            return gettext('This tenant has no owner assigned');
+            return t('This tenant has no owner assigned');
         }
 
         if (ownerUser) {
@@ -174,7 +180,7 @@ const SupportTenantsPane: React.FunctionComponent<IProps> = ({ gettext, onError 
 
         // Owner exists but the full record is not available (users still
         // loading, or not returned); disable, with no tooltip while loading.
-        return usersLoading ? '' : gettext('The owner account could not be loaded');
+        return usersLoading ? '' : t('The owner account could not be loaded');
     };
 
     const impersonate = (user: IImpersonationUser) => {
@@ -186,16 +192,16 @@ const SupportTenantsPane: React.FunctionComponent<IProps> = ({ gettext, onError 
 
         startImpersonation(user).catch((error) => {
             setImpersonating(false);
-            onError(error.message || gettext('Impersonation failed.'));
+            onError(error.message || t('Impersonation failed.'));
         });
     };
 
     const userStatus = (user: ITenantUser): string => {
         if (!user.is_active) {
-            return gettext('inactive');
+            return t('inactive');
         }
 
-        return user.needs_activation ? gettext('pending activation') : gettext('active');
+        return user.needs_activation ? t('pending activation') : t('active');
     };
 
     const statusModifier = (user: ITenantUser): string => {
@@ -242,7 +248,7 @@ const SupportTenantsPane: React.FunctionComponent<IProps> = ({ gettext, onError 
                     <span className="support-tenants__user-name">
                         {user.display_name}
                         {user.is_owner && (
-                            <span className="label label-info">{gettext('Owner')}</span>
+                            <span className="label label-info">{t('Owner')}</span>
                         )}
                     </span>
                     <span className="support-tenants__user-email">{user.email}</span>
@@ -256,7 +262,7 @@ const SupportTenantsPane: React.FunctionComponent<IProps> = ({ gettext, onError 
                     title={reason || ''}
                     onClick={() => impersonate(user)}
                 >
-                    {gettext('Impersonate')}
+                    {t('Impersonate')}
                 </button>
             </li>
         );
@@ -264,12 +270,12 @@ const SupportTenantsPane: React.FunctionComponent<IProps> = ({ gettext, onError 
 
     const renderUsersList = () => {
         if (usersLoading) {
-            return <div className="loading-indicator"><span>{gettext('loading')}</span></div>;
+            return <div className="loading-indicator"><span>{t('loading')}</span></div>;
         }
 
         if (users.length === 0) {
             return (
-                <div className="support-tenants__muted">{gettext('This tenant has no users')}</div>
+                <div className="support-tenants__muted">{t('This tenant has no users')}</div>
             );
         }
 
@@ -291,7 +297,7 @@ const SupportTenantsPane: React.FunctionComponent<IProps> = ({ gettext, onError 
         <div className="support-tenants__coming-soon">
             <span className="support-tenants__coming-soon-label">{label}</span>
             <span className="support-tenants__badge support-tenants__badge--soon">
-                {gettext('Coming soon')}
+                {t('Coming soon')}
             </span>
         </div>
     );
@@ -317,52 +323,52 @@ const SupportTenantsPane: React.FunctionComponent<IProps> = ({ gettext, onError 
                             </span>
                         ) : (
                             <span className="support-tenants__muted">
-                                {gettext('No owner assigned')}
+                                {t('No owner assigned')}
                             </span>
                         )}
                     </div>
                     <div className="support-tenants__detail-created">
-                        {gettext('Created')}: {shortDate(tenant._created)}
+                        {t('Created: {{date}}', { date: shortDate(tenant._created) })}
                     </div>
                 </header>
 
                 <section className="support-tenants__section">
-                    <h4 className="support-tenants__section-title">{gettext('Plan & billing')}</h4>
+                    <h4 className="support-tenants__section-title">{t('Plan & billing')}</h4>
                     <dl className="support-tenants__fields">
-                        {renderField(gettext('Subscription'), tenant.subscription_level)}
+                        {renderField(t('Subscription'), tenant.subscription_level)}
                         {renderField(
-                            gettext('Billing status'),
+                            t('Billing status'),
                             <span className={'support-tenants__badge support-tenants__badge--' + badge.modifier}>
                                 {badge.label}
                             </span>
                         )}
-                        {renderField(gettext('Plan expires'), shortDate(billing.plan_expires_at))}
-                        {renderField(gettext('Stripe customer'), billing.stripe_customer_id || '-')}
+                        {renderField(t('Plan expires'), shortDate(billing.plan_expires_at))}
+                        {renderField(t('Stripe customer'), billing.stripe_customer_id || '-')}
                     </dl>
                 </section>
 
                 <section className="support-tenants__section">
-                    <h4 className="support-tenants__section-title">{gettext('Usage')}</h4>
+                    <h4 className="support-tenants__section-title">{t('Usage')}</h4>
                     <div className="support-tenants__stats">
                         <div className="support-tenants__stat">
                             <span className="support-tenants__stat-value">{stats.blogs_count}</span>
-                            <span className="support-tenants__stat-label">{gettext('Blogs')}</span>
+                            <span className="support-tenants__stat-label">{t('Blogs')}</span>
                         </div>
                         <div className="support-tenants__stat">
                             <span className="support-tenants__stat-value">{stats.users_count}</span>
-                            <span className="support-tenants__stat-label">{gettext('Users')}</span>
+                            <span className="support-tenants__stat-label">{t('Users')}</span>
                         </div>
                     </div>
                 </section>
 
                 <section className="support-tenants__section">
-                    <h4 className="support-tenants__section-title">{gettext('Insights')}</h4>
-                    {renderComingSoon(gettext('Pageviews'))}
-                    {renderComingSoon(gettext('Last activity'))}
+                    <h4 className="support-tenants__section-title">{t('Insights')}</h4>
+                    {renderComingSoon(t('Pageviews'))}
+                    {renderComingSoon(t('Last activity'))}
                 </section>
 
                 <section className="support-tenants__section support-tenants__actions">
-                    <h4 className="support-tenants__section-title">{gettext('Actions')}</h4>
+                    <h4 className="support-tenants__section-title">{t('Actions')}</h4>
                     <button
                         type="button"
                         className="btn btn--primary"
@@ -371,10 +377,10 @@ const SupportTenantsPane: React.FunctionComponent<IProps> = ({ gettext, onError 
                         title={ownerReason || ''}
                         onClick={() => ownerUser && impersonate(ownerUser)}
                     >
-                        {gettext('Impersonate owner')}
+                        {t('Impersonate owner')}
                     </button>
                     <div className="support-tenants__users" data-testid="tenant-users-list">
-                        <h5 className="support-tenants__section-title">{gettext('Users')}</h5>
+                        <h5 className="support-tenants__section-title">{t('Users')}</h5>
                         {renderUsersList()}
                     </div>
                 </section>
@@ -384,13 +390,13 @@ const SupportTenantsPane: React.FunctionComponent<IProps> = ({ gettext, onError 
 
     const renderDetailContent = () => {
         if (detailLoading) {
-            return <div className="loading-indicator"><span>{gettext('loading')}</span></div>;
+            return <div className="loading-indicator"><span>{t('loading')}</span></div>;
         }
 
         if (detailFailed || detail == null) {
             return (
                 <div className="support-tenants__placeholder">
-                    <span>{gettext('Could not load tenant details.')}</span>
+                    <span>{t('Could not load tenant details.')}</span>
                 </div>
             );
         }
@@ -402,7 +408,7 @@ const SupportTenantsPane: React.FunctionComponent<IProps> = ({ gettext, onError 
         if (selectedId == null) {
             return (
                 <div className="support-tenants__placeholder">
-                    <span>{gettext('Select a tenant')}</span>
+                    <span>{t('Select a tenant')}</span>
                 </div>
             );
         }
@@ -422,18 +428,18 @@ const SupportTenantsPane: React.FunctionComponent<IProps> = ({ gettext, onError 
                         type="text"
                         className="support-tenants__filter"
                         data-testid="tenants-filter"
-                        placeholder={gettext('Filter by tenant, organization, or user email')}
+                        placeholder={t('Filter by tenant, organization, or user email')}
                         value={filterText}
                         onChange={(event) => setFilterText(event.target.value)}
                     />
                 </div>
                 {loading ? (
-                    <div className="loading-indicator"><span>{gettext('loading')}</span></div>
+                    <div className="loading-indicator"><span>{t('loading')}</span></div>
                 ) : (
                     <div data-testid="support-tenants-list" className="support-tenants__list">
                         {tenants.map((tenant) => renderTenantRow(tenant))}
                         {tenants.length === 0 && (
-                            <div className="support-tenants__empty">{gettext('No tenants found')}</div>
+                            <div className="support-tenants__empty">{t('No tenants found')}</div>
                         )}
                     </div>
                 )}
@@ -446,7 +452,7 @@ const SupportTenantsPane: React.FunctionComponent<IProps> = ({ gettext, onError 
 };
 
 const renderSupportTenantsPane = (element: HTMLElement, props: IProps) => {
-    ReactDOM.render(<SupportTenantsPane gettext={props.gettext} onError={props.onError} />, element);
+    ReactDOM.render(<SupportTenantsPane onError={props.onError} />, element);
 };
 
 const unmountSupportTenantsPane = (element: HTMLElement) => {

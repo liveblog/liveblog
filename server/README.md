@@ -46,7 +46,7 @@ $ fig up
 To create user you can run that command (it will start container instance for command execution and start depended service if needed):
 
 ```sh
-fig run api python3 manage.py users:create -u admin -p admin -e "admin@example.com" --admin
+fig run api python3 manage.py tenants:create -u admin -p admin -e "admin@example.com" -fn Admin -ln Admin --name Local
 ```
 
 To rebuild container (ie in case of changes to environment or dependencies):
@@ -99,8 +99,8 @@ This will give you list of available commands.
 
 ### Creating admin user
 
-This command will create an administrator user.
+This command will create a tenant and its administrator user. Re-running it once the user exists with a tenant changes nothing. It fails when the user exists without a tenant (assign one with `liveblog:migrate_tenancy`) or when a tenant with that name exists but the user does not.
 
 ```sh
-$ python manage.py users:create -u <username> -p <password> -e <email>
+$ python manage.py tenants:create -u <username> -p <password> -e <email> -fn <first name> -ln <last name> --name <tenant name>
 ```

@@ -23,6 +23,11 @@ def step_billing_is_required(context):
     context.app.config["STRIPE_BILLING_REQUIRED"] = True
 
 
+@given("billing is not required")
+def step_billing_is_not_required(context):
+    context.app.config["STRIPE_BILLING_REQUIRED"] = False
+
+
 @given("billing is not configured")
 def step_billing_is_not_configured(context):
     context.app.config["STRIPE_SECRET_KEY"] = None

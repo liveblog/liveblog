@@ -1,4 +1,5 @@
 import consumerEditFormTpl from 'scripts/liveblog-syndication/views/consumer-edit-form.ng1';
+import {t} from 'liveblog-common/i18n';
 
 consumerEdit.$inject = ['api', 'notify', 'lodash', 'superdesk'];
 
@@ -64,20 +65,20 @@ export default function consumerEdit(api, notify, _, superdesk) {
 
                 apiQuery
                     .then((result) => {
-                        const successMsg = gettext('Consumer saved.');
+                        const successMsg = t('Consumer saved.');
 
                         notify.success(successMsg);
                         scope.onsave({consumer: result});
                     })
                     .catch((err) => {
-                        const errorMsg = gettext('Fatal error!');
+                        const errorMsg = t('Fatal error!');
 
                         if (_.has(err.data, '_issues')) {
                             Object.keys(err.data._issues).forEach((key) => {
                                 let issue = err.data._issues[key];
 
                                 if (typeof issue === 'object' && issue.unique === 1) {
-                                    issue = gettext('The selected field value is not unique.');
+                                    issue = t('The selected field value is not unique.');
                                 }
 
                                 scope.consumerForm[key].issue = issue;

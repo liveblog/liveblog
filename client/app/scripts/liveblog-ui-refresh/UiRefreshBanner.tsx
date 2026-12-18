@@ -1,4 +1,6 @@
 import React, { useEffect, useReducer } from 'react';
+import { t } from 'liveblog-common/i18n';
+import { useLanguage } from 'liveblog-common/i18n/react';
 import {
     dismissUiRefreshBanner,
     isUiRefreshBannerDismissed,
@@ -9,12 +11,10 @@ import {
 
 import './ui-refresh-banner.scss';
 
-interface IProps {
-    gettext: (text: string) => string;
-}
-
-export const UiRefreshBanner: React.FunctionComponent<IProps> = ({ gettext }) => {
+export const UiRefreshBanner: React.FunctionComponent = () => {
     const [, rerender] = useReducer((x: number) => x + 1, 0);
+
+    useLanguage();
 
     useEffect(() => onUiRefreshChange(rerender), []);
 
@@ -25,8 +25,8 @@ export const UiRefreshBanner: React.FunctionComponent<IProps> = ({ gettext }) =>
     return (
         <div className="ui-refresh-banner" role="region" data-testid="ui-refresh-banner">
             <div className="ui-refresh-banner__copy">
-                <strong>{gettext('Liveblog has a new look')}</strong>
-                <span>{gettext('Try the refreshed interface. You can switch back any time from the Help menu.')}</span>
+                <strong>{t('Liveblog has a new look')}</strong>
+                <span>{t('Try the refreshed interface. You can switch back any time from the Help menu.')}</span>
             </div>
             <div className="ui-refresh-banner__actions">
                 <button
@@ -35,7 +35,7 @@ export const UiRefreshBanner: React.FunctionComponent<IProps> = ({ gettext }) =>
                     data-testid="ui-refresh-try"
                     onClick={() => setUiRefreshEnabled(true)}
                 >
-                    {gettext('Try it')}
+                    {t('Try it')}
                 </button>
                 <button
                     type="button"
@@ -43,7 +43,7 @@ export const UiRefreshBanner: React.FunctionComponent<IProps> = ({ gettext }) =>
                     data-testid="ui-refresh-dismiss"
                     onClick={dismissUiRefreshBanner}
                 >
-                    {gettext('Not now')}
+                    {t('Not now')}
                 </button>
             </div>
         </div>

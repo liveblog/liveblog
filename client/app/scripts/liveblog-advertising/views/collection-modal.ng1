@@ -7,7 +7,7 @@
         <div class="item-creation">
             <fieldset>
                 <div class="sd-line-input">
-                    <label class="sd-line-input__label translate" translate>Collection Name<span class="ft-alert" ng-if="notValidName(collection, collections)">{{ notValidName(collection, collections) }}</span></label>
+                    <label class="sd-line-input__label translate" ><span translate>Collection Name</span><span class="ft-alert" ng-if="notValidName(collection, collections)">{{ notValidName(collection, collections) }}</span></label>
                     <input class="sd-line-input__input" type="text"  ng-model="collection.name" maxlength="24" required>
                     <div sd-character-count data-item="collection.name" data-limit="24" class="sd-line-input__char-count">00/24</div>
                 </div>

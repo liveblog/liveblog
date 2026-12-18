@@ -1,4 +1,5 @@
 import incomingSyndicationTpl from 'scripts/liveblog-syndication/views/incoming-syndication.ng1';
+import {t} from 'liveblog-common/i18n';
 
 incomingSyndication.$inject = [
     '$routeParams',
@@ -46,7 +47,7 @@ export default function incomingSyndication(
             };
 
             scope.askRemove = function(post) {
-                modal.confirm(gettext('Are you sure you want to delete the post?'))
+                modal.confirm(t('Are you sure you want to delete the post?'))
                     .then(() => {
                         IncomingSyndicationActions
                             .destroy(post);

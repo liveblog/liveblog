@@ -1,23 +1,23 @@
 <!-- bandwidth threshhold reached  -->
-<p ng-if="bandwidthUsageAlert" class="bandwidth-alert">
+<p ng-if="bandwidthUsageAlert" class="bandwidth-alert" translate>
     Warning: You have used {{ bandwidthPercentage }}% of your allocated bandwidth. Please contact your admin.
 </p>
 
 <div class="subnav">
     <div class="subnav__sliding-toolbar" ng-show="bulkActions">
         <div class="sliding-toolbar__inner">
-            <a class="btn" ng-click="bulkActionCancel()">Cancel</a>
-            <span class="sliding-toolbar__info-text">{{bulkActions}} item(s) selected</span>
+            <a class="btn" ng-click="bulkActionCancel()" translate>Cancel</a>
+            <span class="sliding-toolbar__info-text" translate translate-n="bulkActions" translate-plural="{{$count}} items selected">{{$count}} item selected</span>
         </div>
 
-        <a class="btn btn--primary" ng-click="preBulkAction(activeState)">{{activeState.name == 'active' ? 'Archive' : 'Activate'}}</a>
+        <a class="btn btn--primary" ng-click="preBulkAction(activeState)">{{activeState.name == 'active' ? ('Archive' | translate) : ('Activate' | translate)}}</a>
 
         <a class="btn btn--alert" ng-if="activeState.name === 'deleted'" ng-click="askDestroyBlog()">
-            <i class="icon-trash"></i>Delete Permanently
+            <i class="icon-trash"></i><span translate>Delete Permanently</span>
         </a>
 
         <a class="btn btn--alert" ng-if="activeState.name !== 'deleted'"  ng-click="askRemoveBlog()">
-            <i class="icon-trash"></i>Delete
+            <i class="icon-trash"></i><span translate>Delete</span>
         </a>
     </div>
 
@@ -26,12 +26,12 @@
             <i class="icon-th-large"></i>
         </button>
         <ul class="nav nav-tabs" >
-            <li ng-class="{active: activeState === state}" ng-repeat="state in states"><button ng-click="changeState(state)" translate>{{ ::state.text }}</button></li>
+            <li ng-class="{active: activeState === state}" ng-repeat="state in states"><button ng-click="changeState(state)">{{ ::state.text | translate }}</button></li>
         </ul>
     </div>
     <div class="subnav__stretch-bar"></div>
     <div class="subnav__button-stack--square-buttons" ng-if="isUserAllowedToCreateABlog();">
-        <button class="navbtn sd-create-btn" ng-click="openNewBlog();" title="{{ 'Create Blog' | translate }}">
+        <button class="navbtn sd-create-btn" ng-click="openNewBlog();" title="{{ 'Create blog' | translate }}">
             <i class="svg-icon-plus"></i>
             <span class="circle"></span>
         </button>
@@ -94,12 +94,12 @@
                 class="btn btn--primary btn-large"
                 ng-click="openNewBlog();">
                 <i class="svg-icon-add inverse"></i>
-                <span class="title" translate>Create a Blog</span>
+                <span class="title" translate>Create blog</span>
             </button>
         </div>
 
         <div ng-if="blogs._meta.total >= 0 && activeState.code === 'deleted'" class="empty-state">
-            <div translate class="alert alert-warning">Blogs show the time remaininig before deletion. After that time, they will be permanently deleted.</div>
+            <div translate class="alert alert-warning">Blogs show the time remaining before deletion. After that time, they will be permanently deleted.</div>
         </div>
 
         <!-- LIST VIEW -->
@@ -109,11 +109,11 @@
                     ng-click="isUserAllowedToOpenBlog(blog) ? edit(blog): openAccessRequest(blog)"
                     ng-class="{'can-access': isUserAllowedToOpenBlog(blog)}">
                     <td class="content">
-                        <h3>{{ ::blog.title }} <small>by {{ ::blog.original_creator | username }}</small></h3>
+                        <h3>{{ ::blog.title }} <small translate translate-params-user="blog.original_creator | username | i18nParam">by {{user}}</small></h3>
                         <div class="description">{{ ::blog.description | htmlToPlaintext }}</div>
-                        <div class="time visible-phone">
-                            {{ ::'Created' | translate}} {{ ::blog._created | reldate }},
-                            {{ ::'updated' | translate }} {{ ::blog._updated | reldate }}.
+                        <div class="time visible-phone" translate translate-params-created="blog._created | reldate | i18nParam"
+                            translate-params-updated="blog._updated | reldate | i18nParam">
+                            Created {{created}}, updated {{updated}}.
                         </div>
                     </td>
                 </tr>
@@ -135,35 +135,35 @@
                 </div>
                 <div class="footer">
                     <dl>
-                        <dt>{{ ::'Blog owner' | translate }}:</dt>
+                        <dt>{{ ::'Blog owner:' | translate }}</dt>
                         <dd>{{ ::blog.original_creator | username }}</dd>
-                        <dt ng-if="isAdmin()">{{ ::'Theme' | translate }}:</dt>
+                        <dt ng-if="isAdmin()">{{ ::'Theme:' | translate }}</dt>
                         <dd ng-if="isAdmin()">{{ ::blog.blog_preferences.theme }}</dd>
-                        <dt>{{ ::'Created' | translate}}:</dt>
+                        <dt>{{ ::'Created:' | translate }}</dt>
                         <dd><time datetime="{{ blog._created}}"><span ng-bind-html="blog._created | reldateAutoUpdate"></span></time></dd>
-                        <dt>{{ ::'No. of Posts' | translate }}:</dt>
+                        <dt>{{ ::'No. of Posts:' | translate }}</dt>
                         <dd>{{ ::blog.total_posts }}</dd>
                         <dl>
-                        <dt> {{ :: 'Last updated' | translate }}:</dt>
+                        <dt> {{ :: 'Last updated:' | translate }}</dt>
                         <dd><time datetime="{{ blog._updated}}"><span ng-bind-html="blog._updated | reldateAutoUpdate"></span></time></dd>
-                        <dt> {{ :: 'Last posted' | translate }}:</dt>
+                        <dt> {{ :: 'Last posted:' | translate }}</dt>
                         <dd><time datetime="{{ blog.last_created_post._updated}}"><span ng-bind-html="blog.last_created_post._updated | reldateAutoUpdate"></span></time></dd>
-                        <dd ng-if="blog.posts_count == 0"> No posts yet</dd>
-                        <dt> {{ :: 'Syndication' | translate }}:</dt>
+                        <dd ng-if="blog.posts_count == 0" translate>No posts yet</dd>
+                        <dt> {{ :: 'Syndication:' | translate }}</dt>
                         <dd>
                         <div ng-if="blog.syndication_enabled" class="state-label state-published state-label--no-float" translate>Syndicatable</div>
                         <div ng-if="!blog.syndication_enabled" translate>OFF</div>
                         </dd>
-                        <dt> {{ :: 'Market' | translate }}:</dt>
+                        <dt> {{ :: 'Market:' | translate }}</dt>
                         <dd>
                         <div ng-if="blog.market_enabled" class="state-label state-published state-label--no-float" translate>PUBLIC</div>
                         <div ng-if="!blog.market_enabled" translate>PRIVATE</div>
                         </dd>
                         <dt ng-if="blog.blog_status == 'deleted'" class="text-red">
-                            {{ ::'To be deleted' | translate }}:
+                            {{ ::'To be deleted:' | translate }}
                         </dt>
                         <dd ng-if="blog.blog_status == 'deleted'" class="text-red">
-                            <span ng-html-bind="::blog.delete_not_before | reldateAutoUpdate"></span>
+                            <span>{{ ::blog.delete_not_before | reldate }}</span>
                         </dd>
                     </dl>
                 </div>
@@ -184,7 +184,7 @@
             </ul>
             <br />
             <p translate>To archive a blog, go to blog settings and change the blog status from “active” to “archived.”</p>
-            <p translate>Want to upgrade to a plan more suitable to your needs? Email us at <a href="{{mailto}}">upgrade@liveblog.pro</a> and tell us when and how we can best contact you to take your order.</p>
+            <p translate translate-params-mailto="mailto">Want to upgrade to a plan more suitable to your needs? Email us at <a href="{{mailto}}">upgrade@liveblog.pro</a> and tell us when and how we can best contact you to take your order.</p>
         </div>
     </div>
 
@@ -197,14 +197,14 @@
             <textarea class="form-control" rows="6" readonly="readonly" select-text-on-click>{{ bloglistEmbed }}</textarea>
         </div>
         <div class="modal__footer">
-            <button class="btn" ng-click="cancelEmbed()">Close</button>
+            <button class="btn" ng-click="cancelEmbed()" translate>Close</button>
         </div>
     </div>
 
     <div sd-modal="" data-model="newBlogModalActive" class="modal--large modal--tabs">
         <div class="modal__header">
             <button class="modal__close pull-right" ng-click="cancelCreate()"><i class="icon-close-small"></i></button>
-            <h3 class="modal__heading" translate>Create New Blog</h3>
+            <h3 class="modal__heading" translate>Create blog</h3>
         </div>
         <div class="modal__body">
             <form ng-submit="createBlog()" name="createBlogForm">
@@ -223,11 +223,11 @@
                     <div data-title="Details" ng-if="creationStep === 'Details'" class="modal__body-content">
                         <fieldset>
                             <div class="sd-line-input">
-                                <label class="sd-line-input__label translate">Blog title</label>
+                                <label class="sd-line-input__label" translate>Blog title</label>
                                 <input class="sd-line-input__input" type="text" ng-model="newBlog.title" required ng-keydown="handleKeyDown($event, 'goToTeamTab')">
                             </div>
                             <div class="sd-line-input">
-                                <label class="sd-line-input__label translate">Blog description</label>
+                                <label class="sd-line-input__label" translate>Blog description</label>
                                 <input class="sd-line-input__input" type="text"  ng-model="newBlog.description">
                             </div>
 
@@ -292,14 +292,14 @@
                     <div data-title="Team" ng-if="creationStep === 'Team'" class="team_settings modal__body-content">
                         <div>
                             <div ng-if="hasReachedMembersLimit()">
-                            <h3>Sorry.</h3>
-                            <p>You have reached the maximum number of team members for this blog. You can either:</p>
+                            <h3 translate>Sorry</h3>
+                            <p translate>You have reached the maximum number of team members for this blog. You can either:</p>
                             <ul>
-                                <li>1. Unassign a team member from one of your active blogs or</li>
-                                <li>2. Subscribe to a bigger plan.</li>
+                                <li translate>1. Unassign a team member from one of your active blogs or</li>
+                                <li translate>2. Subscribe to a bigger plan.</li>
                             </ul>
-                            <p>To unassign a team member from this blog, simply move your mouse above the below users and click on the X.</p>
-                            <p>Want to upgrade to a plan more suitable to your needs? Email us at <a href="{{settings.mailto}}">upgrade@liveblog.pro</a> and tell us when and how we can best contact you to take your order.</p>
+                            <p translate>To unassign a team member from this blog, simply move your mouse above the below users and click on the X.</p>
+                            <p translate translate-params-mailto="settings.mailto">Want to upgrade to a plan more suitable to your needs? Email us at <a href="{{mailto}}">upgrade@liveblog.pro</a> and tell us when and how we can best contact you to take your order.</p>
                             </div>
 
                             <div
@@ -353,7 +353,7 @@
     <div sd-modal="" data-model="showBlogAccessModal">
         <div class="modal__header">
             <button class="close" ng-click="closeAccessRequest()"><i class="icon-close-small"></i></button>
-            <h3 translate><strong>{{ ::accessRequestedTo.title }}</strong></h3>
+            <h3><strong>{{ ::accessRequestedTo.title }}</strong></h3>
         </div>
         <div class="modal__body">
             <p translate>

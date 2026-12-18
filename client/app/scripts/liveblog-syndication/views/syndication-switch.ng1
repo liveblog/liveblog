@@ -2,11 +2,12 @@
     <label for="inputTitle" class="control-label" translate>Syndication</label>
     <div class="form-input relative">
         <span class="blog-status">
-            {{ settings.syndication_enabled ? 'Enabled' : 'Disabled' | translate }}
+            <span ng-if="settings.syndication_enabled" translate translate-context="syndication">Enabled</span>
+            <span ng-if="!settings.syndication_enabled" translate translate-context="syndication">Disabled</span>
         </span>
         <span
             style="display: block"
-            sd-tooltip="{{ settings.syndication_enabled ? 'Disable Syndication' : 'Enable Syndication' | translate }}"
+            sd-tooltip="{{ settings.syndication_enabled ? ('Disable Syndication' | translate) : ('Enable Syndication' | translate) }}"
             data-flow="right">
             <span
                 class="pull-left"

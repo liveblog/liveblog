@@ -141,20 +141,12 @@ if [ "$REINIT" = true ] || [ ! -f "$SETUP_SENTINEL" ]; then
     (cd "$SERVER_DIR" && "$VENV_BIN/python" manage.py app:initialize_data) \
         || fail "app:initialize_data failed — check 'docker compose -f docker/docker-compose-dev-services.yml logs'"
 
-    # users:create exits non-zero if the admin already exists. Tolerate only
-    # that case (relevant on --reinit against an existing DB); fail loudly on
-    # anything else, so a broken admin can't masquerade as a good setup.
-    create_out=""
-    if ! create_out=$( (cd "$SERVER_DIR" && "$VENV_BIN/python" manage.py \
-            users:create -u admin -p admin -e 'admin@example.com' \
-            -fn Frodo -ln Baggins --admin) 2>&1 ); then
-        if printf '%s' "$create_out" | grep -qiE 'already exists|duplicate|E11000'; then
-            log "admin user already exists; leaving it as-is"
-        else
-            printf '%s\n' "$create_out" >&2
-            fail "users:create failed (see output above)"
-        fi
-    fi
+    # tenants:create leaves an existing admin (--reinit against an existing DB)
+    # as-is and exits 0, so any failure here is a real one.
+    (cd "$SERVER_DIR" && "$VENV_BIN/python" manage.py tenants:create \
+        -u admin -p admin -e 'admin@example.com' -fn Frodo -ln Baggins \
+        --name Local) \
+        || fail "tenants:create failed (see output above)"
 
     (cd "$SERVER_DIR" && "$VENV_BIN/python" manage.py register_local_themes) \
         || fail "register_local_themes failed"

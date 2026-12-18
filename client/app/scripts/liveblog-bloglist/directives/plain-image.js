@@ -1,6 +1,8 @@
-sdPlainImage.$inject = ['gettext', 'notify', 'config'];
+import {t} from 'liveblog-common/i18n';
 
-export default function sdPlainImage(gettext, notify, config) {
+sdPlainImage.$inject = ['notify', 'config'];
+
+export default function sdPlainImage(notify, config) {
     return {
         scope: {
             src: '=',
@@ -20,14 +22,14 @@ export default function sdPlainImage(gettext, notify, config) {
                     const img = new Image();
 
                     if (scope.file.size > config.maxContentLength) {
-                        notify.error(gettext(
-                            `Blog image is bigger than ${config.maxContentLength / 1024 / 1024}MB`
-                        ));
+                        notify.error(t('Blog image is bigger than {{size}} MB', {
+                            size: config.maxContentLength / 1024 / 1024,
+                        }));
                         scope.src = null;
                         scope.progressWidth = 0;
                     } else {
                         if (scope.file.size / 1048576 > 2) {
-                            notify.info(gettext('Blog image is big, upload can take some time!'));
+                            notify.info(t('Blog image is big, upload can take some time!'));
                         }
                         img.onload = function() {
                             scope.progressWidth = 80;
@@ -39,9 +41,9 @@ export default function sdPlainImage(gettext, notify, config) {
 
                             if (this.width < minWidth || this.height < minHeight) {
                                 scope.$apply(() => {
-                                    notify.error(scope.msgErrorMin ? gettext(scope.msgErrorMin) : gettext(
-                                        'Sorry, but blog image must be at least ' + minWidth + 'x' +
-                                        minHeight + ' pixels big!'
+                                    notify.error(scope.msgErrorMin || t(
+                                        'Sorry, but blog image must be at least {{width}}x{{height}} pixels big!',
+                                        {width: minWidth, height: minHeight}
                                     ));
                                     scope.file = null;
                                     scope.src = null;
@@ -52,9 +54,9 @@ export default function sdPlainImage(gettext, notify, config) {
                             }
                             if (this.width > maxWidth || this.height > maxHeight) {
                                 scope.$apply(() => {
-                                    notify.error(scope.msgErrorMax ? gettext(scope.msgErrorMax) : gettext(
-                                        'Sorry, but blog image must smaller then ' + maxWidth + 'x' +
-                                        maxHeight + ' pixels!'
+                                    notify.error(scope.msgErrorMax || t(
+                                        'Sorry, but blog image must be smaller than {{width}}x{{height}} pixels!',
+                                        {width: maxWidth, height: maxHeight}
                                     ));
                                     scope.file = null;
                                     scope.src = null;

@@ -20,8 +20,8 @@
               </figure>
           </button>
           <button ng-if="privileges.feature_preview" ng-click="toggleBeta()" class="beta-switch pull-right">
-              <span class="stable" ng-hide="beta" title="{{ :: 'Switch to feature preview' | translate }}">stable</span>
-              <span class="beta" ng-show="beta" sd-tooltip="{{ :: 'Turn off feature preview' | translate }}" flow="down">feature preview</span>
+              <span class="stable" ng-hide="beta" title="{{ :: 'Switch to feature preview' | translate }}" translate>stable</span>
+              <span class="beta" ng-show="beta" sd-tooltip="{{ :: 'Turn off feature preview' | translate }}" flow="down" translate>feature preview</span>
           </button>
       </div>
   </div>
@@ -33,25 +33,25 @@
     <div class="content">
       <ul>
         <li ng-repeat="item in menu | filter:{ adminTools: false } | orderBy:'priority'" ng-class="{active: item.isActive}">
-          <a ng-href="#{{ :: item.href }}" title="{{ :: item.description | translate }}">{{ :: item.label | translate }}</a>
+          <a ng-href="#{{ :: item.href }}" title="{{ :: item.description ? (item.description | translate) : '' }}">{{ :: item.label | translate }}</a>
         </li>
         <li class="main-menu_group-header" translate ng-if="adminOptions.length > 0">Admin tools</li>
         <li ng-repeat="item in menu | filter:{ adminTools: true } | orderBy:'priority' as adminOptions" ng-class="{active: item.isActive}">
-          <a ng-href="#{{ :: item.href }}" title="{{ :: item.description | translate }}">
+          <a ng-href="#{{ :: item.href }}" title="{{ :: item.description ? (item.description | translate) : '' }}">
             {{ :: item.label | translate }}
-            <sup class="btn-toggle-label" ng-if="item.betaMark">Beta</sup>
+            <sup class="btn-toggle-label" ng-if="item.betaMark" translate>Beta</sup>
           </a>
         </li>
           <li ng-if="feedback_url" class="main-menu_group-header" translate>Feedback</li>
           <li ng-if="feedback_url" >
-            <a ng-href="{{ feedback_url }}" target="_blank">Feedback/Suggestions</a>
+            <a ng-href="{{ feedback_url }}" target="_blank" translate>Feedback/Suggestions</a>
           </li>
       </ul>
     </div>
     <div class="footer">
       <i class="icon-superdesk"></i>
-      <span class="powered">Powered by Superdesk technology</span>
-      <span class="about"><a ng-click="aboutModal = aboutModal ? false: true">About Live Blog</a></span>
+      <span class="powered" translate>Powered by Superdesk technology</span>
+      <span class="about"><a ng-click="aboutModal = aboutModal ? false: true" translate>About Live Blog</a></span>
     </div>
   </div>
 

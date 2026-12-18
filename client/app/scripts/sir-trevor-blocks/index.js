@@ -18,6 +18,8 @@ import videoBlock from './video-block';
 import embedBockFactory from './embed-block';
 import handlePlaceholder from './handle-placeholder';
 import sanitizeConfig from './sanitizer-config';
+import {t} from 'liveblog-common/i18n';
+import {bindSirTrevorLanguage, defineLazyTexts} from './locale';
 
 function createCaretPlacer(atStart) {
     return function(el) {
@@ -101,7 +103,6 @@ angular
                 return window.i18n.t('blocks:quote:title');
             },
             icon_name: 'quote',
-            quotePlaceholder: window.gettext('quote'),
             creditPlaceholder: window.i18n.t('blocks:quote:credit_field'),
             editorHTML: function() {
                 const template = _.template([
@@ -179,6 +180,7 @@ angular
                 return this.retrieveData();
             },
         });
+        defineLazyTexts(SirTrevor.Blocks.Quote, {quotePlaceholder: () => t('quote')});
 
         // Image Block
         const uploadOptions = {
@@ -195,7 +197,8 @@ angular
         };
 
         SirTrevor.DEFAULTS.Block.upload_options = uploadOptions;
-        SirTrevor.Locales.en.general.upload = 'Select from folder';
+        // the injected provider is a shallow copy; Sir Trevor's i18n reads the global's `LANGUAGE`
+        bindSirTrevorLanguage(window.SirTrevor);
 
         SirTrevor.Blocks.Embed = embedBockFactory(SirTrevor, config);
 
@@ -219,7 +222,7 @@ angular
 
         SirTrevor.Blocks.Text.prototype.onBlockRender = function() {
             const self = this;
-            const placeHolderText = window.gettext('Write here (or press Ctrl+Shift+V to paste unformatted text)...');
+            const placeHolderText = t('Write here (or press Ctrl+Shift+V to paste unformatted text)...');
 
             // add placeholder class and placeholder text
             this.$editor.attr('placeholder', placeHolderText).addClass('st-placeholder');

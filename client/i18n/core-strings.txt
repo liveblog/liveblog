@@ -1,0 +1,28 @@
+# Superdesk core strings that the admin UI shows (user screens, pagination, search, character count).
+# They come from superdesk-client-core templates, which i18n:extract does not scan, so they are listed here
+# to get into liveblog.pot. One msgid per line, optionally followed by ` /// translator comment`;
+# lines starting with # are comments.
+# Find more by browsing with ?lang=xx: plain English left on screen is a core string missing here.
+Find your colleagues
+Page Size:
+of /// pagination, as in "1-20 of 45"
+Search
+User management
+characters /// character counter after a number, as in "12 characters"
+My Profile
+Users Profile
+Back to users list
+Create user
+All user types
+Authors only
+Online /// user list filter: users online now
+Pending /// user account status in the user list
+Inactive /// user account status in the user list
+Disabled
+Full name
+Username
+Email
+Created
+Disable user
+Clear sessions
+Confirm

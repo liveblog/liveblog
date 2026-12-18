@@ -1,5 +1,6 @@
 import type { ITimeoutService, IScope } from 'angular';
 import notifyTemplate from 'scripts/liveblog-common/notify/views/notify.ng1';
+import { t } from 'liveblog-common/i18n';
 
 interface IMessage {
     id: string;
@@ -10,7 +11,6 @@ interface IMessage {
 
 class NotifyService {
     private $timeout: ITimeoutService;
-    private gettext: (string) => string;
 
     private savingMessageId: string | null = null;
     private ttls: { [key: string]: number } = {
@@ -22,9 +22,8 @@ class NotifyService {
 
     messages: IMessage[] = [];
 
-    constructor($timeout: ITimeoutService, gettext: (string) => string) {
+    constructor($timeout: ITimeoutService) {
         this.$timeout = $timeout;
-        this.gettext = gettext;
     }
 
     private generateId(): string {
@@ -62,6 +61,11 @@ class NotifyService {
         }
     }
 
+    // called by superdesk-core, e.g. after saving a user profile
+    pop = () => {
+        return this.messages.pop();
+    }
+
     info = (text: string, ttl?: number, options: object = {}) => {
         return this.addMessageGeneric('info', text, ttl, options);
     }
@@ -79,7 +83,7 @@ class NotifyService {
     }
 
     startSaving = (saveMsg: string) => {
-        this.savingMessageId = this.addMessageGeneric('info', saveMsg ?? this.gettext('Saving...'));
+        this.savingMessageId = this.addMessageGeneric('info', saveMsg ?? t('Saving...'));
     }
 
     stopSaving = () => {
@@ -91,7 +95,7 @@ class NotifyService {
 }
 
 angular.module('superdesk.core.notify', ['superdesk.core.translate'])
-    .service('notify', ['$timeout', 'gettext', NotifyService])
+    .service('notify', ['$timeout', NotifyService])
     .directive('sdNotify', ['notify', (notify: NotifyService) => {
         return {
             scope: true,

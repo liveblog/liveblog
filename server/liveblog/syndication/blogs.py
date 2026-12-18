@@ -6,7 +6,7 @@ from flask import Blueprint, abort, g, request
 from flask_cors import CORS
 from liveblog.blogs.schema import blogs_schema
 from liveblog.posts.posts import PostsResource
-from liveblog.tenancy.context import set_system_mode, reset_system_mode
+from liveblog.tenancy.context import reset_current_tenant_id, set_current_tenant_id
 from superdesk import get_resource_service
 from superdesk.services import BaseService
 
@@ -18,7 +18,27 @@ blogs_blueprint = Blueprint("syndication_blogs", __name__)
 CORS(blogs_blueprint)
 
 
-class BlogService(BaseService):
+class ConsumerTenantService(BaseService):
+    """Read service limited to the tenant of the consumer making the request."""
+
+    def get(self, req, lookup):
+        lookup = lookup or {}
+        # Both resources are listed from Elasticsearch (for blogs despite
+        # search_backend None, the backend comes from the "blogs" source config),
+        # where tenant_id is a string.
+        lookup["tenant_id"] = str(g.consumer.get("tenant_id"))
+        return super().get(req, lookup)
+
+    def find_one(self, req, **lookup):
+        # Checked on the result because find_one can fall back to Elasticsearch,
+        # which matches on _id alone.
+        item = super().find_one(req, **lookup)
+        if item and str(item.get("tenant_id")) == str(g.consumer.get("tenant_id")):
+            return item
+        return None
+
+
+class BlogService(ConsumerTenantService):
     notification_key = "syndication_blogs"
 
 
@@ -37,7 +57,7 @@ class BlogResource(CustomAuthResource):
     resource_methods = ["GET"]
 
 
-class BlogPostsService(BaseService):
+class BlogPostsService(ConsumerTenantService):
     notification_key = "syndication_blog_posts"
 
     def get(self, req, lookup):
@@ -62,13 +82,6 @@ class BlogPostsResource(CustomAuthResource):
     privileges = {"GET": "posts"}
 
 
-def _get_consumer_from_auth():
-    consumers = get_resource_service("consumers")
-    consumer_api_key = request.headers["Authorization"]
-    consumer = consumers.find_one(api_key=consumer_api_key, req=None)
-    return consumer
-
-
 def _create_blogs_syndicate(blog_id, consumer_blog_id, auto_retrieve, start_date):
     # Get the blog to be syndicated - must be enabled for syndication
     blogs_service = get_resource_service("blogs")
@@ -80,9 +93,8 @@ def _create_blogs_syndicate(blog_id, consumer_blog_id, auto_retrieve, start_date
     if not blog.get("syndication_enabled", False):
         return api_error("blog is not enabled for syndication", 409)
 
-    consumer = _get_consumer_from_auth()
     out_service = get_resource_service("syndication_out")
-    consumer_id = str(consumer["_id"])
+    consumer_id = str(g.consumer["_id"])
     out_syndication = out_service.get_syndication(
         consumer_id, blog_id, consumer_blog_id
     )
@@ -116,9 +128,8 @@ def _create_blogs_syndicate(blog_id, consumer_blog_id, auto_retrieve, start_date
 
 
 def _update_blogs_syndicate(blog_id, consumer_blog_id, auto_retrieve, start_date):
-    consumer = _get_consumer_from_auth()
     out_service = get_resource_service("syndication_out")
-    consumer_id = str(consumer["_id"])
+    consumer_id = str(g.consumer["_id"])
     syndication_out = out_service.get_syndication(
         consumer_id, blog_id, consumer_blog_id
     )
@@ -133,9 +144,8 @@ def _update_blogs_syndicate(blog_id, consumer_blog_id, auto_retrieve, start_date
 
 
 def _delete_blogs_syndicate(blog_id, consumer_blog_id):
-    consumer = _get_consumer_from_auth()
     out_service = get_resource_service("syndication_out")
-    consumer_id = str(consumer["_id"])
+    consumer_id = str(g.consumer["_id"])
     out_syndication = out_service.get_syndication(
         consumer_id, blog_id, consumer_blog_id
     )
@@ -190,13 +200,15 @@ def _blogs_blueprint_auth():
     authorized = auth.authorized(allowed_roles=[], resource="syndication_blogs")
     if not authorized:
         return abort(401, "Authorization failed.")
-    g._system_mode_token = set_system_mode()
+    # The routes run as the consumer's tenant: lookups only see its blogs and
+    # syndications, and new syndications are stamped with it.
+    g._tenant_token = set_current_tenant_id(g.consumer.get("tenant_id"))
 
 
 def _blogs_blueprint_teardown(exc):
-    token = g.pop("_system_mode_token", None)
+    token = g.pop("_tenant_token", None)
     if token:
-        reset_system_mode(token)
+        reset_current_tenant_id(token)
 
 
 blogs_blueprint.before_request(_blogs_blueprint_auth)

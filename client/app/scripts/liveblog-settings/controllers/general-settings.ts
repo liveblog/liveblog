@@ -6,10 +6,11 @@ import {
     EMBED_HEIGHT_RESPONSIVE_DEFAULT,
     EDITOR_QUOTATION_MARKS_LANGUAGE,
 } from './../../liveblog-common/constants';
+import { t } from 'liveblog-common/i18n';
 
 // Angular instantiates route controllers with `new`, which arrow functions cannot be.
 // tslint:disable-next-line:only-arrow-functions
-function LiveblogSettingsController($scope, api, $location, notify, gettext, $q) {
+function LiveblogSettingsController($scope, api, $location, notify, $q) {
     $scope.settingsForm = null;
     $scope.liveblogSettings = {
         language: {},
@@ -23,9 +24,9 @@ function LiveblogSettingsController($scope, api, $location, notify, gettext, $q)
     $scope.liveblogSettings[EDITOR_QUOTATION_MARKS_LANGUAGE] = { value: 'en' };
 
     $scope.privacyStatuses = [
-        { value: 'private', label: 'Private' },
-        { value: 'public', label: 'Public' },
-        { value: 'unlisted', label: 'Unlisted' },
+        { value: 'private', label: gettext('Private') },
+        { value: 'public', label: gettext('Public') },
+        { value: 'unlisted', label: gettext('Unlisted') },
     ];
 
     $scope.quotationMarksOptions = [
@@ -74,7 +75,7 @@ function LiveblogSettingsController($scope, api, $location, notify, gettext, $q)
     };
 
     $scope.saveSettings = () => {
-        notify.info(gettext('Saving settings'));
+        notify.info(t('Saving settings'));
         let patch = {};
         const reqArr = [];
 
@@ -91,10 +92,10 @@ function LiveblogSettingsController($scope, api, $location, notify, gettext, $q)
         });
 
         $q.all(reqArr).then(() => {
-            notify.info(gettext('Settings saved successfully'));
+            notify.info(t('Settings saved successfully'));
             $scope.settingsForm.$setPristine();
         }, () => {
-            notify.error(gettext('Saving settings failed. Please try again later'));
+            notify.error(t('Saving settings failed. Please try again later'));
         });
     };
 
@@ -104,6 +105,6 @@ function LiveblogSettingsController($scope, api, $location, notify, gettext, $q)
     };
 }
 
-LiveblogSettingsController.$inject = ['$scope', 'api', '$location', 'notify', 'gettext', '$q'];
+LiveblogSettingsController.$inject = ['$scope', 'api', '$location', 'notify', '$q'];
 
 export default LiveblogSettingsController;

@@ -17,11 +17,11 @@
             <i class="flag-editors__icon" aria-hidden="true"></i>
             <span ng-switch="editFlag.variant">
                 <span ng-switch-when="me" translate>You are working on this post.</span>
-                <span ng-switch-when="one" translate><strong>{{editFlag.others[0].display_name}}</strong> is working on this post.</span>
-                <span ng-switch-when="meAndOne" translate>You and <strong>{{editFlag.others[0].display_name}}</strong> are working on this post.</span>
-                <span ng-switch-when="meAndMore" translate>You, <strong>{{editFlag.others[0].display_name}}</strong> and {{editFlag.others.length - 1}} more are working on this post.</span>
-                <span ng-switch-when="two" translate><strong>{{editFlag.others[0].display_name}}</strong> and <strong>{{editFlag.others[1].display_name}}</strong> are working on this post.</span>
-                <span ng-switch-when="twoAndMore" translate><strong>{{editFlag.others[0].display_name}}</strong>, <strong>{{editFlag.others[1].display_name}}</strong> and {{editFlag.others.length - 2}} more are working on this post.</span>
+                <span ng-switch-when="one" translate translate-params-name="editFlag.others[0].display_name | i18nParam"><strong>{{name}}</strong> is working on this post.</span>
+                <span ng-switch-when="meAndOne" translate translate-params-name="editFlag.others[0].display_name | i18nParam">You and <strong>{{name}}</strong> are working on this post.</span>
+                <span ng-switch-when="meAndMore" translate translate-params-name="editFlag.others[0].display_name | i18nParam" translate-n="editFlag.others.length - 1" translate-plural="You, <strong>{{name}}</strong> and {{$count}} others are working on this post.">You, <strong>{{name}}</strong> and {{$count}} other are working on this post.</span>
+                <span ng-switch-when="two" translate translate-params-first="editFlag.others[0].display_name | i18nParam" translate-params-second="editFlag.others[1].display_name | i18nParam"><strong>{{first}}</strong> and <strong>{{second}}</strong> are working on this post.</span>
+                <span ng-switch-when="twoAndMore" translate translate-params-first="editFlag.others[0].display_name | i18nParam" translate-params-second="editFlag.others[1].display_name | i18nParam" translate-n="editFlag.others.length - 2" translate-plural="<strong>{{first}}</strong>, <strong>{{second}}</strong> and {{$count}} others are working on this post."><strong>{{first}}</strong>, <strong>{{second}}</strong> and {{$count}} other are working on this post.</span>
             </span>
         </div>
         <div class="lb-post__holder lb-mainitem-{{ post.mainItem.item.item_type | varname }}">
@@ -55,7 +55,7 @@
                                 </a>
                             </li>
                             <li ng-if="functionize(postsListCtrl.allowEditing)(post)">
-                                <a ng-click="togglePinStatus(post)" flow="down" sd-tooltip="{{ post.sticky ? 'Unpin': 'Pin' | translate }}">
+                                <a ng-click="togglePinStatus(post)" flow="down" sd-tooltip="{{ post.sticky ? ('Unpin' | translate) : ('Pin' | translate) }}">
                                     <i class="icon-pin" ng-class="{'blue': post.sticky, 'opaque': post.sticky}"></i>
                                 </a>
                             </li>
@@ -97,7 +97,7 @@
                     </div>
                 </div>
                 <div ng-if="post.multipleItems" class="lb-post__list">
-                    <div ng-if="!show_all" title="Click to show all items" ng-click="toggleMultipleItems()" class="multiple-item lb-post__item">
+                    <div ng-if="!show_all" title="{{ 'Click to show all items' | translate }}" ng-click="toggleMultipleItems()" class="multiple-item lb-post__item">
                         <lb-item item="post.mainItem.item"></lb-item>
                     </div>
                     <div ng-if="show_all">
@@ -145,8 +145,8 @@
                         {{ post.multipleItems }}
                     </div>
                 </div>
-                <div translate class="lb-post__expander-multiple-items-roundel-label">
-                    MORE ITEMS
+                <div translate translate-n="post.multipleItems" translate-plural="MORE ITEMS" class="lb-post__expander-multiple-items-roundel-label">
+                    MORE ITEM
                 </div>
             </div>
         </a>
@@ -158,7 +158,7 @@
         </a>
 
         <div ng-if="post.tags.length > 0" style="text-align: right; font-size: 12px;">
-            <b>Tags:</b> {{ post.tags.join(', ') }}
+            <b translate>Tags:</b> {{ post.tags.join(', ') }}
         </div>
     </div>
     <div ng-if="functionize(postsListCtrl.allowReordering)(post)" ng-class="{'active bottom': post.order < reorderPost.order}" class="timeline-reorder" ng-click="movePost(index, 'below');" translate>Click to place the post here</div>

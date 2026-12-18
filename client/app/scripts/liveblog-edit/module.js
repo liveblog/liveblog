@@ -23,16 +23,17 @@ import './embed/handlers/instagram';
 import './embed/handlers/facebook';
 import './embed/handlers/pictures';
 import './embed/handlers/twitter';
+import {t} from 'liveblog-common/i18n';
 
 /**
  * Resolve a blog by route id and redirect to /liveblog if such blog does not exist
  */
-BlogResolver.$inject = ['api', '$route', '$location', 'notify', 'gettext', 'blogService'];
-function BlogResolver(api, $route, $location, notify, gettext, blogService) {
+BlogResolver.$inject = ['api', '$route', '$location', 'notify', 'blogService'];
+function BlogResolver(api, $route, $location, notify, blogService) {
     return blogService.get($route.current.params._id, {timestamp: new Date()}, false)
         .then(null, (response) => {
             if (response.status === 404) {
-                notify.error(gettext('Blog was not found, sorry.'), 5000);
+                notify.error(t('Blog was not found, sorry.'), 5000);
                 $location.path('/liveblog');
             }
             return response;
@@ -215,8 +216,8 @@ const app = angular.module('liveblog.edit',
             var relDate = pubDate.fromNow();
 
             if (pubDate > now) {
-                relDate = `<span class="updated-label">SCHEDULED FOR</span>
-                    <span class="updated-time">${pubDate.format('MMM DD, YYYY LT')}</span>`;
+                relDate = `<span class="updated-label">${t('SCHEDULED FOR')}</span>
+                    <span class="updated-time">${pubDate.format('lll')}</span>`;
             }
 
             return $sce.trustAsHtml(relDate);

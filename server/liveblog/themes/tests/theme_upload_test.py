@@ -167,6 +167,31 @@ class ThemeUploadTestCase(TestCase):
             403,
         )
 
+    def test_read_privilege_allows_download_only(self):
+        archive = make_theme_zip({"name": "reader-theme"})
+        response = self.upload(archive, {"Authorization": self.admin_token})
+        self.assertEqual(response.status_code, 200, response.get_data())
+
+        headers = {
+            "Authorization": self.login("theme_reader", "user", {"themes_read": 1})
+        }
+        self.assertEqual(
+            self.client.get(
+                "/api/theme-download/reader-theme", headers=headers
+            ).status_code,
+            200,
+        )
+        self.assertEqual(
+            self.client.get(
+                "/api/theme-redeploy/reader-theme", headers=headers
+            ).status_code,
+            403,
+        )
+        self.assertEqual(
+            self.upload(make_theme_zip({"name": "reader-upload"}), headers).status_code,
+            403,
+        )
+
     def test_admin_can_upload_and_download_theme(self):
         headers = self.basic_auth(self.admin_token)
         archive = make_theme_zip({"name": "admin-theme", "version": "2.0.0"})
@@ -184,6 +209,24 @@ class ThemeUploadTestCase(TestCase):
         with zipfile.ZipFile(BytesIO(response.get_data())) as zf:
             self.assertIn("lb-theme-admin-theme-2.0.0/theme.json", zf.namelist())
 
+    def test_upload_rejects_extends_cycle(self):
+        headers = self.basic_auth(self.admin_token)
+        for theme in (
+            {"name": "up-b", "version": "1.0.0"},
+            {"name": "up-a", "version": "1.0.0", "extends": "up-b"},
+        ):
+            response = self.upload(make_theme_zip(theme), headers)
+            self.assertEqual(response.status_code, 200, response.get_data())
+
+        archive = make_theme_zip(
+            {"name": "up-b", "version": "1.0.1", "extends": "up-a"}
+        )
+        response = self.upload(archive, headers)
+
+        self.assertEqual(response.status_code, 400, response.get_data())
+        stored = get_resource_service("themes").find_one(req=None, name="up-b")
+        self.assertNotIn("extends", stored)
+
     def test_theme_name_must_be_a_single_path_segment(self):
         headers = {"Authorization": self.admin_token}
         before = self.list_tree()
@@ -199,6 +242,7 @@ class ThemeUploadTestCase(TestCase):
         entries = (
             "lb-theme-test/../../outside.txt",
             "lb-theme-test/templates/../../../outside.txt",
+            "lb-theme-test/../entry-theme-other/sibling.txt",
         )
         for entry in entries:
             archive = make_theme_zip({"name": "entry-theme"}, {entry: "content"})
@@ -231,8 +275,19 @@ class ThemeUploadTestCase(TestCase):
         marker = os.path.join(self.tmp_root, "a", "b", "marker.txt")
         with open(marker, "w") as f:
             f.write("MARKER-CONTENT")
+        sibling_dir = os.path.join(self.upload_dir, "style-theme-other")
+        os.makedirs(sibling_dir)
+        with open(os.path.join(sibling_dir, "sibling.css"), "w") as f:
+            f.write("SIBLING-CONTENT")
         archive = make_theme_zip(
-            {"name": "style-theme", "styles": ["../../marker.txt", marker]}
+            {
+                "name": "style-theme",
+                "styles": [
+                    "../../marker.txt",
+                    marker,
+                    "../style-theme-other/sibling.css",
+                ],
+            }
         )
         response = self.upload(archive, {"Authorization": self.admin_token})
         self.assertEqual(response.status_code, 200, response.get_data())
@@ -241,6 +296,7 @@ class ThemeUploadTestCase(TestCase):
         theme = get_resource_service("themes").find_one(req=None, name="style-theme")
         self.assertEqual(theme["files"]["styles"], {})
         self.assertNotIn("MARKER-CONTENT", json.dumps(theme, default=str))
+        self.assertNotIn("SIBLING-CONTENT", json.dumps(theme, default=str))
 
         listing = self.client.get(
             "/api/themes", headers={"Authorization": self.admin_token}

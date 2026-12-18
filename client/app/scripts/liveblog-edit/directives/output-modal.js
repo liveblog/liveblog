@@ -1,5 +1,6 @@
 import outputModalTpl from 'scripts/liveblog-edit/views/output-modal.ng1';
 import {TAGS} from '../../liveblog-common/constants';
+import {t} from 'liveblog-common/i18n';
 
 /**
  * @desc directive to open a modal to create or edit a channel output
@@ -39,7 +40,7 @@ function outputModalController($rootScope, $q, api, urls, notify, modal, upload,
     self.removeOutputImage = removeOutputImage;
     self.removeLogoImage = removeLogoImage;
     self.notValidName = adsUtilSevice.uniqueNameInItems;
-    self.ordering = [{title: 'Ascending', value: 1}, {title: 'Descending', value: -1}];
+    self.ordering = [{title: gettext('Ascending'), value: 1}, {title: gettext('Descending'), value: -1}];
 
     self.showTagsSelector = true;
 
@@ -80,7 +81,7 @@ function outputModalController($rootScope, $q, api, urls, notify, modal, upload,
                 return data._items;
             })
             .catch((data) => {
-                notify.error(gettext('There was an error getting the collections'));
+                notify.error(t('There was an error getting the collections'));
             });
     }
 
@@ -92,7 +93,7 @@ function outputModalController($rootScope, $q, api, urls, notify, modal, upload,
                 self.themesLoading = false;
             }, (data) => {
                 self.themesLoading = false;
-                notify.error(gettext('There was an error getting the themes'));
+                notify.error(t('There was an error getting the themes'));
             });
     }
 
@@ -144,7 +145,7 @@ function outputModalController($rootScope, $q, api, urls, notify, modal, upload,
             newBlog.public_urls.output[self.output._id] = '';
             api('blogs').save(self.blog, newBlog)
                 .then(() => {
-                    notify.info(gettext('Blog saved'));
+                    notify.info(t('Blog saved'));
                 });
         }
 
@@ -158,7 +159,7 @@ function outputModalController($rootScope, $q, api, urls, notify, modal, upload,
     }
 
     function handleSuccessSave() {
-        notify.info(gettext('Output saved successfully'));
+        notify.info(t('Output saved successfully'));
         self.output = {};
         self.modalActive = false;
         self.disableSave = false;
@@ -166,7 +167,7 @@ function outputModalController($rootScope, $q, api, urls, notify, modal, upload,
     }
 
     function handleErrorSave() {
-        notify.error(gettext('Something went wrong, please try again later!'), 5000);
+        notify.error(t('Something went wrong. Please try again later'), 5000);
     }
 
     function saveOutputImage(preview, progress) {
@@ -197,7 +198,7 @@ function outputModalController($rootScope, $q, api, urls, notify, modal, upload,
                 self.imageSaved = true;
             }, (error) => {
                 notify.error(
-                    error.statusText !== '' ? error.statusText : gettext('There was a problem with your upload')
+                    error.statusText !== '' ? error.statusText : t('There was a problem with your upload')
                 );
                 deferred.reject();
             }, (progress) => {
@@ -209,7 +210,7 @@ function outputModalController($rootScope, $q, api, urls, notify, modal, upload,
     }
 
     function removeOutputImage() {
-        modal.confirm(gettext('Are you sure you want to remove the background image?'))
+        modal.confirm(t('Are you sure you want to remove the background image?'))
             .then(() => {
                 self.output.preview = {};
                 self.output.progress = {width: 0};
@@ -219,7 +220,7 @@ function outputModalController($rootScope, $q, api, urls, notify, modal, upload,
     }
 
     function removeLogoImage() {
-        modal.confirm(gettext('Are you sure you want to remove the logo image?'))
+        modal.confirm(t('Are you sure you want to remove the logo image?'))
             .then(() => {
                 self.output.preview_logo = {};
                 self.output.progress_logo = {width: 0};

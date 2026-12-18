@@ -157,6 +157,66 @@ class RegistrationServiceTestCase(TestCase):
         )
         self.assertIsNone(tenant.get("terms_acceptance"))
 
+    def test_defaults_generate_name_and_solo_level(self):
+        result = self.registration_service.register_new_user(self.valid_user_data)
+
+        tenant = get_resource_service("tenants").find_one(
+            req=None, _id=result["tenant_id"]
+        )
+        self.assertEqual(tenant["name"], "New's LiveBlog")
+        self.assertEqual(result["tenant_name"], "New's LiveBlog")
+        self.assertEqual(tenant["subscription_level"], "solo")
+
+    def test_tenant_name_and_subscription_level_are_used(self):
+        result = self.registration_service.register_new_user(
+            self.valid_user_data, tenant_name="Acme News", subscription_level="team"
+        )
+
+        tenant = get_resource_service("tenants").find_one(
+            req=None, _id=result["tenant_id"]
+        )
+        self.assertEqual(tenant["name"], "Acme News")
+        self.assertEqual(result["tenant_name"], "Acme News")
+        self.assertEqual(tenant["subscription_level"], "team")
+        self.assertEqual(tenant["owner_user_id"], result["user_id"])
+
+    def test_stripe_customer_is_created_by_default(self):
+        from unittest.mock import patch
+
+        with patch.object(
+            self.registration_service, "_get_stripe_key", return_value="sk_test_fake"
+        ), patch.object(
+            self.registration_service,
+            "_create_stripe_customer",
+            return_value="cus_test",
+        ) as create_customer:
+            result = self.registration_service.register_new_user(self.valid_user_data)
+
+        create_customer.assert_called_once()
+        tenant = get_resource_service("tenants").find_one(
+            req=None, _id=result["tenant_id"]
+        )
+        self.assertEqual(tenant["stripe_customer_id"], "cus_test")
+
+    def test_stripe_customer_creation_can_be_skipped(self):
+        from unittest.mock import patch
+
+        with patch.object(
+            self.registration_service, "_get_stripe_key", return_value="sk_test_fake"
+        ), patch.object(
+            self.registration_service, "_create_stripe_customer"
+        ) as create_customer:
+            result = self.registration_service.register_new_user(
+                self.valid_user_data, create_stripe_customer=False
+            )
+
+        create_customer.assert_not_called()
+        tenant = get_resource_service("tenants").find_one(
+            req=None, _id=result["tenant_id"]
+        )
+        self.assertIsNone(tenant.get("stripe_customer_id"))
+        self.assertEqual(tenant["owner_user_id"], result["user_id"])
+
     def test_generate_tenant_name(self):
         """Test tenant name generation from user data (internal method)."""
         tenant_name = self.registration_service._generate_tenant_name(

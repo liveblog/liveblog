@@ -277,14 +277,14 @@
 <div class="scorecard-top @scorecard-top--background? background.img" style="background-size: cover; @background-image: background.img">
     <div class="scorecard-top__column scorecard-top__column--result">
         <div>
-            <label for="home.score" hide-render>Home Score</label>
+            <label for="home.score" hide-render translate>Home Score</label>
             <input id="home.score" name="$home.score" class="team-score" necessary="true" maxlength="4" />
         </div>
         <div class="team-score-colon">
             <span class="team-score">:</span>
         </div>
         <div>
-            <label for="away.score" hide-render>Away Score</label>
+            <label for="away.score" hide-render translate>Away Score</label>
             <input id="away.score" name="$away.score" class="team-score" necessary="true" maxlength="4" />
         </div>
     </div>
@@ -293,26 +293,26 @@
         <fieldset>
             <div class="scorecard-top__logoWrap">
                 <div class="scorecard-top__logo">
-                    <label for="home.img1" hide-render="">Home logo</label>
+                    <label for="home.img1" hide-render="" translate>Home logo</label>
                     <input image="$home.img1"/>
                 </div>
             </div>
             <hr hide-render>
             <div>
-                <label for="home.name" hide-render>Home Team</label>
+                <label for="home.name" hide-render translate>Home Team</label>
                 <input id="home.name" name="$home.name" class="team-name" necessary="true" />
             </div>
         </fieldset>
         <fieldset>
-            <legend class="legend--padding-top" hide-render>Home Scorers</legend>
+            <legend class="legend--padding-top" hide-render translate>Home Scorers</legend>
             <ul class="scorecard-top__scorers">
                 <li>
                     <div class="time">
-                        <label hide-render>Minute</label>
+                        <label hide-render translate translate-comment="Minute of a goal in a match scorecard">Minute</label>
                         <input name="$home.scorers[0].time" tandem="$home.scorers[0].name" number="true" />
                     </div>
                     <div>
-                        <label hide-render>Name</label>
+                        <label hide-render translate translate-context="scorer" translate-comment="Name of a goal scorer in a match scorecard">Name</label>
                         <input name="$home.scorers[0].name" tandem="$home.scorers[0].time"/>
                     </div>
                 </li>
@@ -323,26 +323,26 @@
         <fieldset>
             <div class="scorecard-top__logoWrap">
                 <div class="scorecard-top__logo">
-                    <label for="away.img1" hide-render="">Away logo</label>
+                    <label for="away.img1" hide-render="" translate>Away logo</label>
                     <input image="$away.img1"/>
                 </div>
             </div>
             <hr hide-render>
             <div>
-                <label for="away.name" hide-render>Away Team</label>
+                <label for="away.name" hide-render translate>Away Team</label>
                 <input id="away.name" name="$away.name" class="team-name" necessary="true"/>
             </div>
         </fieldset>
         <fieldset>
-            <legend class="legend--padding-top" hide-render>Away Scorers</legend>
+            <legend class="legend--padding-top" hide-render translate>Away Scorers</legend>
             <ul class="scorecard-top__scorers">
                 <li>
                     <div>
                     <div class="time">
-                        <label hide-render>Minute</label>
+                        <label hide-render translate translate-comment="Minute of a goal in a match scorecard">Minute</label>
                         <input name="$away.scorers[0].time" tandem="$away.scorers[0].name" number="true"/>
                     </div>
-                        <label hide-render>Name</label>
+                        <label hide-render translate translate-context="scorer" translate-comment="Name of a goal scorer in a match scorecard">Name</label>
                         <input name="$away.scorers[0].name" tandem="$away.scorers[0].time"/>
                     </div>
                 </li>
@@ -351,21 +351,21 @@
     </div>
     <div class="scorecard-top__info">
         <div>
-            <label for="match.quaters" hide-render>Halftime results</label>
+            <label for="match.quaters" hide-render translate>Halftime results</label>
             <input id="match.quaters" name="$match.quaters" class="match-quaters"/>
         </div>
         <div>
-            <label for="match.info" hide-render>Match info</label>
+            <label for="match.info" hide-render translate>Match info</label>
             <input id="match.info" name="$match.info" class="match-info"/>
         </div>
     </div>
     <div class="scorecard-top__background">
-        <label for="home.img1" hide-render>Background image</label>
+        <label for="home.img1" hide-render translate>Background image</label>
         <input image="$background.img"/>
     </div>
 </div>
 <div hide-render>
     <label for="remember" class="inline"
-    sd-tooltip="If checked the last scorecard will be loaded when choosing a new one">Remember last scorecard</label>
+    sd-tooltip="{{ 'If checked the last scorecard will be loaded when choosing a new one' | translate }}" translate>Remember last scorecard</label>
     <input id="remember" class="marginleft10" checkbox="$remember" type="checkbox">
 </div>

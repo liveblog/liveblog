@@ -15,7 +15,7 @@
                 Your subscription plan does not include Custom Free Types Manager. To enable this feature
                 please subscribe to a bigger plan.
             </p>
-            <p translate>Want to upgrade to a plan more suitable to your needs? Email us at <a href="{{self.mailto}}">upgrade@liveblog.pro</a> and tell us when and how we can best contact you to take your order.</p>
+            <p translate translate-params-mailto="self.mailto">Want to upgrade to a plan more suitable to your needs? Email us at <a href="{{mailto}}">upgrade@liveblog.pro</a> and tell us when and how we can best contact you to take your order.</p>
             <p translate>Please feel free to contact our support if you have questions.</p>
         </div>
     </div>
@@ -25,13 +25,13 @@
     <div class="loading-indicator" ng-show="self.loading"><span translate>loading</span></div>
     <div class="list-container content desk-settings">
         <div class="alert alert-info alert--margin-left" role="alert">
-            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <button type="button" class="close" data-dismiss="alert" aria-label="{{ 'Close' | translate }}">
                 <i class="icon-close-small"></i>
             </button>
-            Posts of type "free" will allow you to create post types combining text, image and embeds. A free type is composed of a `name` and a `template`. A template consists of normal html which supports variable injections and manipulation. Variables are easily defined with the prefix of a dollar sign as in this sample: `$party_name`. Find the complete documentation and sample posts on our Wiki page:
+            <span translate>Posts of type "free" will allow you to create post types combining text, image and embeds. A free type is composed of a `name` and a `template`. A template consists of normal html which supports variable injections and manipulation. Variables are easily defined with the prefix of a dollar sign as in this sample: `$party_name`. Find the complete documentation and sample posts on our Wiki page:
             <a href="https://sofab.atlassian.net/l/cp/Qo8ShATE" target="_blank">
                 Post Types Technical Documentation.
-            </a>
+            </a></span>
         </div>
         <!-- LIST VIEW -->
         <div class="scroll-shadow">
@@ -44,13 +44,13 @@
                         {{ freetype.name }}
                     </h6>
                     <div class="actions">
-                        <button ng-click="self.openFreetypeDialog(freetype);" title="Edit">
+                        <button ng-click="self.openFreetypeDialog(freetype);" title="{{ 'Edit' | translate }}">
                             <i class="icon-pencil"></i>
                         </button>&nbsp;
                         <button
                             ng-click="self.removeFreetype(freetype, $index);"
                             ng-if="self.canRemoveFreetype()"
-                            title="Delete"
+                            title="{{ 'Delete' | translate }}"
                         >
                             <i class="icon-trash"></i>
                         </button>
@@ -69,22 +69,22 @@
 <div sd-modal="" data-model="self.freetypeModalActive">
     <div class="modal__header">
         <button class="modal__close pull-right" ng-click="self.cancelCreate()"><i class="icon-close-small"></i></button>
-        <h3 class="modal__heading" translate>Create New Free Type</h3>
+        <h3 class="modal__heading" translate>Create Free Type</h3>
     </div>
     <div class="modal__body" style="min-height: 300px;">
         <div class="item-creation">
             <fieldset>
                 <div class="sd-line-input">
-                    <label class="sd-line-input__label translate" translate>Free Type Title<span class="ft-alert" ng-if="!self.dialogFreetype.name">required</span></label>
+                    <label class="sd-line-input__label translate"><span translate>Free Type Title</span><span class="ft-alert" ng-if="!self.dialogFreetype.name" translate>Required</span></label>
                     <input class="sd-line-input__input" type="text" ng-model="self.dialogFreetype.name" maxlength="24" required>
                     <div sd-character-count data-item="self.dialogFreetype.name" data-limit="24" class="sd-line-input__char-count">00/24</div>
                 </div>
                 <div class="sd-line-input">
-                    <label class="sd-line-input__label translate" translate>Free Type Template <span class="ft-comments">*</span> <span class="ft-alert" translate ng-if="!self.dialogFreetype.template">required</span></label>
+                    <label class="sd-line-input__label translate"><span translate>Free Type Template</span> <span class="ft-comments">*</span> <span class="ft-alert" ng-if="!self.dialogFreetype.template" translate>Required</span></label>
                     <textarea ng-model="self.dialogFreetype.template" rows="15"></textarea>
                 </div>
                 <div class="field ft-comments">
-                <span translate class="c">* Must contain at least one variable.<span><span>&nbsp;Do not use the DOCTYPE, BODY and HEAD tags.</span><span translate>&nbsp;All used tags must be closed.</span>
+                <span translate class="c">* Must contain at least one variable.</span><span translate>&nbsp;Do not use the DOCTYPE, BODY and HEAD tags.</span><span translate>&nbsp;All used tags must be closed.</span>
                 <a href="https://sofab.atlassian.net/l/cp/Qo8ShATE" target="_blank" translate>See the technical documentation for further details</a>
                 </div>
             </fieldset>

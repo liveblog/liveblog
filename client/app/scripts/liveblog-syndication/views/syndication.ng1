@@ -6,9 +6,8 @@
                 ng-repeat="state in states">
                 <button
                     ng-click="changeState(state)"
-                    data-testid="syndication-tab-{{ state.name }}"
-                    translate>
-                    {{ ::state.text }}
+                    data-testid="syndication-tab-{{ state.name }}">
+                    {{ ::state.text | translate }}
                 </button>
             </li>
         </ul>

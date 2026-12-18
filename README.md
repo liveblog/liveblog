@@ -86,7 +86,7 @@ Here it is assumed you are running Ubuntu Linux 20.04.6 LTS
 
     ```sh
     $ python3 manage.py app:initialize_data;
-    $ python3 manage.py users:create -u admin -p admin -e 'admin@example.com' --admin ;
+    $ python3 manage.py tenants:create -u admin -p admin -e 'admin@example.com' -fn Admin -ln Admin --name Local ;
     $ python3 manage.py register_local_themes ;
     ```
 
@@ -158,8 +158,8 @@ You can now access your local setup at http://localhost:9000 (user: admin, passw
     $ docker-compose -p lbdemo -f ./docker-compose-dev.yml run superdesk ./scripts/fig_wrapper.sh bash -c "\
     python3 manage.py app:initialize_data ;\
     echo '+++ sample data was prepopulated' ;\
-    python3 manage.py users:create -u admin -p admin -e 'admin@example.com' --admin ;\
-    echo '+++ new user has been created' ;\
+    python3 manage.py tenants:create -u admin -p admin -e 'admin@example.com' -fn Admin -ln Admin --name Local ;\
+    echo '+++ new tenant and admin user have been created' ;\
     python3 manage.py register_local_themes ;\
     echo '+++ liveblog: local themes were registered';"
     ```
@@ -204,6 +204,10 @@ Gunicorn and Celery replace their worker processes periodically as a safety net 
 - `WEB_MAX_REQUESTS_JITTER` (default `100`): random extra requests added per worker, so workers do not all restart at once.
 - `CELERY_WORKER_MAX_TASKS_PER_CHILD` (default `1000`): tasks a Celery pool process runs before it is replaced.
 - `CELERY_WORKER_MAX_MEMORY_PER_CHILD` (default `307200`, in KiB): peak resident memory after which a Celery pool process is replaced once its current task finishes.
+
+**Self-service registration**
+
+`REGISTRATION_ENABLED` (default `false`) controls whether anyone can sign up and get a new tenant. When it is off, `POST /api/register` answers 404, the login screen hides "Create an account" and `register.html` says registration is not available. Set `REGISTRATION_ENABLED=true` only on the multi-tenant SaaS instance; dedicated instances keep it off. CLI commands that create tenants, such as `app:prepopulate`, work either way. `scripts/dev/up.sh` and CI turn it on, so set it yourself when you start the server another way and need the register page or the e2e suite.
 
 ## Quick start with Claude Code (local dev)
 

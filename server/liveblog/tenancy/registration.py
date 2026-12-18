@@ -11,6 +11,8 @@ from superdesk.errors import SuperdeskApiError
 from superdesk.utc import utcnow
 import logging
 
+from settings import SUBSCRIPTION_LEVEL_SOLO
+
 logger = logging.getLogger(__name__)
 
 
@@ -39,7 +41,14 @@ class RegistrationService:
         })
     """
 
-    def register_new_user(self, user_data, terms_version=None):
+    def register_new_user(
+        self,
+        user_data,
+        terms_version=None,
+        tenant_name=None,
+        subscription_level=SUBSCRIPTION_LEVEL_SOLO,
+        create_stripe_customer=True,
+    ):
         """
         Register new user and create their personal tenant.
 
@@ -58,6 +67,13 @@ class RegistrationService:
                 user agreed to. When given, the acceptance is recorded on the
                 new tenant. Callers that create accounts without a person
                 agreeing to anything (prepopulate) leave it out.
+            tenant_name (str, optional): Name of the new tenant. Generated from
+                the user's first name when left out.
+            subscription_level (str, optional): Subscription level of the new
+                tenant.
+            create_stripe_customer (bool, optional): Whether to create the
+                Stripe customer when Stripe is configured. Billing endpoints
+                create it lazily otherwise.
 
         Returns:
             dict: Registration result containing:
@@ -110,10 +126,11 @@ class RegistrationService:
             raise SuperdeskApiError.badRequestError(message="Email already exists")
 
         organization_name = user_data.pop("organization_name", None)
-        tenant_name = self._generate_tenant_name(user_data)
+        if tenant_name is None:
+            tenant_name = self._generate_tenant_name(user_data)
         tenant_data = {
             "name": tenant_name,
-            "subscription_level": "solo",
+            "subscription_level": subscription_level,
             "settings": {},
         }
         if organization_name:
@@ -168,7 +185,7 @@ class RegistrationService:
         # which only retries when the user hits a billing endpoint).
         # The lazy creation in endpoints._get_tenant_for_request() should
         # remain as a fallback even with background tasks.
-        stripe_key = self._get_stripe_key()
+        stripe_key = self._get_stripe_key() if create_stripe_customer else None
         if stripe_key:
             stripe_customer_id = self._create_stripe_customer(
                 stripe_key,

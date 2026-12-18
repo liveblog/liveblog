@@ -1,15 +1,16 @@
 <div sd-modal="" data-model="self.modalActive" class="advertising output-channels-modal">
     <div class="modal__header">
         <button class="modal__close pull-right" ng-click="self.cancelModal()"><i class="icon-close-small"></i></button>
-        <h3 class="modal__heading" translate>{{ self.output._id? 'Edit': 'Add' | translate }} output</h3>
+        <h3 class="modal__heading" ng-if="self.output._id" translate>Edit output</h3>
+        <h3 class="modal__heading" ng-if="!self.output._id" translate>Add output</h3>
     </div>
     <div class="modal__body" style="min-height: 300px;">
         <div class="item-creation">
             <fieldset>
                 <div class="sd-line-input">
-                    <label class="sd-line-input__label translate" translate>Output Name<span class="ft-alert" ng-if="self.notValidName(self.output, self.outputs)">{{ self.notValidName(self.output, self.outputs) }}</span></label>
+                    <label class="sd-line-input__label translate" ><span translate>Output Name</span><span class="ft-alert" ng-if="self.notValidName(self.output, self.outputs)">{{ self.notValidName(self.output, self.outputs) }}</span></label>
                     <input class="sd-line-input__input" type="text" ng-model="self.output.name" maxlength="24" required>
-                    <p class="sd-line-input__message">Minimum frequency of 4.</p>
+                    <p class="sd-line-input__message" translate>Minimum frequency of 4.</p>
                 </div>
 
                 <div class="sd-line-input sd-line-input--is-select">
@@ -25,13 +26,13 @@
 
                 <div class="sd-line-input sd-line-input--is-select">
                     <label class="sd-line-input__label" translate>Order</label>
-                    <select class="sd-line-input__select" ng-model="self.output.settings.order" ng-options="order.value as order.title for order in self.ordering"></select>
+                    <select class="sd-line-input__select" ng-model="self.output.settings.order" ng-options="order.value as (order.title | translate) for order in self.ordering"></select>
                 </div>
 
                 <div class="sd-line-input">
                     <label class="sd-line-input__label translate" translate>Main Page Url</label>
                     <input class="sd-line-input__input" type="text" ng-model="self.output.main_page_url">
-                    <p class="sd-line-input__message">
+                    <p class="sd-line-input__message" translate>
                         Used as mainEntityOfPage url for LiveBlogPosting schema. More info <a href="https://schema.org/LiveBlogPosting" target="_blank">here</a>.
                     </p>
                 </div>
@@ -42,7 +43,7 @@
                 </div>
 
                 <div class="sd-line-input">
-                    <label class="sd-line-input__label translate" translate>Background Image</label>
+                    <label class="sd-line-input__label translate" translate>Background image</label>
                     <div class="upload-form">
                         <section
                             class="main"
@@ -139,12 +140,12 @@
                     <select class="sd-line-input__select" ng-model="self.output.theme"
                         ng-options="theme.name as theme.label for theme in self.themes"></select>
                     </select>
-                    <p class="sd-line-input__message">Please note: If you change the theme assigned to your output channel, it will also change the respective output channel URL.</p>
-                    <p ng-if="self.output.theme == 'amp'" class="sd-alert sd-alert--hollow sd-alert--alert"> Be aware that the Liveblog 3 AMP theme does not yet support all Live Blog features and post types.</p>
+                    <p class="sd-line-input__message" translate>Please note: If you change the theme assigned to your output channel, it will also change the respective output channel URL.</p>
+                    <p ng-if="self.output.theme == 'amp'" class="sd-alert sd-alert--hollow sd-alert--alert" translate> Be aware that the Liveblog 3 AMP theme does not yet support all Live Blog features and post types.</p>
                 </div>
 
                 <div class="sd-line-input">
-                    <label class="sd-line-input__label translate" translate>Tag(s)</label>
+                    <label class="sd-line-input__label translate" translate>Tags</label>
                     <tags-selector
                         ng-if="self.showTagsSelector"
                         on-change="self.onTagsChange" selected-tags="self.output.tags" />

@@ -23,6 +23,8 @@ env:
   WEB_CONCURRENCY: 3
   WEB_TIMEOUT: 8
   SUPERDESK_TESTING: true
+  # The e2e suite creates tenants through POST /api/register.
+  REGISTRATION_ENABLED: true
   MARKETPLACE: true
   SYNDICATION: true
   # The lowest cost bcrypt accepts. Every e2e test reseeds the users and logs
@@ -89,9 +91,18 @@ jobs:
       shell: bash
       run: npm test
 
+    - name: Check translation catalogs
+      working-directory: ./client
+      shell: bash
+      run: npm run i18n:check
+
   e2e:
     name: e2e ${{ matrix.ui }} (${{ matrix.shardIndex }}/${{ matrix.shardTotal }})
     runs-on: ubuntu-24.04
+
+    env:
+      # The backend here is plain http; the embed calls the API over https by default.
+      EMBED_PROTOCOL: 'http://'
 
     # Each shard is its own job with its own databases: every test wipes and
     # reseeds them, so the specs cannot share a backend across parallel workers.

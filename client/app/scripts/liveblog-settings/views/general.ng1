@@ -8,7 +8,7 @@
             <div class="loading-indicator" ng-show="settingsLoading"><span translate>loading</span></div>
             <form class="form-horizontal" name="settingsForm">
                 <div class="form-group" style="display: none;">
-                    <label for="inputLanguage" class="control-label">Language</label>
+                    <label for="inputLanguage" class="control-label" translate>Language</label>
                     <div class="form-input">
                         <select name="inputLanguage"
                                 class="row-td"
@@ -20,7 +20,7 @@
                     <div class="flex-item">
                         <div class="form-group">
                             <div class="lb-group-heading">
-                                <label class="sd-line-input__label text-uppercase text-bold">
+                                <label class="sd-line-input__label text-uppercase text-bold" translate>
                                     Default Theme
                                 </label>
                             </div>
@@ -35,19 +35,19 @@
 
                         <div class="form-group">
                             <div class="lb-group-heading">
-                                <label class="sd-line-input__label text-uppercase text-bold">
+                                <label class="sd-line-input__label text-uppercase text-bold" translate>
                                     Default Embed Height
                                 </label>
                             </div>
                             <div>
                                 <span sd-switch="" ng-model="liveblogSettings.embed_height_responsive_default.value"></span>
-                                <label>Makes blog's default embed height responsive by default</label>
+                                <label translate>Makes blog's default embed height responsive by default</label>
                             </div>
                         </div>
 
                         <div class="form-group">
                             <div class="lb-group-heading">
-                                <label for="global_tags" class="sd-line-input__label text-uppercase text-bold">
+                                <label for="global_tags" class="sd-line-input__label text-uppercase text-bold" translate>
                                     Global Tags
                                 </label>
                             </div>
@@ -58,31 +58,31 @@
 
                         <div class="form-group">
                             <div class="lb-group-heading">
-                                <label class="sd-line-input__label text-uppercase text-bold">
+                                <label class="sd-line-input__label text-uppercase text-bold" translate>
                                     Multiple tags selection
                                 </label>
                             </div>
                             <div>
                                 <span sd-switch="" ng-model="liveblogSettings.allow_multiple_tag_selection.value"></span>
-                                <label>Allows users apply multiple tags to posts</label>
+                                <label translate>Allows users to apply multiple tags to posts</label>
                             </div>
                         </div>
 
                         <div class="form-group">
                             <div class="lb-group-heading">
-                                <label for="youtubePrivacyStatus">Youtube Privacy Status</label>
+                                <label for="youtubePrivacyStatus" translate>YouTube privacy status</label>
                             </div>
                             <div>
                                 <select name="youtubePrivacyStatus"
                                     class="row-td"
-                                    ng-options="status.value as status.label for status in privacyStatuses"
+                                    ng-options="status.value as (status.label | translate) for status in privacyStatuses"
                                     ng-model="liveblogSettings.youtube_privacy_status.value" class="form-control"></select>
                             </div>
                         </div>
 
                         <div class="form-group"">
                             <div class="lb-group-heading">
-                                <label for="quotationMarksLanguage">Quotation Marks Language</label>
+                                <label for="quotationMarksLanguage" translate>Quotation Marks Language</label>
                             </div>
                             <div>
                                 <select name="quotationMarksLanguage"

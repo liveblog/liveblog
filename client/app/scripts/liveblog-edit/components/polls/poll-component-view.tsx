@@ -3,6 +3,8 @@ import React, { useState, useEffect } from 'react';
 import ReactDOM from 'react-dom';
 import './poll-component.scss';
 import { pollCalculations } from './utils';
+import { t } from 'liveblog-common/i18n';
+import { useLanguage } from 'liveblog-common/i18n/react';
 
 export interface IPollBody {
     active_until: string;
@@ -13,11 +15,15 @@ export interface IPollBody {
     elapsed?: boolean;
 }
 
+const BULLET = '\u2022';
+
 interface IProps {
     item: any;
 }
 
 const PollComponentView: React.FunctionComponent<IProps> = ({ item }) => {
+    useLanguage();
+
     const [poll, setPoll] = useState<IPollBody>(pollCalculations(item.poll_body));
 
     useEffect(() => {
@@ -42,21 +48,21 @@ const PollComponentView: React.FunctionComponent<IProps> = ({ item }) => {
                                 </div>
                             </div>
                             <div className="poll_component_subtitle poll_component_vote_percentage">
-                                {answer.percentage}%
+                                {t('{{percent}}%', { percent: answer.percentage })}
                             </div>
                         </div>
-                        <p className="poll_component_subtitle">Votes: {answer.votes}</p>
+                        <p className="poll_component_subtitle">{t('Votes: {{count}}', { count: answer.votes })}</p>
                     </div>
                 );
             })}
 
             <div className="poll_flex_box poll_row poll_gap_8">
-                <p className="poll_component_subtitle">Total Votes: {poll.totalVotes}</p>
-                <p className="poll_component_subtitle">&bull;</p>
+                <p className="poll_component_subtitle">{t('Total Votes: {{count}}', { count: poll.totalVotes })}</p>
+                <p className="poll_component_subtitle">{BULLET}</p>
                 {!poll.elapsed ? (
-                    <p className="poll_component_subtitle">Ends {poll.timeLeft}</p>
+                    <p className="poll_component_subtitle">{t('Ends {{time}}', { time: poll.timeLeft })}</p>
                 ) : (
-                    <p className="poll_component_subtitle">Poll Closed</p>
+                    <p className="poll_component_subtitle">{t('Poll Closed')}</p>
                 )}
             </div>
         </div>

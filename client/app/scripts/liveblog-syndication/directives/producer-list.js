@@ -1,4 +1,5 @@
 import producerListItemTpl from 'scripts/liveblog-syndication/views/producer-list-item.ng1';
+import {t} from 'liveblog-common/i18n';
 
 producerList.$inject = ['api', '$http', 'modal', 'config', 'notify'];
 
@@ -19,7 +20,7 @@ export default function producerList(api, $http, modal, config, notify) {
             scope.disable = function(e, producerToRemove) {
                 e.stopPropagation();
 
-                modal.confirm(gettext('Are you sure you want to remove this producer?'))
+                modal.confirm(t('Are you sure you want to remove this producer?'))
                     .then(() => api.producers.remove(producerToRemove))
                     .then((result) => {
                         angular.forEach(scope.producers, (producer, i) => {
@@ -53,11 +54,11 @@ export default function producerList(api, $http, modal, config, notify) {
 
                             scope.$apply(() => {
                                 if (producer.api_status === 'enabled') {
-                                    notify.success(gettext(`${producer.name} is online`));
+                                    notify.success(t('{{name}} is online', {name: producer.name}));
                                 } else if (producer.api_status === 'invalid_key') {
-                                    notify.warning(gettext(`${producer.name} key is invalid`));
+                                    notify.warning(t('{{name}} key is invalid', {name: producer.name}));
                                 } else {
-                                    notify.error(gettext(`${producer.name} is not reachable`));
+                                    notify.error(t('{{name}} is not reachable', {name: producer.name}));
                                 }
                             });
                         }

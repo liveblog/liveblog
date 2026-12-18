@@ -18,7 +18,7 @@
 <div class="blog-settings-view">
     <div class="settings-page">
         <div class="subnav">
-            <h3 class="page-nav-title">Settings</h3>
+            <h3 class="page-nav-title" translate>Settings</h3>
             <button ng-click="settings.saveAndClose()" class="btn btn--primary pull-right" type="button" translate ng-disabled="!(settings.forms.dirty || settings.forms[settings.tab].$dirty)">Done</button>
             <button ng-click="settings.save()"  class="btn btn--primary pull-right" type="button" translate ng-disabled="!(settings.forms.dirty || settings.forms[settings.tab].$dirty)">Save</button>
             <button ng-click="settings.close()" class="btn btn-default pull-right" type="button" translate>Cancel</button>
@@ -32,7 +32,7 @@
                     <a ng-href="" ng-click="settings.changeTab('team')" translate>Team</a>
                 </li>
                 <li ng-class="{active: (settings.tab === 'outputs')}" data="blog-settings-outputs">
-                    <a ng-href="" ng-click="settings.changeTab('outputs')" translate>Output Channels</a>
+                    <a ng-href="" ng-click="settings.changeTab('outputs')" translate>Output channels</a>
                 </li>
                 <li ng-class="{active: (settings.tab === 'consumers')}" data="blog-settings-consumers">
                     <a ng-href="" ng-click="settings.changeTab('consumers')" translate>Consumers</a>
@@ -55,16 +55,16 @@
                                 </div>
                             <div class="form-group">
                                 <label for="inputTitle" class="control-label" translate>Blog Status</label>
-                                <p ng-if="settings.deactivateStatus">Too many active blogs</p>
+                                <p ng-if="settings.deactivateStatus" translate>Too many active blogs</p>
                                 <div class="form-input relative" ng-if="!settings.deactivateStatus">
-                                    <span class="blog-status">{{ settings.blog_switch ? 'Active' : 'Archived' | translate }}</span>
-                                    <span style="display: block" sd-tooltip="{{ settings.blog_switch ? 'Archive Blog' : 'Activate Blog' | translate }}" data-flow="right">
+                                    <span class="blog-status">{{ settings.blog_switch ? ('Active' | translate) : ('Archived' | translate) }}</span>
+                                    <span style="display: block" sd-tooltip="{{ settings.blog_switch ? ('Archive Blog' | translate) : ('Activate Blog' | translate) }}" data-flow="right">
                                         <span class="pull-left" sd-switch ng-model="settings.blog_switch" data-blog-status-switch data-testid="blog-status-switch"></span>
                                     </span>
                                 </div>
                             </div>
                             <div class="form-group">
-                                <label for="inputTitle" class="control-label" translate>Blog Title</label>
+                                <label for="inputTitle" class="control-label" translate>Blog title</label>
                                 <div class="form-input">
                                     <input
                                         name="inputTitle"
@@ -75,7 +75,7 @@
                             </div>
 
                             <div class="form-group">
-                                <label for="inputImage" class="control-label" translate>Blog Image</label>
+                                <label for="inputImage" class="control-label" translate>Blog image</label>
                                 <div class="form-input form-image">
                                     <figure class="blog-media" ng-show="settings.newBlog.picture_url">
                                         <img ng-src="{{settings.newBlog.picture_url}}"/>
@@ -92,7 +92,7 @@
                             </div>
 
                             <div class="form-group">
-                                <label for="inputDescription" class="control-label" translate>Blog Description</label>
+                                <label for="inputDescription" class="control-label" translate>Blog description</label>
                                 <div class="form-input">
                                     <textarea
                                         name="inputDescription"
@@ -122,16 +122,16 @@
                                       ng-options="theme as theme.label for theme in settings.availableThemes track by theme.name"
                                       class="form-control">
                                     </select>
-                                <p ng-if="settings.selectedTheme.name == 'amp'" class="warn-block"> Be aware that the Liveblog 3 AMP theme does not yet support all Live Blog features and post types.</p>
+                                <p ng-if="settings.selectedTheme.name == 'amp'" class="warn-block" translate> Be aware that the Liveblog 3 AMP theme does not yet support all Live Blog features and post types.</p>
                                 </div>
                             </div>
                             <div class="form-group" ng-if="settings.embedMultiHight && !settings.selectedTheme.settings.renderForESI">
                                 <label for="inputTitle" class="control-label" translate>Embed height</label>
                                 <div class="form-input relative">
                                     <span class="blog-status">
-                                        {{ settings.blogPreferences.embed_height_responsive_default ? 'Responsive' : 'Normal' | translate }}
+                                        {{ settings.blogPreferences.embed_height_responsive_default ? ('Responsive' | translate) : ('Normal' | translate) }}
                                     </span>
-                                    <span style="display: block" sd-tooltip="{{ settings.blogPreferences.embed_height_responsive_default ? 'Fluid height' : 'Normal, fixed height' | translate }}" data-flow="right">
+                                    <span style="display: block" sd-tooltip="{{ settings.blogPreferences.embed_height_responsive_default ? ('Fluid height' | translate) : ('Normal, fixed height' | translate) }}" data-flow="right">
                                         <span class="pull-left" sd-switch ng-model="settings.blogPreferences.embed_height_responsive_default" data-embed-status-switch></span>
                                     </span>
                                 </div>
@@ -150,7 +150,7 @@
                                                   rows="6"
                                                   readonly="readonly"
                                                   select-text-on-click>{{ settings.esi }}</textarea>
-                                        <p>
+                                        <p translate>
                                             To learn how to setup and use ESI, click <a href="https://liveblog.pro/en/how-to-use-live-blogs-seo-features/" target="_blank">here.</a>
                                         </p>
                                     </div>
@@ -191,8 +191,10 @@
                                 <div class="form-input">
                                     <select id="canCommentSelect"
                                         ng-model="settings.newBlog.users_can_comment"
-                                        ng-options="option.value as option.text for option in settings.canCommentOptions"
                                         class="form-control">
+                                        <option value="unset" translate translate-context="comments">Unset</option>
+                                        <option value="enabled" translate translate-context="comments">Enabled</option>
+                                        <option value="disabled" translate translate-context="comments">Disabled</option>
                                     </select>
                                     <span class="form-input__hint" translate>
                                         This will override the theme level setting
@@ -215,7 +217,7 @@
                                 <label
                                     for="start_time"
                                     class="control-label"
-                                    translate>Coverate start time</label>
+                                    translate>Coverage start time</label>
                                 <div
                                     sd-timepicker
                                     ng-model="settings.start_time"
@@ -292,14 +294,14 @@
                                 <div class="form-input">
                                     <select
                                       ng-model="settings.newBlog.posts_limit"
-                                      ng-options="limit.value as limit.text for limit in settings.availablePostlimit"
+                                      ng-options="limit.value as (limit.value === 0 ? (limit.text | translate) : limit.text) for limit in settings.availablePostlimit"
                                       class="form-control">
                                     </select>
                                 </div>
                             </div>
 
                             <div class="form-group">
-                                <label for="removeBlog" class="control-label" translate>Blog removal</label>
+                                <label for="removeBlog" class="control-label" translate translate-comment="Label of the section with the button that deletes the whole blog">Blog removal</label>
                                 <div class="form-input">
                                     <button
                                         ng-click="settings.askRemoveBlog()"
@@ -333,12 +335,12 @@
                                         </form>
                                         <div class="search-result">
                                             <ul class="users-list-embed">
-                                                <a>Team</a>
+                                                <a translate>Team</a>
                                                 <li ng-repeat="member in settings.members track by member._id" ng-click="settings.temp_selected_owner = member" ng-class="{'active': settings.temp_selected_owner._id === member._id}">
                                                     <figure class="avatar small"><img sd-user-avatar data-user="member" alt="{{member.display_name || member.username }}"></figure>
                                                     <div class="name">{{member.display_name}}</div>
                                                 </li>
-                                                <a>Users</a>
+                                                <a translate>Users</a>
                                                 <li ng-repeat="user in settings.avUsers | filter:settings.search | filter:settings.userNotInMembers | orderBy: 'display_name'" ng-click="settings.temp_selected_owner = user" ng-class="{'active': settings.temp_selected_owner._id === user._id}">
                                                     <figure class="avatar small"><img sd-user-avatar data-user="user" alt="{{user.display_name || user.username }}"></figure>
                                                     <div class="name">{{user.display_name}}</div>
@@ -348,7 +350,7 @@
                                     </div>
                                 </div>
                                 <div class="footer">
-                                    <span class="clear pull-left" ng-click="settings.search = null" ng-show="settings.search" translate>Clear</span>
+                                    <span class="clear pull-left" ng-click="settings.search = null" ng-show="settings.search" translate translate-comment="Link that empties the user search box in the owner picker">Clear</span>
                                     <button class="btn btn--primary pull-right" ng-click="settings.buildOwner(settings.temp_selected_owner._id); settings.openOwner = false; $event.stopPropagation(); settings.forms.team.$setDirty();" ng-disabled="!settings.temp_selected_owner" translate>Select</button>
                                     <button class="btn pull-right" ng-click="settings.openOwner = false;  $event.stopPropagation();" translate>Cancel</button>
                                 </div>
@@ -436,14 +438,14 @@
                                     <div translate class="add-label">ADD PEOPLE</div>
                                     <div class="team_settings edit-contributors">
                                         <div ng-if="settings.hasReachedMembersLimit()">
-                                          <h3>Sorry.</h3>
-                                          <p>You have reached the maximum number of team members for this blog. You can either:</p>
+                                          <h3 translate>Sorry</h3>
+                                          <p translate>You have reached the maximum number of team members for this blog. You can either:</p>
                                           <ul>
-                                              <li>1. Unassign a team member from one of your active blogs or</li>
-                                              <li>2. Subscribe to a bigger plan.</li>
+                                              <li translate>1. Unassign a team member from one of your active blogs or</li>
+                                              <li translate>2. Subscribe to a bigger plan.</li>
                                           </ul>
-                                          <p>To unassign a team member from this blog, simply move your mouse above the below users and click on the X.</p>
-                                          <p>Want to upgrade to a plan more suitable to your needs? Email us at <a href="{{settings.mailto}}">upgrade@liveblog.pro</a> and tell us when and how we can best contact you to take your order.</p>
+                                          <p translate>To unassign a team member from this blog, simply move your mouse above the below users and click on the X.</p>
+                                          <p translate translate-params-mailto="settings.mailto">Want to upgrade to a plan more suitable to your needs? Email us at <a href="{{mailto}}">upgrade@liveblog.pro</a> and tell us when and how we can best contact you to take your order.</p>
                                         </div>
                                         <div
                                             lb-user-select-list
@@ -497,7 +499,7 @@
                                             </h6>
 
                                             <div class="actions">
-                                                <button ng-click="settings.showOutputEmbedCode(output);" title="{{ 'Show output chanel embed code' | translate }}">
+                                                <button ng-click="settings.showOutputEmbedCode(output);" title="{{ 'Show output channel embed code' | translate }}">
                                                     <i class="icon-globe"></i>
                                                 </button>&nbsp;
                                                 <button ng-click="settings.openOutputDialog(output);" title="{{ 'Edit' | translate }}">
@@ -540,8 +542,8 @@
                             </div>
                             <div class="preview-pane" ng-if="settings.selectedConsumer">
                                 <header>
-                                    <h3 class="subnav__page-title" translate="">
-                                        Settings for {{settings.selectedConsumer.name}}
+                                    <h3 class="subnav__page-title" translate="" translate-params-name="settings.selectedConsumer.name | i18nParam">
+                                        Settings for {{name}}
                                     </h3>
                                     <button ng-click="settings.selectedConsumer = null" class="close-preview">
                                         <i class="icon-close-small"></i>
@@ -551,13 +553,13 @@
                                     <div class="details-info form-flat">
                                         <fieldset class="label-light">
                                             <div class="item">
-                                                <label for="tags">Tag(s) to filter content</label>
+                                                <label for="tags" translate>Tags to filter content</label>
                                                 <tags-selector
                                                     ng-if="settings.showTagsSelector"
                                                     on-change="settings.onConsumerTagsChange"
                                                     selected-tags="settings.selectedConsumerTags"
                                                 />
-                                                <span class="form-input__hint">Syndication engine use it to filter content that is sent to this consumer</span>
+                                                <span class="form-input__hint" translate>Syndication engine use it to filter content that is sent to this consumer</span>
                                             </div>
                                         </fieldset>
                                     </div>

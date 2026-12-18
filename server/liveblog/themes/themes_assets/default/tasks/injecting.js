@@ -107,13 +107,13 @@ const templateInject = (theme, inputPath) => {
 }
 
 const themeReplace = (theme, paths, callback) => {
-  return () => {
+  const replaceThemeJson = () => {
     let manifest = require(path.resolve(CWD, "./dist/rev-manifest.json"));
     let base = './',
       cssName = new RegExp(`${theme.name}-.*\.css`, 'g'),
       jsName = new RegExp(`${theme.name}-.*\.js`, 'g');
 
-    gulp.src('theme.json', { base: base })
+    return gulp.src('theme.json', { base: base })
       .pipe(plugins.replace(cssName, manifest[paths.cssfile] || manifest[`${theme.name}.css`]))
       .pipe(plugins.replace(jsName, manifest[paths.jsfile] || manifest[`${theme.name}.js`]))
       .pipe(plugins.replace(/"version":\s*"(\d+\.\d+\.\d+(-\w+\.\d+)?)"/, (match, version) => {
@@ -129,8 +129,12 @@ const themeReplace = (theme, paths, callback) => {
         return `"version": "${newVersion}"`;
       }))
       .pipe(gulp.dest(base));
+  };
 
-    gulp.src('package.json', { base: base })
+  const replacePackageJson = () => {
+    const base = './';
+
+    return gulp.src('package.json', { base: base })
       .pipe(plugins.replace(/"version":\s*"(\d+\.\d+\.\d+(-\w+\.\d+)?)"/, (match, version) => {
         const parsedVersion = semver.parse(version);
         let newVersion;
@@ -144,10 +148,15 @@ const themeReplace = (theme, paths, callback) => {
         return `"version": "${newVersion}"`;
       }))
       .pipe(gulp.dest(base));
+  };
 
-    // Reload theme options
+  // Reload theme options
+  const reload = (done) => {
     callback();
-  }
+    done();
+  };
+
+  return gulp.series(gulp.parallel(replaceThemeJson, replacePackageJson), reload);
 }
 
 

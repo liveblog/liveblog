@@ -1,4 +1,6 @@
 import React from 'react';
+import { t } from '../liveblog-common/i18n';
+import { renderTags } from '../liveblog-common/i18n/react';
 import { IPlanInfo, PlanInfoPanel } from './PlanInfoPanel';
 import { apiGet, apiPost, ApiError } from '../liveblog-common/api';
 import { formatToken, setSession, setIdentity } from '../liveblog-common/session';
@@ -13,7 +15,11 @@ interface IFormState {
     password: string;
 }
 
+// `pending` until /billing/config answers: the form only renders once the server says sign-up is on.
+type Availability = 'pending' | 'open' | 'closed' | 'unreachable';
+
 interface IState {
+    availability: Availability;
     form: IFormState;
     termsAccepted: boolean;
     globalError: string | null;
@@ -164,6 +170,7 @@ const styles: {[key: string]: React.CSSProperties} = {
 
 export class RegisterPage extends React.Component<{}, IState> {
     state: IState = {
+        availability: 'pending',
         form: { ...INITIAL_FORM },
         termsAccepted: false,
         globalError: null,
@@ -189,7 +196,8 @@ export class RegisterPage extends React.Component<{}, IState> {
 
         apiGet('/billing/config', { anonymous: true })
             .then((config) => {
-                if (!config) {
+                if (!config || config.registration_enabled !== true) {
+                    this.setState({ availability: 'closed' });
                     return;
                 }
 
@@ -198,8 +206,10 @@ export class RegisterPage extends React.Component<{}, IState> {
                     return;
                 }
 
+                this.setState({ availability: 'open' });
                 initConversions(config.conversions);
-            })
+            }, () => this.setState({ availability: 'unreachable' }))
+            // only a failed request means unreachable: an error after the form shows must not hide it
             .catch(() => undefined);
     }
 
@@ -329,7 +339,7 @@ export class RegisterPage extends React.Component<{}, IState> {
             this.setState({
                 globalError: error instanceof ApiError
                     ? error.message
-                    : 'Cannot reach the server. Please try again later.',
+                    : t('Cannot reach the server. Please try again later.'),
                 submitting: false,
             });
         }
@@ -343,6 +353,40 @@ export class RegisterPage extends React.Component<{}, IState> {
             : styles.input;
     }
 
+    private renderLogo() {
+        return (
+            <img
+                src="/images/superdesk-logo.svg"
+                width="160"
+                alt="Liveblog"
+                style={styles.logo}
+            />
+        );
+    }
+
+    private renderSignInFooter() {
+        return (
+            <div style={styles.footer}>
+                {t('Already have an account?')}
+                <a href="/" style={styles.loginLink}>{t('Sign in')}</a>
+            </div>
+        );
+    }
+
+    private renderNotice(message: string | null) {
+        return (
+            <div className="register-card" style={styles.card}>
+                {this.renderLogo()}
+                {message && (
+                    <>
+                        <div className="register-notice" style={styles.subheading}>{message}</div>
+                        {this.renderSignInFooter()}
+                    </>
+                )}
+            </div>
+        );
+    }
+
     private renderForm() {
         const { form, termsAccepted, globalError, submitting, planInfo } = this.state;
         const submitDisabled = submitting || !termsAccepted;
@@ -352,16 +396,11 @@ export class RegisterPage extends React.Component<{}, IState> {
 
         return (
             <div className="register-card" style={cardStyle}>
-                <img
-                    src="/images/superdesk-logo.svg"
-                    width="160"
-                    alt="Liveblog"
-                    style={styles.logo}
-                />
+                {this.renderLogo()}
 
-                <div style={styles.heading}>Create an account</div>
+                <div style={styles.heading}>{t('Create an account')}</div>
                 <div style={styles.subheading}>
-                    Start your Liveblog in seconds.
+                    {t('Start your Liveblog in seconds.')}
                 </div>
 
                 <form onSubmit={this.handleSubmit} noValidate>
@@ -374,7 +413,7 @@ export class RegisterPage extends React.Component<{}, IState> {
                             <div key={name} style={styles.field}>
                                 <label style={styles.label} htmlFor={name}>
                                     {name === 'firstName'
-                                        ? 'First name' : 'Last name'}
+                                        ? t('First name') : t('Last name')}
                                 </label>
                                 <input
                                     id={name}
@@ -398,14 +437,14 @@ export class RegisterPage extends React.Component<{}, IState> {
                     {([
                         {
                             name: 'organizationName',
-                            label: 'Organization name',
+                            label: t('Organization name'),
                             type: 'text',
                         },
-                        { name: 'email', label: 'Email', type: 'email' },
-                        { name: 'username', label: 'Username', type: 'text' },
+                        { name: 'email', label: t('Email'), type: 'email' },
+                        { name: 'username', label: t('Username'), type: 'text' },
                         {
                             name: 'password',
-                            label: 'Password',
+                            label: t('Password'),
                             type: 'password',
                         },
                     ] as Array<{
@@ -450,24 +489,34 @@ export class RegisterPage extends React.Component<{}, IState> {
                             style={styles.termsCheckbox}
                         />
                         <span>
-                            I agree to the{' '}
-                            <a
-                                href={TERMS_OF_USE_URL}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                style={styles.termsLink}
-                            >
-                                Terms of Use
-                            </a>
-                            {' '}and the{' '}
-                            <a
-                                href={PRIVACY_POLICY_URL}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                style={styles.termsLink}
-                            >
-                                Privacy Policy
-                            </a>.
+                            {renderTags(
+                                t(
+                                    // eslint-disable-next-line max-len
+                                    'I agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>.'
+                                ),
+                                {
+                                    terms: (text) => (
+                                        <a
+                                            href={TERMS_OF_USE_URL}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            style={styles.termsLink}
+                                        >
+                                            {text}
+                                        </a>
+                                    ),
+                                    privacy: (text) => (
+                                        <a
+                                            href={PRIVACY_POLICY_URL}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            style={styles.termsLink}
+                                        >
+                                            {text}
+                                        </a>
+                                    ),
+                                }
+                            )}
                         </span>
                     </label>
 
@@ -482,20 +531,29 @@ export class RegisterPage extends React.Component<{}, IState> {
                             : styles.submitBtn}
                     >
                         {submitting
-                            ? 'Creating account...' : 'Create account'}
+                            ? t('Creating account...') : t('Create account')}
                     </button>
                 </form>
 
-                <div style={styles.footer}>
-                    Already have an account?
-                    <a href="/" style={styles.loginLink}>Sign in</a>
-                </div>
+                {this.renderSignInFooter()}
             </div>
         );
     }
 
     render() {
-        const { planInfo } = this.state;
+        const { availability, planInfo } = this.state;
+
+        if (availability === 'pending') {
+            return this.renderNotice(null);
+        }
+
+        if (availability === 'closed') {
+            return this.renderNotice(t('Registration is not available on this instance.'));
+        }
+
+        if (availability === 'unreachable') {
+            return this.renderNotice(t('Cannot reach the server. Please try again later.'));
+        }
 
         if (planInfo) {
             return (
