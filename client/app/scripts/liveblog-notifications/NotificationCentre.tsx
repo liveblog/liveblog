@@ -6,20 +6,28 @@ import { AccountMenu } from './AccountMenu';
 import { NotificationBell } from './NotificationBell';
 import { NotificationPanel } from './NotificationPanel';
 import {
+    appendPage,
+    buildCountQuery,
     buildQuery,
-    countUnread,
+    buildUnreadQuery,
+    hasMore,
     IIdentity,
     INotification,
+    IRecipient,
     kindOf,
     linkOf,
+    MARK_ALL_CONCURRENCY,
+    mergeFirstPage,
+    nextPage,
     readRecipients,
+    runLimited,
 } from './notifications';
 import { usePointerModality } from './pointerModality';
 import styles from './NotificationCentre.module.scss';
 
 export interface INotificationCentreProps {
     user: IIdentity | null;
-    // Changing this reloads the list (an `activity` or `user:mention` event for this user).
+    // Changing this refreshes the count and the first page (an `activity` or `user:mention` event for this user).
     reloadKey: number;
     onSignOut: () => void;
     // What a row without its own link does in the classic pane (opening a mention, `notification:click`).
@@ -31,12 +39,63 @@ type Open = 'panel' | 'menu' | null;
 const PANEL_ID = 'lb-notification-panel';
 const MENU_ID = 'lb-account-menu';
 
+const collectUnread = (user: IIdentity, page: number = 1, found: INotification[] = []): Promise<INotification[]> =>
+    apiGet(buildUnreadQuery(user, page)).then((response) => {
+        const items: INotification[] = (response && response._items) || [];
+        const all = found.concat(items);
+        const total = (response && response._meta && response._meta.total) || 0;
+
+        return items.length > 0 && all.length < total ? collectUnread(user, page + 1, all) : all;
+    });
+
+const saveRead = (notification: INotification, recipients: IRecipient[]): Promise<any> =>
+    apiPatch(`/activity/${notification._id}`, { recipients }, {
+        headers: notification._etag ? { 'If-Match': notification._etag } : {},
+    });
+
 const useNotifications = (user: IIdentity | null, reloadKey: number) => {
     const [items, setItems] = useState<INotification[] | null>(null);
-    const latest = useRef(0);
+    const [total, setTotal] = useState(0);
+    const [unread, setUnread] = useState(0);
+    const [loadingMore, setLoadingMore] = useState(false);
+    // Bumped by every full reload: answers to requests made before it are dropped.
+    const generation = useRef(0);
+    const latestCount = useRef(0);
+    const loadingMoreRef = useRef(false);
+    const itemsRef = useRef(items);
+    const totalRef = useRef(total);
+    const userId = user && user._id;
 
-    const reload = useCallback(() => {
-        const request = ++latest.current;
+    itemsRef.current = items;
+    totalRef.current = total;
+
+    const refreshCount = useCallback(() => {
+        const request = ++latestCount.current;
+
+        if (!user) {
+            return;
+        }
+
+        apiGet(buildCountQuery(user))
+            .then((response) => {
+                if (request === latestCount.current && response && response._meta) {
+                    setUnread(response._meta.total || 0);
+                }
+            })
+            .catch(() => undefined);
+    }, [userId]);
+
+    // `reset` starts over from the first page; otherwise the first page is merged into the loaded rows.
+    const load = useCallback((reset: boolean) => {
+        if (reset) {
+            generation.current += 1;
+            loadingMoreRef.current = false;
+            setLoadingMore(false);
+        }
+
+        const request = generation.current;
+
+        refreshCount();
 
         if (!user) {
             setItems(null);
@@ -45,56 +104,126 @@ const useNotifications = (user: IIdentity | null, reloadKey: number) => {
 
         apiGet(buildQuery(user))
             .then((response) => {
-                if (request === latest.current) {
-                    setItems((response && response._items) || []);
+                if (request !== generation.current) {
+                    return;
                 }
+
+                const page: INotification[] = (response && response._items) || [];
+
+                setTotal((response && response._meta && response._meta.total) || 0);
+                setItems((current) => (reset || !current ? page : mergeFirstPage(current, page)));
             })
             .catch(() => undefined);
-    }, [user && user._id]);
+    }, [userId, refreshCount]);
 
-    useEffect(reload, [reload, reloadKey]);
+    const lastLoad = useRef(load);
+
+    useEffect(() => {
+        const userChanged = lastLoad.current !== load;
+
+        lastLoad.current = load;
+        load(userChanged);
+    }, [load, reloadKey]);
+
+    const loadMore = useCallback(() => {
+        const current = itemsRef.current;
+
+        if (!user || !current || loadingMoreRef.current || !hasMore(current.length, totalRef.current)) {
+            return;
+        }
+
+        const request = generation.current;
+        const done = () => {
+            if (request === generation.current) {
+                loadingMoreRef.current = false;
+                setLoadingMore(false);
+            }
+        };
+
+        loadingMoreRef.current = true;
+        setLoadingMore(true);
+
+        apiGet(buildQuery(user, nextPage(current.length)))
+            .then((response) => {
+                if (request !== generation.current) {
+                    return;
+                }
+
+                const page: INotification[] = (response && response._items) || [];
+
+                setTotal((response && response._meta && response._meta.total) || 0);
+                setItems((latest) => (latest ? appendPage(latest, page) : page));
+            })
+            .catch(() => undefined)
+            .then(done);
+    }, [userId]);
+
+    const updated = (notification: INotification, changes: Partial<INotification>) =>
+        setItems((current) => current && current.map((entry) => (
+            entry._id === notification._id ? { ...entry, ...changes } : entry
+        )));
 
     // Saved like core's `markAsRead`: a PATCH of the whole `recipients` list against the item's etag.
-    // The list is updated first; a failed save (another tab got there first, 412) reloads it.
-    const markRead = useCallback((notifications: INotification[]) => {
+    // The list and the count change first; a failed save (another tab got there first, 412) reloads both.
+    const markRead = useCallback((notification: INotification) => {
+        const recipients = user && readRecipients(notification, user._id);
+
+        if (!recipients) {
+            return;
+        }
+
+        updated(notification, { recipients });
+        setUnread((count) => Math.max(0, count - 1));
+        saveRead(notification, recipients)
+            .then((response) => {
+                if (response && response._etag) {
+                    updated(notification, { _etag: response._etag });
+                }
+            })
+            .catch(() => load(true));
+    }, [userId, load]);
+
+    // Also marks the unread notifications that are not loaded: collects them all first, because the
+    // unread query shrinks while they are saved.
+    const markAllRead = useCallback(() => {
         if (!user) {
             return;
         }
 
-        const updates = notifications
-            .map((notification) => ({ notification: notification, recipients: readRecipients(notification, user._id) }))
-            .filter((update) => update.recipients !== null);
+        const markLoaded = (current: INotification[] | null) => current && current.map((notification) => {
+            const recipients = readRecipients(notification, user._id);
 
-        if (updates.length === 0) {
-            return;
-        }
-
-        const updated = (notification: INotification, changes: Partial<INotification>) =>
-            setItems((current) => current && current.map((entry) => (
-                entry._id === notification._id ? { ...entry, ...changes } : entry
-            )));
-
-        updates.forEach(({ notification, recipients }) => {
-            updated(notification, { recipients });
-            apiPatch(`/activity/${notification._id}`, { recipients }, {
-                headers: notification._etag ? { 'If-Match': notification._etag } : {},
-            })
-                .then((response) => {
-                    if (response && response._etag) {
-                        updated(notification, { _etag: response._etag });
-                    }
-                })
-                .catch(reload);
+            return recipients ? { ...notification, recipients } : notification;
         });
-    }, [user && user._id, reload]);
 
-    return { items, markRead };
+        setItems(markLoaded);
+        setUnread(0);
+        collectUnread(user)
+            .then((found) => runLimited(found, MARK_ALL_CONCURRENCY, (notification) => {
+                const recipients = readRecipients(notification, user._id);
+
+                return recipients ? saveRead(notification, recipients) : Promise.resolve();
+            }))
+            // The count also takes in what arrived meanwhile.
+            .then(refreshCount, () => load(true));
+    }, [userId, load, refreshCount]);
+
+    return {
+        items: items,
+        unread: unread,
+        hasMore: items !== null && hasMore(items.length, total),
+        loadingMore: loadingMore,
+        loadMore: loadMore,
+        markRead: markRead,
+        markAllRead: markAllRead,
+    };
 };
 
 export const NotificationCentre: React.FunctionComponent<INotificationCentreProps> = (props) => {
     const { user, reloadKey, onSignOut, onNotificationClick } = props;
     const [open, setOpen] = useState<Open>(null);
-    const { items, markRead } = useNotifications(user, reloadKey);
+    const notifications = useNotifications(user, reloadKey);
+    const { items, unread, markRead } = notifications;
     const rootRef = useRef<HTMLDivElement>(null);
     const bellRef = useRef<HTMLButtonElement>(null);
     const accountRef = useRef<HTMLButtonElement>(null);
@@ -146,12 +275,11 @@ export const NotificationCentre: React.FunctionComponent<INotificationCentreProp
     }
 
     const toggle = (target: Open) => setOpen((current) => (current === target ? null : target));
-    const unread = items ? countUnread(items, user._id) : 0;
 
     const activate = (notification: INotification, followedLink: boolean) => {
         const link = linkOf(notification);
 
-        markRead([notification]);
+        markRead(notification);
 
         if (link) {
             if (!followedLink) {
@@ -194,8 +322,11 @@ export const NotificationCentre: React.FunctionComponent<INotificationCentreProp
                     userId={user._id}
                     items={items}
                     unread={unread}
+                    hasMore={notifications.hasMore}
+                    loadingMore={notifications.loadingMore}
+                    onLoadMore={notifications.loadMore}
                     onActivate={activate}
-                    onMarkAllRead={() => markRead(items || [])}
+                    onMarkAllRead={notifications.markAllRead}
                     onClose={() => close(true)}
                 />
             )}

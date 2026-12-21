@@ -1,6 +1,7 @@
 import React from 'react';
 import { t, tn } from '../liveblog-common/i18n';
 import { Icon } from './icons';
+import { countText } from './notifications';
 import styles from './NotificationBell.module.scss';
 
 interface IProps {
@@ -32,7 +33,7 @@ export const NotificationBell = React.forwardRef<HTMLButtonElement, IProps>(
             </span>
             {unread > 0 && (
                 <span className={styles.count} aria-hidden="true" data-testid="notification-count">
-                    {unread}
+                    {countText(unread)}
                 </span>
             )}
         </button>

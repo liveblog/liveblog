@@ -10,7 +10,11 @@ interface IProps {
     id: string;
     userId: string;
     items: INotification[] | null;
+    // The unread count on the server, loaded or not.
     unread: number;
+    hasMore: boolean;
+    loadingMore: boolean;
+    onLoadMore: () => void;
     onActivate: (notification: INotification, followedLink: boolean) => void;
     onMarkAllRead: () => void;
     onClose: () => void;
@@ -19,14 +23,38 @@ interface IProps {
 const TITLE_ID = 'lb-notification-panel-title';
 
 export const NotificationPanel: React.FunctionComponent<IProps> = (props) => {
-    const { id, userId, items, unread, onActivate, onMarkAllRead, onClose } = props;
+    const { id, userId, items, unread, hasMore, loadingMore, onLoadMore, onActivate, onMarkAllRead, onClose } = props;
     const panelRef = useRef<HTMLElement>(null);
+    const scrollRef = useRef<HTMLDivElement>(null);
+    const endRef = useRef<HTMLLIElement>(null);
+    const loaded = items ? items.length : 0;
 
     useEffect(() => {
         if (panelRef.current) {
             panelRef.current.focus();
         }
     }, []);
+
+    // Loads the next page when the end of the list comes near, and right away when the list is too short
+    // to scroll. The observer is made again after every page: one that keeps seeing the end does not fire again.
+    useEffect(() => {
+        const root = scrollRef.current;
+        const end = endRef.current;
+
+        if (!root || !end || !hasMore || loadingMore || typeof IntersectionObserver === 'undefined') {
+            return undefined;
+        }
+
+        const observer = new IntersectionObserver((entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+                onLoadMore();
+            }
+        }, { root: root, rootMargin: '0px 0px 200px 0px' });
+
+        observer.observe(end);
+
+        return () => observer.disconnect();
+    }, [loaded, hasMore, loadingMore, onLoadMore]);
 
     // A scrollbar that takes room sits in the list's right margin instead of pushing the content in.
     const style = { '--sb': `${scrollbarWidth()}px` } as React.CSSProperties;
@@ -54,6 +82,13 @@ export const NotificationPanel: React.FunctionComponent<IProps> = (props) => {
                         onActivate={onActivate}
                     />
                 ))}
+                {loadingMore && (
+                    <li className={styles.more} data-testid="notification-loading-more">
+                        <span className={styles.moreIcon} aria-hidden="true" />
+                        {t('Loading...')}
+                    </li>
+                )}
+                <li ref={endRef} className={styles.end} aria-hidden="true" />
             </ul>
         );
     }
@@ -88,7 +123,7 @@ export const NotificationPanel: React.FunctionComponent<IProps> = (props) => {
                     </button>
                 </div>
             </div>
-            <div className={styles.scroll}>
+            <div ref={scrollRef} className={styles.scroll} data-testid="notification-scroll">
                 {content}
             </div>
         </aside>

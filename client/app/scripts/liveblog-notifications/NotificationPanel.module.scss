@@ -148,6 +148,28 @@ $muted: #5f6b7a;
     color: $muted;
 }
 
+// A row while the next page loads: a quiet disc on the icon line, the text on the 68px line.
+.more {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 12px;
+    align-items: center;
+    padding: 8px var(--gr) 8px 20px;
+    color: $muted;
+}
+
+.moreIcon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: $lb-pill-bg;
+}
+
+// Watched to load the next page; takes no room.
+.end {
+    height: 0;
+}
+
 .empty {
     padding: 72px calc(40px - var(--g) + var(--gr)) 0 40px;
     display: grid;

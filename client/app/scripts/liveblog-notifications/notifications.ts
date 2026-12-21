@@ -1,7 +1,11 @@
 import { t, t as translateAtRuntime } from '../liveblog-common/i18n';
 
-// Same page size as core's userNotifications, so both UIs count the same items.
-export const PAGE_SIZE = 8;
+// Rows per request. The classic pane (core's userNotifications) loads only its newest 8 and counts the
+// unread among those; this panel pages through all of them and asks the server for the unread count.
+export const PAGE_SIZE = 10;
+// Rows per request while collecting every unread notification for "Mark all as read".
+export const MARK_ALL_PAGE_SIZE = 50;
+export const MARK_ALL_CONCURRENCY = 4;
 
 export interface IRecipient {
     user_id?: string; // eslint-disable-line camelcase
@@ -40,7 +44,8 @@ export interface IIdentity {
 
 export type NotificationKind = 'notify' | 'mention' | 'request' | 'add' | 'activity';
 
-export const buildQuery = (identity: IIdentity): string => {
+// core's filter for the notifications of a user
+const filterFor = (identity: IIdentity): { [key: string]: any } => {
     const where: { [key: string]: any } = { 'recipients.user_id': identity._id };
 
     // core hides system messages from non-admin users
@@ -48,13 +53,109 @@ export const buildQuery = (identity: IIdentity): string => {
         where.user = { $exists: true };
     }
 
-    const params = [
-        'where=' + encodeURIComponent(JSON.stringify(where)),
-        'max_results=' + PAGE_SIZE,
-        'embedded=' + encodeURIComponent(JSON.stringify({ user: 1 })),
-    ];
+    return where;
+};
 
-    return '/activity?' + params.join('&');
+const unreadFilterFor = (identity: IIdentity): { [key: string]: any } => ({
+    ...filterFor(identity),
+    recipients: { $elemMatch: { user_id: identity._id, read: { $ne: true } } },
+});
+
+// Rows created in the same second keep one order across pages.
+const SORT = encodeURIComponent(JSON.stringify([['_created', -1], ['_id', -1]]));
+
+const activityUrl = (where: { [key: string]: any }, params: string[]): string =>
+    '/activity?' + ['where=' + encodeURIComponent(JSON.stringify(where))].concat(params).join('&');
+
+/** One page of the list, newest first, with the actor embedded. Pages start at 1. */
+export const buildQuery = (identity: IIdentity, page: number = 1): string => activityUrl(filterFor(identity), [
+    'max_results=' + PAGE_SIZE,
+    'page=' + page,
+    'sort=' + SORT,
+    'embedded=' + encodeURIComponent(JSON.stringify({ user: 1 })),
+]);
+
+/** The cheapest request for the number of unread notifications: the answer is its `_meta.total`. */
+export const buildCountQuery = (identity: IIdentity): string =>
+    activityUrl(unreadFilterFor(identity), ['max_results=1']);
+
+/** One page of the unread notifications, for marking all of them read. */
+export const buildUnreadQuery = (identity: IIdentity, page: number): string =>
+    activityUrl(unreadFilterFor(identity), [
+        'max_results=' + MARK_ALL_PAGE_SIZE,
+        'page=' + page,
+        'sort=' + SORT,
+    ]);
+
+/**
+ * The page to load after the given number of rows. Rows that arrived on top since shift the server's
+ * offsets, so this can overlap rows already loaded; `appendPage` drops those.
+ */
+export const nextPage = (loaded: number): number => Math.floor(loaded / PAGE_SIZE) + 1;
+
+export const hasMore = (loaded: number, total: number): boolean => loaded < total;
+
+const idsOf = (notifications: INotification[]): { [id: string]: INotification } => {
+    const ids: { [id: string]: INotification } = {};
+
+    notifications.forEach((notification) => {
+        ids[notification._id] = notification;
+    });
+
+    return ids;
+};
+
+/** `incoming` replaces the rows with the same `_id` in place; the new ones go to the end. */
+export const appendPage = (current: INotification[], incoming: INotification[]): INotification[] => {
+    const fresh = idsOf(incoming);
+    const known = idsOf(current);
+
+    return current
+        .map((notification) => fresh[notification._id] || notification)
+        .concat(incoming.filter((notification) => !known[notification._id]));
+};
+
+/**
+ * A fresh first page on top of the rows already loaded. When a full first page shares no row with
+ * them, more than a page arrived since and keeping them would leave a gap, so it replaces them.
+ */
+export const mergeFirstPage = (current: INotification[], firstPage: INotification[]): INotification[] => {
+    const fresh = idsOf(firstPage);
+    const rest = current.filter((notification) => !fresh[notification._id]);
+
+    if (current.length > 0 && rest.length === current.length && firstPage.length >= PAGE_SIZE) {
+        return firstPage;
+    }
+
+    return firstPage.concat(rest);
+};
+
+/** What the bell shows: the number, or "99+" above 99. */
+export const countText = (count: number): string => (count > 99 ? '99+' : String(count));
+
+/** Runs `task` on every item, at most `limit` at a time, and starts no new one after a failure. */
+export const runLimited = <T>(items: T[], limit: number, task: (item: T) => Promise<unknown>): Promise<void> => {
+    let next = 0;
+    let failed = false;
+
+    const worker = (): Promise<void> => {
+        if (failed || next >= items.length) {
+            return Promise.resolve();
+        }
+
+        return task(items[next++]).then(worker, (error) => {
+            failed = true;
+            throw error;
+        });
+    };
+
+    const workers: Array<Promise<void>> = [];
+
+    for (let i = 0; i < Math.min(limit, items.length); i++) {
+        workers.push(worker());
+    }
+
+    return Promise.all(workers).then(() => undefined);
 };
 
 const findRecipient = (notification: INotification, userId: string): IRecipient | undefined =>
@@ -65,9 +166,6 @@ export const isUnread = (notification: INotification, userId: string): boolean =
 
     return !(recipient && recipient.read);
 };
-
-export const countUnread = (notifications: INotification[], userId: string): number =>
-    notifications.filter((notification) => isUnread(notification, userId)).length;
 
 /** The recipients list with the given user marked read, or null when nothing changes. */
 export const readRecipients = (notification: INotification, userId: string): IRecipient[] | null => {

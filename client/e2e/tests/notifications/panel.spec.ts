@@ -160,6 +160,45 @@ test.describe('notification panel', () => {
         await expect(bell()).toHaveAccessibleName('Notifications');
     });
 
+    test('loads more as the list scrolls, counts every unread one and marks them all read', async ({ api }) => {
+        const seeded = 13;
+
+        for (let i = 1; i <= seeded; i++) {
+            await createBlog(api, `Matchday ${i}`, 'admin', [receiverId]);
+        }
+        // Short enough that the first page fills the list and the next one waits for a scroll.
+        await page.setViewportSize({ width: 1280, height: 420 });
+        await reloadApp();
+
+        await expect(count()).toHaveText(String(seeded));
+        await expect(bell()).toHaveAccessibleName(`Notifications, ${seeded} unread`);
+
+        await bell().click();
+        await expect(rows()).toHaveCount(10);
+
+        await panel().getByTestId('notification-scroll').evaluate((list) => {
+            list.scrollTop = list.scrollHeight;
+        });
+        await expect(rows()).toHaveCount(seeded);
+        await expect(panel().getByText('Matchday 1', { exact: true })).toBeVisible();
+        await expect(panel().getByTestId('notification-loading-more')).toHaveCount(0);
+
+        let saved = 0;
+        const saves = page.waitForResponse((response) => {
+            if (response.url().includes('/activity/') && response.request().method() === 'PATCH' && response.ok()) {
+                saved += 1;
+            }
+            return saved === seeded;
+        });
+        await markAll().click();
+        await saves;
+        await expect(count()).toBeHidden();
+
+        await reloadApp();
+        await expect(count()).toBeHidden();
+        await expect(bell()).toHaveAccessibleName('Notifications');
+    });
+
     test('the avatar opens the account menu, and it signs out', async () => {
         const menu = page.getByRole('group', { name: 'Account menu' });
         const avatar = page.locator('button.current-user');
