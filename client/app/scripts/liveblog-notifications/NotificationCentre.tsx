@@ -1,8 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { apiGet, apiPatch } from '../liveblog-common/api';
+import { t } from '../liveblog-common/i18n';
 import { useLanguage } from '../liveblog-common/i18n/react';
 import { AccountButton } from './AccountButton';
 import { AccountMenu } from './AccountMenu';
+import { HelpButton } from './HelpButton';
+import { HelpMenu } from './HelpMenu';
 import { NotificationBell } from './NotificationBell';
 import { NotificationPanel } from './NotificationPanel';
 import {
@@ -23,6 +26,7 @@ import {
     runLimited,
 } from './notifications';
 import { usePointerModality } from './pointerModality';
+import contactStyles from './ContactSupport.module.scss';
 import styles from './NotificationCentre.module.scss';
 
 export interface INotificationCentreProps {
@@ -32,12 +36,15 @@ export interface INotificationCentreProps {
     onSignOut: () => void;
     // What a row without its own link does in the classic pane (opening a mention, `notification:click`).
     onNotificationClick: (notification: INotification) => void;
+    onAbout: () => void;
 }
 
-type Open = 'panel' | 'menu' | null;
+type Open = 'help' | 'panel' | 'menu' | null;
 
 const PANEL_ID = 'lb-notification-panel';
 const MENU_ID = 'lb-account-menu';
+const HELP_ID = 'lb-help-menu';
+const CONTACT_SUPPORT_URL = 'https://sourcefabricberlin.zendesk.com/hc/en-us/requests/new';
 
 const collectUnread = (user: IIdentity, page: number = 1, found: INotification[] = []): Promise<INotification[]> =>
     apiGet(buildUnreadQuery(user, page)).then((response) => {
@@ -239,11 +246,12 @@ const useNotifications = (user: IIdentity | null, reloadKey: number) => {
 };
 
 export const NotificationCentre: React.FunctionComponent<INotificationCentreProps> = (props) => {
-    const { user, reloadKey, onSignOut, onNotificationClick } = props;
+    const { user, reloadKey, onSignOut, onNotificationClick, onAbout } = props;
     const [open, setOpen] = useState<Open>(null);
     const notifications = useNotifications(user, reloadKey);
     const { items, unread, markRead } = notifications;
     const rootRef = useRef<HTMLDivElement>(null);
+    const helpRef = useRef<HTMLButtonElement>(null);
     const bellRef = useRef<HTMLButtonElement>(null);
     const accountRef = useRef<HTMLButtonElement>(null);
     const pointer = usePointerModality();
@@ -257,10 +265,10 @@ export const NotificationCentre: React.FunctionComponent<INotificationCentreProp
     const close = useCallback((restoreFocus: boolean) => {
         // Read before `setOpen`: outside a React event handler the re-render is synchronous and resets the ref.
         const wasOpen = openRef.current;
-        const trigger = wasOpen === 'panel' ? bellRef.current : accountRef.current;
+        const trigger = wasOpen && { help: helpRef, panel: bellRef, menu: accountRef }[wasOpen].current;
 
         setOpen(null);
-        if (restoreFocus && wasOpen && trigger) {
+        if (restoreFocus && trigger) {
             trigger.focus();
         }
     }, []);
@@ -316,6 +324,22 @@ export const NotificationCentre: React.FunctionComponent<INotificationCentreProp
 
     return (
         <div ref={rootRef} className={styles.bar}>
+            <a
+                className={contactStyles.contact}
+                href={CONTACT_SUPPORT_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="contact-support"
+            >
+                {t('Contact Support')}
+            </a>
+            <HelpButton
+                ref={helpRef}
+                expanded={open === 'help'}
+                controls={HELP_ID}
+                pointer={pointer}
+                onToggle={() => toggle('help')}
+            />
             <NotificationBell
                 ref={bellRef}
                 unread={unread}
@@ -352,6 +376,7 @@ export const NotificationCentre: React.FunctionComponent<INotificationCentreProp
                     onClose={() => close(true)}
                 />
             )}
+            {open === 'help' && <HelpMenu id={HELP_ID} onClose={() => close(false)} onAbout={onAbout} />}
             {open === 'menu' && (
                 <AccountMenu id={MENU_ID} user={user} onClose={() => close(false)} onSignOut={onSignOut} />
             )}

@@ -1,0 +1,48 @@
+// A 36px round disc centred in a 44x48 button, shared by the Help button and the bell.
+.button {
+    position: relative;
+    box-sizing: border-box;
+    width: 44px;
+    height: 48px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #fff;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+
+    &:focus {
+        outline: none;
+    }
+
+    // On the round disc, not the 44x48 box. `data-pointer`: see `usePointerModality`.
+    &:focus-visible:not([data-pointer]) .disc {
+        outline: 2px solid #7fa9c1;
+        outline-offset: 2px;
+    }
+
+    &:hover .disc {
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    &[aria-expanded="true"] .disc {
+        background: rgba(255, 255, 255, 0.18);
+    }
+}
+
+.disc {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    transition: background-color 0.15s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .disc {
+        transition: none;
+    }
+}

@@ -1,29 +1,5 @@
 @import '~lb-variables.scss';
 
-// Right edge on the page gutter. Icons are centred under the avatar, so labels start on the name's left line.
-.menu {
-    position: fixed;
-    top: 56px;
-    right: 20px;
-    z-index: 2;
-    box-sizing: border-box;
-    width: 264px;
-    padding: 8px;
-    border: 1px solid $lb-input-border;
-    border-radius: 10px;
-    background: #fff;
-    box-shadow: 0 8px 24px rgba(12, 37, 49, 0.12);
-    color: $lb-btn-dark-bg;
-    font-family: Roboto, Helvetica, Arial, sans-serif;
-    font-size: 13px;
-    line-height: 18px;
-    text-align: left;
-
-    p {
-        margin: 0;
-    }
-}
-
 .who {
     display: flex;
     align-items: center;
@@ -52,6 +28,10 @@
 
 .whoText {
     min-width: 0;
+
+    p {
+        margin: 0;
+    }
 }
 
 .name {
@@ -64,54 +44,4 @@
     font-size: 12px;
     line-height: 16px;
     color: #5f6b7a;
-}
-
-.item {
-    box-sizing: border-box;
-    width: 100%;
-    height: 36px;
-    margin: 0;
-    padding: 0 8px;
-    border: 0;
-    border-radius: 6px;
-    background: none;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    color: $lb-btn-dark-bg;
-    font: inherit;
-    text-align: left;
-    text-decoration: none;
-    text-transform: none;
-    cursor: pointer;
-
-    &:hover,
-    &:focus {
-        background: #f5f6f7;
-        color: $lb-btn-dark-bg;
-        text-decoration: none;
-    }
-
-    &:focus {
-        outline: none;
-    }
-
-    &:focus-visible {
-        outline: 2px solid #7fa9c1;
-        outline-offset: -2px;
-    }
-}
-
-.icon {
-    width: 40px;
-    flex: none;
-    display: grid;
-    justify-items: center;
-    color: #5f6b7a;
-}
-
-.rule {
-    height: 1px;
-    margin: 8px;
-    background: #e3e6ea;
 }

@@ -34,7 +34,7 @@ test.describe('refreshed UI opt-in', () => {
         await page.reload();
         await expect(html).toHaveClass(/\blb-refresh\b/);
 
-        await page.locator('.liveblog-help .dropdown__toggle').click();
+        await page.getByTestId('help-button').click();
         await page.getByTestId('ui-refresh-toggle').click();
         await expect(html).not.toHaveClass(/\blb-refresh\b/);
         await expect(banner).toBeHidden();

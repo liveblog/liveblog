@@ -373,6 +373,9 @@ liveblog.directive('lbNotificationCentre', ['$rootScope', '$timeout', '$injector
                                 $rootScope.$broadcast('notification:click', {notification});
                             }
                         }),
+                        onAbout: () => scope.$apply(() => {
+                            $rootScope.aboutModal = true;
+                        }),
                     };
 
                     ReactDOM.render(React.createElement(NotificationCentre, props), mountPoint);

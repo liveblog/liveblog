@@ -74,6 +74,10 @@ msgstr ""
 msgid "&nbsp;Updated"
 msgstr ""
 
+#: app/scripts/liveblog-notifications/HelpMenu.tsx
+msgid "(opens in a new tab)"
+msgstr ""
+
 #: app/scripts/liveblog-freetypes/views/list.ng1
 msgid "* Must contain at least one variable."
 msgstr ""
@@ -223,6 +227,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: app/index.html
+#: app/scripts/liveblog-notifications/HelpMenu.tsx
 msgid "About"
 msgstr ""
 
@@ -556,7 +561,7 @@ msgstr ""
 msgid "Back to edit"
 msgstr ""
 
-#: app/index.html
+#: app/scripts/liveblog-notifications/HelpMenu.tsx
 msgid "Back to the classic look"
 msgstr ""
 
@@ -916,6 +921,7 @@ msgstr ""
 
 #: app/index.html
 #: app/scripts/liveblog-billing/BillingBanner.tsx
+#: app/scripts/liveblog-notifications/NotificationCentre.tsx
 msgid "Contact Support"
 msgstr ""
 
@@ -1389,10 +1395,13 @@ msgid "Halftime results"
 msgstr ""
 
 #: app/index.html
+#: app/scripts/liveblog-notifications/HelpButton.tsx
+#: app/scripts/liveblog-notifications/HelpMenu.tsx
 msgid "Help"
 msgstr ""
 
 #: app/index.html
+#: app/scripts/liveblog-notifications/HelpMenu.tsx
 msgid "Helpdesk"
 msgstr ""
 

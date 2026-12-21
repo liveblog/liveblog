@@ -2,6 +2,7 @@ import React from 'react';
 import { t, tn } from '../liveblog-common/i18n';
 import { Icon } from './icons';
 import { countText } from './notifications';
+import buttonStyles from './DiscButton.module.scss';
 import styles from './NotificationBell.module.scss';
 
 interface IProps {
@@ -17,7 +18,7 @@ export const NotificationBell = React.forwardRef<HTMLButtonElement, IProps>(
     ({ unread, expanded, controls, pointer, onToggle }, ref) => (
         <button
             ref={ref}
-            className={styles.bell}
+            className={buttonStyles.button}
             type="button"
             aria-label={unread > 0
                 ? tn('Notifications, {{$count}} unread', 'Notifications, {{$count}} unread', unread)
@@ -28,7 +29,7 @@ export const NotificationBell = React.forwardRef<HTMLButtonElement, IProps>(
             data-pointer={pointer ? '' : undefined}
             onClick={onToggle}
         >
-            <span className={styles.disc}>
+            <span className={buttonStyles.disc}>
                 <Icon name="bell" size={20} />
             </span>
             {unread > 0 && (

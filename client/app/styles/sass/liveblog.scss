@@ -684,27 +684,6 @@ i.icon-star.orange {
         transform: translate(-50%, -50%) !important;
     }
 
-    // Three classes beat pages' (0,2,0) `.btn.btn--primary` !important rules.
-    .btn.btn--primary.btn--contact-support {
-        background-color: $lb-contact-support-bg !important;
-        border-color: $lb-contact-support-bg !important;
-        color: white !important;
-        border-radius: $lb-radius-pill !important;
-        text-transform: none !important;
-        transition: background-color .15s ease, box-shadow .15s ease, transform .15s ease;
-        &:hover {
-            background-color: lighten($lb-contact-support-bg, 8%) !important;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 10px rgba($lb-contact-support-bg, 0.4) !important;
-        }
-    }
-
-    // Room for the notification bell (44px) and the account block (62px), 8px apart and 8px
-    // from Contact Support (liveblog-notifications/*.module.scss).
-    .btn--contact-support, .help-link {
-        right: 122px;
-    }
-
     #main-container {
         background-color: #F5F6F7;
     }

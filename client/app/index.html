@@ -18,20 +18,17 @@
 
     <div sd-superdesk-view></div>
 
-    <a class="btn btn--primary btn--contact-support" target="_blank" href="https://sourcefabricberlin.zendesk.com/hc/en-us/requests/new">
+    <a ng-if="!$root.uiRefreshEnabled" class="btn btn--primary btn--contact-support" target="_blank" href="https://sourcefabricberlin.zendesk.com/hc/en-us/requests/new">
         <span translate>Contact Support</span>
     </a>
 
-    <div class="dropdown help-link liveblog-help" dropdown style="visibility: hidden">
+    <div ng-if="!$root.uiRefreshEnabled" class="dropdown help-link liveblog-help" dropdown style="visibility: hidden">
         <div class="dropdown__toggle" dropdown__toggle style="cursor:pointer"><span translate>Help</span> <b class="caret"></b></div>
         <ul class="dropdown__menu" style="min-width: 90px;">
             <li><a href="https://liveblog.pro/helpdesk" target="_blank" translate>Helpdesk</a></li>
             <li><a href="https://github.com/liveblog/liveblog" target="_blank">Github</a></li>
-            <li ng-click="aboutModal = aboutModal? false: true"><button translate>About</button></li>
-            <li ng-click="$root.toggleUiRefresh()">
-                <button ng-if="!$root.uiRefreshEnabled" data-testid="ui-refresh-toggle" translate>Try the new look</button>
-                <button ng-if="$root.uiRefreshEnabled" data-testid="ui-refresh-toggle" translate>Back to the classic look</button>
-            </li>
+            <li ng-click="$root.aboutModal = $root.aboutModal? false: true"><button translate>About</button></li>
+            <li ng-click="$root.toggleUiRefresh()"><button data-testid="ui-refresh-toggle" translate>Try the new look</button></li>
         </ul>
     </div>
     <div sd-modal="" data-model="aboutModal" class="about-modal modal--large">

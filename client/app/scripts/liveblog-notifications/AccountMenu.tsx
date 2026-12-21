@@ -5,6 +5,7 @@ import { Avatar } from './Avatar';
 import { Icon } from './icons';
 import { IIdentity, nameOf } from './notifications';
 import styles from './AccountMenu.module.scss';
+import card from './MenuCard.module.scss';
 
 interface IMenuProps {
     id: string;
@@ -50,7 +51,7 @@ export const AccountMenu: React.FunctionComponent<IMenuProps> = ({ id, user, onC
     const subscriptionVisible = useSubscriptionVisible();
 
     return (
-        <div id={id} className={styles.menu} role="group" aria-label={t('Account menu')} data-testid="account-menu">
+        <div id={id} className={card.menu} role="group" aria-label={t('Account menu')} data-testid="account-menu">
             <div className={styles.who}>
                 <Avatar className={styles.whoAvatar} name={nameOf(user)} pictureUrl={user.picture_url} />
                 <div className={styles.whoText}>
@@ -58,13 +59,13 @@ export const AccountMenu: React.FunctionComponent<IMenuProps> = ({ id, user, onC
                     <p className={styles.username} data-testid="account-username">{user.username}</p>
                 </div>
             </div>
-            <a className={styles.item} href="#/profile/" onClick={onClose}>
-                <span className={styles.icon}><Icon name="user" /></span>
+            <a className={card.item} href="#/profile/" onClick={onClose}>
+                <span className={card.icon}><Icon name="user" /></span>
                 {t('Profile')}
             </a>
             {subscriptionVisible && (
                 <button
-                    className={styles.item}
+                    className={card.item}
                     type="button"
                     data-testid="account-subscription"
                     onClick={() => {
@@ -72,13 +73,13 @@ export const AccountMenu: React.FunctionComponent<IMenuProps> = ({ id, user, onC
                         openBillingPortal();
                     }}
                 >
-                    <span className={styles.icon}><Icon name="card" /></span>
+                    <span className={card.icon}><Icon name="card" /></span>
                     {t('Subscription')}
                 </button>
             )}
-            <div className={styles.rule} />
-            <button className={styles.item} type="button" onClick={onSignOut}>
-                <span className={styles.icon}><Icon name="logout" /></span>
+            <div className={card.rule} />
+            <button className={card.item} type="button" onClick={onSignOut}>
+                <span className={card.icon}><Icon name="logout" /></span>
                 {t('Sign out')}
             </button>
         </div>
