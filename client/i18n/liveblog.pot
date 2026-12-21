@@ -162,6 +162,31 @@ msgstr[1] ""
 msgid "<strong>{{name}}</strong> is working on this post."
 msgstr ""
 
+#. Keep the <user> and <subject> tags and the {{ }} names unchanged.
+#: app/scripts/liveblog-notifications/notifications.ts
+msgid "<user>{{name}}</user> added you as a member of <subject>{{title}}</subject>"
+msgstr ""
+
+#. Keep the <user> and <subject> tags and the {{ }} names unchanged.
+#: app/scripts/liveblog-notifications/notifications.ts
+msgid "<user>{{name}}</user> commented on <subject>{{title}}</subject>:"
+msgstr ""
+
+#. Keep the <user> and <subject> tags and the {{ }} names unchanged.
+#: app/scripts/liveblog-notifications/notifications.ts
+msgid "<user>{{name}}</user> mentioned you in <subject>{{title}}</subject>:"
+msgstr ""
+
+#. Keep the <user> and <subject> tags and the {{ }} names unchanged.
+#: app/scripts/liveblog-notifications/notifications.ts
+msgid "<user>{{name}}</user> requested access to <subject>{{title}}</subject>"
+msgstr ""
+
+#. Keep the <user> tags and the {{ }} names unchanged.
+#: app/scripts/liveblog-notifications/NotificationRow.tsx
+msgid "<user>{{name}}</user>: {{message}}"
+msgstr ""
+
 #: app/scripts/liveblog-bloglist/controllers/blog-list.js
 msgid "A request has already been sent"
 msgstr ""
@@ -239,6 +264,10 @@ msgstr ""
 
 #: app/scripts/index.js
 msgid "Active subscription required. Please subscribe to continue using LiveBlog."
+msgstr ""
+
+#: app/scripts/liveblog-notifications/NotificationPanel.tsx
+msgid "Activity on your blogs will show up here."
 msgstr ""
 
 #: app/scripts/liveblog-syndication/views/contacts-edit-form.ng1
@@ -326,6 +355,7 @@ msgstr ""
 msgid "All"
 msgstr ""
 
+#: app/scripts/liveblog-notifications/NotificationPanel.tsx
 #: app/template/core/menu/notifications/views/notifications.html
 msgid "All good so far."
 msgstr ""
@@ -819,6 +849,10 @@ msgstr ""
 
 #: app/scripts/liveblog-edit/components/inactivity.modal.tsx
 msgid "Close Without Saving"
+msgstr ""
+
+#: app/scripts/liveblog-notifications/NotificationPanel.tsx
+msgid "Close notifications"
 msgstr ""
 
 #: app/scripts/liveblog-advertising/views/collection-modal.ng1
@@ -1564,6 +1598,7 @@ msgid "Loading collections..."
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/settings-consumer-list.ng1
+#: app/scripts/liveblog-notifications/NotificationPanel.tsx
 #: app/scripts/liveblog-syndication/views/consumer-list-item.ng1
 #: app/scripts/liveblog-syndication/views/producer-list-item.ng1
 #: app/template/core/menu/notifications/views/notifications.html
@@ -1612,6 +1647,10 @@ msgstr ""
 
 #: app/scripts/liveblog-settings/views/general.ng1
 msgid "Makes blog's default embed height responsive by default"
+msgstr ""
+
+#: app/scripts/liveblog-notifications/NotificationPanel.tsx
+msgid "Mark all as read"
 msgstr ""
 
 #: app/scripts/liveblog-marketplace/views/marketplace-switch.ng1
@@ -1798,6 +1837,7 @@ msgid "Note: The poll time elapsed so it cannot be updated."
 msgstr ""
 
 #: app/scripts/liveblog-notifications/NotificationBell.tsx
+#: app/scripts/liveblog-notifications/NotificationPanel.tsx
 #: app/template/core/menu/notifications/views/notifications.html
 msgid "Notifications"
 msgstr ""
@@ -2166,6 +2206,10 @@ msgstr ""
 msgid "Responsive"
 msgstr ""
 
+#: app/scripts/liveblog-notifications/NotificationRow.tsx
+msgid "Review request"
+msgstr ""
+
 #: app/template/superdesk-override/apps/users/views/edit-form.html
 msgid "Role"
 msgstr ""
@@ -2508,6 +2552,10 @@ msgstr ""
 msgid "Syndication:"
 msgstr ""
 
+#: app/scripts/liveblog-notifications/NotificationRow.tsx
+msgid "System"
+msgstr ""
+
 #. Abbreviation of Timeline, shown on a narrow sidebar button
 #: app/scripts/liveblog-edit/views/main.ng1
 msgid "TL"
@@ -2813,6 +2861,10 @@ msgstr ""
 
 #: app/scripts/liveblog-edit/views/post.ng1
 msgid "Unpublish and save in contributions"
+msgstr ""
+
+#: app/scripts/liveblog-notifications/NotificationRow.tsx
+msgid "Unread"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/main.ng1

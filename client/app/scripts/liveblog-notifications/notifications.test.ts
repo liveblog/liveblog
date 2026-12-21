@@ -10,6 +10,7 @@ import {
     isUnread,
     kindOf,
     linkOf,
+    messageFor,
     readRecipients,
     subjectTitle,
 } from './notifications';
@@ -109,6 +110,18 @@ describe('text per kind', () => {
         expect(kindOf(notification({ name: 'liveblog:request' }))).toBe('request');
         expect(kindOf(notification({ name: 'liveblog:add' }))).toBe('add');
         expect(kindOf(notification({ name: 'upload' }))).toBe('activity');
+    });
+
+    it('gives each kind the wording of the classic pane', () => {
+        expect(messageFor(notification({ name: 'notify' })))
+            .toBe('<user>{{name}}</user> commented on <subject>{{title}}</subject>:');
+        expect(messageFor(notification({ name: 'user:mention' })))
+            .toBe('<user>{{name}}</user> mentioned you in <subject>{{title}}</subject>:');
+        expect(messageFor(notification({ name: 'liveblog:request' })))
+            .toBe('<user>{{name}}</user> requested access to <subject>{{title}}</subject>');
+        expect(messageFor(notification({ name: 'liveblog:add' })))
+            .toBe('<user>{{name}}</user> added you as a member of <subject>{{title}}</subject>');
+        expect(messageFor(notification({ name: 'upload' }))).toBe('');
     });
 
     it('links each kind where the classic pane links it', () => {

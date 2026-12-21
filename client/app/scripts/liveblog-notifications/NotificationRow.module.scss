@@ -1,0 +1,167 @@
+@import '~lb-variables.scss';
+
+// Icons on the 20px line, text on the 68px line (20 + 36 + 12). `--gr` is the right margin
+// left over by the scrollbar, set on the panel.
+.item {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) 8px;
+    gap: 12px;
+    margin: 0;
+    padding: 8px var(--gr, 20px) 8px 20px;
+    cursor: pointer;
+
+    &:hover {
+        background: #f7f8fa;
+    }
+}
+
+.icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background: $lb-rail-active-bg;
+    color: #187560;
+    box-shadow: inset 0 0 0 1px rgba($lb-rail-active, 0.2);
+    font-size: 12px;
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+.iconSystem {
+    background: $lb-pill-bg;
+    color: $lb-pill-text;
+    box-shadow: none;
+}
+
+.body {
+    min-width: 0;
+}
+
+.text {
+    margin: 0;
+    overflow-wrap: anywhere;
+
+    strong {
+        font-weight: 600;
+    }
+}
+
+%link {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: $lb-btn-dark-bg;
+    font: inherit;
+    font-weight: 500;
+    text-align: left;
+    text-decoration: underline;
+    text-decoration-color: #b3c0c9;
+    text-underline-offset: 2px;
+    cursor: pointer;
+
+    &:hover,
+    &:focus {
+        color: $lb-btn-dark-bg;
+        text-decoration-color: currentColor;
+    }
+}
+
+.subject {
+    @extend %link;
+}
+
+// The generic activity text is the row's own button, so it reads as text.
+.plain {
+    @extend %link;
+    font-weight: 400;
+    text-decoration: none;
+
+    &:hover,
+    &:focus {
+        text-decoration: none;
+    }
+}
+
+.subject,
+.plain,
+.action {
+    &:focus {
+        outline: none;
+    }
+
+    &:focus-visible {
+        outline: 2px solid #7fa9c1;
+        outline-offset: 2px;
+    }
+}
+
+.sub {
+    margin: 0;
+    color: $lb-subnav-text;
+    overflow-wrap: anywhere;
+}
+
+.time {
+    margin: 2px 0 0;
+    font-size: 12px;
+    line-height: 16px;
+    color: #5f6b7a;
+}
+
+.actions {
+    margin-top: 12px;
+    display: flex;
+    gap: 8px;
+}
+
+.action {
+    box-sizing: border-box;
+    height: 28px;
+    padding: 0 12px;
+    display: inline-flex;
+    align-items: center;
+    border-radius: $lb-radius-pill;
+    background: $lb-pill-bg;
+    color: $lb-btn-dark-bg;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color 0.15s;
+
+    &:hover,
+    &:focus {
+        background: #dde9f0;
+        color: $lb-btn-dark-bg;
+        text-decoration: none;
+    }
+}
+
+.dot {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    margin-top: 5px;
+    border-radius: 50%;
+    background: $lb-rail-active;
+}
+
+.sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .action {
+        transition: none;
+    }
+}

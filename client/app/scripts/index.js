@@ -348,56 +348,69 @@ liveblog.directive('lbUiRefreshBanner', ['SESSION_EVENTS', function(SESSION_EVEN
 }]);
 
 // Bell, account menu and notification panel of the refreshed top bar (React).
-liveblog.directive('lbNotificationCentre', ['$rootScope', '$timeout', function($rootScope, $timeout) {
-    // core's userNotifications waits as long before it reloads
-    const RELOAD_DELAY = 500;
+liveblog.directive('lbNotificationCentre', ['$rootScope', '$timeout', '$injector',
+    function($rootScope, $timeout, $injector) {
+        // core's userNotifications waits as long before it reloads
+        const RELOAD_DELAY = 500;
 
-    return {
-        restrict: 'E',
-        link: function(scope, element) {
-            const mountPoint = $(element).get(0);
-            let reloadKey = 0;
-            let reloadTimer;
+        return {
+            restrict: 'E',
+            link: function(scope, element) {
+                const mountPoint = $(element).get(0);
+                let reloadKey = 0;
+                let reloadTimer;
 
-            const render = () => {
-                const props = {
-                    user: $rootScope.currentUser || null,
-                    reloadKey: reloadKey,
-                    onSignOut: () => scope.$apply(() => $rootScope.logout()),
+                const render = () => {
+                    const props = {
+                        user: $rootScope.currentUser || null,
+                        reloadKey: reloadKey,
+                        onSignOut: () => scope.$apply(() => $rootScope.logout()),
+                        // what core's notifications pane does for rows without a link
+                        onNotificationClick: (notification) => scope.$apply(() => {
+                            if (notification.name === 'user:mention') {
+                                $injector.get('authoringWorkspace').edit({_id: notification.item}, 'edit');
+                            } else {
+                                $rootScope.$broadcast('notification:click', {notification});
+                            }
+                        }),
+                    };
+
+                    ReactDOM.render(React.createElement(NotificationCentre, props), mountPoint);
                 };
 
-                ReactDOM.render(React.createElement(NotificationCentre, props), mountPoint);
-            };
+                const scheduleReload = (event, extras) => {
+                    const user = $rootScope.currentUser;
 
-            const scheduleReload = (event, extras) => {
-                const user = $rootScope.currentUser;
+                    if (!user || !isForUser(extras, user._id)) {
+                        return;
+                    }
+                    $timeout.cancel(reloadTimer);
+                    reloadTimer = $timeout(() => {
+                        reloadKey += 1;
+                        render();
+                    }, RELOAD_DELAY, false);
+                };
 
-                if (!user || !isForUser(extras, user._id)) {
-                    return;
+                // the classic pane may still be open from before the switch to the refreshed UI
+                if (scope.flags) {
+                    scope.flags.notifications = false;
                 }
-                $timeout.cancel(reloadTimer);
-                reloadTimer = $timeout(() => {
-                    reloadKey += 1;
-                    render();
-                }, RELOAD_DELAY, false);
-            };
 
-            // the classic pane may still be open from before the switch to the refreshed UI
-            if (scope.flags) {
-                scope.flags.notifications = false;
-            }
+                const stopListening = [
+                    $rootScope.$on('activity', scheduleReload),
+                    $rootScope.$on('user:mention', scheduleReload),
+                ];
 
-            scope.$on('activity', scheduleReload);
-            scope.$on('user:mention', scheduleReload);
-            scope.$watch(() => $rootScope.currentUser, render);
+                scope.$watch(() => $rootScope.currentUser, render);
 
-            scope.$on('$destroy', () => {
-                $timeout.cancel(reloadTimer);
-                ReactDOM.unmountComponentAtNode(mountPoint);
-            });
-        },
-    };
-}]);
+                scope.$on('$destroy', () => {
+                    stopListening.forEach((stop) => stop());
+                    $timeout.cancel(reloadTimer);
+                    ReactDOM.unmountComponentAtNode(mountPoint);
+                });
+            },
+        };
+    }]);
 
 // backs the Help menu switch
 liveblog.run(['$rootScope', function($rootScope) {

@@ -1,4 +1,4 @@
-import { t as translateAtRuntime } from '../liveblog-common/i18n';
+import { t, t as translateAtRuntime } from '../liveblog-common/i18n';
 
 // Same page size as core's userNotifications, so both UIs count the same items.
 export const PAGE_SIZE = 8;
@@ -132,6 +132,33 @@ export const linkOf = (notification: INotification): string | null => {
         return `#/liveblog/edit/${notification.item}?panel=editor`;
     default:
         return null;
+    }
+};
+
+/**
+ * Text of the kinds with their own wording, with `<user>` and `<subject>` tags for the actor and the
+ * blog or item; empty for the generic activity kind.
+ */
+export const messageFor = (notification: INotification): string => {
+    switch (kindOf(notification)) {
+    case 'notify':
+        // eslint-disable-next-line spaced-comment
+        /// Keep the <user> and <subject> tags and the {{ }} names unchanged.
+        return t('<user>{{name}}</user> commented on <subject>{{title}}</subject>:');
+    case 'mention':
+        // eslint-disable-next-line spaced-comment
+        /// Keep the <user> and <subject> tags and the {{ }} names unchanged.
+        return t('<user>{{name}}</user> mentioned you in <subject>{{title}}</subject>:');
+    case 'request':
+        // eslint-disable-next-line spaced-comment
+        /// Keep the <user> and <subject> tags and the {{ }} names unchanged.
+        return t('<user>{{name}}</user> requested access to <subject>{{title}}</subject>');
+    case 'add':
+        // eslint-disable-next-line spaced-comment
+        /// Keep the <user> and <subject> tags and the {{ }} names unchanged.
+        return t('<user>{{name}}</user> added you as a member of <subject>{{title}}</subject>');
+    default:
+        return '';
     }
 };
 

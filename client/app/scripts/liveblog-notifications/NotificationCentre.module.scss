@@ -11,7 +11,7 @@
     font-family: Roboto, Helvetica, Arial, sans-serif;
 }
 
-// Takes clicks below the top bar while the panel or the menu is open.
+// Takes clicks below the top bar while the panel is open.
 .scrim {
     position: fixed;
     top: 48px;
@@ -19,5 +19,5 @@
     bottom: 0;
     left: 0;
     z-index: 1;
-    background: transparent;
+    background: rgba(12, 37, 49, 0.22);
 }
