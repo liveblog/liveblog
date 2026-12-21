@@ -58,6 +58,10 @@ const useNotifications = (user: IIdentity | null, reloadKey: number) => {
     const [total, setTotal] = useState(0);
     const [unread, setUnread] = useState(0);
     const [loadingMore, setLoadingMore] = useState(false);
+    // A next page failed or brought no new row. The end of the list stays in view after that, so without
+    // this the panel would ask again at once, in a loop; a reload or reopening the panel clears it.
+    const [stalled, setStalled] = useState(false);
+    const stalledRef = useRef(false);
     // Bumped by every full reload: answers to requests made before it are dropped.
     const generation = useRef(0);
     const latestCount = useRef(0);
@@ -85,6 +89,11 @@ const useNotifications = (user: IIdentity | null, reloadKey: number) => {
             .catch(() => undefined);
     }, [userId]);
 
+    const stall = useCallback((value: boolean) => {
+        stalledRef.current = value;
+        setStalled(value);
+    }, []);
+
     // `reset` starts over from the first page; otherwise the first page is merged into the loaded rows.
     const load = useCallback((reset: boolean) => {
         if (reset) {
@@ -95,6 +104,7 @@ const useNotifications = (user: IIdentity | null, reloadKey: number) => {
 
         const request = generation.current;
 
+        stall(false);
         refreshCount();
 
         if (!user) {
@@ -114,7 +124,7 @@ const useNotifications = (user: IIdentity | null, reloadKey: number) => {
                 setItems((current) => (reset || !current ? page : mergeFirstPage(current, page)));
             })
             .catch(() => undefined);
-    }, [userId, refreshCount]);
+    }, [userId, refreshCount, stall]);
 
     const lastLoad = useRef(load);
 
@@ -128,7 +138,8 @@ const useNotifications = (user: IIdentity | null, reloadKey: number) => {
     const loadMore = useCallback(() => {
         const current = itemsRef.current;
 
-        if (!user || !current || loadingMoreRef.current || !hasMore(current.length, totalRef.current)) {
+        if (!user || !current || loadingMoreRef.current || stalledRef.current
+            || !hasMore(current.length, totalRef.current)) {
             return;
         }
 
@@ -151,12 +162,19 @@ const useNotifications = (user: IIdentity | null, reloadKey: number) => {
 
                 const page: INotification[] = (response && response._items) || [];
 
+                if (appendPage(current, page).length === current.length) {
+                    stall(true);
+                }
                 setTotal((response && response._meta && response._meta.total) || 0);
                 setItems((latest) => (latest ? appendPage(latest, page) : page));
             })
-            .catch(() => undefined)
+            .catch(() => {
+                if (request === generation.current) {
+                    stall(true);
+                }
+            })
             .then(done);
-    }, [userId]);
+    }, [userId, stall]);
 
     const updated = (notification: INotification, changes: Partial<INotification>) =>
         setItems((current) => current && current.map((entry) => (
@@ -211,9 +229,10 @@ const useNotifications = (user: IIdentity | null, reloadKey: number) => {
     return {
         items: items,
         unread: unread,
-        hasMore: items !== null && hasMore(items.length, total),
+        hasMore: items !== null && !stalled && hasMore(items.length, total),
         loadingMore: loadingMore,
         loadMore: loadMore,
+        resume: () => stall(false),
         markRead: markRead,
         markAllRead: markAllRead,
     };
@@ -303,7 +322,10 @@ export const NotificationCentre: React.FunctionComponent<INotificationCentreProp
                 expanded={open === 'panel'}
                 controls={PANEL_ID}
                 pointer={pointer}
-                onToggle={() => toggle('panel')}
+                onToggle={() => {
+                    notifications.resume();
+                    toggle('panel');
+                }}
             />
             <AccountButton
                 ref={accountRef}

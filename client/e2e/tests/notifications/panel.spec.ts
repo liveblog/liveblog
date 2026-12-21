@@ -167,7 +167,7 @@ test.describe('notification panel', () => {
             await createBlog(api, `Matchday ${i}`, 'admin', [receiverId]);
         }
         // Short enough that the first page fills the list and the next one waits for a scroll.
-        await page.setViewportSize({ width: 1280, height: 420 });
+        await page.setViewportSize({ width: 1280, height: 360 });
         await reloadApp();
 
         await expect(count()).toHaveText(String(seeded));
