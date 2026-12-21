@@ -21,10 +21,12 @@ export class ProfilePage extends BasePage {
         this.avatarImage = this.avatarFigure.locator('img');
     }
 
-    // The notification pane (opened from the avatar in the top bar) holds the "Profile" link.
+    // The avatar in the top bar opens the notification pane (classic UI) or the account menu (refreshed UI).
     async openOwn(): Promise<void> {
         await this.page.locator('button.current-user').click();
-        await this.page.locator('.notification-pane.show a[href="#/profile/"]').click();
+        await this.page.locator(
+            '.notification-pane.show a[href="#/profile/"], [data-testid="account-menu"] a[href="#/profile/"]'
+        ).click();
         await this.firstName.waitFor();
     }
 

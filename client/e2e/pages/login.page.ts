@@ -9,7 +9,7 @@ export class LoginPage {
     constructor(private page: Page) {
         this.loginButton = page.locator('#login-btn');
         this.errorMessage = page.locator('p.error');
-        this.displayName = page.locator('.user-info .displayname');
+        this.displayName = page.locator('.user-info .displayname, [data-testid="account-username"]');
         this.signUpLink = page.locator('a[sd-register-link]');
     }
 

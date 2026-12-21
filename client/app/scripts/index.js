@@ -111,6 +111,8 @@ import {trackCheckoutReturn} from './liveblog-billing/conversions';
 import {ImpersonationBanner} from './liveblog-impersonation/ImpersonationBanner';
 import {isImpersonating, restoreSupportSession} from './liveblog-impersonation/impersonation';
 import {UiRefreshBanner} from './liveblog-ui-refresh/UiRefreshBanner';
+import {NotificationCentre} from './liveblog-notifications/NotificationCentre';
+import {isForUser} from './liveblog-notifications/notifications';
 import {i18nRunBlock, i18nParamFilter} from './liveblog-common/i18n/angular';
 import {isUiRefreshEnabled, onUiRefreshChange, setUiRefreshEnabled} from './liveblog-ui-refresh/ui-refresh';
 import {t} from 'liveblog-common/i18n';
@@ -339,6 +341,58 @@ liveblog.directive('lbUiRefreshBanner', ['SESSION_EVENTS', function(SESSION_EVEN
             render();
 
             scope.$on('$destroy', () => {
+                ReactDOM.unmountComponentAtNode(mountPoint);
+            });
+        },
+    };
+}]);
+
+// Bell, account menu and notification panel of the refreshed top bar (React).
+liveblog.directive('lbNotificationCentre', ['$rootScope', '$timeout', function($rootScope, $timeout) {
+    // core's userNotifications waits as long before it reloads
+    const RELOAD_DELAY = 500;
+
+    return {
+        restrict: 'E',
+        link: function(scope, element) {
+            const mountPoint = $(element).get(0);
+            let reloadKey = 0;
+            let reloadTimer;
+
+            const render = () => {
+                const props = {
+                    user: $rootScope.currentUser || null,
+                    reloadKey: reloadKey,
+                    onSignOut: () => scope.$apply(() => $rootScope.logout()),
+                };
+
+                ReactDOM.render(React.createElement(NotificationCentre, props), mountPoint);
+            };
+
+            const scheduleReload = (event, extras) => {
+                const user = $rootScope.currentUser;
+
+                if (!user || !isForUser(extras, user._id)) {
+                    return;
+                }
+                $timeout.cancel(reloadTimer);
+                reloadTimer = $timeout(() => {
+                    reloadKey += 1;
+                    render();
+                }, RELOAD_DELAY, false);
+            };
+
+            // the classic pane may still be open from before the switch to the refreshed UI
+            if (scope.flags) {
+                scope.flags.notifications = false;
+            }
+
+            scope.$on('activity', scheduleReload);
+            scope.$on('user:mention', scheduleReload);
+            scope.$watch(() => $rootScope.currentUser, render);
+
+            scope.$on('$destroy', () => {
+                $timeout.cancel(reloadTimer);
                 ReactDOM.unmountComponentAtNode(mountPoint);
             });
         },

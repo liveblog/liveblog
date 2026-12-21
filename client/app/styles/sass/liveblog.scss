@@ -699,20 +699,10 @@ i.icon-star.orange {
         }
     }
 
-    // Lines the avatar up with the 20px gutter.
-    #top-menu button.current-user {
-        width: auto !important;
-        padding: 0 14px 0 10px !important;
-    }
+    // Room for the notification bell (44px) and the account block (62px), 8px apart and 8px
+    // from Contact Support (liveblog-notifications/*.module.scss).
     .btn--contact-support, .help-link {
-        right: 72px;
-    }
-
-    #top-menu .current-user figure.avatar.initials {
-        background-color: white !important;
-        span {
-            color: $lb-contact-support-bg;
-        }
+        right: 122px;
     }
 
     #main-container {

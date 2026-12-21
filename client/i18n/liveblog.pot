@@ -205,6 +205,11 @@ msgstr ""
 msgid "About Live Blog"
 msgstr ""
 
+#: app/scripts/liveblog-notifications/AccountButton.tsx
+#: app/scripts/liveblog-notifications/AccountMenu.tsx
+msgid "Account menu"
+msgstr ""
+
 #: app/scripts/liveblog-advertising/views/main.ng1
 #: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
 #: app/scripts/liveblog-syndication/views/ingest-panel-dropdown.ng1
@@ -1792,9 +1797,16 @@ msgstr ""
 msgid "Note: The poll time elapsed so it cannot be updated."
 msgstr ""
 
+#: app/scripts/liveblog-notifications/NotificationBell.tsx
 #: app/template/core/menu/notifications/views/notifications.html
 msgid "Notifications"
 msgstr ""
+
+#: app/scripts/liveblog-notifications/NotificationBell.tsx
+msgid "Notifications, {{$count}} unread"
+msgid_plural "Notifications, {{$count}} unread"
+msgstr[0] ""
+msgstr[1] ""
 
 #. Autopublish switch state
 #: app/scripts/liveblog-bloglist/views/main.ng1
@@ -2049,6 +2061,7 @@ msgstr ""
 msgid "Producers"
 msgstr ""
 
+#: app/scripts/liveblog-notifications/AccountMenu.tsx
 #: app/template/core/menu/notifications/views/notifications.html
 msgid "Profile"
 msgstr ""
@@ -2338,6 +2351,10 @@ msgstr ""
 msgid "Sign in as a different user."
 msgstr ""
 
+#: app/scripts/liveblog-notifications/AccountMenu.tsx
+msgid "Sign out"
+msgstr ""
+
 #: app/template/superdesk-override/apps/users/views/edit-form.html
 msgid "Sign-Off"
 msgstr ""
@@ -2440,6 +2457,7 @@ msgstr ""
 msgid "Submitting contribution"
 msgstr ""
 
+#: app/scripts/liveblog-notifications/AccountMenu.tsx
 #: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
 #: app/template/core/menu/notifications/views/notifications.html
 msgid "Subscription"

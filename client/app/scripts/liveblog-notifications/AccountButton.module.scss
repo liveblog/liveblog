@@ -1,0 +1,42 @@
+@import '~lb-variables.scss';
+
+// The avatar ends on the 20px page gutter.
+.account {
+    box-sizing: border-box;
+    height: 48px;
+    margin: 0 0 0 8px;
+    padding: 0 20px 0 12px;
+    border: 0;
+    background: #01131c;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+
+    &:focus {
+        outline: none;
+    }
+
+    &:focus-visible {
+        outline: 2px solid #7fa9c1;
+        outline-offset: -2px;
+    }
+
+    &[aria-expanded="true"] .avatar {
+        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.45);
+    }
+}
+
+.avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #fff;
+    color: $lb-contact-support-bg;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}

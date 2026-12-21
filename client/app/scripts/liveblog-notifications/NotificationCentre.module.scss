@@ -1,0 +1,23 @@
+// Outside #top-menu, so the vendor rules for its buttons do not apply. Above the top menu (1030)
+// and below Contact Support and Help (2001, 2002), which sit left of it.
+.bar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    z-index: 2000;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    font-family: Roboto, Helvetica, Arial, sans-serif;
+}
+
+// Takes clicks below the top bar while the panel or the menu is open.
+.scrim {
+    position: fixed;
+    top: 48px;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    background: transparent;
+}
