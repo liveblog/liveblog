@@ -14,6 +14,7 @@ import {
     linkOf,
     readRecipients,
 } from './notifications';
+import { usePointerModality } from './pointerModality';
 import styles from './NotificationCentre.module.scss';
 
 export interface INotificationCentreProps {
@@ -97,6 +98,7 @@ export const NotificationCentre: React.FunctionComponent<INotificationCentreProp
     const rootRef = useRef<HTMLDivElement>(null);
     const bellRef = useRef<HTMLButtonElement>(null);
     const accountRef = useRef<HTMLButtonElement>(null);
+    const pointer = usePointerModality();
 
     useLanguage();
 
@@ -172,6 +174,7 @@ export const NotificationCentre: React.FunctionComponent<INotificationCentreProp
                 unread={unread}
                 expanded={open === 'panel'}
                 controls={PANEL_ID}
+                pointer={pointer}
                 onToggle={() => toggle('panel')}
             />
             <AccountButton
@@ -179,6 +182,7 @@ export const NotificationCentre: React.FunctionComponent<INotificationCentreProp
                 user={user}
                 expanded={open === 'menu'}
                 controls={MENU_ID}
+                pointer={pointer}
                 onToggle={() => toggle('menu')}
             />
             {open === 'panel' && (

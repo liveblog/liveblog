@@ -7,11 +7,13 @@ interface IProps {
     unread: number;
     expanded: boolean;
     controls: string;
+    // Hides the focus ring while the user works with a pointer (`usePointerModality`).
+    pointer: boolean;
     onToggle: () => void;
 }
 
 export const NotificationBell = React.forwardRef<HTMLButtonElement, IProps>(
-    ({ unread, expanded, controls, onToggle }, ref) => (
+    ({ unread, expanded, controls, pointer, onToggle }, ref) => (
         <button
             ref={ref}
             className={styles.bell}
@@ -22,6 +24,7 @@ export const NotificationBell = React.forwardRef<HTMLButtonElement, IProps>(
             aria-expanded={expanded}
             aria-controls={expanded ? controls : undefined}
             data-testid="notification-bell"
+            data-pointer={pointer ? '' : undefined}
             onClick={onToggle}
         >
             <span className={styles.disc}>

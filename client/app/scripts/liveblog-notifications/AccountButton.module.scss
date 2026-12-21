@@ -16,9 +16,9 @@
         outline: none;
     }
 
-    &:focus-visible {
+    &:focus-visible:not([data-pointer]) .avatar {
         outline: 2px solid #7fa9c1;
-        outline-offset: -2px;
+        outline-offset: 2px;
     }
 
     &[aria-expanded="true"] .avatar {
