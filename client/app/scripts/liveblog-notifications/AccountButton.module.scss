@@ -2,6 +2,7 @@
 
 // The avatar ends on the 20px page gutter.
 .account {
+    position: relative;
     box-sizing: border-box;
     height: 48px;
     margin: 0 0 0 8px;
@@ -39,4 +40,17 @@
     line-height: 1;
     font-weight: 600;
     letter-spacing: -0.02em;
+}
+
+// Centred on the top right edge of the 30px avatar. The ring has the button's background colour.
+.billingDot {
+    position: absolute;
+    top: 9px;
+    right: 20px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #f0a830;
+    box-shadow: 0 0 0 2px #01131c;
+    pointer-events: none;
 }

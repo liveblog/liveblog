@@ -1541,11 +1541,6 @@ lb-billing-menu-dot {
     background: #f0a830;
     box-shadow: 0 0 0 2px #2b2b2b;
     pointer-events: none;
-
-    :where(.lb-refresh) & {
-        right: 20px;
-        box-shadow: 0 0 0 2px $lb-header-bg;
-    }
 }
 
 .billing-banner__content {

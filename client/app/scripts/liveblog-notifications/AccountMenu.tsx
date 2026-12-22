@@ -1,7 +1,9 @@
-import React, { useEffect, useState } from 'react';
-import { apiGet, apiPost } from '../liveblog-common/api';
+import React from 'react';
+import { openPlanPicker } from '../liveblog-billing/PlanPicker';
+import { apiPost } from '../liveblog-common/api';
 import { t } from '../liveblog-common/i18n';
 import { Avatar } from './Avatar';
+import { planLinkLabel, useBillingStatus } from './billingStatus';
 import { Icon } from './icons';
 import { IIdentity, nameOf } from './notifications';
 import styles from './AccountMenu.module.scss';
@@ -14,29 +16,6 @@ interface IMenuProps {
     onSignOut: () => void;
 }
 
-// Same rules as `sdManageSubscription`: shown only when billing is required, hidden if the status request fails.
-const useSubscriptionVisible = (): boolean => {
-    const [visible, setVisible] = useState(false);
-
-    useEffect(() => {
-        let active = true;
-
-        apiGet('/billing/status')
-            .then((status) => {
-                if (active) {
-                    setVisible(Boolean(status && status.billing_required));
-                }
-            })
-            .catch(() => undefined);
-
-        return () => {
-            active = false;
-        };
-    }, []);
-
-    return visible;
-};
-
 const openBillingPortal = () => {
     apiPost('/billing/portal', { return_url: window.location.origin })
         .then((portal) => {
@@ -48,7 +27,8 @@ const openBillingPortal = () => {
 };
 
 export const AccountMenu: React.FunctionComponent<IMenuProps> = ({ id, user, onClose, onSignOut }) => {
-    const subscriptionVisible = useSubscriptionVisible();
+    const billing = useBillingStatus(true);
+    const planLabel = planLinkLabel(billing);
 
     return (
         <div id={id} className={card.menu} role="group" aria-label={t('Account menu')} data-testid="account-menu">
@@ -63,7 +43,7 @@ export const AccountMenu: React.FunctionComponent<IMenuProps> = ({ id, user, onC
                 <span className={card.icon}><Icon name="user" /></span>
                 {t('Profile')}
             </a>
-            {subscriptionVisible && (
+            {billing && billing.billingRequired && (
                 <button
                     className={card.item}
                     type="button"
@@ -75,6 +55,20 @@ export const AccountMenu: React.FunctionComponent<IMenuProps> = ({ id, user, onC
                 >
                     <span className={card.icon}><Icon name="card" /></span>
                     {t('Subscription')}
+                </button>
+            )}
+            {planLabel && (
+                <button
+                    className={card.item}
+                    type="button"
+                    data-testid="account-choose-plan"
+                    onClick={() => {
+                        onClose();
+                        openPlanPicker();
+                    }}
+                >
+                    <span className={card.icon}><Icon name="upgrade" /></span>
+                    {planLabel}
                 </button>
             )}
             <div className={card.rule} />
