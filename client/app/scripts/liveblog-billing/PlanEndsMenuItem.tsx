@@ -12,8 +12,7 @@ interface IState {
     busy: boolean;
 }
 
-// Non-breaking spaces: when the line is too long it wraps before the date,
-// not inside it.
+// Non-breaking spaces keep the date on one line.
 const formatEnd = (date: Date): string => {
     const formatted = new Intl.DateTimeFormat(toLocale(getLanguage()), {
         day: 'numeric',
@@ -27,10 +26,6 @@ const formatEnd = (date: Date): string => {
     return formatted.replace(/\s/g, '\u00a0');
 };
 
-/**
- * The end of a time-limited plan (Go) and an Extend action, for the user menu.
- * Renders nothing for subscriptions and for plans that have already ended.
- */
 export class PlanEndsMenuItem extends React.Component<IProps, IState> {
     state: IState = { planExpiresAt: null, busy: false };
     private unmounted = false;
@@ -45,7 +40,6 @@ export class PlanEndsMenuItem extends React.Component<IProps, IState> {
                 if (this.unmounted || !data || !data.billing_required || !data.access_allowed) {
                     return;
                 }
-                // The API sends dates as RFC 1123 strings.
                 const expiresAt = data.plan_expires_at ? new Date(data.plan_expires_at) : null;
 
                 if (expiresAt && expiresAt.getTime() > Date.now()) {

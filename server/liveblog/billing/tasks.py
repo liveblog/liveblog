@@ -14,10 +14,7 @@ logger = logging.getLogger(__name__)
 
 @celery.task(base=SystemTask)
 def send_go_expiry_reminders():
-    """Email the owner of each tenant whose time-limited plan ends soon.
-
-    Sent once per expiry: an extension moves the expiry and arms it again.
-    """
+    """Sent once per expiry date, so again after an extension."""
     if not app.config.get("STRIPE_BILLING_REQUIRED"):
         return
 
@@ -42,7 +39,7 @@ def send_go_expiry_reminders():
         if not owner:
             continue
 
-        # Claimed before sending, so overlapping runs cannot email twice.
+        # Marked before sending, so two runs cannot email twice.
         claimed = tenants_service.find_and_modify(
             query={
                 "_id": tenant["_id"],

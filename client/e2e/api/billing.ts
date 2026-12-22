@@ -17,9 +17,8 @@ export interface BillingStatus {
     status: string | null;
     pricing_url?: string;
     plan_expires_at?: string | null;
-    // Only present when redirect is "extend" or expires_soon is true.
+    // Only set when redirect is "extend" or expires_soon is true.
     checkout_price_id?: string;
-    // An active Go plan that ends within the warning window.
     expires_soon?: boolean;
 }
 

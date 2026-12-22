@@ -130,18 +130,13 @@ FULFIL_ATTEMPTS = 5
 
 
 class PlanFulfilmentConflict(Exception):
-    """The tenant's plan expiry kept changing while a purchase was being applied."""
+    """The tenant kept changing while a purchase was being applied."""
 
 
 def fulfil_time_limited_plan(tenant_id, session_id, level, price_id, duration_days):
-    """Apply a paid Checkout Session for a time-limited plan, once per session.
+    """Apply a paid Checkout Session once. False when it was already applied.
 
-    Adds ``duration_days`` to an expiry still in the future, otherwise counts
-    from now. The update only matches while the session is not yet recorded
-    and the expiry and subscription status are still the ones it was computed
-    from, so a redelivered event changes nothing and two sessions paid at the
-    same moment both count.
-    Returns False when the session had already been fulfilled.
+    Two sessions paid at the same moment both count.
     """
     tenant_id = _ensure_object_id(tenant_id)
     tenants_service = get_resource_service("tenants")
@@ -165,9 +160,7 @@ def fulfil_time_limited_plan(tenant_id, session_id, level, price_id, duration_da
 
         changes = {"plan_expires_at": new_expiry, "_updated": now}
         if tenant.get("stripe_subscription_status") in ACTIVE_STATUSES:
-            # A pricing table opened through /billing/customer-session creates
-            # sessions at Stripe directly, so a subscriber can still pay for a
-            # time-limited plan. The subscription keeps deciding the level.
+            # Pricing table sessions skip our check, so a subscriber can still buy Go.
             logger.warning(
                 "Tenant %s paid checkout session %s for %s while subscribed; "
                 "keeping the subscription level",
@@ -213,11 +206,7 @@ def is_time_limited_plan_active(tenant):
 
 
 def active_plan_expiry(state):
-    """Expiry of the time-limited plan the tenant is on, None for anything else.
-
-    Takes a ``get_billing_state`` result: ``plan_expires_at`` on the tenant is
-    kept after a Go tenant moves to a subscription, so it is not enough alone.
-    """
+    """None with a subscription, even if an old ``plan_expires_at`` is still stored."""
     if state["access_allowed"]:
         return state.get("plan_expires_at")
     return None

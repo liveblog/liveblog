@@ -88,12 +88,10 @@ tenants_schema = {
     # Price ID used for the last one-time plan purchase, used by the "Extend" button.
     # TODO: handle the case where this price is archived in Stripe (validate before checkout)
     "plan_price_id": {"type": "string", "nullable": True},
-    # Checkout Session ids already applied to `plan_expires_at`, so a redelivered
-    # `checkout.session.completed` webhook does not add the duration twice.
-    # Not nullable: `$push` fails on a null field.
+    # Stops a repeated webhook from adding the days twice. Do not make it nullable:
+    # `$push` fails on null.
     "fulfilled_checkout_sessions": {"type": "list", "schema": {"type": "string"}},
-    # The `plan_expires_at` the expiry reminder email was sent for. An extension
-    # changes the expiry, which arms the reminder again.
+    # The expiry date we last sent a reminder for.
     "go_expiry_reminder_sent_for": {"type": "datetime", "nullable": True},
     "stripe_customer_id": {
         "type": "string",

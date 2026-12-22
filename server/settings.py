@@ -424,8 +424,7 @@ STRIPE_BILLING_REQUIRED = env("STRIPE_BILLING_REQUIRED", False)
 
 STRIPE_PRICING_URL = env("STRIPE_PRICING_URL", "https://liveblog.pro/en/pricing/")
 
-# How long before a LiveBlog Go plan ends the app shows the Extend banner and
-# emails the tenant owner.
+# Offer to extend a Go plan, in the app and by email, this many hours before it ends.
 GO_EXPIRY_WARNING_HOURS = int(env("GO_EXPIRY_WARNING_HOURS", 24))
 
 # Google Ads conversion tracking for signups and purchases. Disabled while the

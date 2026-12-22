@@ -11,10 +11,8 @@ export class BillingBannerPage {
     readonly extendButton: Locator;
     readonly updateBillingButton: Locator;
     readonly contactSupportLink: Locator;
-    // The compact form in the blog editor's timeline header.
     readonly notice: Locator;
     readonly noticeExtendButton: Locator;
-    // The end of a Go plan in the user menu, shown at any time while it lasts.
     readonly menuPlanEnds: Locator;
     readonly menuExtendButton: Locator;
 
@@ -31,8 +29,7 @@ export class BillingBannerPage {
 
     async openUserMenu() {
         const pane = this.page.locator('.notification-pane.show');
-        // A click right after a reload can land before the app binds the
-        // button, so it is repeated until the menu opens.
+        // A click right after a reload can come before the button works, so retry.
         await expect(async () => {
             if (!await pane.count()) {
                 await this.page.locator('button.current-user').click();

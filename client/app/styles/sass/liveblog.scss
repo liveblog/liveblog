@@ -1452,11 +1452,8 @@ sd-billing-banner {
     width: 100%;
 }
 
-// While the floating banner shows, BillingBanner sets `has-billing-banner` on
-// the body and `--billing-banner-room` to the height it covers. The scrollable
-// page areas get that much room after their content, so their last fields can
-// be scrolled clear of it. A spacer, not padding: the blog settings form sets
-// its padding through deeply nested rules.
+// Adds space under the content so the floating banner does not cover it. Not padding, because
+// the blog settings form overrides it.
 .has-billing-banner {
     .list-container,
     .split-content > .content,
@@ -1469,8 +1466,7 @@ sd-billing-banner {
         }
     }
 
-    // The main menu footer (About Live Blog) is pinned to the bottom. A
-    // transparent border keeps the menu background under the banner.
+    // Moves the menu footer above the banner. Transparent, so the menu background still shows.
     #main-menu {
         border-bottom: var(--billing-banner-room) solid transparent;
     }
@@ -1524,7 +1520,6 @@ lb-billing-notice {
     vertical-align: middle;
 }
 
-// The compact form of the banner, for a header line.
 .billing-notice {
     display: inline-flex;
     align-items: center;
@@ -1567,10 +1562,8 @@ lb-billing-notice {
     outline: none;
 }
 
-// Superdesk gives the user menu header a fixed 65px and lays the notifications
-// over everything below it, so anything that makes the header taller (a second
-// row of menu items, the plan line) would sit under the notifications and could
-// not be clicked. Doubled class: the Superdesk rules load later at equal specificity.
+// Superdesk fixes this header at 65px, so a taller one would go under the notifications.
+// The class is doubled to win over the Superdesk rules, which load later.
 .notification-pane.notification-pane {
     display: flex;
     flex-direction: column;

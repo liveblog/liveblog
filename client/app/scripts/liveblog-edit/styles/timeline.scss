@@ -64,8 +64,7 @@
             }
         }
     }
-    // After the floated filters in the markup, so in the classic UI it takes
-    // only the room left between the floats and never pushes them down.
+    // Uses only the space left between the filters.
     .header--billing {
         overflow: hidden;
         padding: 0 5px 0 5px;

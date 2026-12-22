@@ -44,7 +44,7 @@ test.describe('Billing banner', () => {
 
     test('shows the banner when a write is blocked mid-session and clears it on logout', async ({ page, api, catalog, shot }) => {
         const user = await registerE2EUser(api, 'banner-midsession');
-        // Outside the 24 hour window in which the plan ending soon banner shows.
+        // More than 24 hours left, so no warning.
         await setGoPlan(user.tenantId, { priceId: catalog.go.priceId, expiresAt: new Date(Date.now() + 3 * DAY_MS) });
 
         const login = new LoginPage(page);

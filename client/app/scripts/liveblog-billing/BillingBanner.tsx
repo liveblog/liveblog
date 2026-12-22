@@ -8,9 +8,7 @@ interface IProps {
     onError?: (message: string) => void;
     // Changing this reloads the billing status (login, logout, a blocked write).
     refreshKey?: number;
-    // Notices that leave access allowed are shown elsewhere (in the blog editor header).
     hideAllowedNotices?: boolean;
-    // Renders only the notices that leave access allowed, small enough for a header.
     compact?: boolean;
 }
 
@@ -57,9 +55,7 @@ export class BillingBanner extends React.Component<IProps, IState> {
         this.syncPageRoom();
     }
 
-    // The floating banner covers the bottom of the page, so while it shows,
-    // `has-billing-banner` on the body and `--billing-banner-room` (the height
-    // it covers) let scrollable areas add that much room below their content.
+    // liveblog.scss uses this class and height to keep the page content clear of the banner.
     private syncPageRoom() {
         if (!this.props.compact) {
             this.watchFloatingBanner(this.floatingBanner.current);
@@ -228,7 +224,7 @@ export class BillingBanner extends React.Component<IProps, IState> {
                 return null;
             }
 
-            // The API sends dates as RFC 1123 strings, which moment only parses through Date.
+            // moment cannot parse the API date format, Date can.
             const expiresAt = moment(new Date(billingStatus.planExpiresAt as string));
             // eslint-disable-next-line spaced-comment
             /// {{relativeTime}} is a relative time such as "in 18 hours".

@@ -1,7 +1,3 @@
-"""
-Tests for extending a LiveBlog Go plan before it ends: idempotent fulfilment,
-the expiry warning in /billing/status, and the expiry reminder email.
-"""
 import datetime
 import json
 import uuid
@@ -36,8 +32,7 @@ class GoTestCase(SuperdeskTestCase):
     def setUp(self):
         super().setUp()
         self.setup_test_case()
-        # The test app is shared by the whole run, so the settings are put back
-        # after each test.
+        # All tests share the app, so restore the settings.
         config = patch.dict(
             self.app.config,
             {
@@ -359,8 +354,6 @@ class GoExtendEndpointsTest(GoTestCase):
         self.assertEqual(data["checkout_price_id"], "price_old")
 
     def test_status_outside_the_window_skips_the_extend_price_lookup(self):
-        """Only the extend-price lookup is skipped: the subscription sync
-        still lists the customer's subscriptions on every status call."""
         _, user_id = self._go_user(
             datetime.timedelta(days=2), stripe_customer_id="cus_go_window"
         )
@@ -483,10 +476,7 @@ class GoExtendFromMenuTest(GoTestCase):
     }
 
     def _extend(self, user_id, **resolve_kwargs):
-        """POST /billing/extend with Stripe mocked.
-
-        Returns the response and the Checkout ``Session.create`` mock.
-        """
+        """Returns the response and the ``Session.create`` mock."""
         with patch(
             "liveblog.billing.service.resolve_extend_price_id", **resolve_kwargs
         ) as mock_resolve, patch(

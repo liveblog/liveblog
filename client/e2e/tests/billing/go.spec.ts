@@ -214,7 +214,7 @@ test.describe('LiveBlog Go', () => {
     test('extending a Go plan before it ends adds the days to the current expiry', async ({ page, api, catalog, shot, baseURL }) => {
         test.setTimeout(CHECKOUT_TEST_TIMEOUT);
         const user = await registerE2EUser(api, 'go-active');
-        // Inside the default 24 hour warning window.
+        // Less than 24 hours left, so the warning shows.
         await setGoPlan(user.tenantId, { priceId: catalog.go.priceId, expiresAt: new Date(Date.now() + 12 * 3_600_000) });
         const currentExpiry = (await getTenant(user.tenantId)).plan_expires_at as Date;
 
@@ -238,7 +238,7 @@ test.describe('LiveBlog Go', () => {
         await checkout.waitForReturn(baseURL as string);
         await waitForApp(page);
 
-        // The plan was already active, so only a moved expiry proves the webhook ran.
+        // The plan was already active, so only a new end date shows that the webhook ran.
         await expect.poll(async () => (await getTenant(user.tenantId)).plan_expires_at?.getTime(), {
             timeout: WEBHOOK_TIMEOUT,
             message: 'Go extend webhook did not move the expiry',
@@ -263,7 +263,7 @@ test.describe('LiveBlog Go', () => {
         await expect(banner.banner).toHaveCount(0);
         await shot('go plan ending soon notice in the editor');
 
-        // Playwright refuses to click an element another one covers.
+        // The click fails if the banner covers the button.
         const editor = new EditorPage(page);
         await editor.typeText('Posted while the plan ends soon');
         await editor.publish();
@@ -273,7 +273,7 @@ test.describe('LiveBlog Go', () => {
     test('the user menu shows when an active Go plan ends and opens Checkout to extend it', async ({ page, api, catalog, shot }) => {
         test.setTimeout(CHECKOUT_TEST_TIMEOUT);
         const user = await registerE2EUser(api, 'go-menu-extend');
-        // Outside the warning window, so neither the banner nor the status offers a price.
+        // More than 24 hours left, so no warning.
         await setGoPlan(user.tenantId, { priceId: catalog.go.priceId, expiresAt: new Date(Date.now() + GO_DAYS * DAY_MS) });
 
         await logIn(page, user);

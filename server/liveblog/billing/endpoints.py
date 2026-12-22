@@ -221,14 +221,12 @@ def _checkout_success_url(return_url):
 
 
 def _extend_price_id(tenant):
-    """The price to offer for extending the tenant's time-limited plan."""
     stripe.api_key = app.config.get("STRIPE_SECRET_KEY")
     stored_price_id = tenant.get("plan_price_id")
     try:
         return service.resolve_extend_price_id(stored_price_id)
     except stripe.error.StripeError as e:
-        # A transient failure must not hide Extend. Checkout validates the
-        # price again, so offering the stored one is safe.
+        # Still offer Extend when Stripe fails. Checkout checks the price again.
         logger.warning("Could not resolve extend price %s: %s", stored_price_id, e)
         return stored_price_id
 
@@ -315,10 +313,7 @@ def create_checkout_session():
 
 
 def _checkout_response(tenant, price_id, return_url):
-    """Create a Checkout session for ``price_id`` and answer with its URL.
-
-    Expects ``stripe.api_key`` to be set and the tenant to have a Stripe Customer.
-    """
+    """Needs ``stripe.api_key`` set and a Stripe Customer on the tenant."""
     try:
         price = stripe.Price.retrieve(price_id, expand=["product"])
         product = price.get("product", {})
@@ -365,14 +360,6 @@ def _checkout_response(tenant, price_id, return_url):
 
 @billing_blueprint.route("/api/billing/extend", methods=["POST"])
 def extend_plan():
-    """Open Checkout to extend the tenant's time-limited plan.
-
-    The extend price is resolved here, not in /billing/status, so the status
-    load does not ask Stripe for it outside the expiry warning window.
-
-    Request body:
-        {"return_url": "https://..."}
-    """
     stripe_key, error = _require_stripe()
     if error:
         return error

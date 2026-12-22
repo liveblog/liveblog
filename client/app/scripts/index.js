@@ -116,9 +116,7 @@ import {i18nRunBlock, i18nParamFilter} from './liveblog-common/i18n/angular';
 import {isUiRefreshEnabled, onUiRefreshChange, setUiRefreshEnabled} from './liveblog-ui-refresh/ui-refresh';
 import {t} from 'liveblog-common/i18n';
 
-// The page banner sits over the bottom of the page, where the blog editor has
-// its Publish button, so notices that leave access allowed show in the editor
-// header instead (lbBillingNotice).
+// In the blog editor these notices show in the timeline header, away from the Publish button.
 const BLOG_EDITOR = /^\/liveblog\/edit\//;
 
 const billingBannerDirective = (getProps) => [
@@ -142,7 +140,7 @@ const billingBannerDirective = (getProps) => [
                     render();
                 };
 
-                // The directive mounts before login and logging in does not reload the page.
+                // The user can log in after this has mounted.
                 scope.$on(SESSION_EVENTS.LOGIN, refresh);
                 scope.$on(SESSION_EVENTS.LOGOUT, refresh);
                 scope.$on(EventNames.BillingStatusChanged, refresh);
