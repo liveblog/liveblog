@@ -106,7 +106,7 @@ import {getApiUrl} from './liveblog-common/api-url';
 import {getToken} from './liveblog-common/session';
 import 'liveblog-features.service';
 
-import {lbBillingNotice, lbPlanEnds, sdBillingBanner} from './liveblog-billing/directives';
+import {lbBillingNotice, lbPlanEnds, sdBillingBanner, showError} from './liveblog-billing/directives';
 import {trackCheckoutReturn} from './liveblog-billing/conversions';
 import {billingInterceptor, coverageStartInterceptor} from './liveblog-billing/interceptors';
 import {lbBillingMenuDot, sdChoosePlan, sdManageSubscription} from './liveblog-billing/menu-directives';
@@ -298,8 +298,8 @@ liveblog.directive('lbUiRefreshBanner', ['SESSION_EVENTS', function(SESSION_EVEN
 }]);
 
 // Right side of the refreshed top bar (React): Contact Support, Help, bell and account menu.
-liveblog.directive('lbNotificationCentre', ['$rootScope', '$timeout', '$injector',
-    function($rootScope, $timeout, $injector) {
+liveblog.directive('lbNotificationCentre', ['$rootScope', '$timeout', '$injector', 'notify',
+    function($rootScope, $timeout, $injector, notify) {
         // Same delay as core's userNotifications before it reloads.
         const RELOAD_DELAY = 500;
 
@@ -326,6 +326,7 @@ liveblog.directive('lbNotificationCentre', ['$rootScope', '$timeout', '$injector
                         onAbout: () => scope.$apply(() => {
                             $rootScope.aboutModal = true;
                         }),
+                        onError: showError({$rootScope, notify}),
                     };
 
                     ReactDOM.render(React.createElement(NotificationCentre, props), mountPoint);

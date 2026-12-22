@@ -40,8 +40,8 @@ export class BillingBannerPage {
         this.contactSupportLink = this.banner.getByRole('link', { name: 'Contact Support' });
         this.notice = page.locator('.billing-notice');
         this.noticeExtendButton = this.notice.getByRole('button', { name: 'Extend' });
-        this.menuPlanEnds = page.locator('.notification-pane.show .plan-ends');
-        this.menuExtendButton = this.menuPlanEnds.getByRole('button', { name: 'Extend' });
+        this.menuPlanEnds = page.getByTestId('plan-ends');
+        this.menuExtendButton = page.getByTestId('plan-ends-extend');
         this.menuUpgradeLink = page.locator(
             '.notification-pane.show [sd-choose-plan], [data-testid="account-choose-plan"]'
         );

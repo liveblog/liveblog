@@ -37,6 +37,7 @@ export interface INotificationCentreProps {
     // Handles a row without a link as the classic pane does (opens a mention, or `notification:click`).
     onNotificationClick: (notification: INotification) => void;
     onAbout: () => void;
+    onError: (message: string) => void;
 }
 
 type Open = 'help' | 'panel' | 'menu' | null;
@@ -246,7 +247,7 @@ const useNotifications = (user: IIdentity | null, reloadKey: number) => {
 };
 
 export const NotificationCentre: React.FunctionComponent<INotificationCentreProps> = (props) => {
-    const { user, reloadKey, onSignOut, onNotificationClick, onAbout } = props;
+    const { user, reloadKey, onSignOut, onNotificationClick, onAbout, onError } = props;
     const [open, setOpen] = useState<Open>(null);
     const notifications = useNotifications(user, reloadKey);
     const { items, unread, markRead } = notifications;
@@ -378,7 +379,13 @@ export const NotificationCentre: React.FunctionComponent<INotificationCentreProp
             )}
             {open === 'help' && <HelpMenu id={HELP_ID} onClose={() => close(false)} onAbout={onAbout} />}
             {open === 'menu' && (
-                <AccountMenu id={MENU_ID} user={user} onClose={() => close(false)} onSignOut={onSignOut} />
+                <AccountMenu
+                    id={MENU_ID}
+                    user={user}
+                    onClose={() => close(false)}
+                    onSignOut={onSignOut}
+                    onError={onError}
+                />
             )}
         </div>
     );

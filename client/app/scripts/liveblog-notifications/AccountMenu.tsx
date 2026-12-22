@@ -1,4 +1,5 @@
 import React from 'react';
+import { PlanEndsMenuItem } from '../liveblog-billing/PlanEndsMenuItem';
 import { openPlanPicker } from '../liveblog-billing/PlanPicker';
 import { apiPost } from '../liveblog-common/api';
 import { t } from '../liveblog-common/i18n';
@@ -14,7 +15,14 @@ interface IMenuProps {
     user: IIdentity;
     onClose: () => void;
     onSignOut: () => void;
+    onError: (message: string) => void;
 }
+
+const planEndsClassNames = {
+    root: styles.planEnds,
+    text: styles.planEndsText,
+    action: styles.planEndsAction,
+};
 
 const openBillingPortal = () => {
     apiPost('/billing/portal', { return_url: window.location.origin })
@@ -26,18 +34,22 @@ const openBillingPortal = () => {
         .catch(() => undefined);
 };
 
-export const AccountMenu: React.FunctionComponent<IMenuProps> = ({ id, user, onClose, onSignOut }) => {
+export const AccountMenu: React.FunctionComponent<IMenuProps> = (props) => {
+    const { id, user, onClose, onSignOut, onError } = props;
     const billing = useBillingStatus(true);
     const planLabel = planLinkLabel(billing);
 
     return (
         <div id={id} className={card.menu} role="group" aria-label={t('Account menu')} data-testid="account-menu">
-            <div className={styles.who}>
-                <Avatar className={styles.whoAvatar} name={nameOf(user)} pictureUrl={user.picture_url} />
-                <div className={styles.whoText}>
-                    <p className={styles.name}>{user.display_name}</p>
-                    <p className={styles.username} data-testid="account-username">{user.username}</p>
+            <div className={styles.header}>
+                <div className={styles.who}>
+                    <Avatar className={styles.whoAvatar} name={nameOf(user)} pictureUrl={user.picture_url} />
+                    <div className={styles.whoText}>
+                        <p className={styles.name}>{user.display_name}</p>
+                        <p className={styles.username} data-testid="account-username">{user.username}</p>
+                    </div>
                 </div>
+                <PlanEndsMenuItem classNames={planEndsClassNames} onError={onError} />
             </div>
             <a className={card.item} href="#/profile/" onClick={onClose}>
                 <span className={card.icon}><Icon name="user" /></span>

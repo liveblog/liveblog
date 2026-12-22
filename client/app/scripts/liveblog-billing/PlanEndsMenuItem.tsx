@@ -4,8 +4,15 @@ import { onPageRestore, startExtend } from './checkout';
 import { formatInBrowserZone } from './coverage';
 import { IBillingStatus, coverageStartsAt, loadBillingStatus, subscribeBillingStatus } from './status';
 
+interface IClassNames {
+    root: string;
+    text: string;
+    action: string;
+}
+
 interface IProps {
     onError?: (message: string) => void;
+    classNames?: IClassNames;
 }
 
 interface IState {
@@ -13,6 +20,12 @@ interface IState {
     coverageStartsBy: Date | null;
     busy: boolean;
 }
+
+const CLASSIC_CLASS_NAMES: IClassNames = {
+    root: 'plan-ends',
+    text: 'plan-ends__text',
+    action: 'plan-ends__action',
+};
 
 // Non-breaking spaces keep the date on one line.
 const formatEnd = (date: Date): string => formatInBrowserZone(date, 'short').replace(/\s/g, '\u00a0');
@@ -61,11 +74,12 @@ export class PlanEndsMenuItem extends React.Component<IProps, IState> {
 
     render() {
         const { planExpiresAt, coverageStartsBy, busy } = this.state;
+        const { classNames = CLASSIC_CLASS_NAMES } = this.props;
 
         if (coverageStartsBy) {
             return (
-                <div className="plan-ends">
-                    <span className="plan-ends__text">
+                <div className={classNames.root} data-testid="plan-ends">
+                    <span className={classNames.text}>
                         {
                             // eslint-disable-next-line spaced-comment
                             /// User menu, a paid plan not started yet. {{date}} is a date and time with its time zone.
@@ -83,8 +97,8 @@ export class PlanEndsMenuItem extends React.Component<IProps, IState> {
         }
 
         return (
-            <div className="plan-ends">
-                <span className="plan-ends__text">
+            <div className={classNames.root} data-testid="plan-ends">
+                <span className={classNames.text}>
                     {
                         // eslint-disable-next-line spaced-comment
                         /// User menu. {{date}} is a date and time with its time zone, e.g. "21 Dec 2026, 14:00 CET".
@@ -92,7 +106,8 @@ export class PlanEndsMenuItem extends React.Component<IProps, IState> {
                     }
                 </span>
                 <button
-                    className="plan-ends__action"
+                    className={classNames.action}
+                    data-testid="plan-ends-extend"
                     onClick={this.handleExtend}
                     disabled={busy}
                     type="button"

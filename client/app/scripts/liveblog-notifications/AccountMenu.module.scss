@@ -1,12 +1,15 @@
 @import '~lb-variables.scss';
 
+.header {
+    margin: 0 8px 8px;
+    padding: 8px 0 16px;
+    border-bottom: 1px solid #e3e6ea;
+}
+
 .who {
     display: flex;
     align-items: center;
     gap: 12px;
-    margin: 0 8px 8px;
-    padding: 8px 0 16px;
-    border-bottom: 1px solid #e3e6ea;
 }
 
 .whoAvatar {
@@ -44,4 +47,59 @@
     font-size: 12px;
     line-height: 16px;
     color: #5f6b7a;
+}
+
+.planEnds {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #fff8eb;
+}
+
+.planEndsText {
+    flex: 1;
+    // The date does not break, so the button moves below the text when both do not fit on one line.
+    min-width: min-content;
+    font-size: 12px;
+    line-height: 16px;
+    color: #6f4e00;
+}
+
+.planEndsAction {
+    flex: none;
+    box-sizing: border-box;
+    height: 24px;
+    margin: 0;
+    padding: 0 10px;
+    border: 1px solid #c89416;
+    border-radius: 999px;
+    background: #fff;
+    color: #6f4e00;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 22px;
+    cursor: pointer;
+
+    &:hover {
+        background: #fff2d9;
+    }
+
+    &:focus {
+        outline: none;
+    }
+
+    &:focus-visible {
+        outline: 2px solid #7fa9c1;
+        outline-offset: -2px;
+    }
+
+    &[disabled] {
+        opacity: 0.6;
+        cursor: default;
+    }
 }
