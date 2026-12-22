@@ -1,0 +1,21 @@
+// Outside #top-menu, so the vendor button styles do not apply. z-index above the top menu (1030).
+.bar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    z-index: 2000;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    font-family: Roboto, Helvetica, Arial, sans-serif;
+}
+
+.scrim {
+    position: fixed;
+    top: 48px;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    background: rgba(12, 37, 49, 0.22);
+}

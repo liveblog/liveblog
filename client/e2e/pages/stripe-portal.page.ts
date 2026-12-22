@@ -40,7 +40,7 @@ export class StripePortalPage {
         );
         await page.locator('button.current-user').click();
         await linkReady;
-        await page.locator('[sd-manage-subscription]').click();
+        await page.locator('[sd-manage-subscription], [data-testid="account-subscription"]').click();
 
         const portal = new StripePortalPage(page);
         await portal.waitForOverview();

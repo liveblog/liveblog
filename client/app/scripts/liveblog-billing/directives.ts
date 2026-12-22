@@ -5,7 +5,7 @@ import { PlanEndsMenuItem } from './PlanEndsMenuItem';
 const BLOG_EDITOR = /^\/liveblog\/edit\//;
 
 // React handlers run outside Angular, so without this the message may not show.
-const showError = ({ $rootScope, notify }) => (message: string) =>
+export const showError = ({ $rootScope, notify }) => (message: string) =>
     $rootScope.$applyAsync(() => notify.error(message, 10000));
 
 const bannerOptions = (placementProps: (services: any) => object) => ({

@@ -106,7 +106,7 @@ import {getApiUrl} from './liveblog-common/api-url';
 import {getToken} from './liveblog-common/session';
 import 'liveblog-features.service';
 
-import {lbBillingNotice, lbPlanEnds, sdBillingBanner} from './liveblog-billing/directives';
+import {lbBillingNotice, lbPlanEnds, sdBillingBanner, showError} from './liveblog-billing/directives';
 import {trackCheckoutReturn} from './liveblog-billing/conversions';
 import {billingInterceptor, coverageStartInterceptor} from './liveblog-billing/interceptors';
 import {lbBillingMenuDot, sdChoosePlan, sdManageSubscription} from './liveblog-billing/menu-directives';
@@ -114,6 +114,8 @@ import {watchBillingStatus} from './liveblog-billing/status';
 import {ImpersonationBanner} from './liveblog-impersonation/ImpersonationBanner';
 import {isImpersonating, restoreSupportSession} from './liveblog-impersonation/impersonation';
 import {UiRefreshBanner} from './liveblog-ui-refresh/UiRefreshBanner';
+import {NotificationCentre} from './liveblog-notifications/NotificationCentre';
+import {isForUser} from './liveblog-notifications/panel/notifications';
 import {i18nRunBlock, i18nParamFilter} from './liveblog-common/i18n/angular';
 import {isUiRefreshEnabled, onUiRefreshChange, setUiRefreshEnabled} from './liveblog-ui-refresh/ui-refresh';
 import {t} from 'liveblog-common/i18n';
@@ -294,6 +296,75 @@ liveblog.directive('lbUiRefreshBanner', ['SESSION_EVENTS', function(SESSION_EVEN
         },
     };
 }]);
+
+// Right side of the refreshed top bar (React): Contact Support, Help, bell and account menu.
+liveblog.directive('lbNotificationCentre', ['$rootScope', '$timeout', '$injector', 'notify',
+    function($rootScope, $timeout, $injector, notify) {
+        // Same delay as core's userNotifications before it reloads.
+        const RELOAD_DELAY = 500;
+
+        return {
+            restrict: 'E',
+            link: function(scope, element) {
+                const mountPoint = $(element).get(0);
+                let reloadKey = 0;
+                let reloadTimer;
+
+                const render = () => {
+                    const props = {
+                        user: $rootScope.currentUser || null,
+                        reloadKey: reloadKey,
+                        onSignOut: () => scope.$apply(() => $rootScope.logout()),
+                        // what core's notifications pane does for rows without a link
+                        onNotificationClick: (notification) => scope.$apply(() => {
+                            if (notification.name === 'user:mention') {
+                                $injector.get('authoringWorkspace').edit({_id: notification.item}, 'edit');
+                            } else {
+                                $rootScope.$broadcast('notification:click', {notification});
+                            }
+                        }),
+                        onAbout: () => scope.$apply(() => {
+                            $rootScope.aboutModal = true;
+                        }),
+                        onError: showError({$rootScope, notify}),
+                    };
+
+                    ReactDOM.render(React.createElement(NotificationCentre, props), mountPoint);
+                };
+
+                const scheduleReload = (event, extras) => {
+                    const user = $rootScope.currentUser;
+
+                    if (!user || !isForUser(extras, user._id)) {
+                        return;
+                    }
+                    $timeout.cancel(reloadTimer);
+                    reloadTimer = $timeout(() => {
+                        reloadKey += 1;
+                        render();
+                    }, RELOAD_DELAY, false);
+                };
+
+                // The classic pane may still be open from before the user switched to the refreshed UI.
+                if (scope.flags) {
+                    scope.flags.notifications = false;
+                }
+
+                const stopListening = [
+                    $rootScope.$on('activity', scheduleReload),
+                    $rootScope.$on('user:mention', scheduleReload),
+                ];
+
+                scope.$watch(() => $rootScope.currentUser, render);
+
+                scope.$on('$destroy', () => {
+                    stopListening.forEach((stop) => stop());
+                    $timeout.cancel(reloadTimer);
+                    ReactDOM.unmountComponentAtNode(mountPoint);
+                });
+            },
+        };
+    }]);
 
 // backs the Help menu switch
 liveblog.run(['$rootScope', function($rootScope) {

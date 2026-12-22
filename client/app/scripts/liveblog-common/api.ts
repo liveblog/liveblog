@@ -83,3 +83,6 @@ export const apiGet = (path: string, options?: IApiOptions): Promise<any> =>
 
 export const apiPost = (path: string, body?: any, options?: IApiOptions): Promise<any> =>
     apiRequest('POST', path, body, options);
+
+export const apiPatch = (path: string, body: any, options?: IApiOptions): Promise<any> =>
+    apiRequest('PATCH', path, body, options);

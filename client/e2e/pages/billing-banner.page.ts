@@ -31,16 +31,20 @@ export class BillingBannerPage {
         this.banner = page.locator('.billing-banner');
         this.topNotice = page.locator('.billing-banner--top');
         this.dismissButton = this.topNotice.getByRole('button', { name: 'Dismiss' });
-        this.menuDot = page.locator('button.current-user .billing-menu-dot');
+        this.menuDot = page.locator(
+            'button.current-user .billing-menu-dot, [data-testid="account-billing-dot"]'
+        );
         this.extendButton = this.banner.getByRole('button', { name: 'Extend' });
         this.buyPlanButton = this.banner.getByRole('button', { name: 'Buy plan' });
         this.updateBillingButton = this.banner.getByRole('button', { name: 'Update Billing' });
         this.contactSupportLink = this.banner.getByRole('link', { name: 'Contact Support' });
         this.notice = page.locator('.billing-notice');
         this.noticeExtendButton = this.notice.getByRole('button', { name: 'Extend' });
-        this.menuPlanEnds = page.locator('.notification-pane.show .plan-ends');
-        this.menuExtendButton = this.menuPlanEnds.getByRole('button', { name: 'Extend' });
-        this.menuUpgradeLink = page.locator('.notification-pane.show [sd-choose-plan]');
+        this.menuPlanEnds = page.getByTestId('plan-ends');
+        this.menuExtendButton = page.getByTestId('plan-ends-extend');
+        this.menuUpgradeLink = page.locator(
+            '.notification-pane.show [sd-choose-plan], [data-testid="account-choose-plan"]'
+        );
         this.upgradeButton = this.banner.getByRole('button', { name: 'Upgrade to Solo or Team' });
         this.resubscribeButton = this.banner.getByRole('button', { name: 'Resubscribe' });
         this.choosePlanButton = this.banner.getByRole('button', { name: 'Choose a plan' });
@@ -48,8 +52,9 @@ export class BillingBannerPage {
         this.notStartedLiveLink = page.locator('.header--live-not-started a');
     }
 
+    /** Opens the notification pane (classic UI) or the account menu (refreshed UI). */
     async openUserMenu() {
-        const pane = this.page.locator('.notification-pane.show');
+        const pane = this.page.locator('.notification-pane.show, [data-testid="account-menu"]');
         // A click right after a reload can come before the button works, so retry.
         await expect(async () => {
             if (!await pane.count()) {

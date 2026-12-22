@@ -1,0 +1,206 @@
+@import '~lb-variables.scss';
+
+$line: #e3e6ea;
+$muted: #5f6b7a;
+
+@keyframes panel-in {
+    from {
+        transform: translateX(24px);
+        opacity: 0;
+    }
+}
+
+// Content ends 20px from the panel edge. `--sb`: measured scrollbar width.
+// `--gr`: the right margin left after the scrollbar.
+.panel {
+    --g: 20px;
+    --gr: max(0px, calc(var(--g) - var(--sb, 0px)));
+
+    position: fixed;
+    top: 48px;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    box-sizing: border-box;
+    width: min(440px, 100%);
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    box-shadow: -10px 0 30px rgba(12, 37, 49, 0.16);
+    animation: panel-in 0.18s ease-out;
+    color: $lb-btn-dark-bg;
+    font-family: Roboto, Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    line-height: 18px;
+    text-align: left;
+
+    &:focus {
+        outline: none;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+}
+
+.head {
+    flex: none;
+    padding: 16px 20px;
+    border-bottom: 1px solid $line;
+}
+
+.titleRow {
+    height: 32px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+// -1px: the first letter sits about 1px inside its box.
+.title {
+    margin: 0 auto 0 -1px;
+    color: inherit;
+    font-family: inherit;
+    font-size: 17px;
+    line-height: 24px;
+    font-weight: 600;
+}
+
+%button {
+    height: 32px;
+    margin: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+
+    &:focus {
+        outline: none;
+    }
+
+    &:focus-visible {
+        outline: 2px solid #7fa9c1;
+        outline-offset: 2px;
+    }
+}
+
+.textButton {
+    @extend %button;
+    padding: 0 10px;
+    border-radius: $lb-radius-pill;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: $lb-btn-dark-bg;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+
+    &:hover {
+        background: $lb-pill-bg;
+    }
+}
+
+// -12px: the cross sits 4px inside its 16px box, so this lines it up 20px from the edge.
+.close {
+    @extend %button;
+    flex: none;
+    width: 32px;
+    margin-right: -12px;
+    padding: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: $lb-subnav-text;
+
+    &:hover {
+        background: $lb-pill-bg;
+        color: $lb-btn-dark-bg;
+    }
+}
+
+.scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 16px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: #c3cad2 transparent;
+
+    > * {
+        flex: none;
+    }
+}
+
+// -8px cancels the rows' 8px padding, so the list starts 16px below the head.
+.items {
+    margin: -8px 0;
+    padding: 0;
+    list-style: none;
+}
+
+.loading {
+    margin: 0 var(--gr) 0 20px;
+    color: $muted;
+}
+
+// Placeholder row while the next page loads.
+.more {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 12px;
+    align-items: center;
+    padding: 8px var(--gr) 8px 20px;
+    color: $muted;
+}
+
+.moreIcon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: $lb-pill-bg;
+}
+
+.end {
+    height: 0;
+}
+
+.empty {
+    padding: 72px calc(40px - var(--g) + var(--gr)) 0 40px;
+    display: grid;
+    justify-items: center;
+    text-align: center;
+}
+
+.emptyIcon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: $lb-pill-bg;
+    color: $lb-pill-text;
+}
+
+.emptyTitle {
+    margin: 16px 0 0;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 600;
+}
+
+.emptyText {
+    margin: 4px 0 0;
+    max-width: 260px;
+    color: $lb-subnav-text;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .panel {
+        animation: none;
+    }
+}

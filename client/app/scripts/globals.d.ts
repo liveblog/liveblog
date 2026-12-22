@@ -17,6 +17,11 @@ declare module '*.css' {
     export default value;
 }
 
+declare module '*.module.scss' {
+    const classes: { readonly [className: string]: string };
+    export default classes;
+}
+
 declare module '*.scss';
 
 declare module '*.po' {

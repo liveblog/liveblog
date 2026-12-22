@@ -16,7 +16,7 @@ export class PlanPickerPage {
         );
         await page.locator('button.current-user').click();
         await itemReady;
-        const item = page.locator('[sd-choose-plan]');
+        const item = page.locator('[sd-choose-plan], [data-testid="account-choose-plan"]');
         await expect(item).toBeVisible();
         await item.click();
 

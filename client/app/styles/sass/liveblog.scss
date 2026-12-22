@@ -684,37 +684,6 @@ i.icon-star.orange {
         transform: translate(-50%, -50%) !important;
     }
 
-    // Three classes beat pages' (0,2,0) `.btn.btn--primary` !important rules.
-    .btn.btn--primary.btn--contact-support {
-        background-color: $lb-contact-support-bg !important;
-        border-color: $lb-contact-support-bg !important;
-        color: white !important;
-        border-radius: $lb-radius-pill !important;
-        text-transform: none !important;
-        transition: background-color .15s ease, box-shadow .15s ease, transform .15s ease;
-        &:hover {
-            background-color: lighten($lb-contact-support-bg, 8%) !important;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 10px rgba($lb-contact-support-bg, 0.4) !important;
-        }
-    }
-
-    // Lines the avatar up with the 20px gutter.
-    #top-menu button.current-user {
-        width: auto !important;
-        padding: 0 14px 0 10px !important;
-    }
-    .btn--contact-support, .help-link {
-        right: 72px;
-    }
-
-    #top-menu .current-user figure.avatar.initials {
-        background-color: white !important;
-        span {
-            color: $lb-contact-support-bg;
-        }
-    }
-
     #main-container {
         background-color: #F5F6F7;
     }
@@ -1572,11 +1541,6 @@ lb-billing-menu-dot {
     background: #f0a830;
     box-shadow: 0 0 0 2px #2b2b2b;
     pointer-events: none;
-
-    :where(.lb-refresh) & {
-        right: 20px;
-        box-shadow: 0 0 0 2px $lb-header-bg;
-    }
 }
 
 .billing-banner__content {

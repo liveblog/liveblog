@@ -1,0 +1,23 @@
+@import '~lb-variables.scss';
+
+// Centred on the icon's top right corner (x 32 of the 44px button, y 14 of the 48px bar).
+// The transform keeps it centred when "99+" makes it wider.
+// Dark text: white on the teal is only 3.1:1 contrast.
+.count {
+    position: absolute;
+    top: 4px;
+    left: 32px;
+    transform: translateX(-50%);
+    box-sizing: border-box;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 4px;
+    border-radius: 10px;
+    border: 2px solid $lb-header-bg;
+    background: $lb-rail-active;
+    color: $lb-header-bg;
+    font-size: 11px;
+    line-height: 16px;
+    font-weight: 700;
+    text-align: center;
+}
