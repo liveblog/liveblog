@@ -1,4 +1,5 @@
 import { t, t as translateAtRuntime } from '../../liveblog-common/i18n';
+import { IIdentity } from '../shared/identity';
 
 // Rows per request. Core's classic pane loads only the newest 8 and counts unread among those;
 // this panel pages through all rows and gets the unread count from the server.
@@ -32,14 +33,6 @@ export interface INotification {
     user?: INotificationUser | string;
     user_name?: string; // eslint-disable-line camelcase
     recipients?: IRecipient[];
-}
-
-export interface IIdentity {
-    _id: string;
-    user_type?: string; // eslint-disable-line camelcase
-    display_name?: string; // eslint-disable-line camelcase
-    username?: string;
-    picture_url?: string; // eslint-disable-line camelcase
 }
 
 export type NotificationKind = 'notify' | 'mention' | 'request' | 'add' | 'activity';
@@ -270,8 +263,3 @@ export const formatActivityMessage = (notification: INotification): string => {
 
     return message;
 };
-
-export const nameOf = (user: IIdentity): string => user.display_name || user.username || '';
-
-export const initialsOf = (name: string): string =>
-    (name || '').replace(/\W*(\w)\w*/g, '$1').toUpperCase();

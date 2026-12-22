@@ -14,7 +14,6 @@ import {
     buildQuery,
     buildUnreadQuery,
     hasMore,
-    IIdentity,
     INotification,
     IRecipient,
     kindOf,
@@ -25,6 +24,7 @@ import {
     readRecipients,
     runLimited,
 } from './panel/notifications';
+import { IIdentity } from './shared/identity';
 import { usePointerModality } from './shared/pointerModality';
 import contactStyles from './shared/ContactSupport.module.scss';
 import styles from './NotificationCentre.module.scss';

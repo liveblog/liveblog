@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { initialsOf } from '../panel/notifications';
+import { initialsOf } from './identity';
 
 interface IProps {
     name: string;

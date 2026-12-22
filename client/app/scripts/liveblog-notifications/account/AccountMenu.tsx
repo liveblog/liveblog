@@ -3,10 +3,10 @@ import { PlanEndsMenuItem } from '../../liveblog-billing/PlanEndsMenuItem';
 import { openPlanPicker } from '../../liveblog-billing/PlanPicker';
 import { apiPost } from '../../liveblog-common/api';
 import { t } from '../../liveblog-common/i18n';
-import { Avatar } from './Avatar';
+import { Avatar } from '../shared/Avatar';
 import { planLinkLabel, useBillingStatus } from './billingStatus';
 import { Icon } from '../shared/icons';
-import { IIdentity, nameOf } from '../panel/notifications';
+import { IIdentity, nameOf } from '../shared/identity';
 import styles from './AccountMenu.module.scss';
 import card from '../shared/MenuCard.module.scss';
 

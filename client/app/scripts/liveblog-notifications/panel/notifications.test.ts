@@ -9,7 +9,6 @@ import {
     hasMore,
     formatActivityMessage,
     INotification,
-    initialsOf,
     isForUser,
     isUnread,
     kindOf,
@@ -288,13 +287,5 @@ describe('text per kind', () => {
         });
 
         expect(formatActivityMessage(item)).toBe('uploaded media photo.jpg to Storm watch');
-    });
-});
-
-describe('initialsOf', () => {
-    it('takes one letter per word, like sdUserAvatar', () => {
-        expect(initialsOf('Sam Rivera')).toBe('SR');
-        expect(initialsOf('admin')).toBe('A');
-        expect(initialsOf('')).toBe('');
     });
 });

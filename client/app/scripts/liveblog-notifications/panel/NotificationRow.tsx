@@ -2,7 +2,7 @@ import React from 'react';
 import moment from 'moment';
 import { t } from '../../liveblog-common/i18n';
 import { renderTags } from '../../liveblog-common/i18n/react';
-import { Avatar } from '../account/Avatar';
+import { Avatar } from '../shared/Avatar';
 import { Icon } from '../shared/icons';
 import {
     actorName,
