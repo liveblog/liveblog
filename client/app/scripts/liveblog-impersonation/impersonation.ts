@@ -93,6 +93,9 @@ export interface ITenantBilling {
     access_allowed: boolean;
     plan_expires_at: string | null;
     stripe_customer_id: string | null;
+    plan_paid_days?: number | null;
+    plan_scheduled_start?: string | null;
+    plan_auto_start_at?: string | null;
 }
 
 export interface ITenantStats {

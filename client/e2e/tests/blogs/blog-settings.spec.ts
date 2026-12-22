@@ -1,6 +1,7 @@
 import path from 'path';
 import { test, expect } from '../../fixtures';
 import { BlogsListPage } from '../../pages/blogs-list.page';
+import { BlogPage } from '../../pages/blog.page';
 import { BlogSettingsPage } from '../../pages/blog-settings.page';
 
 const ACTIVE_COUNT = 4;
@@ -148,3 +149,21 @@ test('can do CRUD operations on output channels', async ({ authenticatedPage }) 
     await settings.deleteFirstOutput();
     await expect(settings.outputItems).toHaveCount(0);
 });
+
+// One of the two dates is always on the other side of a clock change from today.
+for (const startDate of ['2030-01-15T09:00:00+00:00', '2030-07-15T09:00:00+00:00']) {
+    test(`saving other settings keeps the coverage start of ${startDate}`, async ({ authenticatedPage, api }) => {
+        const settings = new BlogSettingsPage(authenticatedPage);
+        const created = await api.post<{ _id: string }>('/blogs', { title: 'Later', start_date: startDate }, { as: 'admin' });
+        expect(created.status).toBe(201);
+
+        await new BlogPage(authenticatedPage).openById(created.body._id);
+        await settings.reopenSettings();
+        await settings.updateTitle('Later, renamed');
+        await settings.saveAndClose();
+
+        const saved = await api.get<{ title: string; start_date: string }>(`/blogs/${created.body._id}`, { as: 'admin' });
+        expect(saved.body.title).toBe('Later, renamed');
+        expect(new Date(saved.body.start_date).getTime()).toBe(new Date(startDate).getTime());
+    });
+}

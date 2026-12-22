@@ -31,13 +31,16 @@ export class ThemesPage extends BasePage {
         return this.page.locator('.notification-holder .alert', { hasText: text });
     }
 
-    async isDefault(index: number): Promise<boolean> {
-        return this.themeCards.nth(index).locator('.default-theme').isVisible();
+    private cardByLabel(label: string): Locator {
+        return this.themeCards.filter({ has: this.page.getByRole('heading', { name: label, exact: true }) });
     }
 
-    async setAsDefault(index: number): Promise<void> {
-        await this.themeCards.nth(index).locator('button[ng-click="self.makeDefault(theme)"]').click();
-        await this.themeCards.nth(index).locator('.default-theme').waitFor({ state: 'visible' });
+    defaultMark(label: string): Locator {
+        return this.cardByLabel(label).locator('.default-theme');
+    }
+
+    async setAsDefault(label: string): Promise<void> {
+        await this.cardByLabel(label).locator('button[ng-click="self.makeDefault(theme)"]').click();
     }
 
     async openSettings(index: number): Promise<void> {

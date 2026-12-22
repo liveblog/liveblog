@@ -298,7 +298,10 @@
                     <button class="btn btn-xs fix-cancel-move-button" translate ng-click="clearTimelineReordering();"
                         flow="down" sd-tooltip="{{ 'Cancel and exit reordering mode' | translate }}">Cancel</button>
                 </div>
-                <div class="header--live" ng-if="isBlogOpened()">
+                <div class="header--live" ng-if="isBlogOpened()"
+                    ng-class="{'header--live-not-started': coverageNotStarted}"
+                    ng-attr-sd-tooltip="{{ coverageNotStarted ? ('Coverage not started' | translate) : undefined }}"
+                    flow="up">
                     <a href="{{ publicUrl }}" target="_blank" ng-show="publicUrl" translate>Live</a>
                 </div>
                 <div class="header--filters">
@@ -308,6 +311,9 @@
                     <button class="btn btn-xs" ng-click="filterHighlight(true);"
                         ng-class="{'active': filter.isHighlight}" flow="down" sd-tooltip="{{ 'Show highlights' | translate }}" translate><i
                             class="icon-star"></i></button>
+                </div>
+                <div class="header--billing">
+                    <lb-billing-notice></lb-billing-notice>
                 </div>
             </header>
             <div class="content content--timeline" lr-infinite-scroll="fetchNewTimelinePage">

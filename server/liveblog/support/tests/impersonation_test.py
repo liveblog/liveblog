@@ -6,6 +6,7 @@ tenant users listings, the impersonation validations, the session created
 for the target user, and the idempotent stop endpoint.
 """
 
+import datetime
 import json
 
 import flask
@@ -359,6 +360,8 @@ class SupportImpersonationTestCase(TestCase):
         self.assertTrue(billing["access_allowed"])
         self.assertIsNone(billing["plan_expires_at"])
         self.assertEqual(billing["stripe_customer_id"], "cus_alpha123")
+        self.assertIsNone(billing["plan_paid_days"])
+        self.assertIsNone(billing["plan_scheduled_start"])
 
         # 6 users belong to Alpha; blogs count is isolated to Alpha's blogs.
         self.assertEqual(payload["stats"]["users_count"], 6)
@@ -388,6 +391,77 @@ class SupportImpersonationTestCase(TestCase):
         self.assertFalse(payload["billing"]["access_allowed"])
         self.assertIsNone(payload["billing"]["stripe_customer_id"])
         self.assertEqual(payload["stats"]["blogs_count"], 0)
+
+    def test_go_plan_paid_and_not_started(self):
+        paid_at = utcnow().replace(microsecond=0) - datetime.timedelta(days=1)
+        scheduled_start = paid_at + datetime.timedelta(days=5)
+        self.app.data.mongo.pymongo(resource="tenants").db["tenants"].update_one(
+            {"_id": self.tenant_b_id},
+            {
+                "$set": {
+                    "subscription_level": "liveblog-go",
+                    "plan_paid_at": paid_at,
+                    "plan_paid_days": 3,
+                    "plan_scheduled_start": scheduled_start,
+                    "plan_started_at": None,
+                    "plan_expires_at": None,
+                }
+            },
+        )
+
+        response = self.get("/api/support/tenants", token=SUPPORT_TOKEN)
+        by_name = {t["name"]: t for t in self.parse(response)["tenants"]}
+        self.assertEqual(by_name["Beta"]["billing_status"], "scheduled")
+        self.assertTrue(by_name["Beta"]["access_allowed"])
+
+        response = self.get(
+            "/api/support/tenants/{}".format(self.tenant_b_id), token=SUPPORT_TOKEN
+        )
+        self.assertEqual(response.status_code, 200)
+        billing = self.parse(response)["billing"]
+        self.assertEqual(billing["status"], "scheduled")
+        self.assertIsNone(billing["plan_expires_at"])
+        self.assertEqual(billing["plan_paid_days"], 3)
+        self.assertEqual(
+            billing["plan_scheduled_start"],
+            scheduled_start.strftime(self.app.config["DATE_FORMAT"]),
+        )
+        self.assertEqual(
+            billing["plan_auto_start_at"],
+            (paid_at + datetime.timedelta(days=14)).strftime(
+                self.app.config["DATE_FORMAT"]
+            ),
+        )
+
+    def test_go_plan_bought_again_long_after_it_expired(self):
+        from liveblog.billing.service import fulfil_time_limited_plan
+
+        expired_at = utcnow() - datetime.timedelta(days=8)
+        self.app.data.mongo.pymongo(resource="tenants").db["tenants"].update_one(
+            {"_id": self.tenant_b_id},
+            {
+                "$set": {
+                    "subscription_level": "liveblog-go",
+                    "plan_paid_at": expired_at - datetime.timedelta(days=10),
+                    "plan_paid_days": 3,
+                    "plan_started_at": expired_at - datetime.timedelta(days=3),
+                    "plan_expires_at": expired_at,
+                }
+            },
+        )
+
+        fulfil_time_limited_plan(
+            self.tenant_b_id, "cs_return", "liveblog-go", "price_go", 5
+        )
+
+        response = self.get(
+            "/api/support/tenants/{}".format(self.tenant_b_id), token=SUPPORT_TOKEN
+        )
+        billing = self.parse(response)["billing"]
+        self.assertEqual(billing["status"], "scheduled")
+        self.assertTrue(billing["access_allowed"])
+        self.assertIsNone(billing["plan_expires_at"])
+        self.assertEqual(billing["plan_paid_days"], 5)
 
     def test_tenant_detail_unknown_id(self):
         response = self.get(

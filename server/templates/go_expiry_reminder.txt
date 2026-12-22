@@ -1,0 +1,10 @@
+Hi there,
+
+Your {{app_name}} plan ends on {{date}}. After that you can still open your blogs, but you can no longer post.
+
+You can extend it from {{app_name}} or contact support. Extending early adds the time to your current plan.
+{{url}}
+
+Thanks,
+
+The {{app_name}} Team

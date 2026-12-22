@@ -14,6 +14,7 @@ from superdesk.metadata.utils import extra_response_fields, item_url
 from superdesk.resource import Resource, build_custom_hateoas
 from superdesk.services import BaseService
 from liveblog.archive.schema import archive_schema
+from liveblog.billing import prep as go_prep
 from liveblog.archive.groups import (
     check_for_duplicates,
     check_root_group,
@@ -427,6 +428,7 @@ class PostsService(TenantAwareArchiveService):
         super().on_create(docs)
         # The duplicate check needs the `_id` that super() assigns.
         self.packageService.on_create(docs)
+        go_prep.check_new_posts(docs)
 
     def on_created(self, docs):
         super().on_created(docs)
@@ -564,6 +566,7 @@ class PostsService(TenantAwareArchiveService):
 
         self.packageService.on_update(updates, original)
         super().on_update(updates, original)
+        go_prep.check_post_update(updates, original, content_diff)
 
     def on_updated(self, updates, original):
         super().on_updated(updates, original)

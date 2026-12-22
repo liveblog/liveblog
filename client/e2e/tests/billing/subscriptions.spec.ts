@@ -1,10 +1,11 @@
 import { Page } from '@playwright/test';
 import { test, expect } from '../../fixtures/billing';
-import { createCheckoutSession, E2EUser, registerE2EUser, writeProbe } from '../../api/billing';
-import { advanceClock, createClockCustomer, stripe, subscribeWithTestCard } from '../../api/stripe';
+import { ApiErrorBody, createCheckoutSession, E2EUser, getBillingStatus, registerE2EUser, writeProbe } from '../../api/billing';
+import { advanceClock, cancelSubscription, createClockCustomer, stripe, subscribeWithTestCard } from '../../api/stripe';
 import { expireGoPlan, getTenant, setGoPlan, setStripeCustomer, waitForTenant } from '../../api/tenants-db';
 import { BillingBannerPage } from '../../pages/billing-banner.page';
 import { LoginPage } from '../../pages/login.page';
+import { PlanPickerPage } from '../../pages/plan-picker.page';
 import { StripeCheckoutPage } from '../../pages/stripe-checkout.page';
 import { StripePortalPage } from '../../pages/stripe-portal.page';
 
@@ -12,10 +13,11 @@ import { StripePortalPage } from '../../pages/stripe-portal.page';
 // Stripe Customer Portal (plan switching and cancellation at period end).
 
 const PRODUCT_NAMES = {
+    go: 'E2E LiveBlog Go',
     solo: 'E2E LiveBlog Solo',
     team: 'E2E LiveBlog Team',
 } as const;
-type Plan = keyof typeof PRODUCT_NAMES;
+type Plan = 'solo' | 'team';
 
 const DAY_MS = 86_400_000;
 // Hosted Checkout or Portal plus the webhook round trip.
@@ -54,8 +56,12 @@ async function holdBillingStatus(page: Page): Promise<() => Promise<void>> {
 }
 
 test.describe('Subscriptions', () => {
-    for (const plan of ['solo', 'team'] as const) {
-        test(`an expired Go user subscribes to ${plan} and can write again`, async ({ page, api, catalog, shot, baseURL }) => {
+    const upgrades = [
+        { plan: 'solo', from: 'the banner' },
+        { plan: 'team', from: 'the user menu' },
+    ] as const;
+    for (const { plan, from } of upgrades) {
+        test(`an expired Go user subscribes to ${plan} from ${from} and can write again`, async ({ page, api, catalog, shot, baseURL }) => {
             test.setTimeout(HOSTED_TEST_TIMEOUT);
             const priceId = catalog[plan].monthlyPriceId;
             const productName = PRODUCT_NAMES[plan];
@@ -70,20 +76,25 @@ test.describe('Subscriptions', () => {
             const banner = new BillingBannerPage(page);
             // The banner only reads /billing/status when the app boots with a
             // session, and logging in does not reload the page.
-            await banner.load();
+            expect(await banner.load()).toMatchObject({ redirect: 'extend', can_choose_plan: true });
             await expect(banner.extendButton).toBeVisible();
+            await expect(banner.upgradeButton).toBeVisible();
             await shot('expired go banner before subscribing');
 
-            // The app has no way for an existing user to start a Solo or Team
-            // subscription: the banner only extends Go and the pricing link
-            // goes to the marketing site. Checkout is started through the API
-            // as that user, as the register page would do for a new one.
-            const session = await createCheckoutSession(api, user, priceId, baseURL);
-            expect(session.status).toBe(200);
-            const checkoutUrl = (session.body as { url: string }).url;
+            let picker: PlanPickerPage;
+            if (from === 'the banner') {
+                await banner.upgradeButton.click();
+                picker = new PlanPickerPage(page);
+                await picker.waitForPlans();
+            } else {
+                picker = await PlanPickerPage.openFromUserMenu(page);
+            }
+            await expect(picker.product(productName)).toBeVisible();
+            await expect(picker.product(PRODUCT_NAMES.go)).toHaveCount(0);
+            await shot(`plan picker before choosing ${plan}`);
 
             const releaseBillingStatus = await holdBillingStatus(page);
-            await page.goto(checkoutUrl);
+            await picker.price(priceId).click();
             const checkout = new StripeCheckoutPage(page);
             await checkout.waitForLoaded(productName);
             await expect(checkout.submitButton).toHaveText(/subscribe/i);
@@ -108,13 +119,90 @@ test.describe('Subscriptions', () => {
 
             await releaseBillingStatus();
             await new LoginPage(page).waitForSession();
-            expect(await banner.load()).toMatchObject({ access_allowed: true, redirect: null, status: 'active' });
+            expect(await banner.load()).toMatchObject({
+                access_allowed: true,
+                redirect: null,
+                status: 'active',
+                can_choose_plan: false,
+            });
             await expect(banner.banner).toHaveCount(0);
             await shot(`app subscribed to ${plan}`);
 
             expect((await writeProbe(api, user)).status).toBe(201);
         });
     }
+
+    test('a subscriber cannot start a second subscription', async ({ api, catalog }) => {
+        test.setTimeout(HOSTED_TEST_TIMEOUT);
+        const user = await registerE2EUser(api, 'second-subscription');
+        expect(user.customerId).toMatch(/^cus_/);
+        await subscribe(user, user.customerId as string, 'solo', catalog.solo.monthlyPriceId);
+
+        expect(await getBillingStatus(api, user)).toMatchObject({ access_allowed: true, can_choose_plan: false });
+
+        const response = await createCheckoutSession(api, user, catalog.team.monthlyPriceId);
+        expect(response.status).toBe(400);
+        expect((response.body as ApiErrorBody)._error).toContain('Use Manage subscription');
+        const sessions = await stripe().checkout.sessions.list({ customer: user.customerId as string, limit: 1 });
+        expect(sessions.data).toHaveLength(0);
+    });
+
+    test('a customer whose subscription ended resubscribes to the same plan', async ({ page, api, catalog, shot, baseURL }) => {
+        test.setTimeout(HOSTED_TEST_TIMEOUT);
+        const user = await registerE2EUser(api, 'resubscribe');
+        expect(user.customerId).toMatch(/^cus_/);
+        const ended = await subscribe(user, user.customerId as string, 'solo', catalog.solo.monthlyPriceId);
+        await cancelSubscription(ended.id);
+        // Without a saved card, Checkout asks for one.
+        await stripe().paymentMethods.detach(ended.default_payment_method as string);
+        await waitForTenant(user.tenantId, {
+            subscription_level: 'solo',
+            stripe_subscription_id: ended.id,
+            stripe_subscription_status: 'canceled',
+        });
+        expect((await writeProbe(api, user)).status).toBe(403);
+
+        await logIn(page, user);
+        const banner = new BillingBannerPage(page);
+        expect(await banner.load()).toMatchObject({
+            access_allowed: false,
+            redirect: 'pricing',
+            status: 'canceled',
+            can_choose_plan: true,
+            can_resubscribe: true,
+        });
+        await expect(banner.banner).toContainText('Your subscription is inactive.');
+        await expect(banner.resubscribeButton).toBeVisible();
+        await expect(banner.choosePlanButton).toBeVisible();
+        await expect(banner.contactSupportLink).toBeVisible();
+        await shot('ended subscription banner with resubscribe');
+
+        // Do not use /billing/status here: it syncs from Stripe and would hide a missing webhook.
+        const releaseBillingStatus = await holdBillingStatus(page);
+        await banner.resubscribeButton.click();
+        const checkout = new StripeCheckoutPage(page);
+        await checkout.waitForLoaded(PRODUCT_NAMES.solo);
+        await expect(checkout.submitButton).toHaveText(/subscribe/i);
+        await shot('stripe checkout resubscribe landing');
+
+        await checkout.payWithCard();
+        await checkout.waitForReturn(baseURL as string);
+
+        const tenant = await waitForTenant(user.tenantId, {
+            subscription_level: 'solo',
+            stripe_subscription_status: 'active',
+        });
+        expect(tenant.stripe_subscription_id).toMatch(/^sub_/);
+        expect(tenant.stripe_subscription_id).not.toBe(ended.id);
+
+        await releaseBillingStatus();
+        await new LoginPage(page).waitForSession();
+        expect(await banner.load()).toMatchObject({ access_allowed: true, redirect: null, status: 'active' });
+        await expect(banner.banner).toHaveCount(0);
+        await shot('app after resubscribing');
+
+        expect((await writeProbe(api, user)).status).toBe(201);
+    });
 
     test('a Team subscriber downgrades to Solo in the Customer Portal', async ({ page, api, catalog, shot, baseURL }) => {
         test.setTimeout(HOSTED_TEST_TIMEOUT);

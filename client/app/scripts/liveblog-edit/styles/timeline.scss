@@ -16,9 +16,12 @@
         :where(.lb-refresh) & {
             float: none;
             order: 1;
+            display: flex;
             a {
                 display: inline-flex;
                 align-items: center;
+                height: $lb-header-pill-height;
+                line-height: 1;
                 background-color: $lb-live-badge-bg;
                 color: $lb-live-badge-text;
                 border-radius: $lb-radius-pill;
@@ -64,6 +67,31 @@
             }
         }
     }
+    .header--live-not-started {
+        a {
+            color: #6b7780;
+        }
+        :where(.lb-refresh) & {
+            a,
+            a:hover {
+                background-color: #dfe3e6;
+                color: #56626b;
+                &:before,
+                &:after {
+                    background-color: #56626b;
+                }
+            }
+        }
+    }
+    // Uses only the space left between the filters.
+    .header--billing {
+        display: flex;
+        padding: 0 5px 0 5px;
+        :where(.lb-refresh) & {
+            order: 3;
+            min-width: 0;
+        }
+    }
     .header--timeline {
         padding: 0 5px 0 5px;
         float: left;
@@ -77,18 +105,20 @@
         }
     }
     .header--filters {
+        display: flex;
         float: right;
         :where(.lb-refresh) & {
             float: none;
             order: 4;
             margin-left: auto;
+            flex-shrink: 0;
         }
         .btn {
             background: rgba(255, 255, 255, 0.5);
             border: 1px solid rgba(215, 215, 215, 0.7);
             color: $grayLight;
             padding: 4px 12px;
-            height: 24px;
+            height: $lb-header-pill-height;
             margin-left: 4px;
             :where(.lb-refresh) & {
                 background: $lb-filter-btn-bg;

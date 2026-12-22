@@ -18,7 +18,6 @@ from liveblog.billing.service import (
     get_billing_state,
     get_plan_duration_days,
     get_subscription_level,
-    is_time_limited_plan_active,
     reset_tenant_subscription,
     resolve_extend_price_id,
     sync_subscription_from_stripe,
@@ -263,7 +262,7 @@ class TimeLimitedPlanTest(TestCase):
         self.assertFalse(state["access_allowed"])
         self.assertEqual(state["redirect"], "portal")
 
-    def test_expired_plan_with_canceled_subscription_redirects_to_extend(self):
+    def test_expired_plan_with_canceled_subscription_redirects_to_pricing(self):
         tenant = {
             "_id": "t1",
             "plan_expires_at": self._past(1),
@@ -274,19 +273,9 @@ class TimeLimitedPlanTest(TestCase):
         state = get_billing_state(tenant)
 
         self.assertFalse(state["access_allowed"])
-        self.assertEqual(state["redirect"], "extend")
-
-    def test_is_time_limited_plan_active_with_future_expiry(self):
-        tenant = {"plan_expires_at": self._future(1)}
-        self.assertTrue(is_time_limited_plan_active(tenant))
-
-    def test_is_time_limited_plan_active_with_past_expiry(self):
-        tenant = {"plan_expires_at": self._past(1)}
-        self.assertFalse(is_time_limited_plan_active(tenant))
-
-    def test_is_time_limited_plan_active_without_expiry(self):
-        tenant = {}
-        self.assertFalse(is_time_limited_plan_active(tenant))
+        self.assertEqual(state["redirect"], "pricing")
+        self.assertEqual(state["status"], "canceled")
+        self.assertIsNone(state["plan_expires_at"])
 
     def test_get_plan_duration_days_returns_int(self):
         self.assertEqual(get_plan_duration_days({"plan_duration_days": "3"}), 3)

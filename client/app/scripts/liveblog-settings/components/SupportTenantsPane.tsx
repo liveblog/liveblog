@@ -13,6 +13,7 @@ import {
 } from '../../liveblog-impersonation/impersonation';
 import { t } from '../../liveblog-common/i18n';
 import { useLanguage } from '../../liveblog-common/i18n/react';
+import { formatInBrowserZone } from '../../liveblog-billing/coverage';
 
 interface IProps {
     onError: (message: string) => void;
@@ -134,6 +135,10 @@ const SupportTenantsPane: React.FunctionComponent<IProps> = ({ onError }) => {
             return { label: t('Subscription active'), modifier: 'healthy' };
         }
 
+        if (value === 'scheduled') {
+            return { label: t('Paid, not started'), modifier: 'info' };
+        }
+
         if (value === 'past_due') {
             return { label: t('Subscription past due'), modifier: 'warning' };
         }
@@ -213,6 +218,7 @@ const SupportTenantsPane: React.FunctionComponent<IProps> = ({ onError }) => {
     };
 
     const shortDate = (value: string | null): string => (value || '').slice(0, 10) || '-';
+    const dateTime = (value?: string | null): string => (value ? formatInBrowserZone(value) : '-');
 
     const renderTenantRow = (tenant: ITenant) => {
         const badge = billingBadge(tenant.billing_status);
@@ -342,7 +348,13 @@ const SupportTenantsPane: React.FunctionComponent<IProps> = ({ onError }) => {
                                 {badge.label}
                             </span>
                         )}
-                        {renderField(t('Plan expires'), shortDate(billing.plan_expires_at))}
+                        {billing.status === 'scheduled' ? (
+                            <React.Fragment>
+                                {renderField(t('Paid days'), String(billing.plan_paid_days ?? '-'))}
+                                {renderField(t('Scheduled start'), dateTime(billing.plan_scheduled_start))}
+                                {renderField(t('Auto start'), dateTime(billing.plan_auto_start_at))}
+                            </React.Fragment>
+                        ) : renderField(t('Plan expires'), shortDate(billing.plan_expires_at))}
                         {renderField(t('Stripe customer'), billing.stripe_customer_id || '-')}
                     </dl>
                 </section>

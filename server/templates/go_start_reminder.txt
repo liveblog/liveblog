@@ -1,0 +1,10 @@
+Hi there,
+
+Your {{days}} days of {{app_name}} coverage start automatically on {{date}} unless you start earlier.
+
+To start earlier, open {{app_name}} and start coverage, or set the coverage start date of your blog.
+{{url}}
+
+Thanks,
+
+The {{app_name}} Team

@@ -15,6 +15,13 @@ export interface TenantBilling {
     subscription_level?: string;
     plan_expires_at?: Date | null;
     plan_price_id?: string | null;
+    plan_paid_at?: Date | null;
+    plan_paid_days?: number | null;
+    plan_started_at?: Date | null;
+    go_prep_published_posts?: number;
+    go_prep_edits?: number;
+    // Edits to this post within 60 seconds count as one.
+    go_prep_last_edit?: { post: string; at: Date } | null;
     stripe_customer_id?: string | null;
     stripe_subscription_id?: string | null;
     stripe_subscription_status?: string | null;
@@ -52,6 +59,11 @@ const BILLING_FIELDS = {
     subscription_level: 1,
     plan_expires_at: 1,
     plan_price_id: 1,
+    plan_paid_at: 1,
+    plan_paid_days: 1,
+    plan_started_at: 1,
+    go_prep_published_posts: 1,
+    go_prep_edits: 1,
     stripe_customer_id: 1,
     stripe_subscription_id: 1,
     stripe_subscription_status: 1,
@@ -128,6 +140,22 @@ export async function setGoPlan(tenantId: string, { priceId, expiresAt }: GoPlan
         plan_price_id: priceId,
         plan_expires_at: expiresAt,
     });
+}
+
+export async function setGoPrep(tenantId: string, { priceId, paidDays }: { priceId: string; paidDays: number }): Promise<void> {
+    await updateTenant(tenantId, {
+        subscription_level: 'liveblog-go',
+        plan_price_id: priceId,
+        plan_paid_at: new Date(),
+        plan_paid_days: paidDays,
+        plan_started_at: null,
+        plan_expires_at: null,
+    });
+}
+
+// Also clears the last edit, or the next one within 60 seconds would not count.
+export async function setGoPrepEditsUsed(tenantId: string, used: number): Promise<void> {
+    await updateTenant(tenantId, { go_prep_edits: used, go_prep_last_edit: null });
 }
 
 /**

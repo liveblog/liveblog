@@ -241,6 +241,9 @@ def get_tenant_detail(tenant_id):
                 "access_allowed": state["access_allowed"],
                 "plan_expires_at": state["plan_expires_at"],
                 "stripe_customer_id": tenant.get("stripe_customer_id"),
+                "plan_paid_days": state.get("plan_paid_days"),
+                "plan_scheduled_start": state.get("plan_scheduled_start"),
+                "plan_auto_start_at": state.get("plan_auto_start_at"),
             },
             "stats": {
                 "blogs_count": _count_tenant_blogs(tenant_oid),
