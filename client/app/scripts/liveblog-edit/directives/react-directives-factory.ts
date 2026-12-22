@@ -14,11 +14,10 @@ interface IDirective {
     scope?: any;
 }
 
-// `services` holds the injected services by name.
 interface IOptions {
     inject?: string[];
     getProps?: (services: any) => object;
-    // Events that raise the component's `refreshKey` prop.
+    // Each of these events increases the `refreshKey` prop.
     refreshOn?: (services: any) => string[];
     onLink?: (scope: any, element: HTMLElement, render: () => void, services: any) => void;
 }

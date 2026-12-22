@@ -1,4 +1,4 @@
-// Keys start with the tenant id, so another account in the same browser starts fresh.
+// Keys include the tenant id, so accounts in the same browser do not share them.
 // Superdesk clears localStorage on logout.
 const PREFIX = 'lb:billing:';
 
@@ -17,13 +17,13 @@ export const remember = (parts: Array<string | null | undefined>): void => {
     try {
         localStorage.setItem(key(parts), new Date().toISOString());
     } catch (error) {
-        // Storage full or disabled: the notice shows again on the next page load.
+        // Without storage, the notice just shows again on the next page load.
     }
 };
 
 const HOUR_MS = 3_600_000;
 
-// Hours left at which a dismissed "plan ends soon" notice shows again.
+// A closed "plan ends soon" notice shows again when this many hours are left.
 export const LAST_CALL_HOURS = 2;
 
 export const expiryMilestone = (expiresAt: Date, now = Date.now()): string =>

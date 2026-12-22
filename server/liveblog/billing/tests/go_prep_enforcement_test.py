@@ -100,7 +100,7 @@ class GoPrepTestCase(GoTestCase):
         return self._get_tenant(self.tenant_id)
 
     def _new_request(self):
-        """Test requests share ``flask.g``, where a real request starts empty."""
+        """Tests share ``flask.g``. A real request starts with an empty one."""
         for name in ("user", "role", "tenant_cached"):
             flask.g.pop(name, None)
 
@@ -186,7 +186,7 @@ class GoPrepTestCase(GoTestCase):
         return self._post(json.loads(response.data)["_id"])
 
     def _edit(self, post, text, headers=None, *extra_items):
-        """Save a post like the editor does: new items, then the post PATCH."""
+        """Saves like the editor does: new items first, then the post."""
         groups = self._groups(self._item(text), *extra_items)
         return self._patch_post(self._post(post["_id"]), {"groups": groups}, headers)
 
@@ -302,7 +302,7 @@ class GoPrepPublishTest(GoPrepTestCase):
 
     def test_second_request_publishing_the_same_post_costs_nothing(self):
         draft = self._post(json.loads(self._new_post(post_status="draft").data)["_id"])
-        # Read by a second request that publishes the same draft at once.
+        # A second request publishes the same draft at the same time.
         tenant_before = self._tenant()
 
         response = self._patch_post(draft, {"post_status": "open"})
@@ -630,7 +630,7 @@ class GoPrepEditTest(GoPrepTestCase):
         self.assertEqual(response.status_code, 201, response.data)
         stored = get_resource_service("polls").find_one(req=None, _id=poll["_id"])
         self.assertEqual(stored["poll_body"]["answers"][0]["votes"], 1)
-        # The vote saves the post too, through the reader service.
+        # A vote also saves the post.
         update_associated_post.assert_called_once_with(post["blog"], poll["_id"])
         for name, mock in mocks.items():
             self.assertFalse(mock.called, name)
@@ -769,7 +769,7 @@ class GoPrepPollTest(GoPrepTestCase):
 
 class GoPrepCorsTest(GoPrepTestCase):
     def test_confirm_header_allowed_and_remaining_header_exposed(self):
-        # The test app is built from superdesk's default settings.
+        # The test app does not load our settings.
         cors = patch.dict(
             self.app.config,
             {
@@ -903,7 +903,7 @@ class GoPrepSyndicationTest(GoPrepTestCase):
             self.addCleanup(patcher.stop)
         self._publish()
 
-        # The producer calls with the blog token only, no user.
+        # Syndication requests have a blog token but no user.
         self._new_request()
         response = self.client.post(
             "/api/syndication/webhook",

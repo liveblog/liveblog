@@ -257,7 +257,7 @@ def billing_status():
 
     response = {
         "billing_required": True,
-        # The client remembers dismissed notices per tenant.
+        # The client uses it to remember closed notices per tenant.
         "tenant_id": str(tenant["_id"]),
         "access_allowed": state["access_allowed"],
         "redirect": state["redirect"],
@@ -333,7 +333,7 @@ def subscription_plans():
 
 @billing_blueprint.route("/api/billing/start-coverage", methods=["POST"])
 def start_coverage():
-    """A repeated click is harmless: it answers 200 with ``started`` False."""
+    """Safe to call twice: the second call returns ``started`` False."""
     if not app.config.get("STRIPE_BILLING_REQUIRED", False):
         return api_error("Billing is not enabled", 400)
     if not current_user_has_privilege(prep.BILLING_PRIVILEGE):
@@ -421,7 +421,7 @@ def resubscribe():
 
 
 def _checkout_response(tenant, price_id, return_url):
-    """Expects ``stripe.api_key`` to be set and the tenant to have a Stripe Customer."""
+    """Needs ``stripe.api_key`` set and a Stripe Customer on the tenant."""
     try:
         price = stripe.Price.retrieve(price_id, expand=["product"])
         product = price.get("product", {})
@@ -470,7 +470,7 @@ def _checkout_response(tenant, price_id, return_url):
 
 
 def _refuse_second_subscription(tenant):
-    """Asks Stripe too: the tenant fields lag until a Checkout's webhook arrives."""
+    """Also asks Stripe, because our data is old until the webhook arrives."""
     sub_status = tenant.get("stripe_subscription_status")
     if sub_status in service.RECOVERABLE_STATUSES:
         return api_error(
@@ -498,7 +498,6 @@ def _refuse_second_subscription(tenant):
 
 @billing_blueprint.route("/api/billing/extend", methods=["POST"])
 def extend_plan():
-    """Resolves the price here, so /billing/status can skip that Stripe call."""
     stripe_key, error = _require_stripe()
     if error:
         return error

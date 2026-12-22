@@ -1,8 +1,8 @@
-"""What a LiveBlog Go tenant may show readers before its paid days start.
+"""What a LiveBlog Go tenant can publish before its paid days start.
 
-A write past the post or edit limit starts the days: after a confirmation (409,
-then a retry with ``CONFIRM_HEADER``), or directly when nobody can confirm.
-The counters only grow, so unpublishing or deleting gives nothing back.
+Going over the post or edit limit starts the days. The user is asked first (409,
+then a retry with ``CONFIRM_HEADER``). The counters never go down, so deleting or
+unpublishing a post gives nothing back.
 """
 import datetime
 import logging
@@ -27,14 +27,14 @@ CONFIRM_VALUE = "confirm"
 EDITS_REMAINING_HEADER = "X-Go-Prep-Edits-Remaining"
 ERROR_CODE = "COVERAGE_START_REQUIRED"
 
-# One editor save is several requests (a PATCH per poll, then the post) and must
-# count as one edit. The window starts at the counted edit and never moves.
+# One save in the editor sends several requests, which must count as one edit.
+# The window starts at the counted edit and is not extended by later ones.
 EDIT_WINDOW = datetime.timedelta(seconds=60)
 
 READER_PREFIX = "/api/client_"
 SYNDICATION_PREFIX = "/api/syndication/webhook"
 
-# Item fields whose change is not visible to readers.
+# Item fields that readers do not see.
 ITEM_BOOKKEEPING_FIELDS = {
     "versioncreated",
     "version_creator",
@@ -72,7 +72,7 @@ def is_live(post, now=None):
 
 
 def _is_shown(post, tenant, now):
-    """Live, or a counted post rescheduled for later, which readers already saw."""
+    """Readers can see the post, or saw it before it was rescheduled."""
     if is_live(post, now):
         return True
     return (
@@ -83,7 +83,7 @@ def _is_shown(post, tenant, now):
 
 
 def _prep_tenant():
-    """Adds no query to a request: the billing gate already cached the tenant."""
+    """The tenant while its plan waits to start, None otherwise."""
     if not current_app.config.get("STRIPE_BILLING_REQUIRED"):
         return None
     if flask.has_request_context() and flask.request.path.startswith(READER_PREFIX):
@@ -98,7 +98,7 @@ def _prep_tenant():
 
 
 def _direct_reason():
-    """Why a write starts the plan without asking, None when the user can be asked."""
+    """The start reason when there is no user to ask, else None."""
     if flask.has_request_context() and flask.request.path.startswith(
         SYNDICATION_PREFIX
     ):
@@ -118,7 +118,7 @@ def _tenants():
 
 
 def _can_start():
-    """Writes without a user (workers) can as well."""
+    """Also true when there is no user, as in workers."""
     return current_user_has_privilege(BILLING_PRIVILEGE)
 
 
@@ -144,8 +144,7 @@ def _over_limit(tenant, reason, direct_reason):
     )
     if not flask.has_request_context():
         raise error
-    # Eve turns an error raised in PATCH hooks into a 400 "validator exception"; a
-    # ready response keeps the status and body.
+    # Do not raise here: Eve would turn the 409 into a 400.
     flask.abort(send_response(None, (error.to_dict(), None, None, error.status_code)))
 
 
@@ -165,7 +164,7 @@ def _in_edit_window(tenant, post_id, now):
 
 
 def _add_posts(tenant, post_ids):
-    """A publish opens the post's edit window, so a double click costs no edit."""
+    """Publishing also starts the edit window, so a double click is not an edit."""
     max_posts, _ = limits()
     update = {
         "$inc": {"go_prep_published_posts": len(post_ids)},
@@ -250,7 +249,7 @@ def check_new_posts(docs):
 
 
 def check_post_update(updates, original, content_changed):
-    """Metadata changes (sticky, highlight, order), unpublishing and deleting are free."""
+    """Sticky, highlight, order, unpublish and delete are free."""
     tenant = _prep_tenant()
     if not tenant:
         return
@@ -265,10 +264,10 @@ def check_post_update(updates, original, content_changed):
 
 
 def _comparable_poll_body(poll_body):
-    """A poll body without its votes, which readers change."""
+    """The poll without its votes, which readers change."""
     poll_body = dict(poll_body or {})
     if poll_body.get("active_until"):
-        # Request dates arrive naive, stored ones are timezone aware.
+        # Dates from the request have no timezone, stored ones do.
         poll_body["active_until"] = arrow.get(poll_body["active_until"])
     poll_body["answers"] = [
         {key: value for key, value in answer.items() if key != "votes"}
@@ -295,8 +294,7 @@ def _item_changed(updates, original):
 
 
 def check_item_update(updates, original):
-    """Readers load items with the post, so a change shows without saving the post.
-    Moving the item to another blog hides it, which counts as well."""
+    """Changing an item, or moving it to another blog, changes what readers see."""
     tenant = _prep_tenant()
     if not tenant or not _item_changed(updates, original):
         return
@@ -305,8 +303,8 @@ def check_item_update(updates, original):
     ref_ids = [str(item_id)]
     if ObjectId.is_valid(item_id):
         ref_ids.append(ObjectId(item_id))
-    # Raw collection: Eve lookups cast id-like strings to ObjectId, but post refs
-    # hold poll ids as strings.
+    # Do not use the Eve service: it turns the ids into ObjectId, but posts store
+    # poll ids as strings.
     archive = current_app.data.mongo.pymongo("posts").db["archive"]
     posts = archive.find(
         {
@@ -326,7 +324,7 @@ def check_item_update(updates, original):
 
 
 def check_post_went_live(post):
-    """Queued by every update of a scheduled post, so the post may be counted already."""
+    """Can run more than once for a post, which is counted only once."""
     if not current_app.config.get("STRIPE_BILLING_REQUIRED"):
         return
     if not post.get("tenant_id") or not is_live(post):
@@ -340,7 +338,7 @@ def check_post_went_live(post):
 
 
 def count_posts_gone_live(tenant):
-    """Catches scheduled posts missed at their time. True while the plan still waits."""
+    """Counts scheduled posts that were missed. True while the plan still waits."""
     if service.go_prep_state(tenant) is None:
         return False
     posts = get_resource_service("posts").get_from_mongo(

@@ -323,7 +323,7 @@ test.describe('LiveBlog Go', () => {
     test('a Go plan ending soon can be dismissed until its last two hours', async ({ page, api, catalog, shot }) => {
         const user = await registerE2EUser(api, 'go-ends-soon-dismiss');
         await setGoPlan(user.tenantId, { priceId: catalog.go.priceId, expiresAt: new Date(Date.now() + 3 * 3_600_000) });
-        // The browser clock runs on, and can be moved forward to the last two hours.
+        // Lets the test move the browser clock forward.
         await page.clock.install();
 
         await logIn(page, user);
@@ -370,7 +370,7 @@ test.describe('LiveBlog Go', () => {
     test('the user menu shows when an active Go plan ends and opens Checkout to extend it', async ({ page, api, catalog, shot }) => {
         test.setTimeout(CHECKOUT_TEST_TIMEOUT);
         const user = await registerE2EUser(api, 'go-menu-extend');
-        // Outside the warning window.
+        // More than 24 hours left, so no warning.
         await setGoPlan(user.tenantId, { priceId: catalog.go.priceId, expiresAt: new Date(Date.now() + GO_DAYS * DAY_MS) });
 
         await logIn(page, user);

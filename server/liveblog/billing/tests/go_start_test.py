@@ -40,7 +40,7 @@ def assert_close(test, actual, expected):
 class GoStartTestCase(GoTestCase):
     @run_once
     def setup_posts_app(self):
-        # process_go_plan_starts reads posts, so the resource must be registered.
+        # process_go_plan_starts needs the posts resource.
         posts_app.init_app(self.app)
 
     def setUp(self):
@@ -164,7 +164,7 @@ class GoFirstPurchaseTest(GoStartTestCase):
 class GoReturningCustomerTest(GoStartTestCase):
     def setUp(self):
         super().setUp()
-        # Mongo keeps milliseconds, so the boundary needs a whole-second clock.
+        # Mongo drops microseconds, which would break the exact comparison.
         self.now = utcnow().replace(microsecond=0)
         clock = patch("liveblog.billing.service.utcnow", return_value=self.now)
         clock.start()
@@ -699,7 +699,7 @@ class GoStartFromBlogTest(TenantAwareTestCase):
         self.assertIsNone(self._tenant().get("plan_scheduled_start"))
 
         start = utcnow() + 5 * DAY
-        # Dates parsed from a request may come without a timezone.
+        # Dates from a request may have no timezone.
         self._update_blog(blog, start.replace(tzinfo=None))
 
         assert_close(self, self._tenant()["plan_scheduled_start"], start)
@@ -959,7 +959,7 @@ class GoStartSubscriberTest(GoStartTestCase):
         self.assertEqual(
             self._get_tenant(tenant_id)["subscription_level"], "liveblog-go"
         )
-        # Stripe can send the deletion again, or after the status left the active ones.
+        # Stripe can send the deletion twice, or late.
         service.reset_tenant_subscription(tenant_id)
         self.assertEqual(
             self._get_tenant(tenant_id)["subscription_level"], "liveblog-go"

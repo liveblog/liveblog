@@ -39,8 +39,7 @@ RECOVERABLE_STATUSES = {"incomplete", "unpaid", "paused"}
 # Terminal statuses — subscription is gone.
 TERMINAL_STATUSES = {"canceled", "incomplete_expired"}
 
-# `incomplete_expired` is left out: its first payment never happened, so the
-# tenant never held that plan.
+# Not `incomplete_expired`: its first payment failed, so the plan never started.
 FORMER_SUBSCRIBER_STATUSES = {"canceled"}
 
 
@@ -136,7 +135,7 @@ def resolve_extend_price_id(price_id):
 
 
 def list_subscription_plans():
-    """``unit_amount`` is in the currency's minor unit. Expects ``stripe.api_key`` set."""
+    """``unit_amount`` is in the smallest currency unit. Needs ``stripe.api_key`` set."""
     prices = stripe.Price.list(
         active=True, type="recurring", expand=["data.product"], limit=100
     )
@@ -201,8 +200,10 @@ def _billing_period(price):
 
 
 def resolve_resubscribe_price_id(subscription_id):
-    """An archived price falls back to an active one of the same product, interval
-    and currency. Expects ``stripe.api_key`` to be set."""
+    """Uses a similar active price when the old one is archived.
+
+    Needs ``stripe.api_key`` set.
+    """
     if not subscription_id:
         return None
 
@@ -247,8 +248,10 @@ def resolve_resubscribe_price_id(subscription_id):
 
 
 def has_open_subscription(customer_id):
-    """Asks Stripe, as the webhook of a second Checkout may not have arrived yet.
-    Expects ``stripe.api_key`` to be set."""
+    """Asks Stripe, because the webhook may not have arrived yet.
+
+    Needs ``stripe.api_key`` set.
+    """
     subscriptions = stripe.Subscription.list(
         customer=customer_id, status="all", limit=100
     )
@@ -273,7 +276,6 @@ class PlanFulfilmentConflict(Exception):
 
 
 def _new_prep_period(now, duration_days):
-    """Clears everything a previous period or plan left behind."""
     return {
         "plan_paid_at": now,
         "plan_paid_days": duration_days,
@@ -289,11 +291,9 @@ def _new_prep_period(now, duration_days):
 
 
 def fulfil_time_limited_plan(tenant_id, session_id, level, price_id, duration_days):
-    """Apply a paid Checkout Session once; False when it was already fulfilled.
+    """Apply a paid Checkout Session once. False when it was already applied.
 
-    A first purchase, or one long after the last plan expired, only records the
-    paid days (see ``start_coverage``). The update matches only the fields it was
-    computed from, so two sessions paid at the same moment both count.
+    Two sessions paid at the same moment both count.
     """
     tenant_id = _ensure_object_id(tenant_id)
     tenants_service = get_resource_service("tenants")
@@ -336,8 +336,7 @@ def fulfil_time_limited_plan(tenant_id, session_id, level, price_id, duration_da
 
         changes["_updated"] = now
         if subscribed:
-            # A pricing table creates its sessions at Stripe directly, bypassing our
-            # check, so a subscriber can still pay for a time-limited plan.
+            # Pricing table sessions skip our check, so a subscriber can still buy Go.
             logger.warning(
                 "Tenant %s paid checkout session %s for %s while subscribed; "
                 "keeping the subscription level",
@@ -382,8 +381,7 @@ def is_time_limited_plan_active(tenant):
 
 
 def active_plan_expiry(state):
-    """Takes a ``get_billing_state`` result, because ``plan_expires_at`` stays on the
-    tenant after a move to a subscription."""
+    """None with a subscription, even if an old ``plan_expires_at`` is still stored."""
     if state["access_allowed"]:
         return state.get("plan_expires_at")
     return None
@@ -416,7 +414,7 @@ def new_event_gap():
 
 
 def is_new_event(expired_at, now=None):
-    """Whether a purchase now opens a new preparation period instead of extending."""
+    """Whether a purchase now starts a new preparation period, not an extension."""
     return (now or utcnow()) - expired_at > new_event_gap()
 
 
@@ -426,7 +424,7 @@ def prep_cap_warning_window():
 
 
 def is_awaiting_start(tenant):
-    """True as well when the start is already due but not saved yet."""
+    """Also true when the start time has passed but is not saved yet."""
     return bool(tenant.get("plan_paid_at")) and not tenant.get("plan_started_at")
 
 
@@ -435,7 +433,7 @@ def plan_auto_start_at(tenant):
 
 
 def plan_start_at(tenant):
-    """None when not waiting to start, or while an active subscription pauses the wait."""
+    """None when not waiting, or while a subscription is active."""
     if not is_awaiting_start(tenant):
         return None
     if tenant.get("stripe_subscription_status") in ACTIVE_STATUSES:
@@ -446,7 +444,7 @@ def plan_start_at(tenant):
 
 
 def resolve_plan_expiry(tenant, now=None):
-    """Counts a start that is due but not saved yet. None while the plan waits."""
+    """None while the plan waits to start."""
     starts_at = plan_start_at(tenant)
     if starts_at is None:
         return tenant.get("plan_expires_at")
@@ -456,7 +454,7 @@ def resolve_plan_expiry(tenant, now=None):
 
 
 def coverage_window(tenant, now=None):
-    """``(started_at, expires_at)`` of a start at ``now``. One already due keeps its time."""
+    """Start and end if coverage started now, or at its due time if that has passed."""
     now = now or utcnow()
     due = plan_start_at(tenant)
     started_at = min(now, due) if due else now
@@ -464,7 +462,7 @@ def coverage_window(tenant, now=None):
 
 
 def go_prep_state(tenant, now=None):
-    """None with an active subscription, or once the start is due, even if not saved."""
+    """None when not waiting to start, or while a subscription is active."""
     if not tenant or tenant.get("stripe_subscription_status") in ACTIVE_STATUSES:
         return None
     starts_at = plan_start_at(tenant)
@@ -482,8 +480,9 @@ def go_prep_state(tenant, now=None):
 
 
 def start_coverage(tenant_id, reason):
-    """Returns ``(plan_expires_at, started)``: ``started`` only for the call that
-    started it, the expiry None without a paid plan. A due start keeps its time."""
+    """Returns ``(plan_expires_at, started)``. ``started`` is True only for the call
+    that started it.
+    """
     tenant_id = _ensure_object_id(tenant_id)
     tenants_service = get_resource_service("tenants")
 
@@ -528,7 +527,7 @@ def start_coverage(tenant_id, reason):
 
 
 def _persist_due_start(tenant):
-    """Best effort: readers derive the start from the timestamps anyway."""
+    """Can fail safely: the start is also worked out from the stored dates."""
     if not tenant.get("_id"):
         return
     try:
@@ -564,8 +563,7 @@ def _earliest_coverage_start(tenant_id, after, until):
 
 
 def recompute_scheduled_start(tenant_id):
-    """Uses the earliest future coverage start among open blogs, before the prep cap.
-    A start that is already due is not moved by a later blog change."""
+    """Uses the earliest future coverage start among the open blogs."""
     if not tenant_id or not _billing_required():
         return
     tenant_id = _ensure_object_id(tenant_id)
@@ -598,8 +596,7 @@ def recompute_scheduled_start(tenant_id):
 
 
 def _restart_wait_after_subscription(tenant, new_status):
-    """The prep cap counts from the end of the subscription, so a start that passed
-    during it does not start, and expire, the plan at once."""
+    """Restart the wait, or the plan could start and expire at once."""
     if (
         not tenant
         or not is_awaiting_start(tenant)
@@ -647,7 +644,7 @@ def reset_tenant_subscription(tenant_id):
     field is used as the tenant's current entitlement level across the app,
     not as billing history. We keep ``stripe_subscription_id`` so the last
     Stripe subscription remains traceable for support/debugging. A tenant
-    with paid Go days not started yet gets the Go level instead.
+    whose paid Go days have not started gets the Go level instead.
     """
     tenant_id = _ensure_object_id(tenant_id)
     tenants_service = get_resource_service("tenants")
@@ -758,8 +755,7 @@ def get_billing_state(tenant):
         - status (str|None): the Stripe subscription status, or "active",
           "expired" or "scheduled" (paid, not started) for Go plans
         - plan_expires_at (str|None): ISO datetime for Go plans
-        - plan_paid_days and the other ``go_prep_state`` fields: only for
-          "scheduled"
+        - the ``go_prep_state`` fields: only for "scheduled"
     """
     if not tenant:
         return {

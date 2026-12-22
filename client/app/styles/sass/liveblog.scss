@@ -1452,8 +1452,8 @@ sd-billing-banner {
     width: 100%;
 }
 
-// `--billing-banner-room` is the height the floating banner covers. A spacer, not padding:
-// the blog settings form sets its padding through deeply nested rules.
+// Adds space under the content so the floating banner does not cover it. Not padding, because
+// the blog settings form overrides it.
 .has-billing-banner {
     .list-container,
     .split-content > .content,
@@ -1466,14 +1466,13 @@ sd-billing-banner {
         }
     }
 
-    // The menu footer is pinned; a transparent border keeps the menu background under the banner.
+    // Moves the menu footer above the banner. Transparent, so the menu background still shows.
     #main-menu {
         border-bottom: var(--billing-banner-room) solid transparent;
     }
 }
 
-// Every screen's panes are absolute inside #main-container, so only moving the whole
-// container down makes room for the notice strip.
+// The panes inside are absolutely positioned, so the whole container has to move down.
 .has-billing-notice #main-container {
     top: var(--billing-notice-room);
 }
@@ -1488,7 +1487,7 @@ sd-billing-banner {
     transition: left 0.3s ease;
 
     :where(.lb-refresh) & {
-        // Deliberately #F5F6F7, the refreshed #main-container background.
+        // Same background as #main-container in the refreshed UI.
         background: #F5F6F7;
     }
 }
@@ -1566,7 +1565,7 @@ lb-billing-menu-dot {
     display: contents;
 }
 
-// Centred on the avatar circle's top-right edge (45 degrees on a 30px avatar).
+// On the top-right edge of the 30px avatar.
 .billing-menu-dot {
     position: absolute;
     top: 9px;
@@ -1663,8 +1662,8 @@ lb-billing-notice {
     outline: none;
 }
 
-// Superdesk fixes this header at 65px, so a taller one would sit under the notifications.
-// Doubled class: the Superdesk rules load later at equal specificity.
+// Superdesk fixes this header at 65px, so a taller one would go under the notifications.
+// The class is doubled to win over the Superdesk rules, which load later.
 .notification-pane.notification-pane {
     display: flex;
     flex-direction: column;

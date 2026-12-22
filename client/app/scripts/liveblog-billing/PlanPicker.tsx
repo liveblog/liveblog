@@ -165,7 +165,7 @@ export const openPlanPicker = (): void => {
     if (mountPoint) {
         ReactDOM.unmountComponentAtNode(mountPoint);
     } else {
-        // On body, because inside the billing banner it would sit under the Bootstrap backdrop.
+        // Added to body: inside the billing banner it would show under the modal backdrop.
         mountPoint = document.createElement('div');
         document.body.appendChild(mountPoint);
     }

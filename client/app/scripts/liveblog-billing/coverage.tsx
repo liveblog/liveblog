@@ -5,7 +5,7 @@ import { t, tn, getLanguage, toLocale } from '../liveblog-common/i18n';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-// `timeZoneName` cannot be combined with `dateStyle`/`timeStyle`, hence the explicit fields.
+// `timeZoneName` does not work together with `dateStyle` and `timeStyle`.
 export const formatInBrowserZone = (value: Date | string): string =>
     new Intl.DateTimeFormat(toLocale(getLanguage()), {
         year: 'numeric',
@@ -39,8 +39,7 @@ export const forgetBillingStatus = (): void => {
     statusRequest = null;
 };
 
-// The plan can start without the app knowing (automatic start, another admin), so decisions
-// about starting it use this, not the shared copy.
+// Always asks the server: the plan may have started since the page loaded.
 export const fetchBillingStatus = (): Promise<any> => {
     forgetBillingStatus();
     return getBillingStatus();
@@ -68,8 +67,7 @@ interface IDialogProps extends IConfirmOptions {
     onAnswer: (confirmed: boolean) => void;
 }
 
-// Plain markup, not `withModalContext`: that opens Bootstrap 4's modal, whose `show` class
-// the app's Bootstrap 3 styles leave at opacity 0.
+// Do not use `withModalContext` here: the app's Bootstrap 3 styles keep that modal invisible.
 class CoverageConfirm extends React.Component<IDialogProps> {
     componentDidMount() {
         document.addEventListener('keydown', this.onKeyDown);
@@ -136,7 +134,7 @@ class CoverageConfirm extends React.Component<IDialogProps> {
 
 let pending: Promise<boolean> | null = null;
 
-// A call while the dialog is open shares its answer, so requests refused together ask once.
+// If the dialog is already open, wait for its answer instead of asking twice.
 export const confirmCoverageStart = (options: IConfirmOptions): Promise<boolean> => {
     if (pending) {
         return pending;
@@ -160,7 +158,7 @@ export const confirmCoverageStart = (options: IConfirmOptions): Promise<boolean>
 
 export type CoverageStartResult = 'started' | 'already-started' | 'unavailable' | 'not-now';
 
-// 'already-started' and 'unavailable' mean the billing status on screen is out of date.
+// For 'already-started' and 'unavailable', the status on screen is out of date.
 export const startCoverageNow = (): Promise<CoverageStartResult> =>
     fetchBillingStatus()
         .then((status) => {

@@ -1,6 +1,6 @@
 import { expect, Locator, Page } from '@playwright/test';
 
-// Prices are matched by Stripe id, as the sandbox can hold other Solo and Team products.
+// Finds prices by Stripe id, because the sandbox can have other Solo and Team products.
 export class PlanPickerPage {
     readonly dialog: Locator;
 
@@ -9,7 +9,7 @@ export class PlanPickerPage {
     }
 
     static async openFromUserMenu(page: Page): Promise<PlanPickerPage> {
-        // The item stays hidden until its own /billing/status request resolves.
+        // Hidden until its /billing/status request finishes.
         const itemReady = page.waitForResponse(
             (response) => response.url().includes('/billing/status') && response.request().method() === 'GET',
             { timeout: 30_000 },

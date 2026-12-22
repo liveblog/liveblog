@@ -117,8 +117,7 @@ export class BillingBanner extends React.Component<IProps, IState> {
         this.forceUpdate();
     }
 
-    // Sets body classes and variables that liveblog.scss reads: the notice at the top moves
-    // the page down, the floating banner adds room below the scrollable content.
+    // liveblog.scss uses these classes and heights to keep the page content clear of the notices.
     private syncPageRoom() {
         if (!this.props.compact) {
             this.watchBanner(this.topNotice.current || this.floatingBanner.current);
@@ -322,7 +321,7 @@ export class BillingBanner extends React.Component<IProps, IState> {
             });
     }
 
-    // Elsewhere the user menu says that a paid plan has not started.
+    // On other screens the user menu shows this.
     private renderScheduled(billingStatus: IBillingStatus) {
         const { canStartCoverage } = this.props;
         const autoStartAt = new Date(billingStatus.planAutoStartAt as string);
@@ -397,7 +396,7 @@ export class BillingBanner extends React.Component<IProps, IState> {
                 return null;
             }
 
-            // RFC 1123 strings, which moment only parses through Date.
+            // moment cannot parse the API date format, Date can.
             const expiresAt = moment(new Date(billingStatus.planExpiresAt as string));
             const action = billingStatus.checkoutPriceId ? (
                 <button

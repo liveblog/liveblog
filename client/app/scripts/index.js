@@ -254,13 +254,12 @@ const coverageStartLead = (reason) => (reason === 'second_post'
     ? t('Publishing a second post starts your coverage.')
     : t('This update starts your coverage: the welcome post has used its 5 free edits.'));
 
-// Asks the user, then repeats the request with the confirm header, so the caller's promise gets
-// the retry's answer. A declined start rejects with `coverageStartDeclined` set.
+// Asks the user, then sends the request again with the confirm header.
 liveblog.factory('coverageStartInterceptor', ['$q', '$injector', function($q, $injector) {
     let lastEditsRemaining = null;
 
     const replaceErrorWith = (show) => {
-        // After the callers' own error handlers, like billingInterceptor.
+        // Runs after the caller has shown its own error.
         $injector.get('$timeout')(() => {
             const notify = $injector.get('notify');
 
@@ -274,7 +273,7 @@ liveblog.factory('coverageStartInterceptor', ['$q', '$injector', function($q, $i
             const remaining = response.headers && response.headers(EDITS_REMAINING_HEADER);
 
             if (remaining !== null && remaining !== undefined) {
-                // One save sends several requests and repeats the same count.
+                // One save sends several requests with the same count.
                 if (remaining === '0' && lastEditsRemaining !== '0') {
                     $injector.get('notify').info(
                         // eslint-disable-next-line max-len
@@ -429,7 +428,7 @@ liveblog.run(['$rootScope', function($rootScope) {
     });
 }]);
 
-// Both billing menu items link at once, so they share one request.
+// Both billing menu items share one request.
 let menuBillingStatus = null;
 const getMenuBillingStatus = ($http, apiUrl) => {
     if (!menuBillingStatus) {
@@ -519,7 +518,7 @@ liveblog.directive('lbBillingMenuDot', [
     },
 ]);
 
-// The template renders the item hidden, so a subscriber never sees it flash.
+// Hidden by default in the template, so subscribers never see it flash.
 liveblog.directive('sdChoosePlan', ['$http', 'config', function($http, config) {
     return {
         restrict: 'A',

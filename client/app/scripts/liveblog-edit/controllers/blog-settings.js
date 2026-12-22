@@ -114,8 +114,8 @@ function BlogSettingsController(
         }
     }
 
-    // Only the earliest future start among open blogs, if before the automatic start, starts the
-    // plan. Rejects on "Not now".
+    // The plan starts at the earliest future start date of the open blogs, so only ask when this
+    // blog becomes the earliest. Rejects when the user says "Not now".
     function askBeforeSchedulingCoverage(startDate, blogStatus) {
         const nothing = {changed: false, afterAutoStart: false};
         const start = new Date(startDate);
@@ -134,7 +134,7 @@ function BlogSettingsController(
             const autoStart = new Date(status.plan_auto_start_at);
             const scheduled = status.plan_scheduled_start ? new Date(status.plan_scheduled_start) : null;
             const startsAt = scheduled && scheduled < autoStart ? scheduled : autoStart;
-            // This blog may be what set the schedule, so moving it later can move the start.
+            // If this blog set the start, moving its date also moves the start.
             const ownsSchedule = Boolean(scheduled && original && scheduled.getTime() === original.getTime());
 
             if (start < startsAt) {
@@ -153,7 +153,7 @@ function BlogSettingsController(
         }, () => nothing);
     }
 
-    // Another open blog can still start the plan earlier, so this asks for the status after the save.
+    // Runs after the save, because another open blog can still start the plan earlier.
     function noteAutomaticStart() {
         $q.when(fetchBillingStatus()).then((status) => {
             if (status && status.status === 'scheduled' && !status.plan_scheduled_start) {
@@ -166,7 +166,7 @@ function BlogSettingsController(
 
     function saveErrorMessage(rejection) {
         const data = (rejection && rejection.data) || {};
-        // Eve reports an error raised while saving as "<status>: <message>".
+        // The server sends these errors as "<status>: <message>".
         const issue = data._issues && data._issues['validator exception'];
 
         if (typeof issue === 'string') {

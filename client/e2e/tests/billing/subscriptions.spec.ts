@@ -177,7 +177,7 @@ test.describe('Subscriptions', () => {
         await expect(banner.contactSupportLink).toBeVisible();
         await shot('ended subscription banner with resubscribe');
 
-        // /billing/status would sync the subscription from Stripe and mask a missing webhook.
+        // Do not use /billing/status here: it syncs from Stripe and would hide a missing webhook.
         const releaseBillingStatus = await holdBillingStatus(page);
         await banner.resubscribeButton.click();
         const checkout = new StripeCheckoutPage(page);

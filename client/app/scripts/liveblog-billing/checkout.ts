@@ -19,7 +19,7 @@ export const startCheckout = (priceId: string, fallbackMessage: string): Promise
 export const startResubscribe = (fallbackMessage: string): Promise<void> =>
     redirectToCheckout('/billing/resubscribe', {}, fallbackMessage);
 
-// Back from Checkout can restore the page from bfcache with the state set before the redirect.
+// The Back button can show the page as it was before the redirect to Checkout.
 export const onPageRestore = (onRestore: () => void): (() => void) => {
     const listener = (event: PageTransitionEvent) => {
         if (event.persisted) {

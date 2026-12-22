@@ -435,20 +435,20 @@ STRIPE_BILLING_REQUIRED = env("STRIPE_BILLING_REQUIRED", False)
 
 STRIPE_PRICING_URL = env("STRIPE_PRICING_URL", "https://liveblog.pro/en/pricing/")
 
-# How long before a Go plan ends the app and an email offer to extend it.
+# Offer to extend a Go plan, in the app and by email, this many hours before it ends.
 GO_EXPIRY_WARNING_HOURS = int(env("GO_EXPIRY_WARNING_HOURS", 24))
 
-# Paid Go days start by themselves at the latest this many days after the payment.
+# Paid Go days start automatically this many days after the payment.
 GO_PREP_CAP_DAYS = int(env("GO_PREP_CAP_DAYS", 30))
 
-# A Go purchase more than this many days after the last plan expired opens a new
-# preparation period instead of extending.
+# Buying Go again more than this many days after it expired starts a new
+# preparation period.
 GO_NEW_EVENT_GAP_DAYS = int(env("GO_NEW_EVENT_GAP_DAYS", 7))
 
-# Days before the automatic start at which the tenant owner is emailed.
+# Email the tenant owner this many days before the automatic start.
 GO_PREP_CAP_WARNING_DAYS = int(env("GO_PREP_CAP_WARNING_DAYS", 3))
 
-# Free posts and edits before the Go days start, see liveblog/billing/prep.py.
+# Free posts and edits before the Go days start.
 GO_PREP_MAX_POSTS = int(env("GO_PREP_MAX_POSTS", 1))
 GO_PREP_FREE_EDITS = int(env("GO_PREP_FREE_EDITS", 5))
 

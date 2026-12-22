@@ -14,7 +14,7 @@ interface IState {
     busy: boolean;
 }
 
-// Non-breaking spaces, so a long line wraps before the date, not inside it.
+// Non-breaking spaces keep the date on one line.
 const formatEnd = (date: Date): string => {
     const formatted = new Intl.DateTimeFormat(toLocale(getLanguage()), {
         day: 'numeric',

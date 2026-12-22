@@ -13,22 +13,22 @@ const bannerOptions = (placementProps: (services: any) => object) => ({
         canStartCoverage: () => services.privileges.userHasPrivileges({ billing: 1 }),
         ...placementProps(services),
     }),
-    // The directive mounts before login and logging in does not reload the page.
+    // The user can log in after this has mounted.
     refreshOn: ({ SESSION_EVENTS }) => [
         SESSION_EVENTS.LOGIN, SESSION_EVENTS.LOGOUT, EventNames.BillingStatusChanged,
     ],
     onLink: (scope, element, render, { privileges, superdeskFlags }) => {
         scope.$on('$routeChangeSuccess', render);
-        // Privileges load after the banner's first render.
+        // Privileges load after the first render.
         scope.$watch(() => privileges.privileges.billing, render);
-        // The open main menu moves the page right and the notice follows it.
+        // The notice moves with the page when the main menu opens.
         scope.$watch(() => superdeskFlags.flags.menu, (open) => {
             $(element).toggleClass('main-menu-open', Boolean(open));
         });
     },
 });
 
-// In the blog editor the notices that leave access allowed show in the timeline header instead.
+// In the blog editor these notices show in the timeline header, away from the Publish button.
 export const sdBillingBanner = simpleReactDirective(BillingBanner, [], 'E', bannerOptions(({ $location }) => ({
     hideAllowedNotices: BLOG_EDITOR.test($location.path()),
 })));

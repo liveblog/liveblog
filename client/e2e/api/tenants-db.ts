@@ -20,7 +20,7 @@ export interface TenantBilling {
     plan_started_at?: Date | null;
     go_prep_published_posts?: number;
     go_prep_edits?: number;
-    // Edits of this post within 60 s count once.
+    // Edits to this post within 60 seconds count as one.
     go_prep_last_edit?: { post: string; at: Date } | null;
     stripe_customer_id?: string | null;
     stripe_subscription_id?: string | null;
@@ -153,7 +153,7 @@ export async function setGoPrep(tenantId: string, { priceId, paidDays }: { price
     });
 }
 
-// Clears the last edit too, or the 60 s window would swallow the next one.
+// Also clears the last edit, or the next one within 60 seconds would not count.
 export async function setGoPrepEditsUsed(tenantId: string, used: number): Promise<void> {
     await updateTenant(tenantId, { go_prep_edits: used, go_prep_last_edit: null });
 }

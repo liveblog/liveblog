@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 
 @celery.task(base=SystemTask)
 def send_go_expiry_reminders():
-    """Sent once per expiry: an extension moves the expiry and arms it again."""
+    """Sent once per expiry date, so again after an extension."""
     if not app.config.get("STRIPE_BILLING_REQUIRED"):
         return
 
@@ -55,8 +55,7 @@ def send_go_expiry_reminders():
 
 @celery.task(base=SystemTask)
 def process_go_plan_starts():
-    """Access is derived from the timestamps, so this only keeps the stored expiry
-    right for tenants nobody looked at, and warns once before the prep cap."""
+    """Saves starts that are due, and warns once before the automatic start."""
     if not app.config.get("STRIPE_BILLING_REQUIRED"):
         return
 

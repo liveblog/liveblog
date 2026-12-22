@@ -5,7 +5,7 @@ import { BillingStatus } from '../api/billing';
  * The app-wide billing banner. It reads /billing/status asynchronously (on
  * boot, login, logout and blocked writes), so `load` waits for that request to
  * settle before specs assert the banner's presence or absence.
- * `banner` matches both the notice at the top and the floating banner.
+ * `banner` is the notice at the top or the floating banner.
  */
 export class BillingBannerPage {
     readonly banner: Locator;
@@ -48,7 +48,7 @@ export class BillingBannerPage {
 
     async openUserMenu() {
         const pane = this.page.locator('.notification-pane.show');
-        // A click right after a reload can land before the app binds the button.
+        // A click right after a reload can come before the button works, so retry.
         await expect(async () => {
             if (!await pane.count()) {
                 await this.page.locator('button.current-user').click();
