@@ -2147,7 +2147,7 @@ msgid "Publish on:"
 msgstr ""
 
 #: app/scripts/index.js
-msgid "Publishing a second post starts your coverage."
+msgid "Publishing another post starts your coverage."
 msgstr ""
 
 #: app/scripts/index.js
@@ -2810,8 +2810,10 @@ msgid "This tenant has no users"
 msgstr ""
 
 #: app/scripts/index.js
-msgid "This update starts your coverage: the welcome post has used its 5 free edits."
-msgstr ""
+msgid "This update starts your coverage: the welcome post has used its {{$count}} free edit."
+msgid_plural "This update starts your coverage: the welcome post has used its {{$count}} free edits."
+msgstr[0] ""
+msgstr[1] ""
 
 #: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
 msgid "This user has not been activated yet"
@@ -3202,12 +3204,16 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: app/scripts/liveblog-billing/coverage.tsx
-msgid "Your {{length}} of coverage will end on {{date}}."
-msgstr ""
+msgid "Your {{$count}} day of coverage will end on {{date}}."
+msgid_plural "Your {{$count}} days of coverage will end on {{date}}."
+msgstr[0] ""
+msgstr[1] ""
 
 #: app/scripts/liveblog-billing/coverage.tsx
-msgid "Your {{length}} of coverage will start on {{start}} and end on {{end}}."
-msgstr ""
+msgid "Your {{$count}} day of coverage will start on {{start}} and end on {{end}}."
+msgid_plural "Your {{$count}} days of coverage will start on {{start}} and end on {{end}}."
+msgstr[0] ""
+msgstr[1] ""
 
 #: app/scripts/liveblog-settings/components/SupportTenantsPane.tsx
 msgid "active"
@@ -3393,8 +3399,6 @@ msgid_plural "{{$count}} PINNED POSTS"
 msgstr[0] ""
 msgstr[1] ""
 
-#. {{$count}} is the number of days of a paid plan, such as "3 days".
-#: app/scripts/liveblog-billing/coverage.tsx
 #: app/scripts/liveblog-registration/PlanInfoPanel.tsx
 msgid "{{$count}} day"
 msgid_plural "{{$count}} days"

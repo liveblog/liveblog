@@ -250,9 +250,13 @@ liveblog.factory('billingInterceptor', ['$q', '$injector', function($q, $injecto
 const COVERAGE_START_HEADER = 'X-Start-Coverage';
 const EDITS_REMAINING_HEADER = 'X-Go-Prep-Edits-Remaining';
 
-const coverageStartLead = (reason) => (reason === 'second_post'
-    ? t('Publishing a second post starts your coverage.')
-    : t('This update starts your coverage: the welcome post has used its 5 free edits.'));
+const coverageStartLead = ({reason, free_edits: freeEdits}) => (reason === 'second_post'
+    ? t('Publishing another post starts your coverage.')
+    : tn(
+        'This update starts your coverage: the welcome post has used its {{$count}} free edit.',
+        'This update starts your coverage: the welcome post has used its {{$count}} free edits.',
+        freeEdits
+    ));
 
 // Asks the user, then sends the request again with the confirm header.
 liveblog.factory('coverageStartInterceptor', ['$q', '$injector', function($q, $injector) {
@@ -303,18 +307,16 @@ liveblog.factory('coverageStartInterceptor', ['$q', '$injector', function($q, $i
                     ),
                     10000
                 ));
-                rejection.coverageStartDeclined = true;
                 return $q.reject(rejection);
             }
 
             return $q.when(confirmCoverageStart({
-                lead: coverageStartLead(issues.reason),
+                lead: coverageStartLead(issues),
                 paidDays: paidDays,
                 endsAt: new Date(issues.would_expire_at),
             })).then((confirmed) => {
                 if (!confirmed) {
                     replaceErrorWith((notify) => notify.info(t('Not saved. Your coverage has not started.')));
-                    rejection.coverageStartDeclined = true;
                     return $q.reject(rejection);
                 }
 

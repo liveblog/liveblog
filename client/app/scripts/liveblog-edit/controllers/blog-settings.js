@@ -177,8 +177,9 @@ function BlogSettingsController(
 
     function mergeDateAndTime(date, time, defaultDateTime = null) {
         if (date && time) {
-            return datetimeHelper.mergeDateTime(date, time) +
-                moment.tz(config.defaultTimezone).format('Z');
+            // The offset of the chosen date, which can differ from today's when the clocks change.
+            return moment.tz(datetimeHelper.mergeDateTime(date, time), config.defaultTimezone)
+                .format('YYYY-MM-DDTHH:mm:ssZ');
         }
 
         return defaultDateTime;

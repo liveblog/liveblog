@@ -5,11 +5,15 @@ import { PlanEndsMenuItem } from './PlanEndsMenuItem';
 
 const BLOG_EDITOR = /^\/liveblog\/edit\//;
 
+// React handlers run outside Angular, so without this the message may not show.
+const showError = ({ $rootScope, notify }) => (message: string) =>
+    $rootScope.$applyAsync(() => notify.error(message, 10000));
+
 const bannerOptions = (placementProps: (services: any) => object) => ({
-    inject: ['notify', 'privileges', '$location', 'SESSION_EVENTS', 'superdeskFlags'],
+    inject: ['$rootScope', 'notify', 'privileges', '$location', 'SESSION_EVENTS', 'superdeskFlags'],
     getProps: (services) => ({
-        onError: (message: string) => services.notify.error(message, 10000),
-        onNotice: (message: string) => services.notify.success(message),
+        onError: showError(services),
+        onNotice: (message: string) => services.$rootScope.$applyAsync(() => services.notify.success(message)),
         canStartCoverage: () => services.privileges.userHasPrivileges({ billing: 1 }),
         ...placementProps(services),
     }),
@@ -36,7 +40,7 @@ export const sdBillingBanner = simpleReactDirective(BillingBanner, [], 'E', bann
 export const lbBillingNotice = simpleReactDirective(BillingBanner, [], 'E', bannerOptions(() => ({ compact: true })));
 
 export const lbPlanEnds = simpleReactDirective(PlanEndsMenuItem, [], 'E', {
-    inject: ['notify'],
-    getProps: ({ notify }) => ({ onError: (message: string) => notify.error(message, 10000) }),
+    inject: ['$rootScope', 'notify'],
+    getProps: (services) => ({ onError: showError(services) }),
     refreshOn: () => [EventNames.BillingStatusChanged],
 });

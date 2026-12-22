@@ -374,12 +374,6 @@ def fulfil_time_limited_plan(tenant_id, session_id, level, price_id, duration_da
     )
 
 
-def is_time_limited_plan_active(tenant):
-    """Check if a tenant has an active time-limited plan (not expired)."""
-    expires = tenant.get("plan_expires_at")
-    return expires is not None and expires > utcnow()
-
-
 def active_plan_expiry(state):
     """None with a subscription, even if an old ``plan_expires_at`` is still stored."""
     if state["access_allowed"]:

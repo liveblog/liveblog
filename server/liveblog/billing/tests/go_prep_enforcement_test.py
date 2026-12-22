@@ -220,6 +220,7 @@ class GoPrepTestCase(GoTestCase):
         self.assertEqual(issues["reason"], reason)
         self.assertEqual(issues["can_start"], can_start)
         self.assertEqual(issues["plan_paid_days"], GO_DAYS)
+        self.assertEqual(issues["free_edits"], prep.limits()[1])
         would_expire = datetime.datetime.fromisoformat(issues["would_expire_at"])
         expected = self.clock() + datetime.timedelta(days=GO_DAYS)
         self.assertLess(abs(would_expire - expected), datetime.timedelta(minutes=1))

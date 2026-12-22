@@ -39,7 +39,7 @@ test.describe('LiveBlog Go before coverage starts', () => {
         await editor.publishButton().click();
         const confirm = new CoverageConfirmPage(page);
         await expect(confirm.dialog).toBeVisible();
-        await expect(confirm.dialog).toContainText('Publishing a second post starts your coverage.');
+        await expect(confirm.dialog).toContainText('Publishing another post starts your coverage.');
         await expect(confirm.dialog).toContainText(`Your ${GO_DAYS} days of coverage will end on`);
         await shot('second post asks to start coverage');
 
@@ -99,6 +99,7 @@ test.describe('LiveBlog Go before coverage starts', () => {
         await editor.publishButton().click();
         const confirm = new CoverageConfirmPage(page);
         await expect(confirm.dialog).toBeVisible();
+        await expect(confirm.notNowButton).toBeFocused();
         await expect(confirm.dialog).toContainText('This update starts your coverage: the welcome post has used its 5 free edits.');
         await expect(confirm.dialog).toContainText(`Your ${GO_DAYS} days of coverage will end on`);
         await shot('sixth edit asks to start coverage');

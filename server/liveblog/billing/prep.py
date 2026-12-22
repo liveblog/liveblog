@@ -138,6 +138,7 @@ def _over_limit(tenant, reason, direct_reason):
             "billing_error": ERROR_CODE,
             "reason": reason,
             "can_start": can_start,
+            "free_edits": limits()[1],
             "plan_paid_days": tenant["plan_paid_days"],
             "would_expire_at": would_expire_at.isoformat(),
         },

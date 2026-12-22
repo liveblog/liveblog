@@ -16,10 +16,6 @@ export const formatInBrowserZone = (value: Date | string): string =>
         timeZoneName: 'short',
     }).format(new Date(value));
 
-// eslint-disable-next-line spaced-comment
-/// {{$count}} is the number of days of a paid plan, such as "3 days".
-export const formatPaidDays = (days: number): string => tn('{{$count}} day', '{{$count}} days', days);
-
 export const coverageEnd = (start: Date, paidDays: number): Date =>
     new Date(start.getTime() + paidDays * DAY_MS);
 
@@ -67,14 +63,24 @@ interface IDialogProps extends IConfirmOptions {
     onAnswer: (confirmed: boolean) => void;
 }
 
-// Do not use `withModalContext` here: the app's Bootstrap 3 styles keep that modal invisible.
+// Not `withModalContext`: it does not report when the user closes the modal, and the caller waits
+// for an answer.
 class CoverageConfirm extends React.Component<IDialogProps> {
+    private notNowButton = React.createRef<HTMLButtonElement>();
+    private previousFocus: Element | null = null;
+
     componentDidMount() {
         document.addEventListener('keydown', this.onKeyDown);
+        this.previousFocus = document.activeElement;
+        // Otherwise typing still goes to the editor behind the dialog.
+        this.notNowButton.current?.focus();
     }
 
     componentWillUnmount() {
         document.removeEventListener('keydown', this.onKeyDown);
+        if (this.previousFocus instanceof HTMLElement) {
+            this.previousFocus.focus();
+        }
     }
 
     private onKeyDown = (event: KeyboardEvent) => {
@@ -85,21 +91,23 @@ class CoverageConfirm extends React.Component<IDialogProps> {
 
     render() {
         const { lead, paidDays, startsAt, endsAt, onAnswer } = this.props;
-        const length = formatPaidDays(paidDays);
         const dates = startsAt
-            ? t('Your {{length}} of coverage will start on {{start}} and end on {{end}}.', {
-                length: length,
-                start: formatInBrowserZone(startsAt),
-                end: formatInBrowserZone(endsAt),
-            })
-            : t('Your {{length}} of coverage will end on {{date}}.', {
-                length: length,
-                date: formatInBrowserZone(endsAt),
-            });
+            ? tn(
+                'Your {{$count}} day of coverage will start on {{start}} and end on {{end}}.',
+                'Your {{$count}} days of coverage will start on {{start}} and end on {{end}}.',
+                paidDays,
+                { start: formatInBrowserZone(startsAt), end: formatInBrowserZone(endsAt) }
+            )
+            : tn(
+                'Your {{$count}} day of coverage will end on {{date}}.',
+                'Your {{$count}} days of coverage will end on {{date}}.',
+                paidDays,
+                { date: formatInBrowserZone(endsAt) }
+            );
 
         return (
             <>
-                <div className="modal__backdrop coverage-confirm-backdrop" onClick={() => onAnswer(false)} />
+                <div className="modal__backdrop" onClick={() => onAnswer(false)} />
                 <div
                     className="modal in coverage-confirm-modal"
                     role="dialog"
@@ -112,12 +120,17 @@ class CoverageConfirm extends React.Component<IDialogProps> {
                                 <h3 className="modal-title" id="coverage-confirm-title">{t('Start coverage')}</h3>
                             </div>
                             <div className="modal__body">
-                                {lead && <p className="coverage-confirm__lead">{lead}</p>}
+                                {lead && <p>{lead}</p>}
                                 <p>{dates}</p>
                                 <p>{t('We\'ll remind you before it ends.')}</p>
                             </div>
                             <div className="modal__footer">
-                                <button className="btn" type="button" onClick={() => onAnswer(false)}>
+                                <button
+                                    ref={this.notNowButton}
+                                    className="btn"
+                                    type="button"
+                                    onClick={() => onAnswer(false)}
+                                >
                                     {t('Not now')}
                                 </button>
                                 <button className="btn btn--primary" type="button" onClick={() => onAnswer(true)}>
