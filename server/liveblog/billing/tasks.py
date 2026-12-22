@@ -49,7 +49,7 @@ def send_go_expiry_reminders():
             update={"$set": {"go_expiry_reminder_sent_for": expiry}},
         )
         if claimed:
-            _send_reminder(owner["email"], expiry)
+            _send("go_expiry_reminder", owner["email"], expiry)
             logger.info("Sent plan expiry reminder for tenant %s", tenant["_id"])
 
 
@@ -91,7 +91,6 @@ def process_go_plan_starts():
             starts_at != auto_start
             or auto_start - now > service.prep_cap_warning_window()
             or tenant.get("go_prep_warning_sent_for") == auto_start
-            or service.get_billing_state(tenant)["status"] != "scheduled"
         ):
             continue
 
@@ -109,7 +108,12 @@ def process_go_plan_starts():
             update={"$set": {"go_prep_warning_sent_for": auto_start}},
         )
         if claimed:
-            _send_start_warning(owner["email"], auto_start, tenant["plan_paid_days"])
+            _send(
+                "go_start_reminder",
+                owner["email"],
+                auto_start,
+                days=tenant["plan_paid_days"],
+            )
             logger.info("Sent plan auto start warning for tenant %s", tenant["_id"])
 
 
@@ -128,32 +132,16 @@ def _owner(tenant):
     return owner
 
 
-def _send_reminder(email, expiry):
-    context = {
-        "app_name": app.config["APPLICATION_NAME"],
-        "expires_at": expiry.strftime("%d %B %Y, %H:%M UTC"),
-        "url": app.config["CLIENT_URL"],
-    }
-    send_email.delay(
-        subject=render_template("go_expiry_reminder_subject.txt", **context),
-        sender=app.config["ADMINS"][0],
-        recipients=[email],
-        text_body=render_template("go_expiry_reminder.txt", **context),
-        html_body=render_template("go_expiry_reminder.html", **context),
+def _send(template, email, date, **context):
+    context.update(
+        app_name=app.config["APPLICATION_NAME"],
+        date=date.strftime("%d %B %Y, %H:%M UTC"),
+        url=app.config["CLIENT_URL"],
     )
-
-
-def _send_start_warning(email, starts_at, days):
-    context = {
-        "app_name": app.config["APPLICATION_NAME"],
-        "starts_at": starts_at.strftime("%d %B %Y, %H:%M UTC"),
-        "days": days,
-        "url": app.config["CLIENT_URL"],
-    }
     send_email.delay(
-        subject=render_template("go_start_reminder_subject.txt", **context),
+        subject=render_template(template + "_subject.txt", **context),
         sender=app.config["ADMINS"][0],
         recipients=[email],
-        text_body=render_template("go_start_reminder.txt", **context),
-        html_body=render_template("go_start_reminder.html", **context),
+        text_body=render_template(template + ".txt", **context),
+        html_body=render_template(template + ".html", **context),
     )

@@ -103,6 +103,26 @@ def _require_stripe():
     return key, None
 
 
+def _purchase_context():
+    """Returns ``(tenant, return_url, error)`` and sets ``stripe.api_key``."""
+    stripe_key, error = _require_stripe()
+    if error:
+        return None, None, error
+
+    # Before the tenant lookup, which creates a Stripe Customer.
+    error = _require_terms_acceptance()
+    if error:
+        return None, None, error
+
+    tenant, error = _get_tenant_for_request()
+    if error:
+        return None, None, error
+
+    stripe.api_key = stripe_key
+    data = request.get_json(silent=True) or {}
+    return tenant, data.get("return_url", request.host_url), None
+
+
 @billing_blueprint.route("/api/billing/plan-info", methods=["GET"])
 def plan_info():
     """Public endpoint returning product and price info for a given price_id.
@@ -277,21 +297,20 @@ def billing_status():
             response[field] = state[field]
         response.update(prep.status_fields(tenant))
 
-    if state["redirect"] == "extend":
+    can_extend = state["redirect"] == "extend"
+    if can_extend:
         response["new_event"] = service.is_new_event(state["plan_expires_at"])
-        price_id = _extend_price_id(tenant)
-        if price_id:
-            response["checkout_price_id"] = price_id
-        else:
-            response["redirect"] = "pricing"
 
     active_expiry = service.active_plan_expiry(state)
     response["expires_soon_at"] = service.expires_soon_at(active_expiry)
     response["expires_soon"] = service.expires_soon(active_expiry)
-    if response["expires_soon"]:
+
+    if can_extend or response["expires_soon"]:
         price_id = _extend_price_id(tenant)
         if price_id:
             response["checkout_price_id"] = price_id
+        elif can_extend:
+            response["redirect"] = "pricing"
 
     sub_status = tenant.get("stripe_subscription_status")
     has_subscription = sub_status in (
@@ -359,43 +378,20 @@ def create_checkout_session():
     Request body:
         {"price_id": "price_...", "return_url": "https://..."}
     """
-    stripe_key, error = _require_stripe()
-    if error:
-        return error
-
-    data = request.get_json(silent=True) or {}
-    price_id = data.get("price_id")
-    return_url = data.get("return_url", request.host_url)
-
+    price_id = (request.get_json(silent=True) or {}).get("price_id")
     if not price_id:
         return api_error("price_id is required", 400)
 
-    error = _require_terms_acceptance()
+    tenant, return_url, error = _purchase_context()
     if error:
         return error
 
-    tenant, error = _get_tenant_for_request()
-    if error:
-        return error
-
-    stripe.api_key = stripe_key
     return _checkout_response(tenant, price_id, return_url)
 
 
 @billing_blueprint.route("/api/billing/resubscribe", methods=["POST"])
 def resubscribe():
-    stripe_key, error = _require_stripe()
-    if error:
-        return error
-
-    data = request.get_json(silent=True) or {}
-    return_url = data.get("return_url", request.host_url)
-
-    error = _require_terms_acceptance()
-    if error:
-        return error
-
-    tenant, error = _get_tenant_for_request()
+    tenant, return_url, error = _purchase_context()
     if error:
         return error
 
@@ -407,7 +403,6 @@ def resubscribe():
     ):
         return api_error("There is no ended subscription to start again", 400)
 
-    stripe.api_key = stripe_key
     try:
         price_id = service.resolve_resubscribe_price_id(subscription_id)
     except stripe.error.StripeError as e:
@@ -500,18 +495,7 @@ def _refuse_second_subscription(tenant):
 
 @billing_blueprint.route("/api/billing/extend", methods=["POST"])
 def extend_plan():
-    stripe_key, error = _require_stripe()
-    if error:
-        return error
-
-    data = request.get_json(silent=True) or {}
-    return_url = data.get("return_url", request.host_url)
-
-    error = _require_terms_acceptance()
-    if error:
-        return error
-
-    tenant, error = _get_tenant_for_request()
+    tenant, return_url, error = _purchase_context()
     if error:
         return error
 
@@ -524,7 +508,6 @@ def extend_plan():
             "This plan can no longer be extended. Please contact support.", 400
         )
 
-    stripe.api_key = stripe_key
     return _checkout_response(tenant, price_id, return_url)
 
 

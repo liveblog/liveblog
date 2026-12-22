@@ -142,12 +142,7 @@ def list_subscription_plans():
     plans = []
     for price in prices.auto_paging_iter():
         product = price.get("product")
-        if not isinstance(product, dict) or not product.get("active"):
-            continue
-
-        metadata = product.get("metadata") or {}
-        level = metadata.get("subscription_level")
-        if level not in SUBSCRIPTION_PLAN_LEVELS or get_plan_duration_days(metadata):
+        if not _is_subscription_plan_product(product):
             continue
 
         recurring = price.get("recurring") or {}
@@ -162,7 +157,7 @@ def list_subscription_plans():
         plans.append(
             {
                 "price_id": price["id"],
-                "level": level,
+                "level": product["metadata"]["subscription_level"],
                 "product_name": product.get("name", ""),
                 "interval": interval,
                 "unit_amount": price.get("unit_amount"),
