@@ -1,11 +1,10 @@
 import React from 'react';
-import { apiGet, apiPost, ApiError } from '../liveblog-common/api';
-import { getToken } from '../liveblog-common/session';
+import { apiPost, ApiError } from '../liveblog-common/api';
 import { t, getLanguage, toLocale } from '../liveblog-common/i18n';
+import { IBillingStatus, coverageStartsAt, loadBillingStatus, subscribeBillingStatus } from './status';
 
 interface IProps {
     onError?: (message: string) => void;
-    refreshKey?: number;
 }
 
 interface IState {
@@ -31,53 +30,27 @@ const formatEnd = (date: Date): string => {
 export class PlanEndsMenuItem extends React.Component<IProps, IState> {
     state: IState = { planExpiresAt: null, coverageStartsBy: null, busy: false };
     private unmounted = false;
-    private latestRequest = 0;
+    private unsubscribe: () => void;
 
     componentDidMount() {
-        this.loadStatus();
+        this.unsubscribe = subscribeBillingStatus(this.showStatus);
+        // The menu mounts this each time it opens.
+        loadBillingStatus().catch(() => undefined);
     }
 
-    componentDidUpdate(prevProps: IProps) {
-        if (prevProps.refreshKey !== this.props.refreshKey) {
-            this.loadStatus();
-        }
-    }
+    private showStatus = (status: IBillingStatus | null) => {
+        const allowed = status && status.billingRequired && status.accessAllowed ? status : null;
+        const expiresAt = allowed?.planExpiresAt ? new Date(allowed.planExpiresAt) : null;
 
-    private loadStatus() {
-        const requestId = ++this.latestRequest;
-        const isCurrent = () => !this.unmounted && requestId === this.latestRequest;
-
-        if (!getToken()) {
-            this.setState({ planExpiresAt: null, coverageStartsBy: null });
-            return;
-        }
-
-        apiGet('/billing/status')
-            .then((data) => {
-                if (!isCurrent()) {
-                    return;
-                }
-                if (!data || !data.billing_required || !data.access_allowed) {
-                    this.setState({ planExpiresAt: null, coverageStartsBy: null });
-                    return;
-                }
-                const expiresAt = data.plan_expires_at ? new Date(data.plan_expires_at) : null;
-                const startDates = data.status === 'scheduled'
-                    ? [data.plan_scheduled_start, data.plan_auto_start_at].filter(Boolean).map((d) => new Date(d))
-                    : [];
-
-                this.setState({
-                    planExpiresAt: expiresAt && expiresAt.getTime() > Date.now() ? expiresAt : null,
-                    coverageStartsBy: startDates.length
-                        ? new Date(Math.min(...startDates.map((d) => d.getTime())))
-                        : null,
-                });
-            })
-            .catch(() => undefined);
+        this.setState({
+            planExpiresAt: expiresAt && expiresAt.getTime() > Date.now() ? expiresAt : null,
+            coverageStartsBy: allowed?.status === 'scheduled' ? coverageStartsAt(allowed) : null,
+        });
     }
 
     componentWillUnmount() {
         this.unmounted = true;
+        this.unsubscribe();
     }
 
     private handleExtend = () => {

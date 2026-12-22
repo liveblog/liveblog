@@ -17,8 +17,6 @@ interface IDirective {
 interface IOptions {
     inject?: string[];
     getProps?: (services: any) => object;
-    // Each of these events increases the `refreshKey` prop.
-    refreshOn?: (services: any) => string[];
     onLink?: (scope: any, element: HTMLElement, render: () => void, services: any) => void;
 }
 
@@ -31,7 +29,7 @@ interface IOptions {
 export const simpleReactDirective = (
     Component: any, scopeDef: IScopeDefinitions[], restrict: string = 'E', options: IOptions = {}
 ) => {
-    const { inject = [], getProps, refreshOn, onLink } = options;
+    const { inject = [], getProps, onLink } = options;
     const directive: IDirective = {
         restrict: restrict,
     };
@@ -55,25 +53,15 @@ export const simpleReactDirective = (
     // first let's create link attribute
     directive.link = (scope, element) => {
         const mountPoint = $(element).get(0);
-        let refreshKey = 0;
         const render = () => {
             const props = {
                 ...extractProps(scope),
-                ...(refreshOn ? { refreshKey } : {}),
                 ...(getProps ? getProps(services) : {}),
             };
 
             ReactDOM.render(React.createElement(Component, props), mountPoint);
         };
 
-        if (refreshOn) {
-            refreshOn(services).forEach((eventName) => {
-                scope.$on(eventName, () => {
-                    refreshKey += 1;
-                    render();
-                });
-            });
-        }
         if (onLink) {
             onLink(scope, element, render, services);
         }

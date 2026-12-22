@@ -22,10 +22,9 @@ import {t, tn} from 'liveblog-common/i18n';
 import {
     confirmCoverageStart,
     coverageEnd,
-    fetchBillingStatus,
     formatInBrowserZone,
-    notifyBillingChanged,
 } from '../../liveblog-billing/coverage';
+import {fetchBillingStatus, reloadBillingStatus} from '../../liveblog-billing/status';
 
 
 BlogSettingsController.$inject = [
@@ -127,21 +126,21 @@ function BlogSettingsController(
         }
 
         return $q.when(fetchBillingStatus()).then((status) => {
-            if (!status || status.status !== 'scheduled' || !status.plan_paid_days) {
+            if (!status || status.status !== 'scheduled' || !status.planPaidDays) {
                 return nothing;
             }
 
-            const autoStart = new Date(status.plan_auto_start_at);
-            const scheduled = status.plan_scheduled_start ? new Date(status.plan_scheduled_start) : null;
+            const autoStart = new Date(status.planAutoStartAt);
+            const scheduled = status.planScheduledStart ? new Date(status.planScheduledStart) : null;
             const startsAt = scheduled && scheduled < autoStart ? scheduled : autoStart;
             // If this blog set the start, moving its date also moves the start.
             const ownsSchedule = Boolean(scheduled && original && scheduled.getTime() === original.getTime());
 
             if (start < startsAt) {
                 return $q.when(confirmCoverageStart({
-                    paidDays: status.plan_paid_days,
+                    paidDays: status.planPaidDays,
                     startsAt: start,
-                    endsAt: coverageEnd(start, status.plan_paid_days),
+                    endsAt: coverageEnd(start, status.planPaidDays),
                 })).then((confirmed) => (confirmed ? {changed: true, afterAutoStart: false} : $q.reject()));
             }
 
@@ -156,9 +155,9 @@ function BlogSettingsController(
     // Runs after the save, because another open blog can still start the plan earlier.
     function noteAutomaticStart() {
         $q.when(fetchBillingStatus()).then((status) => {
-            if (status && status.status === 'scheduled' && !status.plan_scheduled_start) {
+            if (status && status.status === 'scheduled' && !status.planScheduledStart) {
                 notify.info(t('Your coverage will start automatically on {{date}} unless you start earlier.', {
-                    date: formatInBrowserZone(status.plan_auto_start_at),
+                    date: formatInBrowserZone(status.planAutoStartAt),
                 }), 10000);
             }
         }, angular.noop);
@@ -495,7 +494,7 @@ function BlogSettingsController(
                     notify.info(t('Blog settings saved'));
                     vm.setFormsPristine();
                     if (coverage.changed) {
-                        notifyBillingChanged();
+                        reloadBillingStatus();
                     }
                     if (coverage.afterAutoStart) {
                         noteAutomaticStart();

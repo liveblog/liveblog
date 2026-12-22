@@ -1,7 +1,8 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
-import { apiGet, apiPost } from '../liveblog-common/api';
+import { apiPost } from '../liveblog-common/api';
 import { t, tn, getLanguage, toLocale } from '../liveblog-common/i18n';
+import { fetchBillingStatus, reloadBillingStatus } from './status';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -18,39 +19,6 @@ export const formatInBrowserZone = (value: Date | string): string =>
 
 export const coverageEnd = (start: Date, paidDays: number): Date =>
     new Date(start.getTime() + paidDays * DAY_MS);
-
-let statusRequest: Promise<any> | null = null;
-
-export const getBillingStatus = (): Promise<any> => {
-    if (!statusRequest) {
-        statusRequest = apiGet('/billing/status').catch((error) => {
-            statusRequest = null;
-            throw error;
-        });
-    }
-    return statusRequest;
-};
-
-export const forgetBillingStatus = (): void => {
-    statusRequest = null;
-};
-
-// Always asks the server: the plan may have started since the page loaded.
-export const fetchBillingStatus = (): Promise<any> => {
-    forgetBillingStatus();
-    return getBillingStatus();
-};
-
-let statusChangedHandler: () => void = () => undefined;
-
-export const setBillingChangedHandler = (handler: () => void): void => {
-    statusChangedHandler = handler;
-};
-
-export const notifyBillingChanged = (): void => {
-    forgetBillingStatus();
-    statusChangedHandler();
-};
 
 interface IConfirmOptions {
     lead?: string;
@@ -171,26 +139,24 @@ export const confirmCoverageStart = (options: IConfirmOptions): Promise<boolean>
 
 export type CoverageStartResult = 'started' | 'already-started' | 'unavailable' | 'not-now';
 
-// For 'already-started' and 'unavailable', the status on screen is out of date.
 export const startCoverageNow = (): Promise<CoverageStartResult> =>
     fetchBillingStatus()
         .then((status) => {
             if (!status || status.status !== 'scheduled') {
-                notifyBillingChanged();
                 return status && status.status === 'active' ? 'already-started' : 'unavailable';
             }
-            if (!status.plan_paid_days || !status.would_expire_at) {
+            if (!status.planPaidDays || !status.wouldExpireAt) {
                 throw new Error(t('There is no paid plan to start.'));
             }
             return confirmCoverageStart({
-                paidDays: status.plan_paid_days,
-                endsAt: new Date(status.would_expire_at),
+                paidDays: status.planPaidDays,
+                endsAt: new Date(status.wouldExpireAt),
             }).then((confirmed): CoverageStartResult | Promise<CoverageStartResult> => {
                 if (!confirmed) {
                     return 'not-now';
                 }
                 return apiPost('/billing/start-coverage').then((response) => {
-                    notifyBillingChanged();
+                    reloadBillingStatus();
                     return response && response.started === false ? 'already-started' : 'started';
                 });
             });

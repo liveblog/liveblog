@@ -388,8 +388,12 @@ def expiry_warning_window():
     return datetime.timedelta(hours=hours)
 
 
+def expires_soon_at(expiry):
+    return expiry - expiry_warning_window() if expiry else None
+
+
 def expires_soon(expiry):
-    return expiry is not None and expiry - utcnow() <= expiry_warning_window()
+    return expiry is not None and expires_soon_at(expiry) <= utcnow()
 
 
 def _config(name, default):

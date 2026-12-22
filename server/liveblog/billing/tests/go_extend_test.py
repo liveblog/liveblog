@@ -4,6 +4,7 @@ import uuid
 from base64 import b64encode
 from unittest.mock import MagicMock, patch
 
+import arrow
 import stripe
 from bson import ObjectId
 
@@ -377,6 +378,10 @@ class GoExtendEndpointsTest(GoTestCase):
         self.assertFalse(data["expires_soon"])
         self.assertNotIn("checkout_price_id", data)
         self.assertIsNotNone(data["plan_expires_at"])
+        self.assertEqual(
+            arrow.get(data["plan_expires_at"]) - arrow.get(data["expires_soon_at"]),
+            24 * HOUR,
+        )
         mock_list.assert_called()
         mock_resolve.assert_not_called()
         mock_retrieve.assert_not_called()

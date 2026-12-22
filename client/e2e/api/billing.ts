@@ -21,6 +21,7 @@ export interface BillingStatus {
     // Only set when redirect is "extend" or expires_soon is true.
     checkout_price_id?: string;
     expires_soon?: boolean;
+    expires_soon_at?: string | null;
     can_choose_plan?: boolean;
     can_resubscribe?: boolean;
     plan_paid_days?: number;

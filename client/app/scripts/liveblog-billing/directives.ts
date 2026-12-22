@@ -1,4 +1,3 @@
-import { EventNames } from '../liveblog-common/constants';
 import { simpleReactDirective } from '../liveblog-edit/directives/react-directives-factory';
 import { BillingBanner } from './BillingBanner';
 import { PlanEndsMenuItem } from './PlanEndsMenuItem';
@@ -10,17 +9,13 @@ const showError = ({ $rootScope, notify }) => (message: string) =>
     $rootScope.$applyAsync(() => notify.error(message, 10000));
 
 const bannerOptions = (placementProps: (services: any) => object) => ({
-    inject: ['$rootScope', 'notify', 'privileges', '$location', 'SESSION_EVENTS', 'superdeskFlags'],
+    inject: ['$rootScope', 'notify', 'privileges', '$location', 'superdeskFlags'],
     getProps: (services) => ({
         onError: showError(services),
         onNotice: (message: string) => services.$rootScope.$applyAsync(() => services.notify.success(message)),
         canStartCoverage: () => services.privileges.userHasPrivileges({ billing: 1 }),
         ...placementProps(services),
     }),
-    // The user can log in after this has mounted.
-    refreshOn: ({ SESSION_EVENTS }) => [
-        SESSION_EVENTS.LOGIN, SESSION_EVENTS.LOGOUT, EventNames.BillingStatusChanged,
-    ],
     onLink: (scope, element, render, { privileges, superdeskFlags }) => {
         scope.$on('$routeChangeSuccess', render);
         // Privileges load after the first render.
@@ -42,5 +37,4 @@ export const lbBillingNotice = simpleReactDirective(BillingBanner, [], 'E', bann
 export const lbPlanEnds = simpleReactDirective(PlanEndsMenuItem, [], 'E', {
     inject: ['$rootScope', 'notify'],
     getProps: (services) => ({ onError: showError(services) }),
-    refreshOn: () => [EventNames.BillingStatusChanged],
 });

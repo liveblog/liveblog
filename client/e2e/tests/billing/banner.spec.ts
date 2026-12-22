@@ -58,6 +58,22 @@ test.describe('Billing banner', () => {
         await shot('expired banner past the new event gap');
     });
 
+    test('an open page shows the notice once the plan is about to end', async ({ page, api, catalog, shot }) => {
+        const user = await registerE2EUser(api, 'banner-open-page');
+        await setGoPlan(user.tenantId, { priceId: catalog.go.priceId, expiresAt: new Date(Date.now() + 25 * 3_600_000) });
+        await page.clock.install();
+        await new LoginPage(page).signIn(user.username, user.password);
+        const banner = new BillingBannerPage(page);
+        expect(await banner.load()).toMatchObject({ access_allowed: true, expires_soon: false });
+        await expect(banner.topNotice).toHaveCount(0);
+
+        // Only the browser clock moves forward, so the plan has to end sooner on the server too.
+        await setGoPlan(user.tenantId, { priceId: catalog.go.priceId, expiresAt: new Date(Date.now() + 23 * 3_600_000) });
+        await page.clock.fastForward('01:01:00');
+        await expect(banner.topNotice).toContainText('Your plan ends in');
+        await shot('notice on a page left open');
+    });
+
     test('shows the banner when a write is blocked mid-session and clears it on logout', async ({ page, api, catalog, shot }) => {
         const user = await registerE2EUser(api, 'banner-midsession');
         // More than 24 hours left, so no warning.

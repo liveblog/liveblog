@@ -285,7 +285,9 @@ def billing_status():
         else:
             response["redirect"] = "pricing"
 
-    response["expires_soon"] = service.expires_soon(service.active_plan_expiry(state))
+    active_expiry = service.active_plan_expiry(state)
+    response["expires_soon_at"] = service.expires_soon_at(active_expiry)
+    response["expires_soon"] = service.expires_soon(active_expiry)
     if response["expires_soon"]:
         price_id = _extend_price_id(tenant)
         if price_id:

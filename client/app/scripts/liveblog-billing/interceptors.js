@@ -1,6 +1,6 @@
-import {EventNames} from '../liveblog-common/constants';
 import {t, tn} from '../liveblog-common/i18n';
-import {confirmCoverageStart, notifyBillingChanged} from './coverage';
+import {confirmCoverageStart} from './coverage';
+import {reloadBillingStatus} from './status';
 
 export const billingInterceptor = ['$q', '$injector', function($q, $injector) {
     return {
@@ -12,7 +12,7 @@ export const billingInterceptor = ['$q', '$injector', function($q, $injector) {
                 var notify = $injector.get('notify');
                 var $timeout = $injector.get('$timeout');
 
-                $injector.get('$rootScope').$broadcast(EventNames.BillingStatusChanged);
+                reloadBillingStatus();
 
                 // Clear any existing notifications first, then
                 // show billing message after a short delay to
@@ -108,7 +108,7 @@ export const coverageStartInterceptor = ['$q', '$injector', function($q, $inject
 
                 return $injector.get('$http')(Object.assign({}, rejection.config, {headers})).then((response) => {
                     lastEditsRemaining = null;
-                    notifyBillingChanged();
+                    reloadBillingStatus();
                     return response;
                 });
             });

@@ -110,7 +110,7 @@ import {lbBillingNotice, lbPlanEnds, sdBillingBanner} from './liveblog-billing/d
 import {trackCheckoutReturn} from './liveblog-billing/conversions';
 import {billingInterceptor, coverageStartInterceptor} from './liveblog-billing/interceptors';
 import {lbBillingMenuDot, sdChoosePlan, sdManageSubscription} from './liveblog-billing/menu-directives';
-import {forgetBillingStatus, setBillingChangedHandler} from './liveblog-billing/coverage';
+import {watchBillingStatus} from './liveblog-billing/status';
 import {ImpersonationBanner} from './liveblog-impersonation/ImpersonationBanner';
 import {isImpersonating, restoreSupportSession} from './liveblog-impersonation/impersonation';
 import {UiRefreshBanner} from './liveblog-ui-refresh/UiRefreshBanner';
@@ -216,14 +216,7 @@ liveblog.constant('moment', moment);
 liveblog.factory('billingInterceptor', billingInterceptor);
 liveblog.factory('coverageStartInterceptor', coverageStartInterceptor);
 
-liveblog.run(['$rootScope', 'SESSION_EVENTS', ($rootScope, SESSION_EVENTS) => {
-    setBillingChangedHandler(() => $rootScope.$applyAsync(() => {
-        $rootScope.$broadcast(EventNames.BillingStatusChanged);
-    }));
-    $rootScope.$on(EventNames.BillingStatusChanged, forgetBillingStatus);
-    $rootScope.$on(SESSION_EVENTS.LOGIN, forgetBillingStatus);
-    $rootScope.$on(SESSION_EVENTS.LOGOUT, forgetBillingStatus);
-}]);
+liveblog.run(['$rootScope', 'SESSION_EVENTS', watchBillingStatus]);
 
 liveblog.config([
     '$routeProvider', '$locationProvider', '$httpProvider',

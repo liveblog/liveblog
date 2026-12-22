@@ -1,42 +1,23 @@
 import React from 'react';
 import moment from 'moment';
-import { apiGet, apiPost } from '../liveblog-common/api';
+import { apiPost } from '../liveblog-common/api';
 import { getToken } from '../liveblog-common/session';
 import { t, tn, onLanguageChange } from '../liveblog-common/i18n';
 import { startCheckout, startResubscribe, onPageRestore } from './checkout';
 import { openPlanPicker } from './PlanPicker';
 import { coverageStartNotice, formatInBrowserZone, startCoverageNow } from './coverage';
-import { expiryMilestone, isRemembered, lastCallAt, remember } from './notice-memory';
+import { expiryMilestone, isRemembered, remember } from './notice-memory';
+import { IBillingStatus, subscribeBillingStatus } from './status';
 
 interface IProps {
     onError?: (message: string) => void;
     onNotice?: (message: string) => void;
-    // Changing this reloads the billing status (login, logout, a blocked write).
-    refreshKey?: number;
     hideAllowedNotices?: boolean;
     compact?: boolean;
     canStartCoverage?: () => boolean;
 }
 
 const SUPPORT_URL = 'https://sourcefabricberlin.zendesk.com/hc/en-us/requests/new';
-
-interface IBillingStatus {
-    billingRequired: boolean;
-    tenantId: string | null;
-    accessAllowed: boolean;
-    redirect: string | null;
-    pricingUrl: string | null;
-    status: string | null;
-    planExpiresAt: string | null;
-    checkoutPriceId: string | null;
-    expiresSoon: boolean;
-    newEvent: boolean;
-    canChoosePlan: boolean;
-    canResubscribe: boolean;
-    planPaidDays: number | null;
-    planScheduledStart: string | null;
-    planAutoStartAt: string | null;
-}
 
 interface IState {
     billingStatus: IBillingStatus | null;
@@ -52,13 +33,11 @@ export class BillingBanner extends React.Component<IProps, IState> {
         resubscribePending: false,
         startPending: false,
     };
-    private latestRequest = 0;
     private floatingBanner = React.createRef<HTMLDivElement>();
     private topNotice = React.createRef<HTMLDivElement>();
     private watchedBanner: HTMLDivElement | null = null;
     private resizeObserver: ResizeObserver | null = null;
-    private lastCallTimer: number | null = null;
-    private lastCallFor: number | null = null;
+    private unsubscribeStatus: () => void;
     private unsubscribeLanguage: () => void;
     private stopListeningForRestore: () => void;
 
@@ -67,43 +46,23 @@ export class BillingBanner extends React.Component<IProps, IState> {
         this.stopListeningForRestore = onPageRestore(() => {
             this.setState({ extendPending: false, resubscribePending: false });
         });
-        this.loadStatus();
+        this.unsubscribeStatus = subscribeBillingStatus((billingStatus) => this.setState({ billingStatus }));
         this.syncPageRoom();
     }
 
     componentWillUnmount() {
+        this.unsubscribeStatus();
         this.unsubscribeLanguage();
         this.watchBanner(null);
         this.stopListeningForRestore();
-        this.scheduleLastCall(null);
     }
 
-    componentDidUpdate(prevProps: IProps) {
-        if (prevProps.refreshKey !== this.props.refreshKey) {
-            this.loadStatus();
-        }
+    componentDidUpdate() {
         this.syncPageRoom();
-        this.scheduleLastCall(this.isExpiringSoon() ? this.expiresAt() : null);
     }
 
     private expiresAt(): Date {
         return new Date(this.state.billingStatus?.planExpiresAt as string);
-    }
-
-    private scheduleLastCall(expiresAt: Date | null) {
-        const at = expiresAt ? lastCallAt(expiresAt) : null;
-
-        if (at === this.lastCallFor) {
-            return;
-        }
-        if (this.lastCallTimer !== null) {
-            window.clearTimeout(this.lastCallTimer);
-            this.lastCallTimer = null;
-        }
-        this.lastCallFor = at;
-        if (at !== null && at > Date.now()) {
-            this.lastCallTimer = window.setTimeout(() => this.forceUpdate(), at - Date.now() + 1000);
-        }
     }
 
     private dismissalKey(expiresAt: Date) {
@@ -166,41 +125,6 @@ export class BillingBanner extends React.Component<IProps, IState> {
         } else {
             body.style.removeProperty('--billing-banner-room');
         }
-    }
-
-    private loadStatus() {
-        const request = ++this.latestRequest;
-
-        if (!getToken()) {
-            this.setState({ billingStatus: null });
-            return;
-        }
-
-        apiGet('/billing/status')
-            .then((data) => {
-                if (data && request === this.latestRequest) {
-                    this.setState({
-                        billingStatus: {
-                            billingRequired: data.billing_required,
-                            tenantId: data.tenant_id || null,
-                            accessAllowed: data.access_allowed,
-                            redirect: data.redirect,
-                            pricingUrl: data.pricing_url,
-                            status: data.status,
-                            planExpiresAt: data.plan_expires_at || null,
-                            checkoutPriceId: data.checkout_price_id || null,
-                            expiresSoon: Boolean(data.expires_soon),
-                            newEvent: Boolean(data.new_event),
-                            canChoosePlan: Boolean(data.can_choose_plan),
-                            canResubscribe: Boolean(data.can_resubscribe),
-                            planPaidDays: data.plan_paid_days || null,
-                            planScheduledStart: data.plan_scheduled_start || null,
-                            planAutoStartAt: data.plan_auto_start_at || null,
-                        },
-                    });
-                }
-            })
-            .catch(() => undefined);
     }
 
     private isExpiringSoon() {
@@ -539,7 +463,7 @@ export class BillingBanner extends React.Component<IProps, IState> {
         }
 
         if (billingStatus.canChoosePlan) {
-            const { canResubscribe } = billingStatus;
+            const canResubscribe = billingStatus.canResubscribe;
 
             return (
                 <div
