@@ -29,6 +29,7 @@ import {
     EventNames,
 } from '../../liveblog-common/constants';
 import {t, tn} from 'liveblog-common/i18n';
+import {subscribeBillingStatus} from '../../liveblog-billing/status';
 
 BlogEditController.$inject = [
     'api',
@@ -450,6 +451,10 @@ export default function BlogEditController(
     }
 
     getFreetypes();
+
+    $scope.$on('$destroy', subscribeBillingStatus((status) => $scope.$applyAsync(() => {
+        $scope.coverageNotStarted = Boolean(status && status.billingRequired && status.status === 'scheduled');
+    })));
 
     // define the $scope
     angular.extend($scope, {

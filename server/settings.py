@@ -439,7 +439,7 @@ STRIPE_PRICING_URL = env("STRIPE_PRICING_URL", "https://liveblog.pro/en/pricing/
 GO_EXPIRY_WARNING_HOURS = int(env("GO_EXPIRY_WARNING_HOURS", 24))
 
 # Paid Go days start automatically this many days after the payment.
-GO_PREP_CAP_DAYS = int(env("GO_PREP_CAP_DAYS", 30))
+GO_PREP_CAP_DAYS = int(env("GO_PREP_CAP_DAYS", 14))
 
 # Buying Go again more than this many days after it expired starts a new
 # preparation period.

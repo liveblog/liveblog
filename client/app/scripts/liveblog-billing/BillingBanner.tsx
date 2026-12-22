@@ -252,6 +252,11 @@ export class BillingBanner extends React.Component<IProps, IState> {
     // On other screens the user menu shows this.
     private renderScheduled(billingStatus: IBillingStatus) {
         const { canStartCoverage } = this.props;
+
+        if (canStartCoverage && !canStartCoverage()) {
+            return null;
+        }
+
         const autoStartAt = new Date(billingStatus.planAutoStartAt as string);
         const scheduledStart = billingStatus.planScheduledStart
             ? new Date(billingStatus.planScheduledStart)
@@ -268,24 +273,18 @@ export class BillingBanner extends React.Component<IProps, IState> {
             : t('They start automatically on {{date}} unless you start earlier.', {
                 date: formatInBrowserZone(autoStartAt),
             });
-        const startAction = !canStartCoverage || canStartCoverage() ? (
+
+        return (
             <button
-                className="billing-notice__action"
+                className="coverage-start"
                 onClick={this.handleStartCoverage}
                 disabled={this.state.startPending}
+                data-sd-tooltip={`${notStarted} ${startsOn}`}
+                data-flow="up"
                 type="button"
             >
                 {t('Start coverage')}
             </button>
-        ) : null;
-
-        return (
-            <div className="billing-notice billing-notice--info" role="status" title={`${notStarted} ${startsOn}`}>
-                <strong className="billing-notice__text">
-                    {t('Coverage not started')}
-                </strong>
-                {startAction}
-            </div>
         );
     }
 

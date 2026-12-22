@@ -159,8 +159,7 @@ test.describe('LiveBlog Go', () => {
         });
         expect(blog.status).toBe(201);
         await new BlogPage(page).openById(blog.body._id);
-        await expect(banner.notice).toContainText('Coverage not started');
-        await banner.noticeStartCoverageButton.click();
+        await banner.startCoverageButton.click();
         const confirm = new CoverageConfirmPage(page);
         await expect(confirm.dialog).toBeVisible();
         await expect(confirm.dialog).toContainText(`Your ${GO_DAYS} days of coverage will end on`);

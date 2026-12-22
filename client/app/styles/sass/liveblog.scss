@@ -1634,16 +1634,17 @@ lb-billing-menu-dot {
 }
 
 lb-billing-notice {
-    display: inline-block;
+    display: flex;
+    min-width: 0;
     max-width: 100%;
-    vertical-align: middle;
 }
 
 .billing-notice {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 2px 3px 2px 10px;
+    height: $lb-header-pill-height;
+    padding: 0 3px 0 12px;
     border: 1px solid #e2b654;
     border-radius: 999px;
     background: #fff2d9;
@@ -1653,6 +1654,40 @@ lb-billing-notice {
     white-space: nowrap;
     max-width: 100%;
     box-sizing: border-box;
+}
+
+.coverage-start {
+    flex-shrink: 0;
+    height: $lb-header-pill-height;
+    padding: 0 14px;
+    border: 1px solid #5a9ccc;
+    border-radius: 999px;
+    background: #eaf4fb;
+    color: #1d4f73;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover,
+    &:focus {
+        background: #d9ebf7;
+        outline: none;
+    }
+
+    // The shared tooltip cuts this text off, as it only allows one line.
+    &[data-sd-tooltip]::after {
+        width: max-content;
+        max-width: 440px;
+        white-space: normal;
+        line-height: 1.4;
+    }
+
+    &[disabled] {
+        opacity: 0.6;
+        cursor: default;
+    }
 }
 
 .billing-notice__text {
@@ -1708,19 +1743,6 @@ lb-billing-notice {
 .billing-banner__secondary:hover,
 .billing-banner__secondary:focus {
     color: #4a3400;
-}
-
-.billing-notice--info {
-    border-color: #9cc7e4;
-    background: #eaf4fb;
-    color: #1d4f73;
-
-    .billing-notice__action,
-    .billing-notice__action:hover,
-    .billing-notice__action:focus {
-        border-color: #5a9ccc;
-        color: #1d4f73;
-    }
 }
 
 .plan-picker__error {

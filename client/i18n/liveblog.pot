@@ -952,13 +952,13 @@ msgstr ""
 msgid "Coverage end time"
 msgstr ""
 
-#: app/scripts/liveblog-billing/BillingBanner.tsx
+#: app/scripts/liveblog-edit/views/main.ng1
 msgid "Coverage not started"
 msgstr ""
 
 #. User menu, a paid plan not started yet. {{date}} is a date and time with its time zone.
 #: app/scripts/liveblog-billing/PlanEndsMenuItem.tsx
-msgid "Coverage not started, starts by {{date}}"
+msgid "Coverage not started. It starts automatically on {{date}}"
 msgstr ""
 
 #: app/scripts/liveblog-edit/views/settings.ng1

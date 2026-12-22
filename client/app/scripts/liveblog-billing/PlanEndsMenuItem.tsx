@@ -69,7 +69,9 @@ export class PlanEndsMenuItem extends React.Component<IProps, IState> {
                         {
                             // eslint-disable-next-line spaced-comment
                             /// User menu, a paid plan not started yet. {{date}} is a date and time with its time zone.
-                            t('Coverage not started, starts by {{date}}', { date: formatEnd(coverageStartsBy) })
+                            t('Coverage not started. It starts automatically on {{date}}', {
+                                date: formatEnd(coverageStartsBy),
+                            })
                         }
                     </span>
                 </div>

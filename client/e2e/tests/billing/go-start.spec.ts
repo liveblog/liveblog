@@ -31,8 +31,8 @@ test.describe('LiveBlog Go before coverage starts', () => {
         expect(await getTenant(user.tenantId)).toMatchObject({ go_prep_published_posts: 1, plan_started_at: null });
 
         const banner = new BillingBannerPage(page);
-        await expect(banner.notice).toContainText('Coverage not started');
-        await expect(banner.noticeStartCoverageButton).toBeVisible();
+        await expect(banner.startCoverageButton).toHaveAttribute('data-sd-tooltip', /haven't started yet/);
+        await expect(banner.notStartedLiveLink).toBeVisible();
         await expect(banner.banner).toHaveCount(0);
 
         await editor.typeText('Second post');
@@ -63,7 +63,8 @@ test.describe('LiveBlog Go before coverage starts', () => {
         const expires = (tenant.plan_expires_at as Date).getTime();
         expect(expires).toBeGreaterThanOrEqual(startedFrom + GO_DAYS * DAY_MS - 60_000);
         expect(expires).toBeLessThanOrEqual(Date.now() + GO_DAYS * DAY_MS + 60_000);
-        await expect(banner.notice).toHaveCount(0);
+        await expect(banner.startCoverageButton).toHaveCount(0);
+        await expect(banner.notStartedLiveLink).toHaveCount(0);
     });
 
     test('the sixth edit of the welcome post asks before starting the coverage', async ({ page, api, catalog, shot }) => {
@@ -123,6 +124,6 @@ test.describe('LiveBlog Go before coverage starts', () => {
         const expires = (tenant.plan_expires_at as Date).getTime();
         expect(expires).toBeGreaterThanOrEqual(startedFrom + GO_DAYS * DAY_MS - 60_000);
         expect(expires).toBeLessThanOrEqual(Date.now() + GO_DAYS * DAY_MS + 60_000);
-        await expect(new BillingBannerPage(page).notice).toHaveCount(0);
+        await expect(new BillingBannerPage(page).startCoverageButton).toHaveCount(0);
     });
 });

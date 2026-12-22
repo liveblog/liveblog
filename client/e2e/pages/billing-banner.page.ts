@@ -24,7 +24,8 @@ export class BillingBannerPage {
     readonly upgradeButton: Locator;
     readonly resubscribeButton: Locator;
     readonly choosePlanButton: Locator;
-    readonly noticeStartCoverageButton: Locator;
+    readonly startCoverageButton: Locator;
+    readonly notStartedLiveLink: Locator;
 
     constructor(private page: Page) {
         this.banner = page.locator('.billing-banner');
@@ -43,7 +44,8 @@ export class BillingBannerPage {
         this.upgradeButton = this.banner.getByRole('button', { name: 'Upgrade to Solo or Team' });
         this.resubscribeButton = this.banner.getByRole('button', { name: 'Resubscribe' });
         this.choosePlanButton = this.banner.getByRole('button', { name: 'Choose a plan' });
-        this.noticeStartCoverageButton = this.notice.getByRole('button', { name: 'Start coverage' });
+        this.startCoverageButton = page.locator('lb-billing-notice').getByRole('button', { name: 'Start coverage' });
+        this.notStartedLiveLink = page.locator('.header--live-not-started a');
     }
 
     async openUserMenu() {

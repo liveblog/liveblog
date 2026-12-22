@@ -26,7 +26,7 @@ from liveblog.tests.tenant_test_case import TenantAwareTestCase
 from settings import CELERY_BEAT_SCHEDULE
 
 DAY = datetime.timedelta(days=1)
-CAP = datetime.timedelta(days=30)
+CAP = datetime.timedelta(days=14)
 
 
 def parse_api_date(value):
