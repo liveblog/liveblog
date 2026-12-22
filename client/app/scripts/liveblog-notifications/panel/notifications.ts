@@ -1,4 +1,4 @@
-import { t, t as translateAtRuntime } from '../liveblog-common/i18n';
+import { t, t as translateAtRuntime } from '../../liveblog-common/i18n';
 
 // Rows per request. Core's classic pane loads only the newest 8 and counts unread among those;
 // this panel pages through all rows and gets the unread count from the server.

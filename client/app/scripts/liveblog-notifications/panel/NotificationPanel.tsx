@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { t } from '../liveblog-common/i18n';
-import { Icon } from './icons';
+import { t } from '../../liveblog-common/i18n';
+import { Icon } from '../shared/icons';
 import { INotification, isUnread } from './notifications';
 import { NotificationRow } from './NotificationRow';
 import { scrollbarWidth } from './scrollbar';

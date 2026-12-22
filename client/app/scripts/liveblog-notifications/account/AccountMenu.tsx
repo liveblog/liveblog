@@ -1,14 +1,14 @@
 import React from 'react';
-import { PlanEndsMenuItem } from '../liveblog-billing/PlanEndsMenuItem';
-import { openPlanPicker } from '../liveblog-billing/PlanPicker';
-import { apiPost } from '../liveblog-common/api';
-import { t } from '../liveblog-common/i18n';
+import { PlanEndsMenuItem } from '../../liveblog-billing/PlanEndsMenuItem';
+import { openPlanPicker } from '../../liveblog-billing/PlanPicker';
+import { apiPost } from '../../liveblog-common/api';
+import { t } from '../../liveblog-common/i18n';
 import { Avatar } from './Avatar';
 import { planLinkLabel, useBillingStatus } from './billingStatus';
-import { Icon } from './icons';
-import { IIdentity, nameOf } from './notifications';
+import { Icon } from '../shared/icons';
+import { IIdentity, nameOf } from '../panel/notifications';
 import styles from './AccountMenu.module.scss';
-import card from './MenuCard.module.scss';
+import card from '../shared/MenuCard.module.scss';
 
 interface IMenuProps {
     id: string;

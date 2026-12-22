@@ -2,12 +2,12 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { apiGet, apiPatch } from '../liveblog-common/api';
 import { t } from '../liveblog-common/i18n';
 import { useLanguage } from '../liveblog-common/i18n/react';
-import { AccountButton } from './AccountButton';
-import { AccountMenu } from './AccountMenu';
-import { HelpButton } from './HelpButton';
-import { HelpMenu } from './HelpMenu';
-import { NotificationBell } from './NotificationBell';
-import { NotificationPanel } from './NotificationPanel';
+import { AccountButton } from './account/AccountButton';
+import { AccountMenu } from './account/AccountMenu';
+import { HelpButton } from './help/HelpButton';
+import { HelpMenu } from './help/HelpMenu';
+import { NotificationBell } from './panel/NotificationBell';
+import { NotificationPanel } from './panel/NotificationPanel';
 import {
     appendPage,
     buildCountQuery,
@@ -24,9 +24,9 @@ import {
     nextPage,
     readRecipients,
     runLimited,
-} from './notifications';
-import { usePointerModality } from './pointerModality';
-import contactStyles from './ContactSupport.module.scss';
+} from './panel/notifications';
+import { usePointerModality } from './shared/pointerModality';
+import contactStyles from './shared/ContactSupport.module.scss';
 import styles from './NotificationCentre.module.scss';
 
 export interface INotificationCentreProps {

@@ -115,7 +115,7 @@ import {ImpersonationBanner} from './liveblog-impersonation/ImpersonationBanner'
 import {isImpersonating, restoreSupportSession} from './liveblog-impersonation/impersonation';
 import {UiRefreshBanner} from './liveblog-ui-refresh/UiRefreshBanner';
 import {NotificationCentre} from './liveblog-notifications/NotificationCentre';
-import {isForUser} from './liveblog-notifications/notifications';
+import {isForUser} from './liveblog-notifications/panel/notifications';
 import {i18nRunBlock, i18nParamFilter} from './liveblog-common/i18n/angular';
 import {isUiRefreshEnabled, onUiRefreshChange, setUiRefreshEnabled} from './liveblog-ui-refresh/ui-refresh';
 import {t} from 'liveblog-common/i18n';

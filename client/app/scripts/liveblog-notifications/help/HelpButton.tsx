@@ -1,7 +1,7 @@
 import React from 'react';
-import { t } from '../liveblog-common/i18n';
-import { Icon } from './icons';
-import buttonStyles from './DiscButton.module.scss';
+import { t } from '../../liveblog-common/i18n';
+import { Icon } from '../shared/icons';
+import buttonStyles from '../shared/DiscButton.module.scss';
 
 interface IProps {
     expanded: boolean;

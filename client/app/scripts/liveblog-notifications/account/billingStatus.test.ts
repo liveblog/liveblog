@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { IBillingStatus } from '../liveblog-billing/status';
+import { IBillingStatus } from '../../liveblog-billing/status';
 import { menuDotKey, planLinkLabel } from './billingStatus';
 
 const billingStatus = (overrides: Partial<IBillingStatus> = {}): IBillingStatus => ({

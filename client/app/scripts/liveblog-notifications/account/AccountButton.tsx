@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { isRemembered, remember } from '../liveblog-billing/notice-memory';
-import { t } from '../liveblog-common/i18n';
+import { isRemembered, remember } from '../../liveblog-billing/notice-memory';
+import { t } from '../../liveblog-common/i18n';
 import { Avatar } from './Avatar';
 import { menuDotKey, useBillingStatus } from './billingStatus';
-import { IIdentity, nameOf } from './notifications';
+import { IIdentity, nameOf } from '../panel/notifications';
 import styles from './AccountButton.module.scss';
 
 interface IButtonProps {

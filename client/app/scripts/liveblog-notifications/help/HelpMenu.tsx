@@ -1,8 +1,8 @@
 import React from 'react';
-import { t } from '../liveblog-common/i18n';
-import { setUiRefreshEnabled } from '../liveblog-ui-refresh/ui-refresh';
-import { Icon, IconName } from './icons';
-import card from './MenuCard.module.scss';
+import { t } from '../../liveblog-common/i18n';
+import { setUiRefreshEnabled } from '../../liveblog-ui-refresh/ui-refresh';
+import { Icon, IconName } from '../shared/icons';
+import card from '../shared/MenuCard.module.scss';
 
 interface IProps {
     id: string;

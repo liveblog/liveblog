@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { IBillingStatus, loadBillingStatus, subscribeBillingStatus } from '../liveblog-billing/status';
-import { t } from '../liveblog-common/i18n';
+import { IBillingStatus, loadBillingStatus, subscribeBillingStatus } from '../../liveblog-billing/status';
+import { t } from '../../liveblog-common/i18n';
 
 /** Text of the link that opens the plan picker, null when the user cannot choose a plan. */
 export const planLinkLabel = (status: IBillingStatus | null): string | null => {

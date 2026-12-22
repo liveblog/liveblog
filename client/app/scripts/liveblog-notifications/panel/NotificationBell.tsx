@@ -1,8 +1,8 @@
 import React from 'react';
-import { t, tn } from '../liveblog-common/i18n';
-import { Icon } from './icons';
+import { t, tn } from '../../liveblog-common/i18n';
+import { Icon } from '../shared/icons';
 import { countText } from './notifications';
-import buttonStyles from './DiscButton.module.scss';
+import buttonStyles from '../shared/DiscButton.module.scss';
 import styles from './NotificationBell.module.scss';
 
 interface IProps {
