@@ -1,4 +1,3 @@
-import { Page } from '@playwright/test';
 import { test, expect } from '../../fixtures/billing';
 import { registerE2EUser } from '../../api/billing';
 import { getTenant, setGoPrep, setGoPrepEditsUsed } from '../../api/tenants-db';
@@ -11,9 +10,6 @@ import { TimelinePage } from '../../pages/timeline.page';
 
 const GO_DAYS = 3;
 const DAY_MS = 86_400_000;
-
-// The timeline misses an update made in the same second as the previous one.
-const waitForNextSecond = (page: Page) => page.waitForTimeout(1000);
 
 test.describe('LiveBlog Go before coverage starts', () => {
     test('publishing a second post asks before starting the coverage', async ({ page, api, catalog, shot }) => {
@@ -89,7 +85,6 @@ test.describe('LiveBlog Go before coverage starts', () => {
         await expect(timeline.posts()).toHaveCount(1);
 
         await setGoPrepEditsUsed(user.tenantId, 4);
-        await waitForNextSecond(page);
         await timeline.editPost(0);
         await editor.typeText(' edit five');
         await editor.publish();
@@ -117,7 +112,6 @@ test.describe('LiveBlog Go before coverage starts', () => {
 
         await editor.publishButton().click();
         await expect(confirm.dialog).toBeVisible();
-        await waitForNextSecond(page);
         const startedFrom = Date.now();
         await confirm.startButton.click();
         await page.locator('.notification-holder .alert:has-text("Post saved")').waitFor();

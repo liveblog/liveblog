@@ -1,4 +1,5 @@
 import { test, expect } from '../../fixtures';
+import { ApiClient } from '../../api/client';
 import { BlogPage } from '../../pages/blog.page';
 import { TimelinePage } from '../../pages/timeline.page';
 
@@ -172,4 +173,31 @@ test('loads more posts on scroll', async ({ authenticatedPage }) => {
     const newCount = await timeline.posts().count();
     expect(newCount).toBeGreaterThan(initialCount);
     expect(newCount).toBeLessThanOrEqual(BLOG_THREE_POST_COUNT);
+});
+
+async function publishPost(api: ApiClient, blogId: string, text: string): Promise<void> {
+    const item = await api.post<{ _id: string }>('/items', {
+        blog: blogId, text, item_type: 'text', group_type: 'default', meta: {},
+    }, { as: 'admin' });
+    const post = await api.post('/posts', {
+        blog: blogId,
+        post_status: 'open',
+        groups: [
+            { id: 'root', role: 'grpRole:NEP', refs: [{ idRef: 'main' }] },
+            { id: 'main', role: 'grpRole:Main', refs: [{ residRef: item.body._id }] },
+        ],
+    }, { as: 'admin' });
+    expect(post.status).toBe(201);
+}
+
+test('shows every post when several are published in the same second', async ({ authenticatedPage, api }) => {
+    const timeline = new TimelinePage(authenticatedPage);
+    const blog = await api.post<{ _id: string }>('/blogs', { title: 'Same second' }, { as: 'admin' });
+    await new BlogPage(authenticatedPage).openById(blog.body._id);
+
+    // Quick enough that some of them share a second.
+    for (let count = 1; count <= 5; count++) {
+        await publishPost(api, blog.body._id, `Post ${count}`);
+        await expect(timeline.posts()).toHaveCount(count);
+    }
 });

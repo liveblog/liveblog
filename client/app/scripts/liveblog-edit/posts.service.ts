@@ -36,7 +36,9 @@ const postsService = (api, $q, _userList, session) => {
         const range = {};
 
         if (filters.updatedAfter) {
-            range['_updated'] = { gt: filters.updatedAfter };
+            // Not `gt`: `_updated` has no fractions of a second, so a change made in the same second
+            // as the last one seen would be missed.
+            range['_updated'] = { gte: filters.updatedAfter };
         }
 
         if (Object.keys(range).length > 0) {
