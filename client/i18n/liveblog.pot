@@ -232,7 +232,7 @@ msgstr ""
 msgid "Active blogs"
 msgstr ""
 
-#: app/scripts/index.js
+#: app/scripts/liveblog-billing/interceptors.js
 msgid "Active subscription required. Please subscribe to continue using LiveBlog."
 msgstr ""
 
@@ -777,9 +777,9 @@ msgstr ""
 msgid "Choose Producer"
 msgstr ""
 
-#: app/scripts/index.js
 #: app/scripts/liveblog-billing/BillingBanner.tsx
 #: app/scripts/liveblog-billing/PlanPicker.tsx
+#: app/scripts/liveblog-billing/menu-directives.js
 msgid "Choose a plan"
 msgstr ""
 
@@ -1845,7 +1845,7 @@ msgstr ""
 msgid "Not now"
 msgstr ""
 
-#: app/scripts/index.js
+#: app/scripts/liveblog-billing/interceptors.js
 msgid "Not saved. Your coverage has not started."
 msgstr ""
 
@@ -2146,11 +2146,11 @@ msgstr ""
 msgid "Publish on:"
 msgstr ""
 
-#: app/scripts/index.js
+#: app/scripts/liveblog-billing/interceptors.js
 msgid "Publishing another post starts your coverage."
 msgstr ""
 
-#: app/scripts/index.js
+#: app/scripts/liveblog-billing/interceptors.js
 msgid "Publishing this starts your {{$count}} day of coverage. Ask an administrator to start it."
 msgid_plural "Publishing this starts your {{$count}} days of coverage. Ask an administrator to start it."
 msgstr[0] ""
@@ -2809,7 +2809,7 @@ msgstr ""
 msgid "This tenant has no users"
 msgstr ""
 
-#: app/scripts/index.js
+#: app/scripts/liveblog-billing/interceptors.js
 msgid "This update starts your coverage: the welcome post has used its {{$count}} free edit."
 msgid_plural "This update starts your coverage: the welcome post has used its {{$count}} free edits."
 msgstr[0] ""
@@ -2823,7 +2823,7 @@ msgstr ""
 msgid "This user is inactive"
 msgstr ""
 
-#: app/scripts/index.js
+#: app/scripts/liveblog-billing/interceptors.js
 msgid "This was the last free edit of your welcome post. Your next update will start your coverage."
 msgstr ""
 
@@ -2947,7 +2947,7 @@ msgstr ""
 msgid "Update Billing"
 msgstr ""
 
-#: app/scripts/index.js
+#: app/scripts/liveblog-billing/menu-directives.js
 msgid "Upgrade plan"
 msgstr ""
 
