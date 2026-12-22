@@ -428,7 +428,7 @@ class SupportImpersonationTestCase(TestCase):
         )
         self.assertEqual(
             billing["plan_auto_start_at"],
-            (paid_at + datetime.timedelta(days=30)).strftime(
+            (paid_at + datetime.timedelta(days=14)).strftime(
                 self.app.config["DATE_FORMAT"]
             ),
         )
