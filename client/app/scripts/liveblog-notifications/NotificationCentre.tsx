@@ -31,10 +31,10 @@ import styles from './NotificationCentre.module.scss';
 
 export interface INotificationCentreProps {
     user: IIdentity | null;
-    // Changing this refreshes the count and the first page (an `activity` or `user:mention` event for this user).
+    // Bumped on an `activity` or `user:mention` event for this user; reloads the count and the first page.
     reloadKey: number;
     onSignOut: () => void;
-    // What a row without its own link does in the classic pane (opening a mention, `notification:click`).
+    // Handles a row without a link as the classic pane does (opens a mention, or `notification:click`).
     onNotificationClick: (notification: INotification) => void;
     onAbout: () => void;
 }
@@ -65,11 +65,11 @@ const useNotifications = (user: IIdentity | null, reloadKey: number) => {
     const [total, setTotal] = useState(0);
     const [unread, setUnread] = useState(0);
     const [loadingMore, setLoadingMore] = useState(false);
-    // A next page failed or brought no new row. The end of the list stays in view after that, so without
-    // this the panel would ask again at once, in a loop; a reload or reopening the panel clears it.
+    // Set when a next page fails or brings no new row, so the panel does not ask again in a loop.
+    // A reload or reopening the panel clears it.
     const [stalled, setStalled] = useState(false);
     const stalledRef = useRef(false);
-    // Bumped by every full reload: answers to requests made before it are dropped.
+    // Bumped on every full reload, so answers to older requests are dropped.
     const generation = useRef(0);
     const latestCount = useRef(0);
     const loadingMoreRef = useRef(false);
@@ -188,8 +188,8 @@ const useNotifications = (user: IIdentity | null, reloadKey: number) => {
             entry._id === notification._id ? { ...entry, ...changes } : entry
         )));
 
-    // Saved like core's `markAsRead`: a PATCH of the whole `recipients` list against the item's etag.
-    // The list and the count change first; a failed save (another tab got there first, 412) reloads both.
+    // Saves like core's `markAsRead`: PATCH the whole `recipients` list with the item's etag.
+    // Updates the list and count first. A failed save (412, another tab was faster) reloads both.
     const markRead = useCallback((notification: INotification) => {
         const recipients = user && readRecipients(notification, user._id);
 
@@ -208,8 +208,8 @@ const useNotifications = (user: IIdentity | null, reloadKey: number) => {
             .catch(() => load(true));
     }, [userId, load]);
 
-    // Also marks the unread notifications that are not loaded: collects them all first, because the
-    // unread query shrinks while they are saved.
+    // Covers unread rows that are not loaded. Collects them all before saving, because the unread query
+    // shrinks with every save.
     const markAllRead = useCallback(() => {
         if (!user) {
             return;
@@ -229,7 +229,7 @@ const useNotifications = (user: IIdentity | null, reloadKey: number) => {
 
                 return recipients ? saveRead(notification, recipients) : Promise.resolve();
             }))
-            // The count also takes in what arrived meanwhile.
+            // Reloads the count so it includes notifications that arrived during the saves.
             .then(refreshCount, () => load(true));
     }, [userId, load, refreshCount]);
 
@@ -263,7 +263,7 @@ export const NotificationCentre: React.FunctionComponent<INotificationCentreProp
     openRef.current = open;
 
     const close = useCallback((restoreFocus: boolean) => {
-        // Read before `setOpen`: outside a React event handler the re-render is synchronous and resets the ref.
+        // Read before `setOpen`: outside a React event handler the re-render runs at once and resets the ref.
         const wasOpen = openRef.current;
         const trigger = wasOpen && { help: helpRef, panel: bellRef, menu: accountRef }[wasOpen].current;
 
@@ -273,8 +273,8 @@ export const NotificationCentre: React.FunctionComponent<INotificationCentreProp
         }
     }, []);
 
-    // The listeners stay registered while everything is closed. An effect that depends on `open`
-    // attaches them only after the next paint, so an Escape pressed right after opening is lost.
+    // Registered once: an effect that depends on `open` attaches after the next paint and misses an Escape
+    // pressed right after opening.
     useEffect(() => {
         const onKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape' && openRef.current) {
@@ -315,7 +315,7 @@ export const NotificationCentre: React.FunctionComponent<INotificationCentreProp
             close(false);
         } else {
             onNotificationClick(notification);
-            // a mention opens the item, as the classic pane does
+            // A mention opens the item (as in the classic pane), so the panel closes.
             if (kindOf(notification) === 'mention') {
                 close(false);
             }

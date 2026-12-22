@@ -9,11 +9,8 @@ export const isNavigationKey = (event: KeyPress): boolean =>
     !event.metaKey && !event.ctrlKey && !event.altKey && MODIFIERS.indexOf(event.key) === -1;
 
 /**
- * True from a pointer press until the next navigation key.
- *
- * Chrome switches `:focus-visible` on for a focused button as soon as any key goes down, a bare
- * Shift, Cmd+Tab or a screenshot shortcut included. The bell and the avatar keep focus after a click
- * and get it back when the panel or menu closes, so without this they show a ring after mouse use.
+ * True from a pointer press until the next navigation key. Chrome turns `:focus-visible` on for a focused
+ * button when any key goes down (even a bare Shift), so the bell and avatar would show a ring after a click.
  */
 export const usePointerModality = (): boolean => {
     const [pointer, setPointer] = useState(false);

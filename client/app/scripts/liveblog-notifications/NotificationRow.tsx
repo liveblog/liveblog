@@ -89,7 +89,7 @@ export const NotificationRow: React.FunctionComponent<IProps> = ({ notification,
                     </div>
                 )}
             </div>
-            {/* The dot keeps its room when read, so the text does not reflow. */}
+            {/* Hidden, not removed, when read, so the text does not move. */}
             <span className={styles.dot} style={{ visibility: unread ? 'visible' : 'hidden' }}>
                 {unread && <span className={styles.sr}>{t('Unread')}</span>}
             </span>

@@ -10,7 +10,6 @@ interface IProps {
     id: string;
     userId: string;
     items: INotification[] | null;
-    // The unread count on the server, loaded or not.
     unread: number;
     hasMore: boolean;
     loadingMore: boolean;
@@ -35,8 +34,8 @@ export const NotificationPanel: React.FunctionComponent<IProps> = (props) => {
         }
     }, []);
 
-    // Loads the next page when the end of the list comes near, and right away when the list is too short
-    // to scroll. The observer is made again after every page: one that keeps seeing the end does not fire again.
+    // Loads the next page when the end of the list comes near. Rebuilt after every page, because an
+    // observer that still sees the end does not fire again.
     useEffect(() => {
         const root = scrollRef.current;
         const end = endRef.current;
@@ -56,7 +55,7 @@ export const NotificationPanel: React.FunctionComponent<IProps> = (props) => {
         return () => observer.disconnect();
     }, [loaded, hasMore, loadingMore, onLoadMore]);
 
-    // A scrollbar that takes room sits in the list's right margin instead of pushing the content in.
+    // A scrollbar that takes up room uses the list's right margin instead of pushing the content left.
     const style = { '--sb': `${scrollbarWidth()}px` } as React.CSSProperties;
 
     let content: React.ReactNode;

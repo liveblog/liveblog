@@ -8,7 +8,6 @@ interface IButtonProps {
     user: IIdentity;
     expanded: boolean;
     controls: string;
-    // Hides the focus ring while the user works with a pointer (`usePointerModality`).
     pointer: boolean;
     onToggle: () => void;
 }

@@ -14,7 +14,7 @@ interface IMenuProps {
     onSignOut: () => void;
 }
 
-// Shown and handled as `sdManageSubscription` does it: hidden unless billing is required, or when the status fails.
+// Same rules as `sdManageSubscription`: shown only when billing is required, hidden if the status request fails.
 const useSubscriptionVisible = (): boolean => {
     const [visible, setVisible] = useState(false);
 

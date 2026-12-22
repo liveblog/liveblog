@@ -6,7 +6,6 @@ import buttonStyles from './DiscButton.module.scss';
 interface IProps {
     expanded: boolean;
     controls: string;
-    // Hides the focus ring while the user works with a pointer (`usePointerModality`).
     pointer: boolean;
     onToggle: () => void;
 }

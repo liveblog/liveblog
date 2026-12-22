@@ -1,9 +1,9 @@
 import { t, t as translateAtRuntime } from '../liveblog-common/i18n';
 
-// Rows per request. The classic pane (core's userNotifications) loads only its newest 8 and counts the
-// unread among those; this panel pages through all of them and asks the server for the unread count.
+// Rows per request. Core's classic pane loads only the newest 8 and counts unread among those;
+// this panel pages through all rows and gets the unread count from the server.
 export const PAGE_SIZE = 10;
-// Rows per request while collecting every unread notification for "Mark all as read".
+// Rows per request for "Mark all as read".
 export const MARK_ALL_PAGE_SIZE = 50;
 export const MARK_ALL_CONCURRENCY = 4;
 
@@ -44,7 +44,7 @@ export interface IIdentity {
 
 export type NotificationKind = 'notify' | 'mention' | 'request' | 'add' | 'activity';
 
-// core's filter for the notifications of a user
+// Same filter core uses for a user's notifications.
 const filterFor = (identity: IIdentity): { [key: string]: any } => {
     const where: { [key: string]: any } = { 'recipients.user_id': identity._id };
 
@@ -61,7 +61,7 @@ const unreadFilterFor = (identity: IIdentity): { [key: string]: any } => ({
     recipients: { $elemMatch: { user_id: identity._id, read: { $ne: true } } },
 });
 
-// Rows created in the same second keep one order across pages.
+// `_id` breaks ties between rows created in the same second, so pages keep one order.
 const SORT = encodeURIComponent(JSON.stringify([['_created', -1], ['_id', -1]]));
 
 const activityUrl = (where: { [key: string]: any }, params: string[]): string =>
@@ -75,11 +75,10 @@ export const buildQuery = (identity: IIdentity, page: number = 1): string => act
     'embedded=' + encodeURIComponent(JSON.stringify({ user: 1 })),
 ]);
 
-/** The cheapest request for the number of unread notifications: the answer is its `_meta.total`. */
+/** Asks for one row: the unread count is the answer's `_meta.total`. */
 export const buildCountQuery = (identity: IIdentity): string =>
     activityUrl(unreadFilterFor(identity), ['max_results=1']);
 
-/** One page of the unread notifications, for marking all of them read. */
 export const buildUnreadQuery = (identity: IIdentity, page: number): string =>
     activityUrl(unreadFilterFor(identity), [
         'max_results=' + MARK_ALL_PAGE_SIZE,
@@ -88,8 +87,8 @@ export const buildUnreadQuery = (identity: IIdentity, page: number): string =>
     ]);
 
 /**
- * The page to load after the given number of rows. Rows that arrived on top since shift the server's
- * offsets, so this can overlap rows already loaded; `appendPage` drops those.
+ * Page to load after the given number of rows. New rows on top shift the server's offsets, so it can
+ * repeat loaded rows; `appendPage` drops those.
  */
 export const nextPage = (loaded: number): number => Math.floor(loaded / PAGE_SIZE) + 1;
 
@@ -116,8 +115,8 @@ export const appendPage = (current: INotification[], incoming: INotification[]):
 };
 
 /**
- * A fresh first page on top of the rows already loaded. When a full first page shares no row with
- * them, more than a page arrived since and keeping them would leave a gap, so it replaces them.
+ * Puts a fresh first page on top of the loaded rows. If a full page shares no row with them, more than
+ * a page arrived, so it replaces them to avoid a gap.
  */
 export const mergeFirstPage = (current: INotification[], firstPage: INotification[]): INotification[] => {
     const fresh = idsOf(firstPage);
@@ -130,7 +129,6 @@ export const mergeFirstPage = (current: INotification[], firstPage: INotificatio
     return firstPage.concat(rest);
 };
 
-/** What the bell shows: the number, or "99+" above 99. */
 export const countText = (count: number): string => (count > 99 ? '99+' : String(count));
 
 /** Runs `task` on every item, at most `limit` at a time, and starts no new one after a failure. */
@@ -234,8 +232,8 @@ export const linkOf = (notification: INotification): string | null => {
 };
 
 /**
- * Text of the kinds with their own wording, with `<user>` and `<subject>` tags for the actor and the
- * blog or item; empty for the generic activity kind.
+ * Text for the kinds with their own wording. `<user>` and `<subject>` mark the actor and the blog or item.
+ * Empty for generic activity.
  */
 export const messageFor = (notification: INotification): string => {
     switch (kindOf(notification)) {

@@ -17,7 +17,7 @@
         outline: none;
     }
 
-    // On the round disc, not the 44x48 box. `data-pointer`: see `usePointerModality`.
+    // Ring on the round disc, not the 44x48 box. `data-pointer`: see `usePointerModality`.
     &:focus-visible:not([data-pointer]) .disc {
         outline: 2px solid #7fa9c1;
         outline-offset: 2px;

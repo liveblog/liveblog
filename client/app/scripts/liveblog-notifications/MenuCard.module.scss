@@ -1,7 +1,6 @@
 @import '~lb-variables.scss';
 
-// The card of the account and Help menus. Right edge on the page gutter; icons are centred under the avatar,
-// so labels start on the account menu's name line.
+// Card shared by the account and Help menus. It ends on the page gutter and its icons sit centred under the avatar.
 .menu {
     position: fixed;
     top: 56px;
@@ -71,7 +70,6 @@
     background: #e3e6ea;
 }
 
-// The "opens in a new tab" mark at the right end of a link.
 .external {
     margin-left: auto;
     color: #8a94a1;

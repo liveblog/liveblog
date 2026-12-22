@@ -1,9 +1,8 @@
 @import '~lb-variables.scss';
 
-// The count is centred on the top right corner of the 20px icon: the icon spans 12-32px
-// across the 44px button and 14-34px down the 48px bar. The transform keeps it centred there
-// when two digits or "99+" make it wider than its 20px minimum.
-// Dark text on the teal: white on it is only 3.1:1.
+// Centred on the icon's top right corner (x 32 of the 44px button, y 14 of the 48px bar).
+// The transform keeps it centred when "99+" makes it wider.
+// Dark text: white on the teal is only 3.1:1 contrast.
 .count {
     position: absolute;
     top: 4px;

@@ -212,7 +212,6 @@ test.describe('notification panel', () => {
         await expect(menu).toBeHidden();
         await expect(avatar).toBeFocused();
 
-        // Opening one closes the other.
         await avatar.click();
         await bell().click();
         await expect(menu).toBeHidden();

@@ -347,10 +347,10 @@ liveblog.directive('lbUiRefreshBanner', ['SESSION_EVENTS', function(SESSION_EVEN
     };
 }]);
 
-// Bell, account menu and notification panel of the refreshed top bar (React).
+// Right side of the refreshed top bar (React): Contact Support, Help, bell and account menu.
 liveblog.directive('lbNotificationCentre', ['$rootScope', '$timeout', '$injector',
     function($rootScope, $timeout, $injector) {
-        // core's userNotifications waits as long before it reloads
+        // Same delay as core's userNotifications before it reloads.
         const RELOAD_DELAY = 500;
 
         return {
@@ -394,7 +394,7 @@ liveblog.directive('lbNotificationCentre', ['$rootScope', '$timeout', '$injector
                     }, RELOAD_DELAY, false);
                 };
 
-                // the classic pane may still be open from before the switch to the refreshed UI
+                // The classic pane may still be open from before the user switched to the refreshed UI.
                 if (scope.flags) {
                     scope.flags.notifications = false;
                 }

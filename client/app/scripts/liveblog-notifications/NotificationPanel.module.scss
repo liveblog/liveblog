@@ -10,8 +10,8 @@ $muted: #5f6b7a;
     }
 }
 
-// Content ends 20px from the panel edge in the head and the list. `--sb` is the measured
-// scrollbar width; the list gives up that much of its right margin (`--gr`).
+// Content ends 20px from the panel edge. `--sb`: measured scrollbar width.
+// `--gr`: the right margin left after the scrollbar.
 .panel {
     --g: 20px;
     --gr: max(0px, calc(var(--g) - var(--sb, 0px)));
@@ -56,7 +56,7 @@ $muted: #5f6b7a;
     gap: 4px;
 }
 
-// -1px: the first letter is drawn about 1px inside its box.
+// -1px: the first letter sits about 1px inside its box.
 .title {
     margin: 0 auto 0 -1px;
     color: inherit;
@@ -101,7 +101,7 @@ $muted: #5f6b7a;
     }
 }
 
-// Pulled out 12px so the cross, drawn 4px inside its 16px box, ends on the 20px line.
+// -12px: the cross sits 4px inside its 16px box, so this lines it up 20px from the edge.
 .close {
     @extend %button;
     flex: none;
@@ -136,7 +136,7 @@ $muted: #5f6b7a;
     }
 }
 
-// Rows pull back their own 8px padding, so the list starts 16px below the head as drawn.
+// -8px cancels the rows' 8px padding, so the list starts 16px below the head.
 .items {
     margin: -8px 0;
     padding: 0;
@@ -148,7 +148,7 @@ $muted: #5f6b7a;
     color: $muted;
 }
 
-// A row while the next page loads: a quiet disc on the icon line, the text on the 68px line.
+// Placeholder row while the next page loads.
 .more {
     display: grid;
     grid-template-columns: 36px minmax(0, 1fr);
@@ -165,7 +165,6 @@ $muted: #5f6b7a;
     background: $lb-pill-bg;
 }
 
-// Watched to load the next page; takes no room.
 .end {
     height: 0;
 }

@@ -1,4 +1,4 @@
-// Outside #top-menu, so the vendor rules for its buttons do not apply. Above the top menu (1030).
+// Outside #top-menu, so the vendor button styles do not apply. z-index above the top menu (1030).
 .bar {
     position: fixed;
     top: 0;
@@ -10,7 +10,6 @@
     font-family: Roboto, Helvetica, Arial, sans-serif;
 }
 
-// Takes clicks below the top bar while the panel is open.
 .scrim {
     position: fixed;
     top: 48px;
