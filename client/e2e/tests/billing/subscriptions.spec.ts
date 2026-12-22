@@ -56,7 +56,6 @@ async function holdBillingStatus(page: Page): Promise<() => Promise<void>> {
 }
 
 test.describe('Subscriptions', () => {
-    // Solo through the banner's upgrade action, Team through the user menu.
     const upgrades = [
         { plan: 'solo', from: 'the banner' },
         { plan: 'team', from: 'the user menu' },
@@ -154,7 +153,7 @@ test.describe('Subscriptions', () => {
         expect(user.customerId).toMatch(/^cus_/);
         const ended = await subscribe(user, user.customerId as string, 'solo', catalog.solo.monthlyPriceId);
         await cancelSubscription(ended.id);
-        // Checkout then asks for a card, as for a customer who never subscribed.
+        // Without a saved card, Checkout asks for one.
         await stripe().paymentMethods.detach(ended.default_payment_method as string);
         await waitForTenant(user.tenantId, {
             subscription_level: 'solo',
@@ -178,8 +177,7 @@ test.describe('Subscriptions', () => {
         await expect(banner.contactSupportLink).toBeVisible();
         await shot('ended subscription banner with resubscribe');
 
-        // For an ended subscription /billing/status syncs the customer's
-        // subscriptions from Stripe, which would mask a missing webhook.
+        // Do not use /billing/status here: it syncs from Stripe and would hide a missing webhook.
         const releaseBillingStatus = await holdBillingStatus(page);
         await banner.resubscribeButton.click();
         const checkout = new StripeCheckoutPage(page);

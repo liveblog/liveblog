@@ -13,22 +13,13 @@ const redirectToCheckout = (path: string, body: object, fallbackMessage: string)
         });
 };
 
-/**
- * Opens Stripe Checkout for `priceId` and comes back to the app. Rejects with
- * the server's message when it refuses, otherwise with `fallbackMessage`.
- */
 export const startCheckout = (priceId: string, fallbackMessage: string): Promise<void> =>
     redirectToCheckout('/billing/checkout', { price_id: priceId }, fallbackMessage);
 
-/** Opens Stripe Checkout for the plan of the tenant's ended subscription. */
 export const startResubscribe = (fallbackMessage: string): Promise<void> =>
     redirectToCheckout('/billing/resubscribe', {}, fallbackMessage);
 
-/**
- * Calls `onRestore` when the browser shows the page again from its back/forward
- * cache, as after Back from Checkout, where state set before the redirect
- * would otherwise survive. Returns a function that stops listening.
- */
+// The Back button can show the page as it was before the redirect to Checkout.
 export const onPageRestore = (onRestore: () => void): (() => void) => {
     const listener = (event: PageTransitionEvent) => {
         if (event.persisted) {

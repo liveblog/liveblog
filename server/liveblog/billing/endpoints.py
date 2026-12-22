@@ -285,8 +285,6 @@ def billing_status():
         and state["status"] in service.TERMINAL_STATUSES
         and tenant.get("stripe_subscription_id")
     )
-    # A time-limited plan (active or expired) or an ended subscription: both
-    # may start a subscription from the in-app plan picker.
     response["can_choose_plan"] = not has_subscription and bool(
         state.get("plan_expires_at") or ended_subscription
     )
@@ -299,7 +297,6 @@ def billing_status():
 
 @billing_blueprint.route("/api/billing/plans", methods=["GET"])
 def subscription_plans():
-    """Authenticated endpoint listing the Solo and Team prices to subscribe to."""
     stripe_key, error = _require_stripe()
     if error:
         return error
@@ -352,11 +349,6 @@ def create_checkout_session():
 
 @billing_blueprint.route("/api/billing/resubscribe", methods=["POST"])
 def resubscribe():
-    """Open Checkout for the price of the tenant's ended subscription.
-
-    Request body (optional):
-        {"return_url": "https://..."}
-    """
     stripe_key, error = _require_stripe()
     if error:
         return error
@@ -396,11 +388,7 @@ def resubscribe():
 
 
 def _checkout_response(tenant, price_id, return_url):
-    """Validate ``price_id`` for the tenant and answer with a Checkout URL.
-
-    Expects ``stripe.api_key`` to be set by the caller and the tenant to have
-    a Stripe Customer.
-    """
+    """Needs ``stripe.api_key`` set and a Stripe Customer on the tenant."""
     try:
         price = stripe.Price.retrieve(price_id, expand=["product"])
         product = price.get("product", {})
@@ -449,11 +437,7 @@ def _checkout_response(tenant, price_id, return_url):
 
 
 def _refuse_second_subscription(tenant):
-    """An error response when the tenant already has a subscription, else None.
-
-    Asks Stripe as well as the tenant fields, which lag behind a Checkout
-    completed in another tab until its webhook arrives.
-    """
+    """Also asks Stripe, because our data is old until the webhook arrives."""
     sub_status = tenant.get("stripe_subscription_status")
     if sub_status in service.RECOVERABLE_STATUSES:
         return api_error(

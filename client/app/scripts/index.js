@@ -369,8 +369,7 @@ liveblog.run(['$rootScope', function($rootScope) {
     });
 }]);
 
-// The user menu links both billing items at once, so they share one request
-// (and the Stripe lookups behind it) instead of racing two.
+// Both billing menu items share one request.
 let menuBillingStatus = null;
 const getMenuBillingStatus = ($http, apiUrl) => {
     if (!menuBillingStatus) {
@@ -427,8 +426,7 @@ liveblog.directive('lbPlanEnds', ['notify', function(notify) {
     };
 }]);
 
-// The template renders the item hidden, so a subscriber never sees it flash.
-// Subscribers change plans in the Stripe Customer Portal instead.
+// Hidden by default in the template, so subscribers never see it flash.
 liveblog.directive('sdChoosePlan', ['$http', 'config', function($http, config) {
     return {
         restrict: 'A',

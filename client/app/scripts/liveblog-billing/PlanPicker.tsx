@@ -42,8 +42,8 @@ const groupByProduct = (plans: IPlan[]): IProduct[] => {
     return products;
 };
 
-// Stripe's zero- and three-decimal currencies (https://docs.stripe.com/currencies).
-// ISK and UGX are left out on purpose: Stripe still sends them with two decimals.
+// Currencies without two decimals (https://docs.stripe.com/currencies).
+// Do not add ISK and UGX: Stripe sends them with two decimals.
 const ZERO_DECIMAL_CURRENCIES = [
     'bif', 'clp', 'djf', 'gnf', 'jpy', 'kmf', 'krw', 'mga',
     'pyg', 'rwf', 'vnd', 'vuv', 'xaf', 'xof', 'xpf',
@@ -69,7 +69,6 @@ const formatAmount = (plan: IPlan): string => {
     return plan.interval === 'year' ? t('{{amount}} per year', { amount }) : t('{{amount}} per month', { amount });
 };
 
-/** Lists the Solo and Team prices and opens Checkout for the one picked. */
 class PlanPicker extends React.Component<{}, IState> {
     state: IState = { products: null, error: null, pendingPriceId: null };
 
@@ -162,13 +161,11 @@ class PlanPicker extends React.Component<{}, IState> {
 const PlanPickerModal = withModalContext<{}>(PlanPicker);
 let mountPoint: HTMLElement | null = null;
 
-/** Opens the plan picker, loading the plans afresh each time. */
 export const openPlanPicker = (): void => {
     if (mountPoint) {
         ReactDOM.unmountComponentAtNode(mountPoint);
     } else {
-        // A modal rendered inside the billing banner would sit under the
-        // Bootstrap backdrop, so it gets its own node on body.
+        // Added to body: inside the billing banner it would show under the modal backdrop.
         mountPoint = document.createElement('div');
         document.body.appendChild(mountPoint);
     }

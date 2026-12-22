@@ -21,7 +21,6 @@ logger = logging.getLogger(__name__)
 
 VALID_LEVELS = STRIPE_BILLABLE_LEVELS
 
-# Levels sold as recurring subscriptions, offered in the in-app plan picker.
 SUBSCRIPTION_PLAN_LEVELS = VALID_LEVELS - {SUBSCRIPTION_LEVEL_GO}
 
 PLAN_INTERVALS = ("month", "year")
@@ -36,9 +35,7 @@ RECOVERABLE_STATUSES = {"incomplete", "unpaid", "paused"}
 # Terminal statuses — subscription is gone.
 TERMINAL_STATUSES = {"canceled", "incomplete_expired"}
 
-# Statuses of a subscription the customer once held. An `incomplete_expired`
-# one never had its first payment, so the tenant never held that plan and
-# must not be offered to resubscribe to it.
+# Not `incomplete_expired`: its first payment failed, so the plan never started.
 FORMER_SUBSCRIBER_STATUSES = {"canceled"}
 
 
@@ -134,13 +131,7 @@ def resolve_extend_price_id(price_id):
 
 
 def list_subscription_plans():
-    """Return the active recurring prices of the Solo and Team products.
-
-    Each plan is a dict with ``price_id``, ``level``, ``product_name``,
-    ``interval``, ``unit_amount`` (in the currency's minor unit) and
-    ``currency``. Stripe errors propagate.
-    Expects ``stripe.api_key`` to be set by the caller.
-    """
+    """``unit_amount`` is in the smallest currency unit. Needs ``stripe.api_key`` set."""
     prices = stripe.Price.list(
         active=True, type="recurring", expand=["data.product"], limit=100
     )
@@ -160,7 +151,7 @@ def list_subscription_plans():
         if interval not in PLAN_INTERVALS or recurring.get("interval_count", 1) != 1:
             continue
 
-        # Tiered and custom prices have no single amount to show.
+        # Tiered and custom prices have no single amount.
         if price.get("unit_amount") is None:
             continue
 
@@ -205,15 +196,9 @@ def _billing_period(price):
 
 
 def resolve_resubscribe_price_id(subscription_id):
-    """Return an active price to start the tenant's ended subscription again.
+    """Uses a similar active price when the old one is archived.
 
-    Uses the price of the subscription's first item while it is active.
-    Once it has been archived in Stripe, falls back to an active recurring
-    price of the same product with the same interval, interval count and
-    currency, preferring the product's default price. Returns None when there
-    is none, when the product is not a Solo or Team plan, or when the
-    subscription no longer exists. Other Stripe errors propagate.
-    Expects ``stripe.api_key`` to be set by the caller.
+    Needs ``stripe.api_key`` set.
     """
     if not subscription_id:
         return None
@@ -259,11 +244,9 @@ def resolve_resubscribe_price_id(subscription_id):
 
 
 def has_open_subscription(customer_id):
-    """Whether Stripe holds a subscription for the customer that has not ended.
+    """Asks Stripe, because the webhook may not have arrived yet.
 
-    Catches a subscription the tenant fields do not show yet, such as one
-    created by a second Checkout whose webhook has not arrived.
-    Stripe errors propagate. Expects ``stripe.api_key`` to be set by the caller.
+    Needs ``stripe.api_key`` set.
     """
     subscriptions = stripe.Subscription.list(
         customer=customer_id, status="all", limit=100
@@ -555,7 +538,7 @@ def get_billing_state(tenant):
             "plan_expires_at": None,
         }
 
-    # A former subscriber resubscribes, even if they also bought Go once.
+    # Former subscribers get Resubscribe, even if they also bought Go.
     if sub_id and sub_status in FORMER_SUBSCRIBER_STATUSES:
         return {
             "access_allowed": False,

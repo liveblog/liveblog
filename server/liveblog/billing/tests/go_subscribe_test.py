@@ -1,8 +1,3 @@
-"""
-Tests for starting a Solo or Team subscription from the app: the plans
-listing, the checkout guard against a second subscription, and the
-resubscribe flow for a tenant whose subscription ended.
-"""
 import datetime
 import json
 from unittest.mock import MagicMock, patch
@@ -292,7 +287,7 @@ class StatusPlanChoiceTest(SubscribeTestCase):
         self.assertTrue(data["can_choose_plan"])
         self.assertTrue(data["can_resubscribe"])
         self.assertNotIn("resubscribe_price_id", data)
-        # The missed-webhook sync, nothing else.
+        # Only the sync for missed webhooks.
         mock_list.assert_called_once_with(customer="cus_subscribe", limit=1)
         mock_extend.assert_not_called()
 
