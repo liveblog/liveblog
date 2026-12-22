@@ -7,6 +7,7 @@ from superdesk.celery_app import celery
 from superdesk.notification import push_notification
 from celery.exceptions import SoftTimeLimitExceeded
 from liveblog.blogs.tasks import publish_blog_embeds_on_s3
+from liveblog.billing import prep as go_prep
 from liveblog.blogs.utils import is_seo_enabled
 from liveblog.tenancy.celery import TenantAwareTask
 from eve.io.base import DataLayer
@@ -114,6 +115,7 @@ def notify_scheduled_post(post, published_date):
         push_notification(
             "posts", scheduled_done=True, post_status=PostStatus.OPEN, posts=[post]
         )
+        go_prep.check_post_went_live(db_post)
 
 
 @celery.task

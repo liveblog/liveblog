@@ -9,7 +9,8 @@ const Modal: React.SFC<IModalProps> = (props) => {
     return (
         <ModalContext.Consumer>
             {({ modalRef }) => (
-                <div ref={modalRef} className={`modal fade ${props.modalClass || ''}`} tabIndex={-1} role="dialog">
+                // Do not add `fade`: the modal would stay invisible with our Bootstrap styles.
+                <div ref={modalRef} className={`modal ${props.modalClass || ''}`} tabIndex={-1} role="dialog">
                     <div className="modal__dialog v2" role="document">
                         <div className="modal__content">
                             <Header title={props.title} />

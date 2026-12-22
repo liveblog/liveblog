@@ -12,13 +12,21 @@ export interface E2EUser extends Credentials {
 
 export interface BillingStatus {
     billing_required: boolean;
+    tenant_id?: string;
     access_allowed: boolean;
     redirect: 'pricing' | 'portal' | 'extend' | null;
     status: string | null;
     pricing_url?: string;
     plan_expires_at?: string | null;
-    // Only present when redirect is "extend".
+    // Only set when redirect is "extend" or expires_soon is true.
     checkout_price_id?: string;
+    expires_soon?: boolean;
+    expires_soon_at?: string | null;
+    can_choose_plan?: boolean;
+    can_resubscribe?: boolean;
+    plan_paid_days?: number;
+    plan_scheduled_start?: string | null;
+    plan_auto_start_at?: string;
 }
 
 export interface ApiErrorBody {

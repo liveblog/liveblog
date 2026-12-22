@@ -88,6 +88,26 @@ tenants_schema = {
     # Price ID used for the last one-time plan purchase, used by the "Extend" button.
     # TODO: handle the case where this price is archived in Stripe (validate before checkout)
     "plan_price_id": {"type": "string", "nullable": True},
+    # Stops a repeated webhook from adding the days twice. Do not make it nullable:
+    # `$push` fails on null.
+    "fulfilled_checkout_sessions": {"type": "list", "schema": {"type": "string"}},
+    # The expiry date we last sent a reminder for.
+    "go_expiry_reminder_sent_for": {"type": "datetime", "nullable": True},
+    # When the wait for the start began: the payment, or the end of a subscription
+    # that paused it.
+    "plan_paid_at": {"type": "datetime", "nullable": True},
+    "plan_paid_days": {"type": "integer", "nullable": True},
+    # Earliest future coverage start of the tenant's open blogs.
+    "plan_scheduled_start": {"type": "datetime", "nullable": True},
+    "plan_started_at": {"type": "datetime", "nullable": True},
+    # The automatic start date we last sent a warning for.
+    "go_prep_warning_sent_for": {"type": "datetime", "nullable": True},
+    # Usage before the plan starts, see `liveblog.billing.prep`.
+    "go_prep_published_posts": {"type": "integer"},
+    "go_prep_post_ids": {"type": "list", "schema": {"type": "string"}},
+    "go_prep_edits": {"type": "integer"},
+    # {"post": id, "at": datetime}
+    "go_prep_last_edit": {"type": "dict", "nullable": True},
     "stripe_customer_id": {
         "type": "string",
         "nullable": True,

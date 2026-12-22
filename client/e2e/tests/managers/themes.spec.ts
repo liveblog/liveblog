@@ -24,13 +24,14 @@ test.describe('Themes Manager', () => {
         const page = new ThemesPage(authenticatedPage);
         await page.open();
 
-        expect(await page.isDefault(2)).toBe(true);
-        expect(await page.isDefault(0)).toBe(false);
+        // By name, because themes saved in the same second have no fixed order.
+        await expect(page.defaultMark('Classic Theme')).toBeVisible();
+        await expect(page.defaultMark('forest')).toBeHidden();
 
-        await page.setAsDefault(0);
+        await page.setAsDefault('forest');
 
-        expect(await page.isDefault(0)).toBe(true);
-        expect(await page.isDefault(2)).toBe(false);
+        await expect(page.defaultMark('forest')).toBeVisible();
+        await expect(page.defaultMark('Classic Theme')).toBeHidden();
     });
 
     test('can change theme settings', async ({ authenticatedPage }) => {

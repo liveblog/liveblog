@@ -11,8 +11,10 @@
             <a href="#/profile/" ng-click="flags.notifications = false" translate>Profile</a>
             <a sd-manage-subscription ng-click="flags.notifications = false"
                 translate>Subscription</a>
+            <a sd-choose-plan class="ng-hide" ng-click="flags.notifications = false"></a>
             <button ng-click="logout()" translate>SIGN OUT</button>
         </div>
+        <lb-plan-ends></lb-plan-ends>
     </div>
     <div class="content" ng-if="flags.notifications">
         <section class="module">

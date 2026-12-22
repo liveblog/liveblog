@@ -106,46 +106,17 @@ import {getApiUrl} from './liveblog-common/api-url';
 import {getToken} from './liveblog-common/session';
 import 'liveblog-features.service';
 
-import {BillingBanner} from './liveblog-billing/BillingBanner';
+import {lbBillingNotice, lbPlanEnds, sdBillingBanner} from './liveblog-billing/directives';
 import {trackCheckoutReturn} from './liveblog-billing/conversions';
+import {billingInterceptor, coverageStartInterceptor} from './liveblog-billing/interceptors';
+import {lbBillingMenuDot, sdChoosePlan, sdManageSubscription} from './liveblog-billing/menu-directives';
+import {watchBillingStatus} from './liveblog-billing/status';
 import {ImpersonationBanner} from './liveblog-impersonation/ImpersonationBanner';
 import {isImpersonating, restoreSupportSession} from './liveblog-impersonation/impersonation';
 import {UiRefreshBanner} from './liveblog-ui-refresh/UiRefreshBanner';
 import {i18nRunBlock, i18nParamFilter} from './liveblog-common/i18n/angular';
 import {isUiRefreshEnabled, onUiRefreshChange, setUiRefreshEnabled} from './liveblog-ui-refresh/ui-refresh';
 import {t} from 'liveblog-common/i18n';
-
-const sdBillingBanner = ['notify', 'SESSION_EVENTS', function(notify, SESSION_EVENTS) {
-    return {
-        restrict: 'E',
-        link: function(scope, element) {
-            const mountPoint = $(element).get(0);
-            let refreshKey = 0;
-            const render = () => {
-                const props = {
-                    onError: (message) => notify.error(message, 10000),
-                    refreshKey: refreshKey,
-                };
-
-                ReactDOM.render(React.createElement(BillingBanner, props), mountPoint);
-            };
-            const refresh = () => {
-                refreshKey += 1;
-                render();
-            };
-
-            // The directive mounts before login and logging in does not reload the page.
-            scope.$on(SESSION_EVENTS.LOGIN, refresh);
-            scope.$on(SESSION_EVENTS.LOGOUT, refresh);
-            scope.$on(EventNames.BillingStatusChanged, refresh);
-            render();
-
-            scope.$on('$destroy', () => {
-                ReactDOM.unmountComponentAtNode(mountPoint);
-            });
-        },
-    };
-}];
 
 // eslint-disable-next-line
 const config = __SUPERDESK_CONFIG__;
@@ -242,34 +213,10 @@ liveblog.constant('config', config);
 liveblog.constant('lodash', _);
 liveblog.constant('moment', moment);
 
-liveblog.factory('billingInterceptor', ['$q', '$injector', function($q, $injector) {
-    return {
-        responseError: function(rejection) {
-            if (rejection.status === 403
-                && rejection.data
-                && rejection.data._issues
-                && rejection.data._issues.billing_error === 'SUBSCRIPTION_REQUIRED') {
-                var notify = $injector.get('notify');
-                var $timeout = $injector.get('$timeout');
+liveblog.factory('billingInterceptor', billingInterceptor);
+liveblog.factory('coverageStartInterceptor', coverageStartInterceptor);
 
-                $injector.get('$rootScope').$broadcast(EventNames.BillingStatusChanged);
-
-                // Clear any existing notifications first, then
-                // show billing message after a short delay to
-                // ensure other error handlers have run.
-                $timeout(() => {
-                    notify.messages.length = 0;
-                    notify.error(
-                        t('Active subscription required. Please subscribe to continue using LiveBlog.'),
-                        10000
-                    );
-                }, 0);
-            }
-
-            return $q.reject(rejection);
-        },
-    };
-}]);
+liveblog.run(['$rootScope', 'SESSION_EVENTS', watchBillingStatus]);
 
 liveblog.config([
     '$routeProvider', '$locationProvider', '$httpProvider',
@@ -278,6 +225,7 @@ liveblog.config([
         $routeProvider.when('/', {redirectTo: '/liveblog'});
         $routeProvider.when('/settings', {redirectTo: '/settings/general'});
         $httpProvider.interceptors.push('billingInterceptor');
+        $httpProvider.interceptors.push('coverageStartInterceptor');
     },
 ]);
 
@@ -285,6 +233,8 @@ liveblog.run(i18nRunBlock);
 liveblog.filter('i18nParam', i18nParamFilter);
 
 liveblog.directive('sdBillingBanner', sdBillingBanner);
+liveblog.directive('lbBillingNotice', lbBillingNotice);
+liveblog.directive('lbPlanEnds', lbPlanEnds);
 
 // body-level like sdBillingBanner, outside any privilege-gated UI, so an
 // impersonated non-admin (and even the login modal after session expiry)
@@ -357,33 +307,9 @@ liveblog.run(['$rootScope', function($rootScope) {
     });
 }]);
 
-liveblog.directive('sdManageSubscription', ['$http', 'config', function($http, config) {
-    return {
-        restrict: 'A',
-        link: function(scope, element) {
-            const apiUrl = getApiUrl(config.server.url);
-
-            $http.get(apiUrl + '/billing/status').then((resp) => {
-                var status = resp.data;
-
-                if (!status.billing_required) {
-                    element.remove();
-                    return;
-                }
-                element.on('click', () => {
-                    $http.post(apiUrl + '/billing/portal', {
-                        return_url: window.location.origin,
-                    }).then((portalResp) => {
-                        window.location.href = portalResp.data.url;
-                    });
-                });
-            })
-                .catch(() => {
-                    element.remove();
-                });
-        },
-    };
-}]);
+liveblog.directive('sdManageSubscription', sdManageSubscription);
+liveblog.directive('lbBillingMenuDot', lbBillingMenuDot);
+liveblog.directive('sdChoosePlan', sdChoosePlan);
 
 liveblog.directive('sdRegisterLink', ['$http', 'config', function($http, config) {
     return {
