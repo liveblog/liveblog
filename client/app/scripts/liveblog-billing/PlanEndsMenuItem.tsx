@@ -1,6 +1,7 @@
 import React from 'react';
-import { apiPost, ApiError } from '../liveblog-common/api';
-import { t, getLanguage, toLocale } from '../liveblog-common/i18n';
+import { t } from '../liveblog-common/i18n';
+import { onPageRestore, startExtend } from './checkout';
+import { formatInBrowserZone } from './coverage';
 import { IBillingStatus, coverageStartsAt, loadBillingStatus, subscribeBillingStatus } from './status';
 
 interface IProps {
@@ -14,26 +15,17 @@ interface IState {
 }
 
 // Non-breaking spaces keep the date on one line.
-const formatEnd = (date: Date): string => {
-    const formatted = new Intl.DateTimeFormat(toLocale(getLanguage()), {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-        timeZoneName: 'short',
-    }).format(date);
-
-    return formatted.replace(/\s/g, '\u00a0');
-};
+const formatEnd = (date: Date): string => formatInBrowserZone(date, 'short').replace(/\s/g, '\u00a0');
 
 export class PlanEndsMenuItem extends React.Component<IProps, IState> {
     state: IState = { planExpiresAt: null, coverageStartsBy: null, busy: false };
     private unmounted = false;
     private unsubscribe: () => void;
+    private stopListeningForRestore: () => void;
 
     componentDidMount() {
         this.unsubscribe = subscribeBillingStatus(this.showStatus);
+        this.stopListeningForRestore = onPageRestore(() => this.setState({ busy: false }));
         // The menu mounts this each time it opens.
         loadBillingStatus().catch(() => undefined);
     }
@@ -51,30 +43,20 @@ export class PlanEndsMenuItem extends React.Component<IProps, IState> {
     componentWillUnmount() {
         this.unmounted = true;
         this.unsubscribe();
+        this.stopListeningForRestore();
     }
 
     private handleExtend = () => {
-        const { onError } = this.props;
-        const fallbackMessage = t('Unable to extend your plan. Please try again or contact support.');
-        const fail = (message: string) => {
-            if (!this.unmounted) {
-                this.setState({ busy: false });
-            }
-            if (onError) {
-                onError(message);
-            }
-        };
-
         this.setState({ busy: true });
-        apiPost('/billing/extend', { return_url: window.location.origin })
-            .then((data) => {
-                if (data && data.url) {
-                    window.location.href = data.url;
-                    return;
+        startExtend(t('Unable to extend your plan. Please try again or contact support.'))
+            .catch((error: Error) => {
+                if (!this.unmounted) {
+                    this.setState({ busy: false });
                 }
-                fail(fallbackMessage);
-            })
-            .catch((error) => fail(error instanceof ApiError ? error.message : fallbackMessage));
+                if (this.props.onError) {
+                    this.props.onError(error.message);
+                }
+            });
     }
 
     render() {

@@ -7,10 +7,10 @@ import { fetchBillingStatus, reloadBillingStatus } from './status';
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 // `timeZoneName` does not work together with `dateStyle` and `timeStyle`.
-export const formatInBrowserZone = (value: Date | string): string =>
+export const formatInBrowserZone = (value: Date | string, month: 'long' | 'short' = 'long'): string =>
     new Intl.DateTimeFormat(toLocale(getLanguage()), {
         year: 'numeric',
-        month: 'long',
+        month: month,
         day: 'numeric',
         hour: '2-digit',
         minute: '2-digit',

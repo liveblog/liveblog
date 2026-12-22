@@ -3,7 +3,7 @@ import moment from 'moment';
 import { apiPost } from '../liveblog-common/api';
 import { getToken } from '../liveblog-common/session';
 import { t, tn, onLanguageChange } from '../liveblog-common/i18n';
-import { startCheckout, startResubscribe, onPageRestore } from './checkout';
+import { startExtend, startResubscribe, onPageRestore } from './checkout';
 import { openPlanPicker } from './PlanPicker';
 import { coverageStartNotice, formatInBrowserZone, startCoverageNow } from './coverage';
 import { expiryMilestone, isRemembered, remember } from './notice-memory';
@@ -25,6 +25,12 @@ interface IState {
     resubscribePending: boolean;
     startPending: boolean;
 }
+
+const renderSupportLink = (className: string) => (
+    <a className={className} href={SUPPORT_URL} target="_blank" rel="noopener noreferrer">
+        {t('Contact Support')}
+    </a>
+);
 
 export class BillingBanner extends React.Component<IProps, IState> {
     state: IState = {
@@ -193,14 +199,12 @@ export class BillingBanner extends React.Component<IProps, IState> {
     }
 
     private handleExtend = () => {
-        const priceId = this.state.billingStatus?.checkoutPriceId;
-
-        if (!getToken() || !priceId || this.state.extendPending) {
+        if (!getToken() || this.state.extendPending) {
             return;
         }
 
         this.setState({ extendPending: true });
-        startCheckout(priceId, t('Unable to extend your plan. Please try again or contact support.'))
+        startExtend(t('Unable to extend your plan. Please try again or contact support.'))
             .catch((error: Error) => {
                 this.setState({ extendPending: false });
                 this.reportError(error);
@@ -285,22 +289,30 @@ export class BillingBanner extends React.Component<IProps, IState> {
         );
     }
 
+    private renderFloating(title: string, text: string, ...actions: React.ReactNode[]) {
+        return (
+            <div
+                ref={this.floatingBanner}
+                className="billing-banner alert alert-warning"
+                role="alert"
+            >
+                <div className="billing-banner__content">
+                    <div className="billing-banner__copy">
+                        <strong>{title}</strong>
+                        <span>{text}</span>
+                    </div>
+                    {React.Children.toArray(actions)}
+                </div>
+            </div>
+        );
+    }
+
     render() {
         const { billingStatus, extendPending, resubscribePending } = this.state;
         const { compact, hideAllowedNotices } = this.props;
         // eslint-disable-next-line spaced-comment
         /// Button label: extend (renew) the subscription plan that has expired or is about to. Not "continue".
         const extendLabel = t('Extend');
-        const contactSupport = (
-            <a
-                className="billing-banner__action"
-                href={SUPPORT_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-            >
-                {t('Contact Support')}
-            </a>
-        );
         const upgradeAction = billingStatus?.canChoosePlan ? (
             <button
                 className="billing-banner__secondary"
@@ -322,6 +334,7 @@ export class BillingBanner extends React.Component<IProps, IState> {
 
             // moment cannot parse the API date format, Date can.
             const expiresAt = moment(new Date(billingStatus.planExpiresAt as string));
+            const endDate = formatInBrowserZone(expiresAt.toDate());
             const action = billingStatus.checkoutPriceId ? (
                 <button
                     className="billing-notice__action"
@@ -331,16 +344,7 @@ export class BillingBanner extends React.Component<IProps, IState> {
                 >
                     {extendLabel}
                 </button>
-            ) : (
-                <a
-                    className="billing-notice__action"
-                    href={SUPPORT_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-                    {t('Contact Support')}
-                </a>
-            );
+            ) : renderSupportLink('billing-notice__action');
 
             if (compact) {
                 // eslint-disable-next-line spaced-comment
@@ -348,9 +352,9 @@ export class BillingBanner extends React.Component<IProps, IState> {
                 const endsIn = t('Your plan ends {{relativeTime}}.', { relativeTime: expiresAt.fromNow() });
                 const endsOn = billingStatus.checkoutPriceId
                     ? t('It ends on {{date}}. Extending now adds the time to your current plan.', {
-                        date: expiresAt.format('LLL'),
+                        date: endDate,
                     })
-                    : t('It ends on {{date}}. Contact support to extend it.', { date: expiresAt.format('LLL') });
+                    : t('It ends on {{date}}. Contact support to extend it.', { date: endDate });
 
                 return (
                     <div className="billing-notice" role="status" title={`${endsIn} ${endsOn}`}>
@@ -374,7 +378,7 @@ export class BillingBanner extends React.Component<IProps, IState> {
             /// {{relativeTime}} is a relative time such as "in 18 hours", {{date}} a date and time with its time zone.
             const endsAt = t('Your plan ends {{relativeTime}} ({{date}}).', {
                 relativeTime: expiresAt.fromNow(),
-                date: formatInBrowserZone(expiresAt.toDate()),
+                date: endDate,
             });
 
             return (
@@ -403,133 +407,66 @@ export class BillingBanner extends React.Component<IProps, IState> {
         }
 
         if (billingStatus.redirect === 'extend') {
-            return (
-                <div
-                    ref={this.floatingBanner}
-                    className="billing-banner alert alert-warning"
-                    role="alert"
+            return this.renderFloating(
+                t('Your plan has expired.'),
+                billingStatus.newEvent
+                    ? t('Buy a new plan for your next event.')
+                    : t('Extend your plan to continue.'),
+                <button
+                    className="billing-banner__action"
+                    onClick={this.handleExtend}
+                    disabled={extendPending}
+                    type="button"
                 >
-                    <div className="billing-banner__content">
-                        <div className="billing-banner__copy">
-                            <strong>
-                                {t('Your plan has expired.')}
-                            </strong>
-                            <span>
-                                {billingStatus.newEvent
-                                    ? t('Buy a new plan for your next event.')
-                                    : t('Extend your plan to continue.')}
-                            </span>
-                        </div>
-                        <button
-                            className="billing-banner__action"
-                            onClick={this.handleExtend}
-                            disabled={extendPending}
-                            type="button"
-                        >
-                            {billingStatus.newEvent ? t('Buy plan') : extendLabel}
-                        </button>
-                        {upgradeAction}
-                    </div>
-                </div>
+                    {billingStatus.newEvent ? t('Buy plan') : extendLabel}
+                </button>,
+                upgradeAction
             );
         }
 
         if (billingStatus.redirect === 'portal') {
-            return (
-                <div
-                    ref={this.floatingBanner}
-                    className="billing-banner alert alert-warning"
-                    role="alert"
-                >
-                    <div className="billing-banner__content">
-                        <div className="billing-banner__copy">
-                            <strong>
-                                {t('Your subscription needs attention.')}
-                            </strong>
-                            <span>
-                                {t('LiveBlog is in read-only mode until billing is updated.')}
-                            </span>
-                        </div>
-                        <button
-                            className="billing-banner__action"
-                            onClick={this.handleAction}
-                            type="button"
-                        >
-                            {t('Update Billing')}
-                        </button>
-                    </div>
-                </div>
+            return this.renderFloating(
+                t('Your subscription needs attention.'),
+                t('LiveBlog is in read-only mode until billing is updated.'),
+                <button className="billing-banner__action" onClick={this.handleAction} type="button">
+                    {t('Update Billing')}
+                </button>
             );
         }
 
         if (billingStatus.canChoosePlan) {
-            const canResubscribe = billingStatus.canResubscribe;
+            const { canResubscribe } = billingStatus;
 
-            return (
-                <div
-                    ref={this.floatingBanner}
-                    className="billing-banner alert alert-warning"
-                    role="alert"
+            return this.renderFloating(
+                t('Your subscription is inactive.'),
+                canResubscribe
+                    ? t('Resubscribe or choose a plan to continue.')
+                    : t('Choose a plan to continue.'),
+                canResubscribe ? (
+                    <button
+                        className="billing-banner__action"
+                        onClick={this.handleResubscribe}
+                        disabled={resubscribePending}
+                        type="button"
+                    >
+                        {t('Resubscribe')}
+                    </button>
+                ) : null,
+                <button
+                    className={canResubscribe ? 'billing-banner__secondary' : 'billing-banner__action'}
+                    onClick={this.handleChoosePlan}
+                    type="button"
                 >
-                    <div className="billing-banner__content">
-                        <div className="billing-banner__copy">
-                            <strong>
-                                {t('Your subscription is inactive.')}
-                            </strong>
-                            <span>
-                                {canResubscribe
-                                    ? t('Resubscribe or choose a plan to continue.')
-                                    : t('Choose a plan to continue.')}
-                            </span>
-                        </div>
-                        {canResubscribe ? (
-                            <button
-                                className="billing-banner__action"
-                                onClick={this.handleResubscribe}
-                                disabled={resubscribePending}
-                                type="button"
-                            >
-                                {t('Resubscribe')}
-                            </button>
-                        ) : null}
-                        <button
-                            className={canResubscribe ? 'billing-banner__secondary' : 'billing-banner__action'}
-                            onClick={this.handleChoosePlan}
-                            type="button"
-                        >
-                            {t('Choose a plan')}
-                        </button>
-                        <a
-                            className="billing-banner__secondary"
-                            href={SUPPORT_URL}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            {t('Contact Support')}
-                        </a>
-                    </div>
-                </div>
+                    {t('Choose a plan')}
+                </button>,
+                renderSupportLink('billing-banner__secondary')
             );
         }
 
-        return (
-            <div
-                ref={this.floatingBanner}
-                className="billing-banner alert alert-warning"
-                role="alert"
-            >
-                <div className="billing-banner__content">
-                    <div className="billing-banner__copy">
-                        <strong>
-                            {t('Your subscription is inactive.')}
-                        </strong>
-                        <span>
-                            {t('Please contact support to activate your account.')}
-                        </span>
-                    </div>
-                    {contactSupport}
-                </div>
-            </div>
+        return this.renderFloating(
+            t('Your subscription is inactive.'),
+            t('Please contact support to activate your account.'),
+            renderSupportLink('billing-banner__action')
         );
     }
 }

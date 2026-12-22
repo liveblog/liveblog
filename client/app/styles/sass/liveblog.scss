@@ -1524,10 +1524,6 @@ sd-billing-banner {
     :where(.lb-refresh) & {
         border-radius: $lb-radius-card;
     }
-
-    .billing-notice__action {
-        flex-shrink: 0;
-    }
 }
 
 .billing-banner__line {
@@ -1598,20 +1594,43 @@ lb-billing-menu-dot {
     flex-wrap: wrap;
 }
 
-.billing-banner__action {
+.billing-banner__action,
+.billing-notice__action,
+.plan-ends__action {
+    flex-shrink: 0;
+    padding: 0 10px;
     border: 1px solid #c89416;
+    border-radius: 999px;
     background: #fff;
     color: #6f4e00;
-    border-radius: 999px;
-    padding: 6px 14px;
+    font-size: 12px;
     font-weight: 600;
+    line-height: 18px;
     cursor: pointer;
+
+    &:hover,
+    &:focus {
+        background: #fff8eb;
+        color: #6f4e00;
+        text-decoration: none;
+        outline: none;
+    }
+
+    &[disabled] {
+        opacity: 0.6;
+        cursor: default;
+    }
 }
 
-.billing-banner__action:hover,
-.billing-banner__action:focus {
-    background: #fff8eb;
-    outline: none;
+.billing-banner__content .billing-banner__action {
+    padding: 6px 14px;
+    font-size: inherit;
+    line-height: inherit;
+}
+
+.plan-ends__action {
+    background: #fff2d9;
+    font-size: 11px;
 }
 
 lb-billing-notice {
@@ -1639,27 +1658,6 @@ lb-billing-notice {
 .billing-notice__text {
     overflow: hidden;
     text-overflow: ellipsis;
-}
-
-.billing-notice__action {
-    border: 1px solid #c89416;
-    background: #fff;
-    color: #6f4e00;
-    border-radius: 999px;
-    padding: 0 10px;
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 18px;
-    cursor: pointer;
-    flex-shrink: 0;
-}
-
-.billing-notice__action:hover,
-.billing-notice__action:focus {
-    background: #fff8eb;
-    color: #6f4e00;
-    text-decoration: none;
-    outline: none;
 }
 
 // Superdesk fixes this header at 65px, so a taller one would go under the notifications.
@@ -1695,30 +1693,6 @@ lb-billing-notice {
     font-size: 11px;
     line-height: 18px;
     color: #c5c5c5;
-}
-
-.plan-ends__action {
-    flex-shrink: 0;
-    border: 1px solid #c89416;
-    background: #fff2d9;
-    color: #6f4e00;
-    border-radius: 999px;
-    padding: 0 10px;
-    font-size: 11px;
-    font-weight: 600;
-    line-height: 18px;
-    cursor: pointer;
-}
-
-.plan-ends__action:hover,
-.plan-ends__action:focus {
-    background: #fff8eb;
-    outline: none;
-}
-
-.plan-ends__action[disabled] {
-    opacity: 0.6;
-    cursor: default;
 }
 
 .billing-banner__secondary {

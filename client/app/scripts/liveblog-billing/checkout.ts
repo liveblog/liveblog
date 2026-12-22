@@ -16,6 +16,9 @@ const redirectToCheckout = (path: string, body: object, fallbackMessage: string)
 export const startCheckout = (priceId: string, fallbackMessage: string): Promise<void> =>
     redirectToCheckout('/billing/checkout', { price_id: priceId }, fallbackMessage);
 
+export const startExtend = (fallbackMessage: string): Promise<void> =>
+    redirectToCheckout('/billing/extend', {}, fallbackMessage);
+
 export const startResubscribe = (fallbackMessage: string): Promise<void> =>
     redirectToCheckout('/billing/resubscribe', {}, fallbackMessage);
 

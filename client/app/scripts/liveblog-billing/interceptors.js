@@ -2,6 +2,16 @@ import {t, tn} from '../liveblog-common/i18n';
 import {confirmCoverageStart} from './coverage';
 import {reloadBillingStatus} from './status';
 
+// Runs after the caller has shown its own error.
+const replaceErrorWith = ($injector, show) => {
+    $injector.get('$timeout')(() => {
+        const notify = $injector.get('notify');
+
+        notify.messages.length = 0;
+        show(notify);
+    }, 0);
+};
+
 export const billingInterceptor = ['$q', '$injector', function($q, $injector) {
     return {
         responseError: function(rejection) {
@@ -9,21 +19,11 @@ export const billingInterceptor = ['$q', '$injector', function($q, $injector) {
                 && rejection.data
                 && rejection.data._issues
                 && rejection.data._issues.billing_error === 'SUBSCRIPTION_REQUIRED') {
-                var notify = $injector.get('notify');
-                var $timeout = $injector.get('$timeout');
-
                 reloadBillingStatus();
-
-                // Clear any existing notifications first, then
-                // show billing message after a short delay to
-                // ensure other error handlers have run.
-                $timeout(() => {
-                    notify.messages.length = 0;
-                    notify.error(
-                        t('Active subscription required. Please subscribe to continue using LiveBlog.'),
-                        10000
-                    );
-                }, 0);
+                replaceErrorWith($injector, (notify) => notify.error(
+                    t('Active subscription required. Please subscribe to continue using LiveBlog.'),
+                    10000
+                ));
             }
 
             return $q.reject(rejection);
@@ -45,16 +45,6 @@ const coverageStartLead = ({reason, free_edits: freeEdits}) => (reason === 'seco
 // Asks the user, then sends the request again with the confirm header.
 export const coverageStartInterceptor = ['$q', '$injector', function($q, $injector) {
     let lastEditsRemaining = null;
-
-    const replaceErrorWith = (show) => {
-        // Runs after the caller has shown its own error.
-        $injector.get('$timeout')(() => {
-            const notify = $injector.get('notify');
-
-            notify.messages.length = 0;
-            show(notify);
-        }, 0);
-    };
 
     return {
         response: function(response) {
@@ -83,7 +73,7 @@ export const coverageStartInterceptor = ['$q', '$injector', function($q, $inject
             const paidDays = issues.plan_paid_days;
 
             if (!issues.can_start || rejection.config.headers[COVERAGE_START_HEADER]) {
-                replaceErrorWith((notify) => notify.error(
+                replaceErrorWith($injector, (notify) => notify.error(
                     tn(
                         'Publishing this starts your {{$count}} day of coverage. Ask an administrator to start it.',
                         'Publishing this starts your {{$count}} days of coverage. Ask an administrator to start it.',
@@ -100,7 +90,8 @@ export const coverageStartInterceptor = ['$q', '$injector', function($q, $inject
                 endsAt: new Date(issues.would_expire_at),
             })).then((confirmed) => {
                 if (!confirmed) {
-                    replaceErrorWith((notify) => notify.info(t('Not saved. Your coverage has not started.')));
+                    replaceErrorWith($injector, (notify) =>
+                        notify.info(t('Not saved. Your coverage has not started.')));
                     return $q.reject(rejection);
                 }
 
